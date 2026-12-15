@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>储能机关 The Storage Mechanism</name>
+  <author>local custom</author>
+  <packageId>local.storagemechanism</packageId>
+  <modVersion>0.0.1</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>《储能机关》—— 失能机关风格的虚空存储与物流机关。
+储存单元通电即可虚空收纳物资；殖民者建造、制作、医疗、进食时自动从库存取用，无需额外设施。
+
+The Storage Mechanism — a Dead Man's Switch styled void storage and logistics system.
+Powered storage units hold items in a void pool; colonists automatically draw from it for construction, crafting, medicine and meals.
+
+(开发中 / Work in progress: S0 skeleton)</description>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>Ludeon.RimWorld</li>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>Ludeon.RimWorld.Odyssey</li>
+    <li>mjcg.magicstorage</li>
+    <li>local.voidvault</li>
+    <li>tot.celetech.mkiii</li>
+  </loadAfter>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/Harmony/releases</downloadUrl>
+    </li>
+  </modDependencies>
+</ModMetaData>

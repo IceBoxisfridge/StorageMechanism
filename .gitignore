@@ -1,0 +1,12 @@
+# Build outputs (reproducible via build.ps1)
+Assemblies/*.dll
+Assemblies/*.pdb
+
+# Local temp / logs / backup
+*.log
+*.tmp
+*.bak
+.vs/
+bin/
+obj/
+scratch/
