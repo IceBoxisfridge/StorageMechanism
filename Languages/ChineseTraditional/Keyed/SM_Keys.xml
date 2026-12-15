@@ -11,9 +11,7 @@
   <SM_WindowTitle>儲能機關 — 全圖庫存（槽位 {0} / {1}，共 {2} 種物資）</SM_WindowTitle>
   <SM_SearchPlaceholder>搜尋名稱或 DefName：</SM_SearchPlaceholder>
   <SM_ClearSearch>清空</SM_ClearSearch>
-  <SM_Withdraw1>取 1</SM_Withdraw1>
-  <SM_WithdrawStack>取整組</SM_WithdrawStack>
-  <SM_WithdrawCustom>取半組</SM_WithdrawCustom>
+  <SM_InventoryRowCount>×{0}（可用 {1}）</SM_InventoryRowCount>
   <SM_DumpButton>×</SM_DumpButton>
   <SM_DumpButtonTooltip>安全傾倒到地面（單擊：1 整組，Ctrl+單擊：1 個，右鍵：精確數量，Shift+單擊：全部堆疊）。絕不吐入太空真空或漏斗格。</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>傾倒 {0} — 選擇數量（可用 {1}）</SM_DumpSliderTitle>
@@ -38,4 +36,10 @@
   <SM_MigrateVVAborted>VoidVault 遷移因異常或數量校驗未通過而中止（已遷入 {0} 件，舊庫剩餘 {1} 件）。請先勿停用 VoidVault，並查看日誌排查問題。</SM_MigrateVVAborted>
   <SM_MigrateVVHasIneligible>已遷入 {0} 組（{1} 件）一般物資，但 VoidVault 內仍殘留 {2} 個無法自動遷移的特殊物件（如角色或屍體），請先妥善處理後再停用 VoidVault。</SM_MigrateVVHasIneligible>
   <SM_MigrateVVMapChanged>已取消遷移：目標地圖已不再是當前顯示的地圖。</SM_MigrateVVMapChanged>
+  <SM_DevFinishAllResearchBtn>DEV：一鍵完成全部儲能科技</SM_DevFinishAllResearchBtn>
+  <SM_DebugFinishAllResearchDone>[DEV] 已一鍵完成全部 {0} 項《儲能機關》科技。</SM_DebugFinishAllResearchDone>
+  <SM_DebugFinishAllResearchNone>[DEV] 全部《儲能機關》科技已完成，無需重複解鎖。</SM_DebugFinishAllResearchNone>
+  <SM_DebugFinishSingleResearchDone>[DEV] 已完成科技：{0}。</SM_DebugFinishSingleResearchDone>
+  <SM_DebugFinishSingleResearchAlreadyDone>[DEV] 科技「{0}」已經完成。</SM_DebugFinishSingleResearchAlreadyDone>
+  <SM_DebugDoneTag> [已完成]</SM_DebugDoneTag>
 </LanguageData>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_ProtoCore.label>初代分拣中枢</SM_ProtoCore.label>
+  <SM_ProtoCore.description>阶段 I 储能核心，无需高级零件即可建造。通电后为本图虚空库存池提供 128 个堆叠槽位，内部食物与有机物资保持原始新鲜度永久冻结（不重置已腐烂状态）。</SM_ProtoCore.description>
+
+  <SM_FieldRack.label>野战磁带集装架</SM_FieldRack.label>
+  <SM_FieldRack.description>阶段 I 扩展存储架，占地仅 1×2。通电后为本图虚空库存池额外累加 128 个堆叠槽位，内部食物与物资永久保鲜。</SM_FieldRack.description>
+
+  <SM_Hopper.label>制式吞吐漏斗</SM_Hopper.label>
+  <SM_Hopper.description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。可通过「存储」标签页调整接收优先级与物品筛选。</SM_Hopper.description>
+
+  <SM_Terminal.label>立式配给终端</SM_Terminal.label>
+  <SM_Terminal.description>零配置按需取物终端。通电后，殖民者在建造、工作台制作、医疗救治、手术、进食或加燃料时，会自动走到最近的终端前取出所需物资。点击下方「虚空库存」按钮可随时搜索或提取全库物品。</SM_Terminal.description>
+
+  <SM_WallTerminal.label>嵌墙配给终端</SM_WallTerminal.label>
+  <SM_WallTerminal.description>可直接安装在墙面上的零配置虚空取物终端，不阻挡通行。通电后，殖民者在车间、餐厅、病房或工地附近可就近走到墙边取用所需原料、餐食、医药或建材。</SM_WallTerminal.description>
+</LanguageData>

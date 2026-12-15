@@ -146,19 +146,28 @@ namespace StorageMechanism
             pool.GetTotalSlotStats(out int usedSlots, out int totalSlots);
 
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width - 40f, 32f),
-                "SM_WindowTitle".Translate(usedSlots, totalSlots, rows.Count));
-            Text.Font = GameFont.Small;
+            try
+            {
+                Widgets.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 40f), 32f),
+                    "SM_WindowTitle".Translate(usedSlots, totalSlots, rows.Count));
+            }
+            finally
+            {
+                Text.Font = GameFont.Small;
+            }
 
             float searchY = inRect.y + 38f;
-            Widgets.Label(new Rect(inRect.x, searchY + 4f, 150f, 26f), "SM_SearchPlaceholder".Translate());
-            searchText = Widgets.TextField(new Rect(inRect.x + 152f, searchY, inRect.width - 240f, 28f), searchText ?? "");
-            if (Widgets.ButtonText(new Rect(inRect.xMax - 80f, searchY, 80f, 28f), "SM_ClearSearch".Translate()))
+            float labelW = 165f;
+            float clearW = 80f;
+            float fieldW = Mathf.Max(60f, inRect.width - labelW - clearW - 12f);
+            Widgets.Label(new Rect(inRect.x, searchY + 4f, labelW, 26f), "SM_SearchPlaceholder".Translate());
+            searchText = Widgets.TextField(new Rect(inRect.x + labelW + 4f, searchY, fieldW, 28f), searchText ?? "");
+            if (Widgets.ButtonText(new Rect(inRect.xMax - clearW, searchY, clearW, 28f), "SM_ClearSearch".Translate()))
             {
                 searchText = "";
             }
 
-            Rect listOutRect = new Rect(inRect.x, searchY + 36f, inRect.width, inRect.height - 122f);
+            Rect listOutRect = new Rect(inRect.x, searchY + 36f, Mathf.Max(120f, inRect.width), Mathf.Max(60f, inRect.height - 122f));
             if (rows.Count == 0)
             {
                 Widgets.Label(new Rect(listOutRect.x + 8f, listOutRect.y + 12f, listOutRect.width - 16f, 40f),
@@ -166,61 +175,92 @@ namespace StorageMechanism
                 return;
             }
 
-            Rect viewRect = new Rect(0f, 0f, listOutRect.width - 16f, rows.Count * RowHeight);
+            Rect viewRect = new Rect(0f, 0f, Mathf.Max(100f, listOutRect.width - 16f), rows.Count * RowHeight);
+            float maxScrollY = Mathf.Max(0f, viewRect.height - listOutRect.height);
+            if (scrollPos.y > maxScrollY)
+            {
+                scrollPos.y = maxScrollY;
+            }
             bool refreshNeeded = false;
             Widgets.BeginScrollView(listOutRect, ref scrollPos, viewRect);
-
-            for (int i = 0; i < rows.Count; i++)
+            try
             {
-                float y = i * RowHeight;
-                if (y + RowHeight < scrollPos.y || y > scrollPos.y + listOutRect.height)
+                for (int i = 0; i < rows.Count; i++)
                 {
-                    continue;
-                }
-                DisplayRow row = rows[i];
-                UpdateRowAvailability(pool, row);
-                Rect rowRect = new Rect(0f, y, viewRect.width, RowHeight - 2f);
-                if (i % 2 == 1)
-                {
-                    Widgets.DrawLightHighlight(rowRect);
-                }
-                Widgets.DrawHighlightIfMouseover(rowRect);
-
-                Widgets.ThingIcon(new Rect(rowRect.x + 4f, rowRect.y + 3f, 26f, 26f), row.Representative);
-                Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, row.Representative);
-
-                Text.Anchor = TextAnchor.MiddleLeft;
-                Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, rowRect.width - 260f, rowRect.height), row.Label);
-                Text.Anchor = TextAnchor.MiddleRight;
-                Widgets.Label(new Rect(rowRect.xMax - 194f, rowRect.y, 150f, rowRect.height),
-                    "x" + row.TotalCount + " (" + row.AvailableTotal + ")");
-                Text.Anchor = TextAnchor.UpperLeft;
-
-                Rect dumpRect = new Rect(rowRect.xMax - 40f, rowRect.y + 3f, 38f, 26f);
-                TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
-                bool canDump = row.AvailableTotal > 0;
-                bool rightClick = canDump && Time.frameCount != lastDumpFrame
-                    && Event.current.type == EventType.MouseDown
-                    && Event.current.button == 1
-                    && Mouse.IsOver(dumpRect);
-                if (rightClick)
-                {
-                    Event.current.Use();
-                    lastDumpFrame = Time.frameCount;
-                    OpenDumpSlider(pool, row);
-                }
-                else if (Widgets.ButtonText(dumpRect, "SM_DumpButton".Translate()))
-                {
-                    if (canDump && Time.frameCount != lastDumpFrame)
+                    float y = i * RowHeight;
+                    if (y + RowHeight < scrollPos.y || y > scrollPos.y + listOutRect.height)
                     {
+                        continue;
+                    }
+                    DisplayRow row = rows[i];
+                    UpdateRowAvailability(pool, row);
+                    Thing rep = row.Representative;
+                    if (rep == null || rep.Destroyed || rep.stackCount <= 0)
+                    {
+                        rep = null;
+                        for (int k = 0; k < row.Stacks.Count; k++)
+                        {
+                            Thing candidate = row.Stacks[k];
+                            if (candidate != null && !candidate.Destroyed && candidate.stackCount > 0)
+                            {
+                                rep = candidate;
+                                break;
+                            }
+                        }
+                        if (rep == null)
+                        {
+                            continue;
+                        }
+                        row.Representative = rep;
+                    }
+
+                    Rect rowRect = new Rect(0f, y, viewRect.width, RowHeight - 2f);
+                    if (i % 2 == 1)
+                    {
+                        Widgets.DrawLightHighlight(rowRect);
+                    }
+                    Widgets.DrawHighlightIfMouseover(rowRect);
+
+                    Widgets.ThingIcon(new Rect(rowRect.x + 4f, rowRect.y + 3f, 26f, 26f), rep);
+                    Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, rep);
+
+                    Text.Anchor = TextAnchor.MiddleLeft;
+                    Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, Mathf.Max(60f, rowRect.width - 275f), rowRect.height), row.Label);
+                    Text.Anchor = TextAnchor.MiddleRight;
+                    Widgets.Label(new Rect(rowRect.xMax - 208f, rowRect.y, 164f, rowRect.height),
+                        "SM_InventoryRowCount".Translate(row.TotalCount, row.AvailableTotal));
+                    Text.Anchor = TextAnchor.UpperLeft;
+
+                    Rect dumpRect = new Rect(rowRect.xMax - 40f, rowRect.y + 3f, 38f, 26f);
+                    TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
+                    bool canDump = row.AvailableTotal > 0;
+                    bool rightClick = canDump && Time.frameCount != lastDumpFrame
+                        && Event.current.type == EventType.MouseDown
+                        && Event.current.button == 1
+                        && Mouse.IsOver(dumpRect);
+                    if (rightClick)
+                    {
+                        Event.current.Use();
                         lastDumpFrame = Time.frameCount;
-                        HandleDumpClick(pool, row);
-                        refreshNeeded = true;
+                        OpenDumpSlider(pool, row);
+                    }
+                    else if (Widgets.ButtonText(dumpRect, "SM_DumpButton".Translate()))
+                    {
+                        if (canDump && Time.frameCount != lastDumpFrame)
+                        {
+                            lastDumpFrame = Time.frameCount;
+                            HandleDumpClick(pool, row);
+                            refreshNeeded = true;
+                        }
                     }
                 }
             }
-
-            Widgets.EndScrollView();
+            finally
+            {
+                Widgets.EndScrollView();
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
+            }
             if (refreshNeeded)
             {
                 cachedRevision = -1;
@@ -299,10 +339,8 @@ namespace StorageMechanism
             int dumped = pool.TryBatchDumpDef(def, count, dropCell, out string failKey);
             if (dumped <= 0)
             {
-                if (!string.IsNullOrEmpty(failKey))
-                {
-                    Messages.Message(failKey.Translate(), MessageTypeDefOf.RejectInput, false);
-                }
+                string key = !string.IsNullOrEmpty(failKey) ? failKey : "SM_DumpErrReserved";
+                Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
                 return 0;
             }
             Messages.Message("SM_DumpSuccess".Translate(dumped, label), MessageTypeDefOf.PositiveEvent, false);

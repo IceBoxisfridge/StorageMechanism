@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_DeliverConstruction.reportString>正从虚空终端领取建材送往 TargetB。</SM_DeliverConstruction.reportString>
+  <SM_FetchDoBillIngredients.reportString>正从虚空终端领取原料前往 TargetA 制作。</SM_FetchDoBillIngredients.reportString>
+  <SM_TakeMedicineAndTend.reportString>正从虚空终端领取医药救治 TargetB。</SM_TakeMedicineAndTend.reportString>
+  <SM_TakeFoodAndEat.reportString>正从虚空终端领取食物。</SM_TakeFoodAndEat.reportString>
+  <SM_DeliverRefuel.reportString>正从虚空终端领取燃料为 TargetB 加注。</SM_DeliverRefuel.reportString>
+  <SM_TakeApparelAndWear.reportString>正在从储能终端取用 TargetB 穿戴。</SM_TakeApparelAndWear.reportString>
+</LanguageData>

@@ -74,14 +74,14 @@ foreach ($xf in $xmlFiles) {
     }
 }
 
-# 3. Localization Keyed parity across zh-TW / zh-CN / en (when Languages exists)
+# 3. Localization Keyed & DefInjected parity + placeholder + C# key coverage across zh-TW / zh-CN / en
 $langRoot = Join-Path $root 'Languages'
 if (Test-Path $langRoot) {
     $langs = @('ChineseTraditional', 'ChineseSimplified', 'English')
-    $keySets = @{}
+    $keyMaps = @{}
     foreach ($lg in $langs) {
         $kDir = Join-Path $langRoot "$lg\Keyed"
-        $set = [System.Collections.Generic.HashSet[string]]::new()
+        $map = @{}
         if (Test-Path $kDir) {
             foreach ($kf in Get-ChildItem $kDir -Filter *.xml -ErrorAction SilentlyContinue) {
                 try {
@@ -89,23 +89,91 @@ if (Test-Path $langRoot) {
                     if ($kd.LanguageData) {
                         foreach ($node in $kd.LanguageData.ChildNodes) {
                             if ($node.NodeType -eq [System.Xml.XmlNodeType]::Element) {
-                                [void]$set.Add($node.Name)
+                                if ($map.ContainsKey($node.Name)) {
+                                    Add-Fail ("L10N_DUP_KEY: duplicate Keyed key '{0}' in {1}" -f $node.Name, $kf.Name)
+                                }
+                                $map[$node.Name] = $node.InnerText
                             }
                         }
                     }
                 } catch {}
             }
         }
-        $keySets[$lg] = $set
+        $keyMaps[$lg] = $map
     }
     $allKeys = [System.Collections.Generic.HashSet[string]]::new()
-    foreach ($lg in $langs) { $allKeys.UnionWith($keySets[$lg]) }
+    foreach ($lg in $langs) { foreach ($k in $keyMaps[$lg].Keys) { [void]$allKeys.Add($k) } }
     if ($allKeys.Count -gt 0) {
         foreach ($lg in $langs) {
-            $missing = @($allKeys | Where-Object { -not $keySets[$lg].Contains($_) })
+            $missing = @($allKeys | Where-Object { -not $keyMaps[$lg].ContainsKey($_) })
             if ($missing.Count -gt 0) {
                 $sample = ($missing | Select-Object -First 5) -join ', '
-                Add-Warn "L10N_MISSING: $lg missing $($missing.Count) keys ($sample)"
+                $msg = "L10N_MISSING: $lg missing $($missing.Count) Keyed keys ($sample)"
+                if ($Strict) { Add-Fail $msg } else { Add-Warn $msg }
+            }
+        }
+        # Placeholder token-set parity ({0}, {1}, ...) across all 3 languages
+        foreach ($k in $allKeys) {
+            $tokenSets = @{}
+            foreach ($lg in $langs) {
+                if ($keyMaps[$lg].ContainsKey($k)) {
+                    $ph = @([regex]::Matches($keyMaps[$lg][$k], '\{\d+\}') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+                    $tokenSets[$lg] = ($ph -join ',')
+                }
+            }
+            if ($tokenSets.Count -eq $langs.Count) {
+                $distinct = @($tokenSets.Values | Select-Object -Unique)
+                if ($distinct.Count -gt 1) {
+                    $detail = ($langs | ForEach-Object { "$_=[$($tokenSets[$_])]" }) -join ', '
+                    Add-Fail "L10N_PLACEHOLDER: Keyed '$k' placeholder mismatch ($detail)"
+                }
+            }
+        }
+        # Verify every literal "SM_...".Translate( key in Source\ exists in all 3 languages
+        foreach ($f in $csFiles) {
+            $raw = Get-Content $f.FullName -Raw -Encoding UTF8
+            foreach ($m in [regex]::Matches($raw, '"(SM_[A-Za-z0-9_]+)"\.Translate\(')) {
+                $tk = $m.Groups[1].Value
+                foreach ($lg in $langs) {
+                    if (-not $keyMaps[$lg].ContainsKey($tk)) {
+                        Add-Fail ("L10N_UNDEF_KEY: '{0}' used in {1} missing in {2}" -f $tk, $f.Name, $lg)
+                    }
+                }
+            }
+        }
+    }
+
+    # DefInjected parity across zh-TW / zh-CN / en
+    $defInjSets = @{}
+    foreach ($lg in $langs) {
+        $dDir = Join-Path $langRoot "$lg\DefInjected"
+        $set = [System.Collections.Generic.HashSet[string]]::new()
+        if (Test-Path $dDir) {
+            foreach ($df in Get-ChildItem $dDir -Recurse -Filter *.xml -ErrorAction SilentlyContinue) {
+                $defType = $df.Directory.Name
+                try {
+                    [xml]$dd = Get-Content $df.FullName -Raw -Encoding UTF8
+                    if ($dd.LanguageData) {
+                        foreach ($node in $dd.LanguageData.ChildNodes) {
+                            if ($node.NodeType -eq [System.Xml.XmlNodeType]::Element) {
+                                [void]$set.Add("$defType::$($node.Name)")
+                            }
+                        }
+                    }
+                } catch {}
+            }
+        }
+        $defInjSets[$lg] = $set
+    }
+    $allDefInj = [System.Collections.Generic.HashSet[string]]::new()
+    foreach ($lg in $langs) { $allDefInj.UnionWith($defInjSets[$lg]) }
+    if ($allDefInj.Count -gt 0) {
+        foreach ($lg in $langs) {
+            $missing = @($allDefInj | Where-Object { -not $defInjSets[$lg].Contains($_) })
+            if ($missing.Count -gt 0) {
+                $sample = ($missing | Select-Object -First 5) -join ', '
+                $msg = "L10N_DEFINJ_MISSING: $lg missing $($missing.Count) DefInjected entries ($sample)"
+                if ($Strict) { Add-Fail $msg } else { Add-Warn $msg }
             }
         }
     }
@@ -155,19 +223,32 @@ if ($CheckLog) {
     }
 }
 
-# 4.5. Optional headless Harmony verification via tools\VerifySM.exe
+# 4.5. Headless Harmony verification via tools\VerifySM.exe (fail-closed + staleness check)
 $verifyExe = Join-Path $root 'tools\VerifySM.exe'
 $dllPath   = Join-Path $root 'Assemblies\StorageMechanism.dll'
-if ((Test-Path $verifyExe) -and (Test-Path $dllPath)) {
-    $ErrorActionPreference = 'Continue'
-    $vOut = & dotnet $verifyExe $dllPath 2>&1 | ForEach-Object { "$_" }
-    $vCode = $LASTEXITCODE
-    $ErrorActionPreference = 'Stop'
-    $pLine = ($vOut | Where-Object { $_ -match '^HARMONY_PATCHES=' } | Select-Object -First 1)
-    if ($vCode -ne 0) {
-        Add-Fail ("HARMONY_VERIFY: VerifySM exited $vCode ($pLine)")
-    } elseif ($pLine) {
-        Write-Host $pLine
+if (-not (Test-Path $verifyExe)) {
+    $msg = "HARMONY_VERIFY: tools\VerifySM.exe missing"
+    if ($Strict) { Add-Fail $msg } else { Add-Warn $msg }
+} elseif (-not (Test-Path $dllPath)) {
+    Add-Fail "HARMONY_VERIFY: Assemblies\StorageMechanism.dll missing (run build.ps1 first)"
+} else {
+    $dllTime = (Get-Item $dllPath).LastWriteTimeUtc
+    $newestCs = $csFiles | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+    if ($newestCs -and $newestCs.LastWriteTimeUtc -gt $dllTime.AddSeconds(1)) {
+        Add-Fail ("HARMONY_VERIFY: Assemblies\StorageMechanism.dll is older than {0} (rebuild before check)" -f $newestCs.Name)
+    } else {
+        $ErrorActionPreference = 'Continue'
+        $vOut = & dotnet $verifyExe $dllPath 2>&1 | ForEach-Object { "$_" }
+        $vCode = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
+        $pLine = ($vOut | Where-Object { $_ -match '^HARMONY_PATCHES=' } | Select-Object -First 1)
+        if ($vCode -ne 0) {
+            Add-Fail ("HARMONY_VERIFY: VerifySM exited $vCode ($pLine)")
+        } elseif (-not $pLine) {
+            Add-Fail "HARMONY_VERIFY: VerifySM exited 0 but printed no HARMONY_PATCHES= line"
+        } else {
+            Write-Host $pLine
+        }
     }
 }
 

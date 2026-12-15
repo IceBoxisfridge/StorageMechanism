@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP 全部封版（S0–S6）＋ **S7 DMS 风格向量贴图与 `_light.png` 呼吸灯**（2026-12-15，tag: `step-S7`）
-- **下一步**：**S8 全量三语 Keyed / DefInjected 抽离与校验**（见下方 S8 任务卡）
+- **已完成**：第一期 MVP 全部封版（S0–S6）＋ S7 DMS 贴图与呼吸灯 ＋ **S8 全量三语 Keyed / DefInjected 抽离校验与开发者模式一键完成科技**（2026-12-16，tag: `step-S8`）
+- **下一步**：**S9 4 阶科技树 ＋ 容量 `128 → 1,024 → 8,192 → 65,536` ＋ 设置倍率**（见下方 S9 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,17 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S8 任务卡（下一步：全量字串抽离 Keyed — 繁中／简中／英文三语完整覆盖）
-- 参考：`docs\STEPS.md` S8
+## S9 任务卡（下一步：4 阶科技树 + 容量 128 → 1,024 → 8,192 → 65,536 + 设置倍率）
+- 参考：`docs\STEPS.md` S9、`docs\CHARTER.md` 第二节 4 阶段科技树与硬件表
 - 目标：
-  1. 扫描 `Source\**\*.cs` 全部面向玩家的硬编码 UI 字串（含 `Dialog_SMInventory`、按钮、提示、异常与日志可见文案等），统一抽离至 `Languages\{ChineseTraditional,ChineseSimplified,English}\Keyed\SM_Keys.xml`。
-  2. 补齐并校对 `Defs\` 与三语 `DefInjected\`（建筑、研究、分类、工作、JobDef）术语一致性（简体中文为基准 Def 或三语完整覆盖）。
-  3. 跑 `build.ps1`、`check.ps1 -Strict`（确认三语 Keyed 0 缺漏、0 FAIL / 0 WARN），`commit-step.ps1 -Step S8` 打标签 `step-S8`。
+  1. 补齐 `Defs\ResearchProjectDefs\SM_Research.xml` 全部 4 阶科技树：
+     - 阶段 I：`SM_Research_Tier1`（500 点 · 电力）
+     - 阶段 II：`SM_Research_Tier2`（1400 点 · 微电子基础 `MicroelectronicsBasics` ＋ `SM_Research_Tier1`）
+     - 阶段 III：`SM_Research_Tier3`（2600 点 · 精密装配 `Fabrication` ＋ `SM_Research_Tier2`）
+     - 阶段 IV：`SM_Research_Tier4`（4000 点 · 高级精密装配 `AdvancedFabrication` ＋ `SM_Research_Tier3`）
+  2. 新增阶段 II–IV 核心与货柜建筑 Def（`SM_ArrayCore` 1,024 槽、`SM_FoldUnit` +1,024 槽、`SM_PhaseMatrix` 8,192 槽、`SM_Singularity` 65,536 槽），并将 `SM_Terminal` / `SM_WallTerminal` 归位阶段 II（或按章程配置），配套 `GenerateTextures.ps1` 生成对应 DMS 贴图＋`_light.png` 呼吸灯，以及完整三语 `DefInjected` / `Keyed`。
+  3. 验证设置倍率（最高 `10x` → 单台奇点核最高 65 万槽，注意整数溢出检查与 UI 大数字显示格式化），确保 S8 的 Dev Mode 一键完成科技自动涵盖全部 4 阶科技！
+  4. 跑 `build.ps1`、`check.ps1 -Strict`、DeepSeek 审码，`commit-step.ps1 -Step S9` 打标签 `step-S9`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -49,3 +54,4 @@
 | S5 | 2026-12-15 | `step-S5` | `SMSafeDropResolver`（当前图/气密非真空/整堆容积 Direct 落点防溢散）、`SMReabsorbLeaseTable`（持久化防回吸租约）、`Dialog_SMInventory` `[×]` 四模式倾倒 + 三语 Keyed；已修 DeepSeek 审码 2 项 P1（溢散与真空 Fail-Open）及 P2 计数与重入 |
 | S6 | 2026-12-15 | `step-S6` | **第一期 MVP 封版**：零硬依赖软反射迁移工具（`SMVoidVaultMigrator.cs` + `.UI.cs` + 三语 Keyed），修复 DeepSeek 审码 1×P1 / 7×P2；RimMolt 实机完成研究/建三件套/漏斗入库/一键迁移（15组972件零丢物零复制）/存读档往返守恒（修复 .NET 10 `ThingOwner` 3 参 `Scribe_Deep.Look` 致命 Bug 并同步救回旧库 `Autosave-4` 178槽 14,121 件物资）；`check.ps1 -CheckLog -Strict` 0 FAIL / 0 WARN |
 | S7 | 2026-12-15 | `step-S7` | DMS 军工冷钢 4× 超采样矢量贴图（`tools\GenerateTextures.ps1` 生成全套 35 张建筑/UI/`_light.png` 并清除全部旧 VoidVault 占位图）＋ `CompSMBreathingLight` 自发光呼吸灯组件（通电青绿呼吸/≥90%满槽琥珀警示/离线熄灭/预留 S34 改色，零逐帧分配）；DeepSeek 审码 PASS（无 P0/P1）并补齐 5 项 P2 硬化；`build.ps1` + `check.ps1 -Strict` 0 FAIL / 0 WARN |
+| S8 | 2026-12-16 | `step-S8` | 全量三语 Keyed（42 键×3 语）与 DefInjected（21 项×3 语，补齐简中 5 份并清理废弃键）＋ 升级 `check.ps1`（Keyed/DefInjected 校验、占位符集合校验、重键检查、DLL 新鲜度与 Fail-Closed Harmony 验证）＋ 开发者模式一键完成储能科技（`SMDebugActions.cs` 除错菜单双动作 + `SMResearchDevPatch.cs` 研究分页直达按钮）；修复 DeepSeek 审码 2×P1 与多项 P2；`HARMONY_PATCHES=17`、0 FAIL / 0 WARN |

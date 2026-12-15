@@ -11,9 +11,7 @@
   <SM_WindowTitle>Storage Mechanism — Map Pool (Slots {0} / {1}, {2} item types)</SM_WindowTitle>
   <SM_SearchPlaceholder>Search name or defName:</SM_SearchPlaceholder>
   <SM_ClearSearch>Clear</SM_ClearSearch>
-  <SM_Withdraw1>Take 1</SM_Withdraw1>
-  <SM_WithdrawStack>Take stack</SM_WithdrawStack>
-  <SM_WithdrawCustom>Take half</SM_WithdrawCustom>
+  <SM_InventoryRowCount>x{0} ({1} free)</SM_InventoryRowCount>
   <SM_DumpButton>×</SM_DumpButton>
   <SM_DumpButtonTooltip>Dump items safely to the ground (Click: 1 stack, Ctrl+Click: 1 item, Right-click: exact amount, Shift+Click: all stacks). Never dumps into vacuum or onto hoppers.</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>Dump {0} — choose amount (available {1})</SM_DumpSliderTitle>
@@ -38,4 +36,10 @@
   <SM_MigrateVVAborted>VoidVault migration aborted due to an error or count-conservation mismatch ({0} items moved, {1} remaining). Do NOT disable VoidVault yet — check Player.log first.</SM_MigrateVVAborted>
   <SM_MigrateVVHasIneligible>Migrated {0} stacks ({1} items), but {2} non-migratable entries (pawns/corpses) remain inside VoidVault. Clear them before disabling VoidVault.</SM_MigrateVVHasIneligible>
   <SM_MigrateVVMapChanged>Migration cancelled: the target map is no longer the active map.</SM_MigrateVVMapChanged>
+  <SM_DevFinishAllResearchBtn>DEV: Finish all SM research</SM_DevFinishAllResearchBtn>
+  <SM_DebugFinishAllResearchDone>[DEV] Finished all {0} Storage Mechanism research project(s).</SM_DebugFinishAllResearchDone>
+  <SM_DebugFinishAllResearchNone>[DEV] All Storage Mechanism research projects are already finished.</SM_DebugFinishAllResearchNone>
+  <SM_DebugFinishSingleResearchDone>[DEV] Finished research: {0}.</SM_DebugFinishSingleResearchDone>
+  <SM_DebugFinishSingleResearchAlreadyDone>[DEV] Research '{0}' is already finished.</SM_DebugFinishSingleResearchAlreadyDone>
+  <SM_DebugDoneTag> [Done]</SM_DebugDoneTag>
 </LanguageData>
