@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <SM_StorageUnit.label>虛空存儲單元</SM_StorageUnit.label>
-  <SM_StorageUnit.description>通電後為本圖虛空庫存池提供 64 個堆疊槽位（可在模組設置調整）。無需連接任何專用存儲管道，存放在其中的食物與有機物資永久保鮮不腐爛。</SM_StorageUnit.description>
-  <SM_LargeStorageUnit.label>大型虛空存儲單元</SM_LargeStorageUnit.label>
-  <SM_LargeStorageUnit.description>高密度虛空存儲矩陣，通電後為本圖虛空庫存池提供 256 個堆疊槽位。無需連接任何專用管道，內部食物與物品永久保鮮不腐爛。</SM_LargeStorageUnit.description>
-  <SM_InputHopper.label>虛空進料斗</SM_InputHopper.label>
-  <SM_InputHopper.description>通電後接收殖民者或搬運機放入的物資，並自動吸入本圖虛空庫存池、立刻騰空格位。可通過自帶的「存儲」標籤頁調整接收優先級或排除不想入庫的物品。</SM_InputHopper.description>
-  <SM_Terminal.label>虛空取物終端</SM_Terminal.label>
-  <SM_Terminal.description>零配置按需取物終端。通電後，殖民者在建造、工作台製作、醫療救治、手術、進食或加燃料時，會自動走到離自己最近的終端前刷出所需物資。點擊下方「虛空庫存」按鈕可隨時搜尋或手動提取全庫物品。</SM_Terminal.description>
-  <SM_WallTerminal.label>嵌牆虛空取物終端</SM_WallTerminal.label>
-  <SM_WallTerminal.description>可直接安裝在牆面上的零配置虛空取物終端，不阻擋通行。通電後，殖民者在車間、餐廳、病房或工地附近可就近走到牆邊刷取所需原料、餐食、醫藥或建材。</SM_WallTerminal.description>
+  <SM_ProtoCore.label>初代分揀中樞</SM_ProtoCore.label>
+  <SM_ProtoCore.description>階段 I 儲能核心，無需高級零件即可建造。通電後為本圖虛空庫存池提供 128 個堆疊槽位，內部食物與有機物資保持原始新鮮度永久凍結（不重置已腐爛狀態）。</SM_ProtoCore.description>
+
+  <SM_FieldRack.label>野戰磁帶集裝架</SM_FieldRack.label>
+  <SM_FieldRack.description>階段 I 擴展存儲架，佔地僅 1×2。通電後為本圖虛空庫存池額外累加 128 個堆疊槽位，內部食物與物資永久保鮮。</SM_FieldRack.description>
+
+  <SM_Hopper.label>制式吞吐漏斗</SM_Hopper.label>
+  <SM_Hopper.description>階段 I 虛空入庫設施。通電後接收殖民者或搬運機放入的物資，並自動吸入本圖虛空庫存池、立刻騰空格位。可透過「存儲」標籤頁調整接收優先級與物品篩選。</SM_Hopper.description>
+
+  <SM_Terminal.label>立式配給終端</SM_Terminal.label>
+  <SM_Terminal.description>零配置按需取物終端。通電後，殖民者在建造、工作台製作、醫療救治、手術、進食或加燃料時，會自動走到最近的終端前取出所需物資。點擊下方「虛空庫存」按鈕可隨時搜尋或提取全庫物品。</SM_Terminal.description>
+
+  <SM_WallTerminal.label>嵌牆配給終端</SM_WallTerminal.label>
+  <SM_WallTerminal.description>可直接安裝在牆面上的零配置虛空取物終端，不阻擋通行。通電後，殖民者在車間、餐廳、病房或工地附近可就近走到牆邊取用所需原料、餐食、醫藥或建材。</SM_WallTerminal.description>
 </LanguageData>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchTabDef>
+    <defName>SM_ResearchTab</defName>
+    <label>储能机关</label>
+  </ResearchTabDef>
+</Defs>

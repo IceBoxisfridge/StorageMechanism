@@ -26,7 +26,9 @@ namespace StorageMechanism
 
     public sealed class SMUnitExtension : DefModExtension
     {
-        public int slotCapacity = 64;
+        public int slotCapacity = 128;
+        public bool isCore = false;
+        public int tier = 1;
     }
 
     public sealed class StorageMechanismSettings : ModSettings

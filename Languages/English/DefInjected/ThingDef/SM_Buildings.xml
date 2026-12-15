@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_ProtoCore.label>prototype sorting core</SM_ProtoCore.label>
+  <SM_ProtoCore.description>Stage I storage core requiring no advanced components. Adds 128 stack slots to the map void pool when powered, freezing food freshness at its original state without resetting already-rotten items.</SM_ProtoCore.description>
+
+  <SM_FieldRack.label>field tape rack</SM_FieldRack.label>
+  <SM_FieldRack.description>Compact 1x2 Stage I expansion rack. Adds +128 stack slots to the map void pool when powered.</SM_FieldRack.description>
+
+  <SM_Hopper.label>standard intake hopper</SM_Hopper.label>
+  <SM_Hopper.description>Stage I intake hopper. Automatically absorbs deposited items into the map void pool when powered, freeing the cell immediately.</SM_Hopper.description>
+
+  <SM_Terminal.label>standing supply terminal</SM_Terminal.label>
+  <SM_Terminal.description>Zero-config on-demand terminal. Colonists automatically walk here to withdraw materials for building, crafting, medicine, meals, and refueling.</SM_Terminal.description>
+
+  <SM_WallTerminal.label>wall supply terminal</SM_WallTerminal.label>
+  <SM_WallTerminal.description>Wall-mounted zero-config terminal with zero footprint obstruction.</SM_WallTerminal.description>
+</LanguageData>

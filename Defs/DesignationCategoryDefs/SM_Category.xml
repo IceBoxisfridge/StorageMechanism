@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <DesignationCategoryDef>
-    <defName>SM_VoidVault</defName>
+    <defName>SM_Category</defName>
     <label>储能机关</label>
-    <order>315</order>
+    <description>储能机关虚空存储、吞吐漏斗与按需取物终端设施。</description>
+    <order>316</order>
     <specialDesignatorClasses>
       <li>Designator_Cancel</li>
       <li>Designator_Deconstruct</li>

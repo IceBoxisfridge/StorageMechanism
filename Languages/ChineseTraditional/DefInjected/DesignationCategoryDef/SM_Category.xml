@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <SM_VoidVault.label>儲能機關</SM_VoidVault.label>
+  <SM_Category.label>儲能機關</SM_Category.label>
+  <SM_Category.description>儲能機關虛空存儲、吞吐漏斗與按需取物終端設施。</SM_Category.description>
 </LanguageData>

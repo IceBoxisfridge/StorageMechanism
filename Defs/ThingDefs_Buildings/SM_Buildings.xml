@@ -7,7 +7,7 @@
     <passability>PassThroughOnly</passability>
     <pathCost>30</pathCost>
     <fillPercent>0.5</fillPercent>
-    <designationCategory>SM_VoidVault</designationCategory>
+    <designationCategory>SM_Category</designationCategory>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
     <constructEffect>ConstructMetal</constructEffect>
     <repairEffect>Repair</repairEffect>
@@ -17,62 +17,26 @@
       <li>BuildingsMisc</li>
     </thingCategories>
     <statBases>
-      <MaxHitPoints>500</MaxHitPoints>
+      <MaxHitPoints>450</MaxHitPoints>
       <WorkToBuild>1500</WorkToBuild>
       <Flammability>0.2</Flammability>
       <Mass>25</Mass>
     </statBases>
   </ThingDef>
 
-  <!-- 1. 虚空存储单元 (64 槽) -->
+  <!-- 阶段 I-1：初代分拣中枢 (2x2, 600HP, 100W, +128 槽) -->
   <ThingDef ParentName="SM_BuildingBase">
-    <defName>SM_StorageUnit</defName>
-    <label>虚空存储单元</label>
-    <description>通电后为本图虚空库存池提供 64 个堆叠槽位（可在模组设置调整）。无需连接任何专用存储管道，存放在其中的食物与有机物资永久保鲜不腐烂。</description>
-    <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
-    <drawerType>MapMeshOnly</drawerType>
-    <size>(1,2)</size>
-    <rotatable>true</rotatable>
-    <graphicData>
-      <texPath>StorageMechanism/Buildings/StorageUnit</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.125,2.125)</drawSize>
-      <drawRotated>false</drawRotated>
-      <allowFlip>false</allowFlip>
-    </graphicData>
-    <costList>
-      <Steel>60</Steel>
-      <ComponentIndustrial>2</ComponentIndustrial>
-    </costList>
-    <comps>
-      <li Class="CompProperties_Power">
-        <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>80</basePowerConsumption>
-      </li>
-      <li Class="CompProperties_Flickable" />
-      <li Class="CompProperties_Forbiddable" />
-    </comps>
-    <modExtensions>
-      <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>64</slotCapacity>
-      </li>
-    </modExtensions>
-    <uiOrder>3100</uiOrder>
-  </ThingDef>
-
-  <!-- 2. 大型虚空存储单元 (256 槽) -->
-  <ThingDef ParentName="SM_BuildingBase">
-    <defName>SM_LargeStorageUnit</defName>
-    <label>大型虚空存储单元</label>
-    <description>高密度虚空存储矩阵，通电后为本图虚空库存池提供 256 个堆叠槽位。无需连接任何专用管道，内部食物与物品永久保鲜不腐烂。</description>
+    <defName>SM_ProtoCore</defName>
+    <label>初代分拣中枢</label>
+    <description>阶段 I 储能核心，无需高级零件即可建造。通电后为本图虚空库存池提供 128 个堆叠槽位，内部食物与有机物资保持原始新鲜度永久冻结（不重置已腐烂状态）。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
     <drawerType>MapMeshOnly</drawerType>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
     <statBases>
-      <MaxHitPoints>1200</MaxHitPoints>
-      <WorkToBuild>3200</WorkToBuild>
-      <Mass>80</Mass>
+      <MaxHitPoints>600</MaxHitPoints>
+      <WorkToBuild>2200</WorkToBuild>
+      <Mass>55</Mass>
     </statBases>
     <graphicData>
       <texPath>StorageMechanism/Buildings/replimatFeedTankLarge</texPath>
@@ -84,31 +48,81 @@
     </graphicData>
     <uiIconPath>StorageMechanism/UI/replimatFeedTankLarge</uiIconPath>
     <costList>
-      <Steel>150</Steel>
-      <Plasteel>30</Plasteel>
-      <ComponentIndustrial>6</ComponentIndustrial>
+      <Steel>120</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
     </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier1</li>
+    </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>200</basePowerConsumption>
+        <basePowerConsumption>100</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>256</slotCapacity>
+        <slotCapacity>128</slotCapacity>
+        <isCore>true</isCore>
+        <tier>1</tier>
+      </li>
+    </modExtensions>
+    <uiOrder>3100</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 I-2：野战磁带集装架 (1x2, 450HP, 30W, +128 槽累加) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_FieldRack</defName>
+    <label>野战磁带集装架</label>
+    <description>阶段 I 扩展存储架，占地仅 1×2。通电后为本图虚空库存池额外累加 128 个堆叠槽位，内部食物与物资永久保鲜。</description>
+    <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
+    <drawerType>MapMeshOnly</drawerType>
+    <size>(1,2)</size>
+    <rotatable>true</rotatable>
+    <statBases>
+      <MaxHitPoints>450</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Mass>30</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/StorageUnit</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.125,2.125)</drawSize>
+      <drawRotated>false</drawRotated>
+      <allowFlip>false</allowFlip>
+    </graphicData>
+    <costList>
+      <Steel>60</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier1</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>30</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+    </comps>
+    <modExtensions>
+      <li Class="StorageMechanism.SMUnitExtension">
+        <slotCapacity>128</slotCapacity>
+        <isCore>false</isCore>
+        <tier>1</tier>
       </li>
     </modExtensions>
     <uiOrder>3101</uiOrder>
   </ThingDef>
 
-  <!-- 3. 虚空进料斗 -->
+  <!-- 阶段 I-3：制式吞吐漏斗 (1x1, 400HP, 40W, 接触吞入) -->
   <ThingDef ParentName="SM_BuildingBase">
-    <defName>SM_InputHopper</defName>
-    <label>虚空进料斗</label>
-    <description>通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。可通过自带的「存储」标签页调整接收优先级或排除不想入库的物品。</description>
+    <defName>SM_Hopper</defName>
+    <label>制式吞吐漏斗</label>
+    <description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。可通过「存储」标签页调整接收优先级与物品筛选。</description>
     <thingClass>StorageMechanism.Building_SMHopper</thingClass>
     <drawerType>MapMeshOnly</drawerType>
     <tickerType>Normal</tickerType>
@@ -116,6 +130,11 @@
     <rotatable>false</rotatable>
     <surfaceType>Item</surfaceType>
     <canOverlapZones>false</canOverlapZones>
+    <statBases>
+      <MaxHitPoints>400</MaxHitPoints>
+      <WorkToBuild>1000</WorkToBuild>
+      <Mass>20</Mass>
+    </statBases>
     <inspectorTabs>
       <li>ITab_Storage</li>
     </inspectorTabs>
@@ -123,7 +142,7 @@
       <preventDeteriorationOnTop>true</preventDeteriorationOnTop>
       <ignoreStoredThingsBeauty>true</ignoreStoredThingsBeauty>
       <maxItemsInCell>5</maxItemsInCell>
-      <storageGroupTag>SM_InputHopper</storageGroupTag>
+      <storageGroupTag>SM_Hopper</storageGroupTag>
       <blueprintClass>Blueprint_Storage</blueprintClass>
       <fixedStorageSettings>
         <filter>
@@ -161,10 +180,13 @@
       <Steel>40</Steel>
       <ComponentIndustrial>2</ComponentIndustrial>
     </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier1</li>
+    </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>50</basePowerConsumption>
+        <basePowerConsumption>40</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
@@ -172,11 +194,11 @@
     <uiOrder>3102</uiOrder>
   </ThingDef>
 
-  <!-- 4. 立式虚空取物终端 -->
+  <!-- 立式虚空取物终端 (MVP 期挂阶段 I 供 S4 实测，S9 归位阶段 II) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_Terminal</defName>
-    <label>虚空取物终端</label>
-    <description>零配置按需取物终端。通电后，殖民者在建造、工作台制作、医疗救治、手术、进食或加燃料时，会自动走到离自己最近的终端前刷出所需物资。点击下方「虚空库存」按钮可随时搜索或手动提取全库物品。</description>
+    <label>立式配给终端</label>
+    <description>零配置按需取物终端。通电后，殖民者在建造、工作台制作、医疗救治、手术、进食或加燃料时，会自动走到最近的终端前取出所需物资。点击下方「虚空库存」按钮可随时搜索或提取全库物品。</description>
     <thingClass>StorageMechanism.Building_SMTerminal</thingClass>
     <drawerType>MapMeshOnly</drawerType>
     <size>(1,1)</size>
@@ -184,6 +206,11 @@
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <fillPercent>0.8</fillPercent>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <WorkToBuild>1400</WorkToBuild>
+      <Mass>25</Mass>
+    </statBases>
     <graphicData>
       <texPath>StorageMechanism/Buildings/replimatTerminal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
@@ -199,10 +226,13 @@
       <Steel>50</Steel>
       <ComponentIndustrial>3</ComponentIndustrial>
     </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier1</li>
+    </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>60</basePowerConsumption>
+        <basePowerConsumption>30</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
@@ -213,11 +243,11 @@
     <uiOrder>3103</uiOrder>
   </ThingDef>
 
-  <!-- 5. 嵌墙虚空取物终端 -->
+  <!-- 嵌墙虚空取物终端 (MVP 期挂阶段 I 供 S4 实测，S9 归位阶段 II) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_WallTerminal</defName>
-    <label>嵌墙虚空取物终端</label>
-    <description>可直接安装在墙面上的零配置虚空取物终端，不阻挡通行。通电后，殖民者在车间、餐厅、病房或工地附近可就近走到墙边刷取所需原料、餐食、医药或建材。</description>
+    <label>嵌墙配给终端</label>
+    <description>可直接安装在墙面上的零配置虚空取物终端，不阻挡通行。通电后，殖民者在车间、餐厅、病房或工地附近可就近走到墙边取用所需原料、餐食、医药或建材。</description>
     <thingClass>StorageMechanism.Building_SMTerminal</thingClass>
     <drawerType>MapMeshOnly</drawerType>
     <altitudeLayer>BuildingOnTop</altitudeLayer>
@@ -229,6 +259,11 @@
     <terrainAffordanceNeeded IsNull="True" />
     <clearBuildingArea>false</clearBuildingArea>
     <canOverlapZones>true</canOverlapZones>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Mass>15</Mass>
+    </statBases>
     <building>
       <isInert>true</isInert>
       <isEdifice>false</isEdifice>
@@ -252,10 +287,13 @@
       <Steel>40</Steel>
       <ComponentIndustrial>3</ComponentIndustrial>
     </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier1</li>
+    </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>60</basePowerConsumption>
+        <basePowerConsumption>25</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
