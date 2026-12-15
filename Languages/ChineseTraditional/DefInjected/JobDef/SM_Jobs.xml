@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_DeliverConstruction.reportString>正從虛空終端領取建材送往 TargetB。</SM_DeliverConstruction.reportString>
+  <SM_FetchDoBillIngredients.reportString>正從虛空終端領取原料前往 TargetA 製作。</SM_FetchDoBillIngredients.reportString>
+  <SM_TakeMedicineAndTend.reportString>正從虛空終端領取醫藥救治 TargetB。</SM_TakeMedicineAndTend.reportString>
+  <SM_TakeFoodAndEat.reportString>正從虛空終端領取食物。</SM_TakeFoodAndEat.reportString>
+  <SM_DeliverRefuel.reportString>正從虛空終端領取燃料為 TargetB 加注。</SM_DeliverRefuel.reportString>
+</LanguageData>

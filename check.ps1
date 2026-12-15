@@ -131,6 +131,22 @@ if ($CheckLog) {
     }
 }
 
+# 4.5. Optional headless Harmony verification via tools\VerifySM.exe
+$verifyExe = Join-Path $root 'tools\VerifySM.exe'
+$dllPath   = Join-Path $root 'Assemblies\StorageMechanism.dll'
+if ((Test-Path $verifyExe) -and (Test-Path $dllPath)) {
+    $ErrorActionPreference = 'Continue'
+    $vOut = & dotnet $verifyExe $dllPath 2>&1 | ForEach-Object { "$_" }
+    $vCode = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $pLine = ($vOut | Where-Object { $_ -match '^HARMONY_PATCHES=' } | Select-Object -First 1)
+    if ($vCode -ne 0) {
+        Add-Fail ("HARMONY_VERIFY: VerifySM exited $vCode ($pLine)")
+    } elseif ($pLine) {
+        Write-Host $pLine
+    }
+}
+
 # 5. Summary
 Write-Host ("CHECK SUMMARY: {0} .cs, {1} .xml, {2} defs | {3} FAIL, {4} WARN" -f $csFiles.Count, $xmlFiles.Count, $seenDefs.Count, $fails.Count, $warns.Count)
 foreach ($f in $fails) { Write-Host "  [FAIL] $f" }

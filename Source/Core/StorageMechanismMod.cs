@@ -1,26 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
+using RimWorld;
+using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace StorageMechanism
 {
-    /// <summary>Mod entry point. Applies all Harmony patches in this assembly.</summary>
+    [DefOf]
+    public static class SMJobDefOf
+    {
+        public static JobDef SM_DeliverConstruction;
+        public static JobDef SM_FetchDoBillIngredients;
+        public static JobDef SM_TakeMedicineAndTend;
+        public static JobDef SM_TakeFoodAndEat;
+        public static JobDef SM_DeliverRefuel;
+
+        static SMJobDefOf()
+        {
+            DefOfHelper.EnsureInitializedInCtor(typeof(SMJobDefOf));
+        }
+    }
+
+    public sealed class SMUnitExtension : DefModExtension
+    {
+        public int slotCapacity = 64;
+    }
+
+    public sealed class StorageMechanismSettings : ModSettings
+    {
+        public float slotMultiplier = 1f;
+        public int hopperIntervalTicks = 30;
+        public bool directWorkbenchSupply = false;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref slotMultiplier, "slotMultiplier", 1f);
+            Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", 30);
+            Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
+        }
+    }
+
+    // Note: Harmony patching is performed exactly once in Bootstrap ([StaticConstructorOnStartup]),
+    // never in this Mod constructor, to avoid double-patching.
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "0.0.1";
+        public const string Version = "0.1.0";
 
-        public static StorageMechanismMod Instance { get; private set; }
-        public static Harmony Harmony { get; private set; }
+        public static StorageMechanismSettings Settings { get; private set; }
 
         public StorageMechanismMod(ModContentPack content) : base(content)
         {
-            Instance = this;
-            Harmony = new Harmony(HarmonyId);
-            Harmony.PatchAll(typeof(StorageMechanismMod).Assembly);
+            Settings = GetSettings<StorageMechanismSettings>();
+        }
 
-            int patched = 0;
-            foreach (var _ in Harmony.GetPatchedMethods()) patched++;
-            Log.Message("[StorageMechanism] loaded v" + Version + "; Harmony patches applied: " + patched);
+        public override string SettingsCategory()
+        {
+            return "SM_ModName".Translate();
+        }
+
+        public override void DoSettingsWindowContents(Rect inRect)
+        {
+            Listing_Standard ls = new Listing_Standard();
+            ls.Begin(inRect);
+            ls.Label("SM_SettingSlotMultiplier".Translate(Settings.slotMultiplier.ToString("0.0")));
+            Settings.slotMultiplier = (float)Math.Round(ls.Slider(Settings.slotMultiplier, 0.5f, 10f), 1);
+            ls.Gap(8f);
+            ls.Label("SM_SettingHopperTicks".Translate(Settings.hopperIntervalTicks));
+            Settings.hopperIntervalTicks = Mathf.RoundToInt(ls.Slider(Settings.hopperIntervalTicks, 10f, 180f));
+            ls.Gap(8f);
+            ls.CheckboxLabeled("SM_SettingDirectWorkbench".Translate(), ref Settings.directWorkbenchSupply);
+            ls.End();
+        }
+    }
+
+    [StaticConstructorOnStartup]
+    public static class Bootstrap
+    {
+        static Bootstrap()
+        {
+            try
+            {
+                Harmony harmony = new Harmony(StorageMechanismMod.HarmonyId);
+                harmony.PatchAll(Assembly.GetExecutingAssembly());
+                PawnScanIsolationPatch.Apply(harmony);
+                SMDoBillPatches.Apply(harmony);
+                CeleTechSoftBridge.TryApply(harmony);
+
+                int count = 0;
+                foreach (MethodBase m in harmony.GetPatchedMethods())
+                {
+                    count++;
+                }
+                Log.Message("[StorageMechanism] loaded v" + StorageMechanismMod.Version + "; Harmony patches applied: " + count);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[StorageMechanism] init failed: " + ex);
+            }
+        }
+
+        public static void ReportError(string context, Exception ex)
+        {
+            if (ex == null)
+            {
+                return;
+            }
+            int key = (context + ":" + ex.GetType().FullName + ":" + ex.Message).GetHashCode() ^ 0x56564C54;
+            Log.ErrorOnce("[StorageMechanism] " + context + ": " + ex, key);
         }
     }
 }

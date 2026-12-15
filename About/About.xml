@@ -3,7 +3,7 @@
   <name>储能机关 The Storage Mechanism</name>
   <author>local custom</author>
   <packageId>local.storagemechanism</packageId>
-  <modVersion>0.0.1</modVersion>
+  <modVersion>0.1.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -13,7 +13,7 @@
 The Storage Mechanism — a Dead Man's Switch styled void storage and logistics system.
 Powered storage units hold items in a void pool; colonists automatically draw from it for construction, crafting, medicine and meals.
 
-(开发中 / Work in progress: S0 skeleton)</description>
+(开发中 / Work in progress: S1 core ported)</description>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>

@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace StorageMechanism
+{
+    public sealed class JobDriver_SMFetchForBill : JobDriver
+    {
+        private const int CurrentSchemaVersion = 1;
+
+        private int schemaVersion = CurrentSchemaVersion;
+        private bool finishRegistered;
+        private bool finalizerRegistered;
+        private bool fetched;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
+            Scribe_Values.Look(ref fetched, "fetched", false);
+        }
+
+        private void EnsureHooks()
+        {
+            if (!finishRegistered)
+            {
+                finishRegistered = true;
+                AddFinishAction(delegate
+                {
+                    MapComponent_StoragePool.Get(pawn?.Map)?.ReleaseOutgoing(this);
+                });
+            }
+            if (!finalizerRegistered)
+            {
+                finalizerRegistered = true;
+                SetFinalizerJob(delegate(JobCondition cond)
+                {
+                    if (cond != JobCondition.Succeeded || !fetched || job.bill == null || job.bill.DeletedOrDereferenced)
+                    {
+                        return null;
+                    }
+                    Thing giver = job.targetA.Thing;
+                    if (giver == null || giver.Destroyed || !giver.Spawned)
+                    {
+                        return null;
+                    }
+                    Job doBill = JobMaker.MakeJob(JobDefOf.DoBill, giver);
+                    doBill.bill = job.bill;
+                    doBill.haulMode = HaulMode.ToCellNonStorage;
+                    doBill.targetQueueB = new List<LocalTargetInfo>(job.targetQueueB);
+                    doBill.countQueue = new List<int>(job.countQueue);
+                    return doBill;
+                });
+            }
+        }
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            EnsureHooks();
+            if (!pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed))
+            {
+                return false;
+            }
+            if (job.targetQueueB == null || job.countQueue == null || job.targetQueueB.Count != job.countQueue.Count)
+            {
+                return false;
+            }
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+            Building_SMTerminal term = job.targetB.Thing as Building_SMTerminal;
+            if (pool == null || term == null || !term.IsActive)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < job.targetQueueB.Count; i++)
+            {
+                Thing item = job.targetQueueB[i].Thing;
+                int count = job.countQueue[i];
+                if (item == null || item.Destroyed || count <= 0)
+                {
+                    pool.ReleaseOutgoing(this);
+                    return false;
+                }
+                if (SMDoBillPatches.IsVaultStoredThing(item))
+                {
+                    if (!pool.IsStackUsable(item, pawn) || pool.ReserveOutgoing(this, item, count) < count)
+                    {
+                        pool.ReleaseOutgoing(this);
+                        return false;
+                    }
+                }
+                else
+                {
+                    if (!pawn.Reserve(item, job, 1, count, null, errorOnFailed))
+                    {
+                        pool.ReleaseOutgoing(this);
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            EnsureHooks();
+            this.FailOnDestroyedNullOrForbidden(TargetIndex.A);
+            this.FailOnDestroyedNullOrForbidden(TargetIndex.B);
+
+            Building_SMTerminal termInit = job.targetB.Thing as Building_SMTerminal;
+            PathEndMode mode = termInit != null ? termInit.AccessPathMode : PathEndMode.Touch;
+
+            yield return Toils_Goto.GotoThing(TargetIndex.B, mode)
+                .FailOn(() =>
+                {
+                    Building_SMTerminal cur = job.targetB.Thing as Building_SMTerminal;
+                    return cur == null || !cur.IsActive || job.bill == null || job.bill.DeletedOrDereferenced;
+                });
+
+            Toil dispense = ToilMaker.MakeToil("DispenseBillIngredientsAtTerminal");
+            dispense.initAction = delegate
+            {
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+                Building_SMTerminal term = job.targetB.Thing as Building_SMTerminal;
+                if (pool == null || term == null || !term.IsActive || job.bill == null || job.bill.DeletedOrDereferenced)
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+
+                // Stage all withdrawals into a temp container first so partial failure never leaves litter!
+                ThingOwner<Thing> staging = new ThingOwner<Thing>(pool);
+                List<int> vaultIndices = new List<int>(job.targetQueueB.Count);
+                List<Thing> stagedItems = new List<Thing>(job.targetQueueB.Count);
+
+                for (int i = 0; i < job.targetQueueB.Count; i++)
+                {
+                    Thing item = job.targetQueueB[i].Thing;
+                    int count = job.countQueue[i];
+                    if (!SMDoBillPatches.IsVaultStoredThing(item))
+                    {
+                        continue;
+                    }
+                    if (!pool.IsStackUsable(item, pawn))
+                    {
+                        RefundStagedToVault(pool, staging, term.DropCell);
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    int got = pool.TryWithdrawToContainer(this, item, count, staging, out Thing recv);
+                    if (got < count || recv == null)
+                    {
+                        RefundStagedToVault(pool, staging, term.DropCell);
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    vaultIndices.Add(i);
+                    stagedItems.Add(recv);
+                }
+
+                IntVec3 dropCell = term.DropCell;
+                List<Thing> droppedList = new List<Thing>(stagedItems.Count);
+                for (int k = 0; k < stagedItems.Count; k++)
+                {
+                    Thing sItem = stagedItems[k];
+                    if (!staging.TryDrop(sItem, dropCell, pawn.Map, ThingPlaceMode.Near, out Thing dropped) || dropped == null)
+                    {
+                        for (int r = 0; r < droppedList.Count; r++)
+                        {
+                            if (droppedList[r] != null && droppedList[r].Spawned)
+                            {
+                                pool.TryStoreSpawned(droppedList[r]);
+                            }
+                        }
+                        RefundStagedToVault(pool, staging, dropCell);
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    droppedList.Add(dropped);
+                    job.targetQueueB[vaultIndices[k]] = dropped;
+                }
+
+                fetched = true;
+            };
+            dispense.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return dispense;
+        }
+
+        private void RefundStagedToVault(MapComponent_StoragePool pool, ThingOwner<Thing> staging, IntVec3 fallbackCell)
+        {
+            if (pool == null || staging == null)
+            {
+                return;
+            }
+            for (int i = staging.Count - 1; i >= 0; i--)
+            {
+                Thing t = staging[i];
+                if (t != null && !t.Destroyed)
+                {
+                    pool.TryStoreFromOwner(staging, t, t.stackCount);
+                }
+            }
+            if (staging.Count > 0)
+            {
+                pool.RescueAllFromTempOwner(staging, fallbackCell);
+            }
+        }
+    }
+}

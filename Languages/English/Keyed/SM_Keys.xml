@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_ModName>The Storage Mechanism</SM_ModName>
+  <SM_OpenVaultLabel>Storage Pool</SM_OpenVaultLabel>
+  <SM_OpenVaultDesc>Open the map storage mechanism inventory to search, inspect, or withdraw stored items.</SM_OpenVaultDesc>
+  <SM_InspectSlots>Unit slots: {0} / {1} (Map total: {2} / {3})</SM_InspectSlots>
+  <SM_InspectPool>Map void pool: {0} / {1} slots ({2} active units, {3} terminals)</SM_InspectPool>
+  <SM_InspectOffline>Unpowered or disabled (void I/O paused)</SM_InspectOffline>
+  <SM_InspectHopperReady>Active: deposited items are automatically absorbed into the void pool</SM_InspectHopperReady>
+  <SM_InspectHopperFull>Void pool full: build additional storage units</SM_InspectHopperFull>
+  <SM_WindowTitle>Storage Mechanism — Map Pool (Slots {0} / {1}, {2} item types)</SM_WindowTitle>
+  <SM_SearchPlaceholder>Search name or defName:</SM_SearchPlaceholder>
+  <SM_ClearSearch>Clear</SM_ClearSearch>
+  <SM_Withdraw1>Take 1</SM_Withdraw1>
+  <SM_WithdrawStack>Take stack</SM_WithdrawStack>
+  <SM_WithdrawCustom>Take half</SM_WithdrawCustom>
+  <SM_EmptyVault>The void pool is empty (haul items into a powered intake hopper to store them).</SM_EmptyVault>
+  <SM_SettingSlotMultiplier>Storage unit capacity multiplier: {0}x</SM_SettingSlotMultiplier>
+  <SM_SettingHopperTicks>Hopper intake interval: {0} ticks</SM_SettingHopperTicks>
+  <SM_SettingDirectWorkbench>Direct wireless workbench supply (off: colonists walk to nearest terminal)</SM_SettingDirectWorkbench>
+</LanguageData>

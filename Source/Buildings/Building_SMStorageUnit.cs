@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace StorageMechanism
+{
+    public sealed class Building_SMStorageUnit : Building, IThingHolder
+    {
+        private const int CurrentSchemaVersion = 1;
+
+        private int schemaVersion = CurrentSchemaVersion;
+        private ThingOwner<Thing> innerContainer;
+        private CompPowerTrader powerComp;
+        private CompFlickable flickComp;
+
+        public ThingOwner<Thing> InnerContainer => innerContainer;
+
+        public int SlotCapacity
+        {
+            get
+            {
+                int baseSlots = def.GetModExtension<SMUnitExtension>()?.slotCapacity ?? 64;
+                float mult = StorageMechanismMod.Settings != null ? StorageMechanismMod.Settings.slotMultiplier : 1f;
+                return Mathf.Max(1, Mathf.RoundToInt(baseSlots * mult));
+            }
+        }
+
+        public int UsedSlots => innerContainer != null ? innerContainer.Count : 0;
+
+        public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
+
+        public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this);
+
+        public Building_SMStorageUnit()
+        {
+            innerContainer = new ThingOwner<Thing>(this, false, LookMode.Deep)
+            {
+                dontTickContents = true
+            };
+        }
+
+        public ThingOwner GetDirectlyHeldThings()
+        {
+            return innerContainer;
+        }
+
+        public void GetChildHolders(List<IThingHolder> outChildren)
+        {
+            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+        }
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            powerComp = GetComp<CompPowerTrader>();
+            flickComp = GetComp<CompFlickable>();
+            if (innerContainer != null)
+            {
+                innerContainer.dontTickContents = true;
+            }
+            MapComponent_StoragePool.Get(map)?.RegisterUnit(this);
+        }
+
+        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+        {
+            Map prevMap = Map;
+            IntVec3 prevPos = Position;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(prevMap);
+            if (pool != null)
+            {
+                pool.UnregisterUnit(this);
+                pool.EvacuateUnit(this, prevPos);
+            }
+            base.DeSpawn(mode);
+        }
+
+        protected override void ReceiveCompSignal(string signal)
+        {
+            base.ReceiveCompSignal(signal);
+            if (Spawned && Map != null &&
+                (signal == "PowerTurnedOn" || signal == "PowerTurnedOff" || signal == "FlickedOn" || signal == "FlickedOff"))
+            {
+                MapComponent_StoragePool.Get(Map)?.MarkDirty();
+                Map.resourceCounter?.UpdateResourceCounts();
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
+            Scribe_Deep.Look(ref innerContainer, "innerContainer", this, false, LookMode.Deep);
+            if (innerContainer == null)
+            {
+                innerContainer = new ThingOwner<Thing>(this, false, LookMode.Deep);
+            }
+            innerContainer.dontTickContents = true;
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                schemaVersion = CurrentSchemaVersion;
+            }
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo g in base.GetGizmos())
+            {
+                yield return g;
+            }
+            if (Faction == Faction.OfPlayer)
+            {
+                yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, Position);
+            }
+        }
+
+        public override string GetInspectString()
+        {
+            StringBuilder sb = new StringBuilder();
+            string baseStr = base.GetInspectString();
+            if (!string.IsNullOrEmpty(baseStr))
+            {
+                sb.AppendLine(baseStr);
+            }
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+            if (pool != null)
+            {
+                pool.GetTotalSlotStats(out int usedTotal, out int maxTotal);
+                sb.Append("SM_InspectSlots".Translate(UsedSlots, SlotCapacity, usedTotal, maxTotal));
+            }
+            if (!IsActive)
+            {
+                sb.AppendLine();
+                sb.Append("SM_InspectOffline".Translate());
+            }
+            return sb.ToString().TrimEnd();
+        }
+    }
+}

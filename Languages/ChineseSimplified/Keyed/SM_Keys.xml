@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_ModName>储能机关 (The Storage Mechanism)</SM_ModName>
+  <SM_OpenVaultLabel>虚空库存</SM_OpenVaultLabel>
+  <SM_OpenVaultDesc>打开本图储能机关面板，搜索、查看或手动提取库存物资。</SM_OpenVaultDesc>
+  <SM_InspectSlots>本单元槽位：{0} / {1}（全图总槽位：{2} / {3}）</SM_InspectSlots>
+  <SM_InspectPool>全图虚空池：{0} / {1} 槽（活跃单元 {2} 台，终端 {3} 台）</SM_InspectPool>
+  <SM_InspectOffline>未通电或已禁用（暂停虚空读写）</SM_InspectOffline>
+  <SM_InspectHopperReady>运行中：放入物资即自动吸入虚空池</SM_InspectHopperReady>
+  <SM_InspectHopperFull>虚空池槽位已满：请增建虚空存储单元</SM_InspectHopperFull>
+  <SM_WindowTitle>储能机关 — 全图库存（槽位 {0} / {1}，共 {2} 种物资）</SM_WindowTitle>
+  <SM_SearchPlaceholder>搜索名称或 DefName：</SM_SearchPlaceholder>
+  <SM_ClearSearch>清空</SM_ClearSearch>
+  <SM_Withdraw1>取 1</SM_Withdraw1>
+  <SM_WithdrawStack>取整组</SM_WithdrawStack>
+  <SM_WithdrawCustom>取半组</SM_WithdrawCustom>
+  <SM_EmptyVault>当前虚空库存为空（将物资搬入通电的「虚空进料斗」即可自动入库）。</SM_EmptyVault>
+  <SM_SettingSlotMultiplier>存储单元容量倍率：{0}x</SM_SettingSlotMultiplier>
+  <SM_SettingHopperTicks>进料斗吞料间隔：{0} ticks</SM_SettingHopperTicks>
+  <SM_SettingDirectWorkbench>普通工作台无线直供（关闭时：小人走到最近的取物终端抱原料去工作台）</SM_SettingDirectWorkbench>
+</LanguageData>

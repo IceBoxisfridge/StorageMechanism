@@ -1,0 +1,354 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+
+namespace StorageMechanism
+{
+    // Read-side of the storage pool: lazy def index, counters/slot stats,
+    // stack usability & availability, and terminal/stack lookups for job givers.
+    public sealed partial class MapComponent_StoragePool
+    {
+        public void EnsureIndex()
+        {
+            if (!indexDirty)
+            {
+                return;
+            }
+            indexDirty = false;
+            stacksByDef.Clear();
+            countsByDef.Clear();
+
+            for (int u = 0; u < units.Count; u++)
+            {
+                Building_SMStorageUnit unit = units[u];
+                if (unit == null || !unit.IsActive)
+                {
+                    continue;
+                }
+                ThingOwner<Thing> container = unit.InnerContainer;
+                for (int i = 0; i < container.Count; i++)
+                {
+                    Thing item = container[i];
+                    if (item == null || item.Destroyed || item.stackCount <= 0 || item.def == null)
+                    {
+                        continue;
+                    }
+                    if (!stacksByDef.TryGetValue(item.def, out List<Thing> bucket))
+                    {
+                        bucket = new List<Thing>(4);
+                        stacksByDef.Add(item.def, bucket);
+                    }
+                    bucket.Add(item);
+                    countsByDef.TryGetValue(item.def, out long prev);
+                    countsByDef[item.def] = prev + item.stackCount;
+                }
+            }
+        }
+
+        public int ActiveUnitCount
+        {
+            get
+            {
+                int c = 0;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (units[i] != null && units[i].IsActive)
+                    {
+                        c++;
+                    }
+                }
+                return c;
+            }
+        }
+
+        public int ActiveTerminalCount
+        {
+            get
+            {
+                int c = 0;
+                for (int i = 0; i < terminals.Count; i++)
+                {
+                    if (terminals[i] != null && terminals[i].IsActive)
+                    {
+                        c++;
+                    }
+                }
+                return c;
+            }
+        }
+
+        public bool HasAnyActiveTerminal => ActiveTerminalCount > 0;
+
+        public void GetTotalSlotStats(out int usedSlots, out int totalSlots)
+        {
+            usedSlots = 0;
+            totalSlots = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                Building_SMStorageUnit u = units[i];
+                if (u != null && u.IsActive)
+                {
+                    usedSlots += u.UsedSlots;
+                    totalSlots += u.SlotCapacity;
+                }
+            }
+        }
+
+        public long GetTotalCount(ThingDef def)
+        {
+            if (def == null)
+            {
+                return 0L;
+            }
+            EnsureIndex();
+            return countsByDef.TryGetValue(def, out long c) ? c : 0L;
+        }
+
+        public IReadOnlyDictionary<ThingDef, List<Thing>> GetIndexedStacks()
+        {
+            EnsureIndex();
+            return stacksByDef;
+        }
+
+        public List<Thing> GetStacksOfDef(ThingDef def)
+        {
+            if (def == null)
+            {
+                return null;
+            }
+            EnsureIndex();
+            return stacksByDef.TryGetValue(def, out List<Thing> list) ? list : null;
+        }
+
+        public bool CanAcceptAnyOf(Thing item)
+        {
+            if (item == null || item.Destroyed || item.stackCount <= 0 || item is Pawn || item is Corpse)
+            {
+                return false;
+            }
+            for (int i = 0; i < units.Count; i++)
+            {
+                Building_SMStorageUnit u = units[i];
+                if (u == null || !u.IsActive || u.IsForbidden(Faction.OfPlayer))
+                {
+                    continue;
+                }
+                if (u.UsedSlots < u.SlotCapacity)
+                {
+                    return true;
+                }
+                ThingOwner<Thing> cont = u.InnerContainer;
+                for (int j = 0; j < cont.Count; j++)
+                {
+                    Thing existing = cont[j];
+                    if (existing != null && existing.stackCount < existing.def.stackLimit && existing.CanStackWith(item))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public bool IsStackUsable(Thing stack, Pawn pawn)
+        {
+            if (stack == null || stack.Destroyed || stack.stackCount <= 0)
+            {
+                return false;
+            }
+            Building_SMStorageUnit unit = stack.holdingOwner?.Owner as Building_SMStorageUnit;
+            if (unit == null || !unit.IsActive || unit.Map != map)
+            {
+                return false;
+            }
+            if (unit.Position.Fogged(map))
+            {
+                return false;
+            }
+            if (pawn != null ? unit.IsForbidden(pawn) : unit.IsForbidden(Faction.OfPlayer))
+            {
+                return false;
+            }
+            if (pawn != null ? stack.IsForbidden(pawn) : stack.IsForbidden(Faction.OfPlayer))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        public int AvailableToWithdraw(Thing stack, object owner = null)
+        {
+            if (stack == null || stack.Destroyed || stack.stackCount <= 0)
+            {
+                return 0;
+            }
+            Building_SMStorageUnit unit = stack.holdingOwner?.Owner as Building_SMStorageUnit;
+            if (unit == null || !unit.IsActive || unit.Map != map)
+            {
+                return 0;
+            }
+            reservedTotals.TryGetValue(stack, out int totalRes);
+            int ownRes = 0;
+            if (owner != null && totalRes > 0)
+            {
+                for (int i = 0; i < claims.Count; i++)
+                {
+                    OutgoingClaim c = claims[i];
+                    if (ReferenceEquals(c.Owner, owner) && c.Stack == stack)
+                    {
+                        ownRes += c.Count;
+                    }
+                }
+            }
+            int otherRes = Math.Max(0, totalRes - ownRes);
+            return Math.Max(0, stack.stackCount - otherRes);
+        }
+
+        public Building_SMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null)
+        {
+            if (pawn == null || !pawn.Spawned || pawn.Map != map || terminals.Count == 0)
+            {
+                return null;
+            }
+            IntVec3 origin = fromCell ?? pawn.Position;
+            Building_SMTerminal best = null;
+            int bestDist = int.MaxValue;
+
+            for (int i = 0; i < terminals.Count; i++)
+            {
+                Building_SMTerminal t = terminals[i];
+                if (t == null || !t.IsActive || t.IsForbidden(pawn))
+                {
+                    continue;
+                }
+                int dist = t.Position.DistanceToSquared(origin);
+                if (dist >= bestDist)
+                {
+                    continue;
+                }
+                if (!pawn.CanReach(t, t.AccessPathMode, Danger.Some))
+                {
+                    continue;
+                }
+                bestDist = dist;
+                best = t;
+            }
+            return best;
+        }
+
+        public bool TryFindStackOfDef(
+            Pawn pawn,
+            ThingDef def,
+            out Building_SMTerminal terminal,
+            out Thing foundStack,
+            out int foundAvail)
+        {
+            terminal = null;
+            foundStack = null;
+            foundAvail = 0;
+
+            if (def == null || GetTotalCount(def) <= 0)
+            {
+                return false;
+            }
+            List<Thing> list = GetStacksOfDef(def);
+            if (list == null || list.Count == 0)
+            {
+                return false;
+            }
+            Building_SMTerminal nearest = FindNearestTerminal(pawn);
+            if (nearest == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < list.Count; i++)
+            {
+                Thing s = list[i];
+                if (!IsStackUsable(s, pawn))
+                {
+                    continue;
+                }
+                int avail = AvailableToWithdraw(s, null);
+                if (avail > 0)
+                {
+                    terminal = nearest;
+                    foundStack = s;
+                    foundAvail = avail;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public bool TryFindBestStack(
+            Pawn pawn,
+            Predicate<ThingDef> defFilter,
+            Func<Thing, float> scoreFunc,
+            out Building_SMTerminal terminal,
+            out Thing foundStack,
+            out int foundAvail)
+        {
+            terminal = null;
+            foundStack = null;
+            foundAvail = 0;
+
+            if (defFilter == null || scoreFunc == null)
+            {
+                return false;
+            }
+            EnsureIndex();
+            if (stacksByDef.Count == 0)
+            {
+                return false;
+            }
+            Building_SMTerminal nearest = FindNearestTerminal(pawn);
+            if (nearest == null)
+            {
+                return false;
+            }
+
+            float bestScore = float.NegativeInfinity;
+            Thing bestStack = null;
+            int bestAvail = 0;
+
+            foreach (KeyValuePair<ThingDef, List<Thing>> kv in stacksByDef)
+            {
+                if (kv.Key == null || !defFilter(kv.Key))
+                {
+                    continue;
+                }
+                List<Thing> bucket = kv.Value;
+                for (int i = 0; i < bucket.Count; i++)
+                {
+                    Thing s = bucket[i];
+                    if (!IsStackUsable(s, pawn))
+                    {
+                        continue;
+                    }
+                    int avail = AvailableToWithdraw(s, null);
+                    if (avail <= 0)
+                    {
+                        continue;
+                    }
+                    float score = scoreFunc(s);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestStack = s;
+                        bestAvail = avail;
+                    }
+                }
+            }
+
+            if (bestStack != null)
+            {
+                terminal = nearest;
+                foundStack = bestStack;
+                foundAvail = bestAvail;
+                return true;
+            }
+            return false;
+        }
+    }
+}

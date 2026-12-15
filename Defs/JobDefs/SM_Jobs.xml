@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>SM_DeliverConstruction</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDeliverConstruction</driverClass>
+    <reportString>正从虚空终端领取建材送往 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_FetchDoBillIngredients</defName>
+    <driverClass>StorageMechanism.JobDriver_SMFetchForBill</driverClass>
+    <reportString>正从虚空终端领取原料前往 TargetA 制作。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_TakeMedicineAndTend</defName>
+    <driverClass>StorageMechanism.JobDriver_SMTakeMedicineAndTend</driverClass>
+    <reportString>正从虚空终端领取医药救治 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_TakeFoodAndEat</defName>
+    <driverClass>StorageMechanism.JobDriver_SMTakeFoodAndEat</driverClass>
+    <reportString>正从虚空终端领取食物。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_DeliverRefuel</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDeliverRefuel</driverClass>
+    <reportString>正从虚空终端领取燃料为 TargetB 加注。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>
