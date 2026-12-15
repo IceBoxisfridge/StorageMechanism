@@ -25,6 +25,7 @@ namespace StorageMechanism
         private ThingOwner<Thing> recoveryContainer;
         private ThingOwner<Thing> txStaging;
         private SMTransactionJournal txJournal = new SMTransactionJournal();
+        private SMReabsorbLeaseTable reabsorbLeases = new SMReabsorbLeaseTable();
         private readonly SMLedgerEngine<Thing, Building_SMStorageUnit> ledger;
         private int txActiveDepth;
         private IntVec3 lastEvacuateCell = IntVec3.Invalid;
@@ -49,6 +50,7 @@ namespace StorageMechanism
         public int RolledBackTxCount => txJournal != null ? txJournal.RolledBackCount : 0;
         public int PendingTxCount => txJournal != null ? txJournal.PendingCount : 0;
         public int TxStagingCount => txStaging != null ? txStaging.Count : 0;
+        public int ActiveReabsorbLeaseCount => reabsorbLeases != null ? reabsorbLeases.ActiveCount : 0;
 
         public MapComponent_StoragePool(Map map) : base(map)
         {
@@ -106,6 +108,11 @@ namespace StorageMechanism
             {
                 txJournal = new SMTransactionJournal();
             }
+            Scribe_Deep.Look(ref reabsorbLeases, "reabsorbLeases");
+            if (reabsorbLeases == null)
+            {
+                reabsorbLeases = new SMReabsorbLeaseTable();
+            }
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 schemaVersion = CurrentSchemaVersion;
@@ -117,6 +124,36 @@ namespace StorageMechanism
         {
             indexDirty = true;
             Revision++;
+        }
+
+        public bool IsProtectedFromReabsorb(Thing item)
+        {
+            if (item == null || reabsorbLeases == null)
+            {
+                return false;
+            }
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            return reabsorbLeases.IsProtected(item, tick);
+        }
+
+        public void GrantReabsorbLease(Thing item, int durationTicks = 1800)
+        {
+            if (reabsorbLeases == null)
+            {
+                reabsorbLeases = new SMReabsorbLeaseTable();
+            }
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            reabsorbLeases.GrantLease(item, tick, durationTicks);
+        }
+
+        public float GetReabsorbLeaseSeconds(Thing item)
+        {
+            if (item == null || reabsorbLeases == null)
+            {
+                return 0f;
+            }
+            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            return reabsorbLeases.RemainingSeconds(item, tick);
         }
 
         public void RegisterUnit(Building_SMStorageUnit unit)

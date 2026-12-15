@@ -108,7 +108,12 @@ namespace StorageMechanism
             {
                 return;
             }
-            MapComponent_StoragePool.Get(Map)?.TryStoreSpawned(item);
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+            if (pool == null || pool.IsProtectedFromReabsorb(item))
+            {
+                return;
+            }
+            pool.TryStoreSpawned(item);
         }
 
         public override IEnumerable<Gizmo> GetGizmos()

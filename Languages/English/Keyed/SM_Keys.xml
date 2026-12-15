@@ -14,6 +14,14 @@
   <SM_Withdraw1>Take 1</SM_Withdraw1>
   <SM_WithdrawStack>Take stack</SM_WithdrawStack>
   <SM_WithdrawCustom>Take half</SM_WithdrawCustom>
+  <SM_DumpButton>×</SM_DumpButton>
+  <SM_DumpButtonTooltip>Dump items safely to the ground (Click: 1 stack, Ctrl+Click: 1 item, Right-click: exact amount, Shift+Click: all stacks). Never dumps into vacuum or onto hoppers.</SM_DumpButtonTooltip>
+  <SM_DumpSliderTitle>Dump {0} — choose amount (available {1})</SM_DumpSliderTitle>
+  <SM_DumpConfirmBatch>Dump all available {0}? ({1} stacks, {2} items total)</SM_DumpConfirmBatch>
+  <SM_DumpErrNotCurrentMap>Cannot dump: the storage pool is not on the currently active map.</SM_DumpErrNotCurrentMap>
+  <SM_DumpErrNoSafeCell>Cannot dump: no safe indoor cell available. Items remain in storage.</SM_DumpErrNoSafeCell>
+  <SM_DumpErrReserved>Cannot dump: the selected items are reserved or unavailable.</SM_DumpErrReserved>
+  <SM_DumpSuccess>Dumped {0} × {1} to the ground.</SM_DumpSuccess>
   <SM_EmptyVault>The void pool is empty (haul items into a powered intake hopper to store them).</SM_EmptyVault>
   <SM_SettingSlotMultiplier>Storage unit capacity multiplier: {0}x</SM_SettingSlotMultiplier>
   <SM_SettingHopperTicks>Hopper intake interval: {0} ticks</SM_SettingHopperTicks>

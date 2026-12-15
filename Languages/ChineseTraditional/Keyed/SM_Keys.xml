@@ -14,6 +14,14 @@
   <SM_Withdraw1>取 1</SM_Withdraw1>
   <SM_WithdrawStack>取整組</SM_WithdrawStack>
   <SM_WithdrawCustom>取半組</SM_WithdrawCustom>
+  <SM_DumpButton>×</SM_DumpButton>
+  <SM_DumpButtonTooltip>安全傾倒到地面（單擊：1 整組，Ctrl+單擊：1 個，右鍵：精確數量，Shift+單擊：全部堆疊）。絕不吐入太空真空或漏斗格。</SM_DumpButtonTooltip>
+  <SM_DumpSliderTitle>傾倒 {0} — 選擇數量（可用 {1}）</SM_DumpSliderTitle>
+  <SM_DumpConfirmBatch>確定傾倒全部可用的 {0}？（共 {1} 組 / {2} 個）</SM_DumpConfirmBatch>
+  <SM_DumpErrNotCurrentMap>無法傾倒：儲能池不在當前啟用的地圖上。</SM_DumpErrNotCurrentMap>
+  <SM_DumpErrNoSafeCell>無法傾倒：找不到安全的室內落點，物資保留在庫內。</SM_DumpErrNoSafeCell>
+  <SM_DumpErrReserved>無法傾倒：所選物資已被預留或不可提取。</SM_DumpErrReserved>
+  <SM_DumpSuccess>已將 {0} × {1} 傾倒到地面。</SM_DumpSuccess>
   <SM_EmptyVault>當前虛空庫存為空（將物資搬入通電的「虛空進料斗」即可自動入庫）。</SM_EmptyVault>
   <SM_SettingSlotMultiplier>存儲單元容量倍率：{0}x</SM_SettingSlotMultiplier>
   <SM_SettingHopperTicks>進料斗吞料間隔：{0} ticks</SM_SettingHopperTicks>

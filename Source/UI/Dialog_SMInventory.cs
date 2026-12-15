@@ -11,11 +11,16 @@ namespace StorageMechanism
         private sealed class DisplayRow
         {
             public Thing Representative;
+            public ThingDef Def;
             public List<Thing> Stacks = new List<Thing>(4);
             public string Label;
             public string SearchKey;
             public long TotalCount;
+            public long AvailableTotal;
+            public int AvailableStackCount;
         }
+
+        private const float RowHeight = 34f;
 
         private readonly Map map;
         private readonly IntVec3 dropCell;
@@ -23,7 +28,8 @@ namespace StorageMechanism
         private Vector2 scrollPos;
         private long cachedRevision = -1;
         private string cachedSearch = null;
-        private readonly List<DisplayRow> rows = new List<DisplayRow>();
+        private int lastDumpFrame = -1;
+        private readonly List<DisplayRow> rows = new List<DisplayRow>(32);
 
         public override Vector2 InitialSize => new Vector2(760f, 620f);
 
@@ -40,7 +46,7 @@ namespace StorageMechanism
 
         private void RebuildRowsIfNeeded(MapComponent_StoragePool pool)
         {
-            if (cachedRevision == pool.Revision && cachedSearch == searchText)
+            if (pool == null || (cachedRevision == pool.Revision && cachedSearch == searchText))
             {
                 return;
             }
@@ -50,9 +56,14 @@ namespace StorageMechanism
 
             string needle = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim().ToLowerInvariant();
             IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
-
+            Dictionary<ThingDef, DisplayRow> byDef = new Dictionary<ThingDef, DisplayRow>();
             foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
             {
+                ThingDef def = kv.Key;
+                if (def == null)
+                {
+                    continue;
+                }
                 List<Thing> bucket = kv.Value;
                 for (int i = 0; i < bucket.Count; i++)
                 {
@@ -61,19 +72,10 @@ namespace StorageMechanism
                     {
                         continue;
                     }
-                    DisplayRow match = null;
-                    for (int r = 0; r < rows.Count; r++)
-                    {
-                        if (rows[r].Representative.def == item.def && TransferableUtility.TransferAsOne(rows[r].Representative, item, TransferAsOneMode.PodsOrCaravanPacking))
-                        {
-                            match = rows[r];
-                            break;
-                        }
-                    }
-                    if (match == null)
+                    if (!byDef.TryGetValue(def, out DisplayRow match))
                     {
                         string label = item.LabelCapNoCount;
-                        string key = (label + " " + item.def.defName).ToLowerInvariant();
+                        string key = (label + " " + def.defName).ToLowerInvariant();
                         if (needle != null && !key.Contains(needle))
                         {
                             continue;
@@ -81,22 +83,55 @@ namespace StorageMechanism
                         match = new DisplayRow
                         {
                             Representative = item,
+                            Def = def,
                             Label = label,
-                            SearchKey = key,
-                            TotalCount = 0
+                            SearchKey = key
                         };
+                        byDef.Add(def, match);
                         rows.Add(match);
                     }
                     match.Stacks.Add(item);
                     match.TotalCount += item.stackCount;
+                    int avail = pool.AvailableToWithdraw(item, null);
+                    if (avail > 0)
+                    {
+                        match.AvailableTotal += avail;
+                        match.AvailableStackCount++;
+                    }
                 }
             }
 
             rows.Sort((a, b) =>
             {
-                int cmp = b.TotalCount.CompareTo(a.TotalCount);
+                int cmp = b.AvailableTotal.CompareTo(a.AvailableTotal);
+                if (cmp == 0)
+                {
+                    cmp = b.TotalCount.CompareTo(a.TotalCount);
+                }
                 return cmp != 0 ? cmp : string.Compare(a.Label, b.Label, StringComparison.CurrentCultureIgnoreCase);
             });
+        }
+
+        private static void UpdateRowAvailability(MapComponent_StoragePool pool, DisplayRow row)
+        {
+            long total = 0;
+            int stackCount = 0;
+            for (int i = 0; i < row.Stacks.Count; i++)
+            {
+                Thing s = row.Stacks[i];
+                if (s == null || s.Destroyed || s.stackCount <= 0)
+                {
+                    continue;
+                }
+                int avail = pool.AvailableToWithdraw(s, null);
+                if (avail > 0)
+                {
+                    total += avail;
+                    stackCount++;
+                }
+            }
+            row.AvailableTotal = total;
+            row.AvailableStackCount = stackCount;
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -126,23 +161,25 @@ namespace StorageMechanism
             Rect listOutRect = new Rect(inRect.x, searchY + 36f, inRect.width, inRect.height - 122f);
             if (rows.Count == 0)
             {
-                Widgets.Label(new Rect(listOutRect.x + 8f, listOutRect.y + 12f, listOutRect.width - 16f, 40f), "SM_EmptyVault".Translate());
+                Widgets.Label(new Rect(listOutRect.x + 8f, listOutRect.y + 12f, listOutRect.width - 16f, 40f),
+                    "SM_EmptyVault".Translate());
                 return;
             }
 
-            float rowH = 34f;
-            Rect viewRect = new Rect(0f, 0f, listOutRect.width - 16f, rows.Count * rowH);
+            Rect viewRect = new Rect(0f, 0f, listOutRect.width - 16f, rows.Count * RowHeight);
+            bool refreshNeeded = false;
             Widgets.BeginScrollView(listOutRect, ref scrollPos, viewRect);
 
             for (int i = 0; i < rows.Count; i++)
             {
-                float y = i * rowH;
-                if (y + rowH < scrollPos.y || y > scrollPos.y + listOutRect.height)
+                float y = i * RowHeight;
+                if (y + RowHeight < scrollPos.y || y > scrollPos.y + listOutRect.height)
                 {
                     continue;
                 }
                 DisplayRow row = rows[i];
-                Rect rowRect = new Rect(0f, y, viewRect.width, rowH - 2f);
+                UpdateRowAvailability(pool, row);
+                Rect rowRect = new Rect(0f, y, viewRect.width, RowHeight - 2f);
                 if (i % 2 == 1)
                 {
                     Widgets.DrawLightHighlight(rowRect);
@@ -153,50 +190,124 @@ namespace StorageMechanism
                 Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, row.Representative);
 
                 Text.Anchor = TextAnchor.MiddleLeft;
-                Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, rowRect.width - 330f, rowRect.height), row.Label);
+                Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, rowRect.width - 260f, rowRect.height), row.Label);
                 Text.Anchor = TextAnchor.MiddleRight;
-                Widgets.Label(new Rect(rowRect.xMax - 265f, rowRect.y, 75f, rowRect.height), "x" + row.TotalCount);
+                Widgets.Label(new Rect(rowRect.xMax - 194f, rowRect.y, 150f, rowRect.height),
+                    "x" + row.TotalCount + " (" + row.AvailableTotal + ")");
                 Text.Anchor = TextAnchor.UpperLeft;
 
-                int stackLim = Mathf.Max(1, row.Representative.def.stackLimit);
-                if (Widgets.ButtonText(new Rect(rowRect.xMax - 182f, rowRect.y + 3f, 54f, 26f), "SM_Withdraw1".Translate()))
+                Rect dumpRect = new Rect(rowRect.xMax - 40f, rowRect.y + 3f, 38f, 26f);
+                TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
+                bool canDump = row.AvailableTotal > 0;
+                bool rightClick = canDump && Time.frameCount != lastDumpFrame
+                    && Event.current.type == EventType.MouseDown
+                    && Event.current.button == 1
+                    && Mouse.IsOver(dumpRect);
+                if (rightClick)
                 {
-                    WithdrawFromRow(pool, row, 1);
+                    Event.current.Use();
+                    lastDumpFrame = Time.frameCount;
+                    OpenDumpSlider(pool, row);
                 }
-                if (Widgets.ButtonText(new Rect(rowRect.xMax - 124f, rowRect.y + 3f, 58f, 26f), "SM_WithdrawCustom".Translate()))
+                else if (Widgets.ButtonText(dumpRect, "SM_DumpButton".Translate()))
                 {
-                    WithdrawFromRow(pool, row, Mathf.Max(1, stackLim / 2));
-                }
-                if (Widgets.ButtonText(new Rect(rowRect.xMax - 62f, rowRect.y + 3f, 60f, 26f), "SM_WithdrawStack".Translate()))
-                {
-                    WithdrawFromRow(pool, row, stackLim);
+                    if (canDump && Time.frameCount != lastDumpFrame)
+                    {
+                        lastDumpFrame = Time.frameCount;
+                        HandleDumpClick(pool, row);
+                        refreshNeeded = true;
+                    }
                 }
             }
 
             Widgets.EndScrollView();
+            if (refreshNeeded)
+            {
+                cachedRevision = -1;
+                RebuildRowsIfNeeded(pool);
+            }
         }
 
-        private void WithdrawFromRow(MapComponent_StoragePool pool, DisplayRow row, int desired)
+        private void OpenDumpSlider(MapComponent_StoragePool pool, DisplayRow row)
         {
-            int left = desired;
-            IntVec3 cell = dropCell.IsValid && dropCell.InBounds(map) ? dropCell : map.Center;
-            for (int i = 0; i < row.Stacks.Count && left > 0; i++)
+            if (pool == null || row == null || row.Def == null)
             {
-                Thing s = row.Stacks[i];
-                if (s == null || s.Destroyed || s.stackCount <= 0)
-                {
-                    continue;
-                }
-                int take = Mathf.Min(left, pool.AvailableToWithdraw(s, null));
-                if (take <= 0)
-                {
-                    continue;
-                }
-                if (pool.TryWithdrawToGround(s, take, cell, out Thing dropped) && dropped != null)
-                {
-                    left -= dropped.stackCount;
-                }
+                return;
             }
+            int max = (int)Math.Min(int.MaxValue, row.AvailableTotal);
+            if (max <= 0)
+            {
+                return;
+            }
+            ThingDef def = row.Def;
+            string label = row.Label;
+            int start = Mathf.Clamp(def.stackLimit > 0 ? def.stackLimit : 1, 1, max);
+            string title = "SM_DumpSliderTitle".Translate(label, max).ToString();
+            Find.WindowStack.Add(new Dialog_Slider(title, 1, max, delegate(int chosen)
+            {
+                ExecuteBatchDump(pool, def, chosen, label);
+            }, start));
+        }
+
+        private void HandleDumpClick(MapComponent_StoragePool pool, DisplayRow row)
+        {
+            if (pool == null || row == null || row.Def == null)
+            {
+                return;
+            }
+            ThingDef def = row.Def;
+            string label = row.Label;
+            bool ctrl = Event.current != null && Event.current.control;
+            bool shift = Event.current != null && Event.current.shift;
+            int total = (int)Math.Min(int.MaxValue, row.AvailableTotal);
+            if (total <= 0)
+            {
+                return;
+            }
+            if (ctrl)
+            {
+                ExecuteBatchDump(pool, def, 1, label);
+                return;
+            }
+            if (shift)
+            {
+                int stackCount = row.AvailableStackCount;
+                if (stackCount > 5)
+                {
+                    string text = "SM_DumpConfirmBatch".Translate(label, stackCount, row.AvailableTotal).ToString();
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, delegate
+                    {
+                        ExecuteBatchDump(pool, def, total, label);
+                    }));
+                }
+                else
+                {
+                    ExecuteBatchDump(pool, def, total, label);
+                }
+                return;
+            }
+            int requested = Mathf.Min(Mathf.Max(1, def.stackLimit), total);
+            ExecuteBatchDump(pool, def, requested, label);
+        }
+
+        private int ExecuteBatchDump(MapComponent_StoragePool pool, ThingDef def, int count, string label)
+        {
+            if (pool == null || def == null || count <= 0)
+            {
+                return 0;
+            }
+            int dumped = pool.TryBatchDumpDef(def, count, dropCell, out string failKey);
+            if (dumped <= 0)
+            {
+                if (!string.IsNullOrEmpty(failKey))
+                {
+                    Messages.Message(failKey.Translate(), MessageTypeDefOf.RejectInput, false);
+                }
+                return 0;
+            }
+            Messages.Message("SM_DumpSuccess".Translate(dumped, label), MessageTypeDefOf.PositiveEvent, false);
+            cachedRevision = -1;
+            return dumped;
         }
     }
 }

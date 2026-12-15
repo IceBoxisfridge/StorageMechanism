@@ -19,9 +19,13 @@ namespace StorageMechanism
                 // Items or records left in staging outside a transaction come from an interrupted save.
                 FlushStagingIfIdle();
             }
-            if (tick % 120 == 0 && claims.Count > 0)
+            if (tick % 120 == 0)
             {
-                PruneExpiredClaims(tick);
+                if (claims.Count > 0)
+                {
+                    PruneExpiredClaims(tick);
+                }
+                reabsorbLeases?.PruneExpired(tick);
             }
             if (tick % 30 == 0 && recoveryContainer != null && recoveryContainer.Count > 0)
             {
@@ -230,7 +234,8 @@ namespace StorageMechanism
             }
         }
 
-        public bool TryWithdrawToGround(Thing stack, int count, IntVec3 dropCell, out Thing dropped, object owner = null)
+        public bool TryWithdrawToGround(Thing stack, int count, IntVec3 dropCell, out Thing dropped,
+            object owner = null, ThingPlaceMode placeMode = ThingPlaceMode.Near)
         {
             dropped = null;
             if (stack == null || stack.Destroyed || count <= 0 || !dropCell.IsValid || !dropCell.InBounds(map))
@@ -259,7 +264,7 @@ namespace StorageMechanism
                     return false;
                 }
                 // Physically drop BEFORE committing engine+journal so failure rolls back atomically.
-                if (txStaging.TryDrop(staged, dropCell, map, ThingPlaceMode.Near, out dropped) && dropped != null)
+                if (txStaging.TryDrop(staged, dropCell, map, placeMode, out dropped) && dropped != null)
                 {
                     ledger.CommitWithdraw(engineHandle, out _);
                     txJournal.Commit(journalHandle);
@@ -284,6 +289,80 @@ namespace StorageMechanism
             {
                 EndTxScope();
             }
+        }
+
+        public int TryDumpToSafeGround(Thing stack, int requestedCount, IntVec3 preferredOrigin,
+            out string failReasonKey, int leaseTicks = 1800)
+        {
+            failReasonKey = null;
+            if (stack == null || stack.Destroyed || requestedCount <= 0)
+            {
+                return 0;
+            }
+            int avail = AvailableToWithdraw(stack, null);
+            if (avail <= 0)
+            {
+                failReasonKey = "SM_DumpErrReserved";
+                return 0;
+            }
+            if (!SMSafeDropResolver.TryResolveDropCell(map, preferredOrigin, stack, out IntVec3 safeCell, out failReasonKey))
+            {
+                return 0;
+            }
+            int want = Math.Min(requestedCount, avail);
+            // Use ThingPlaceMode.Direct on the verified safeCell so items never spill into adjacent vacuum/hopper cells.
+            if (TryWithdrawToGround(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct) && dropped != null)
+            {
+                GrantReabsorbLease(dropped, leaseTicks);
+                failReasonKey = null;
+                return want;
+            }
+            failReasonKey = "SM_DumpErrNoSafeCell";
+            return 0;
+        }
+
+        public int TryBatchDumpDef(ThingDef def, int maxTotalCount, IntVec3 preferredOrigin,
+            out string failReasonKey, int leaseTicks = 1800)
+        {
+            failReasonKey = null;
+            if (def == null)
+            {
+                return 0;
+            }
+            List<Thing> indexed = GetStacksOfDef(def);
+            List<Thing> snapshot = indexed != null ? new List<Thing>(indexed) : new List<Thing>();
+            int dumpedTotal = 0;
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                if (maxTotalCount > 0 && dumpedTotal >= maxTotalCount)
+                {
+                    break;
+                }
+                Thing s = snapshot[i];
+                if (s == null || s.Destroyed)
+                {
+                    continue;
+                }
+                int avail = AvailableToWithdraw(s, null);
+                if (avail <= 0)
+                {
+                    continue;
+                }
+                int want = maxTotalCount > 0 ? Math.Min(avail, maxTotalCount - dumpedTotal) : avail;
+                if (want <= 0)
+                {
+                    break;
+                }
+                int got = TryDumpToSafeGround(s, want, preferredOrigin, out string stepFail, leaseTicks);
+                if (got > 0)
+                {
+                    dumpedTotal += got;
+                    continue;
+                }
+                failReasonKey = stepFail ?? "SM_DumpErrNoSafeCell";
+                break;
+            }
+            return dumpedTotal;
         }
     }
 }
