@@ -12,6 +12,13 @@ namespace StorageMechanism
         public override void MapComponentTick()
         {
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if ((txStaging != null && txStaging.Count > 0) ||
+                (txJournal != null && txJournal.PendingCount > 0) ||
+                (ledger != null && (ledger.PendingCount > 0 || ledger.StagingCount > 0)))
+            {
+                // Items or records left in staging outside a transaction come from an interrupted save.
+                FlushStagingIfIdle();
+            }
             if (tick % 120 == 0 && claims.Count > 0)
             {
                 PruneExpiredClaims(tick);
@@ -173,63 +180,110 @@ namespace StorageMechanism
             {
                 return 0;
             }
-            if (owner != null)
+            BeginTxScope();
+            Thing staged = null;
+            SMTxHandle engineHandle = default(SMTxHandle);
+            SMTxHandle journalHandle = default(SMTxHandle);
+            try
             {
-                for (int i = claims.Count - 1; i >= 0; i--)
+                if (!TryStageWithdraw(unit, stack, take, SMTxKind.WithdrawToContainer, "external",
+                        out staged, out engineHandle, out journalHandle))
                 {
-                    OutgoingClaim c = claims[i];
-                    if (ReferenceEquals(c.Owner, owner) && c.Stack == stack)
-                    {
-                        AdjustReservedTotal(stack, -c.Count);
-                        claims.RemoveAt(i);
-                    }
+                    return 0;
                 }
-            }
-
-            Thing part = unit.InnerContainer.Take(stack, take);
-            if (part == null)
-            {
-                return 0;
-            }
-            if (destination.TryAdd(part, false))
-            {
-                received = part;
+                // Hand the exact same Thing instance to the destination container.
+                txStaging.Remove(staged);
+                if (!destination.TryAdd(staged, false))
+                {
+                    SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+                    return 0;
+                }
+                if (!ledger.CommitWithdraw(engineHandle, out Thing delivered) || delivered == null)
+                {
+                    if (destination.Contains(staged))
+                    {
+                        destination.Remove(staged);
+                    }
+                    SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+                    return 0;
+                }
+                txJournal.Commit(journalHandle);
+                ReleaseOwnedClaim(owner, stack);
+                received = delivered;
                 MarkDirty();
                 map?.resourceCounter?.UpdateResourceCounts();
-                return part.stackCount;
+                return delivered.stackCount;
             }
-            // Rollback back into unit if destination rejected it.
-            if (!unit.InnerContainer.TryAdd(part, true))
+            catch (Exception ex)
             {
-                RescueOrphan(part, unit.Position);
+                Log.Error("[StorageMechanism] Withdraw transaction failed: " + ex);
+                if (staged != null && destination.Contains(staged))
+                {
+                    destination.Remove(staged);
+                }
+                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+                return 0;
             }
-            MarkDirty();
-            return 0;
+            finally
+            {
+                EndTxScope();
+            }
         }
 
-        public bool TryWithdrawToGround(Thing stack, int count, IntVec3 dropCell, out Thing dropped)
+        public bool TryWithdrawToGround(Thing stack, int count, IntVec3 dropCell, out Thing dropped, object owner = null)
         {
             dropped = null;
             if (stack == null || stack.Destroyed || count <= 0 || !dropCell.IsValid || !dropCell.InBounds(map))
             {
                 return false;
             }
-            ThingOwner<Thing> temp = new ThingOwner<Thing>(this);
-            int moved = TryWithdrawToContainer(null, stack, count, temp, out Thing item);
-            if (moved <= 0 || item == null)
+            Building_SMStorageUnit unit = stack.holdingOwner?.Owner as Building_SMStorageUnit;
+            if (unit == null || !unit.IsActive || unit.Map != map)
             {
                 return false;
             }
-            if (temp.TryDrop(item, dropCell, map, ThingPlaceMode.Near, out dropped))
+            int take = Math.Min(count, AvailableToWithdraw(stack, owner));
+            if (take <= 0)
             {
-                return dropped != null;
+                return false;
             }
-            TryStoreFromOwner(temp, item, item.stackCount);
-            if (temp.Count > 0)
+            BeginTxScope();
+            Thing staged = null;
+            SMTxHandle engineHandle = default(SMTxHandle);
+            SMTxHandle journalHandle = default(SMTxHandle);
+            try
             {
-                RescueAllFromTempOwner(temp, dropCell);
+                if (!TryStageWithdraw(unit, stack, take, SMTxKind.WithdrawToGround, "ground",
+                        out staged, out engineHandle, out journalHandle))
+                {
+                    return false;
+                }
+                // Physically drop BEFORE committing engine+journal so failure rolls back atomically.
+                if (txStaging.TryDrop(staged, dropCell, map, ThingPlaceMode.Near, out dropped) && dropped != null)
+                {
+                    ledger.CommitWithdraw(engineHandle, out _);
+                    txJournal.Commit(journalHandle);
+                    ReleaseOwnedClaim(owner, stack);
+                    MarkDirty();
+                    map?.resourceCounter?.UpdateResourceCounts();
+                    return true;
+                }
+                dropped = null;
+                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+                MarkDirty();
+                return false;
             }
-            return false;
+            catch (Exception ex)
+            {
+                Log.Error("[StorageMechanism] Withdraw-to-ground transaction failed: " + ex);
+                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+                dropped = null;
+                return false;
+            }
+            finally
+            {
+                EndTxScope();
+            }
         }
     }
 }

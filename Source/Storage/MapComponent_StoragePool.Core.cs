@@ -23,6 +23,10 @@ namespace StorageMechanism
 
         private int schemaVersion = CurrentSchemaVersion;
         private ThingOwner<Thing> recoveryContainer;
+        private ThingOwner<Thing> txStaging;
+        private SMTransactionJournal txJournal = new SMTransactionJournal();
+        private readonly SMLedgerEngine<Thing, Building_SMStorageUnit> ledger;
+        private int txActiveDepth;
         private IntVec3 lastEvacuateCell = IntVec3.Invalid;
 
         private readonly List<Building_SMStorageUnit> units = new List<Building_SMStorageUnit>();
@@ -41,6 +45,10 @@ namespace StorageMechanism
         public IThingHolder ParentHolder => map;
         public IReadOnlyList<Building_SMStorageUnit> Units => units;
         public IReadOnlyList<Building_SMTerminal> Terminals => terminals;
+        public int CommittedTxCount => txJournal != null ? txJournal.CommittedCount : 0;
+        public int RolledBackTxCount => txJournal != null ? txJournal.RolledBackCount : 0;
+        public int PendingTxCount => txJournal != null ? txJournal.PendingCount : 0;
+        public int TxStagingCount => txStaging != null ? txStaging.Count : 0;
 
         public MapComponent_StoragePool(Map map) : base(map)
         {
@@ -48,6 +56,11 @@ namespace StorageMechanism
             {
                 dontTickContents = true
             };
+            txStaging = new ThingOwner<Thing>(this, false, LookMode.Deep)
+            {
+                dontTickContents = true
+            };
+            ledger = new SMLedgerEngine<Thing, Building_SMStorageUnit>(new SMThingLedgerItemOps(), new SMThingLedgerUnitOps());
         }
 
         public static MapComponent_StoragePool Get(Map map)
@@ -63,6 +76,10 @@ namespace StorageMechanism
         public void GetChildHolders(List<IThingHolder> outChildren)
         {
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+            if (txStaging != null)
+            {
+                ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, txStaging);
+            }
         }
 
         public override void ExposeData()
@@ -76,6 +93,19 @@ namespace StorageMechanism
                 recoveryContainer = new ThingOwner<Thing>(this, false, LookMode.Deep);
             }
             recoveryContainer.dontTickContents = true;
+            // Deep (not reference) serialization keeps mid-transaction items alive across a
+            // save/load, exactly like recoveryContainer.
+            Scribe_Deep.Look(ref txStaging, "txStaging", this, false, LookMode.Deep);
+            if (txStaging == null)
+            {
+                txStaging = new ThingOwner<Thing>(this, false, LookMode.Deep);
+            }
+            txStaging.dontTickContents = true;
+            Scribe_Deep.Look(ref txJournal, "txJournal");
+            if (txJournal == null)
+            {
+                txJournal = new SMTransactionJournal();
+            }
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 schemaVersion = CurrentSchemaVersion;
@@ -231,99 +261,20 @@ namespace StorageMechanism
             {
                 return 0;
             }
-            int remaining = item.stackCount;
-            int totalStored = 0;
-
-            // Pass 1: merge into existing partial stacks in active units.
-            for (int u = 0; u < units.Count && remaining > 0 && !item.Destroyed; u++)
+            List<Building_SMStorageUnit> active = CollectActiveUnits();
+            if (active.Count == 0 || !CanAcceptAnyOf(item))
             {
-                Building_SMStorageUnit unit = units[u];
-                if (unit == null || !unit.IsActive || unit.IsForbidden(Faction.OfPlayer))
-                {
-                    continue;
-                }
-                ThingOwner<Thing> cont = unit.InnerContainer;
-                for (int i = 0; i < cont.Count && remaining > 0 && !item.Destroyed; i++)
-                {
-                    Thing existing = cont[i];
-                    if (existing == null || existing.Destroyed)
-                    {
-                        continue;
-                    }
-                    int space = existing.def.stackLimit - existing.stackCount;
-                    if (space <= 0 || !existing.CanStackWith(item))
-                    {
-                        continue;
-                    }
-                    int take = Math.Min(space, remaining);
-                    Thing part = item.SplitOff(take);
-                    if (part != null)
-                    {
-                        if (existing.TryAbsorbStack(part, true))
-                        {
-                            remaining -= take;
-                            totalStored += take;
-                        }
-                        else if (!part.Spawned)
-                        {
-                            GenPlace.TryPlaceThing(part, unit.Position, map, ThingPlaceMode.Near);
-                        }
-                    }
-                }
+                return 0;
             }
-
-            // Pass 2: place into free slots in active units.
-            for (int u = 0; u < units.Count && remaining > 0 && !item.Destroyed; u++)
+            IntVec3 origin = item.Position;
+            // Root the exact Thing inside the D0 staging container before touching units.
+            item.DeSpawn(DestroyMode.Vanish);
+            if (!txStaging.TryAdd(item, false))
             {
-                Building_SMStorageUnit unit = units[u];
-                if (unit == null || !unit.IsActive || unit.IsForbidden(Faction.OfPlayer))
-                {
-                    continue;
-                }
-                while (remaining > 0 && !item.Destroyed && unit.UsedSlots < unit.SlotCapacity)
-                {
-                    int take = Math.Min(item.def.stackLimit, remaining);
-                    if (take == item.stackCount)
-                    {
-                        item.DeSpawn(DestroyMode.Vanish);
-                        if (unit.InnerContainer.TryAdd(item, false))
-                        {
-                            totalStored += take;
-                            remaining = 0;
-                        }
-                        else
-                        {
-                            GenPlace.TryPlaceThing(item, unit.Position, map, ThingPlaceMode.Near);
-                        }
-                        break;
-                    }
-                    else
-                    {
-                        Thing part = item.SplitOff(take);
-                        if (part == null)
-                        {
-                            break;
-                        }
-                        if (unit.InnerContainer.TryAdd(part, false))
-                        {
-                            totalStored += take;
-                            remaining -= take;
-                        }
-                        else
-                        {
-                            GenPlace.TryPlaceThing(part, unit.Position, map, ThingPlaceMode.Near);
-                            break;
-                        }
-                    }
-                }
+                GenPlace.TryPlaceThing(item, origin, map, ThingPlaceMode.Near);
+                return 0;
             }
-
-            if (totalStored > 0)
-            {
-                MarkDirty();
-                map?.resourceCounter?.UpdateResourceCounts();
-            }
-            return totalStored;
+            return ExecuteStagedDeposit(item, active, "map", origin);
         }
 
         public int TryStoreFromOwner(ThingOwner source, Thing item, int count)
@@ -332,66 +283,27 @@ namespace StorageMechanism
             {
                 return 0;
             }
-            int remaining = Math.Min(count, item.stackCount);
-            int totalStored = 0;
-
-            for (int u = 0; u < units.Count && remaining > 0 && !item.Destroyed && source.Contains(item); u++)
+            int want = Math.Min(count, item.stackCount);
+            List<Building_SMStorageUnit> active = CollectActiveUnits();
+            if (want <= 0 || active.Count == 0 || !CanAcceptAnyOf(item))
             {
-                Building_SMStorageUnit unit = units[u];
-                if (unit == null || !unit.IsActive || unit.IsForbidden(Faction.OfPlayer))
-                {
-                    continue;
-                }
-                ThingOwner<Thing> cont = unit.InnerContainer;
-                for (int i = 0; i < cont.Count && remaining > 0 && !item.Destroyed && source.Contains(item); i++)
-                {
-                    Thing existing = cont[i];
-                    if (existing == null || existing.Destroyed)
-                    {
-                        continue;
-                    }
-                    int space = existing.def.stackLimit - existing.stackCount;
-                    if (space <= 0 || !existing.CanStackWith(item))
-                    {
-                        continue;
-                    }
-                    int take = Math.Min(space, remaining);
-                    Thing part = source.Take(item, take);
-                    if (part != null)
-                    {
-                        if (existing.TryAbsorbStack(part, true))
-                        {
-                            totalStored += take;
-                            remaining -= take;
-                        }
-                        else
-                        {
-                            if (!source.TryAdd(part, true))
-                            {
-                                RescueOrphan(part, unit.Position);
-                            }
-                        }
-                    }
-                }
-                while (remaining > 0 && !item.Destroyed && source.Contains(item) && unit.UsedSlots < unit.SlotCapacity)
-                {
-                    int take = Math.Min(item.def.stackLimit, remaining);
-                    int moved = source.TryTransferToContainer(item, cont, take, false);
-                    if (moved <= 0)
-                    {
-                        break;
-                    }
-                    totalStored += moved;
-                    remaining -= moved;
-                }
+                return 0;
             }
-
-            if (totalStored > 0)
+            IntVec3 fallback = item.Spawned ? item.Position : GetFallbackDropCell();
+            Thing taken = source.Take(item, want);
+            if (taken == null)
             {
-                MarkDirty();
-                map?.resourceCounter?.UpdateResourceCounts();
+                return 0;
             }
-            return totalStored;
+            if (!txStaging.TryAdd(taken, false))
+            {
+                if (!source.TryAdd(taken, true))
+                {
+                    RescueOrphan(taken, fallback);
+                }
+                return 0;
+            }
+            return ExecuteStagedDeposit(taken, active, "owner", fallback);
         }
     }
 }

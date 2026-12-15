@@ -1,9 +1,9 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：S0 专案骨架、S1 移植核心（2026-12-15，tag: `step-S1`）
-- **待确认**：下次启动 RimWorld 后跑 `powershell -ExecutionPolicy Bypass -File check.ps1 -CheckLog` 确认 `[StorageMechanism] loaded v0.1.0; Harmony patches applied: 15`（或 18 含 CeleTech）且零报错。
-- **下一步**：**S2 D0 交易引擎**（见下方 S2 任务卡）
+- **已完成**：S0 专案骨架、S1 移植核心、S2 D0 原子交易引擎（2026-12-15，tag: `step-S2`）
+- **待确认**：下次启动 RimWorld 后跑 `powershell -ExecutionPolicy Bypass -File check.ps1 -CheckLog` 确认加载正常且零报错。
+- **下一步**：**S3 阶段 I 建筑**（见下方 S3 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -32,13 +32,21 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S2 任务卡（下一步：D0 唯一所有权与两阶段原子事务引擎）
-- 参考：`docs\CHARTER.md` 第一节（D0 核心铁律）
-- 目标：在 `Source\Storage\` 建立独立 `LedgerTransactionEngine`（<=500行），让所有存入／取出／拆合堆统一经由 `Prepare -> Commit / Rollback` 两阶段原子事务，保留 100% 原始 `Thing`（挂载在建筑 `ThingOwner` 上，兼容 Altered Carbon 2 皮质栈灵魂与 Savegame Shrinker），并分离持久化待恢复事务表与后续 UI 稽核日志。
-- 验收：编写离线单元测试 `tools\TestD0Ledger.cs`（dotnet 运行），验证连续 100 次存取、拆堆／合堆、中途 Rollback 后总数量 100% 守恒、零双重持有、零孤儿物；`build.ps1` + `check.ps1` 全绿；DeepSeek `reviewer` 审码 PASS；`commit-step.ps1 -Step S2` 打标签 `step-S2`。
+## S3 任务卡（下一步：阶段 I 建筑与科技）
+- 参考：`docs\CHARTER.md` 第二节（阶段 I：野战机电集装）
+- 目标：
+  - 新增 `Defs\ResearchProjectDefs\SM_Research.xml`（先开阶段 I：`SM_Research_Tier1` 500 点，前置 `Electricity`）。
+  - 更新 `Defs\ThingDefs_Buildings\SM_Buildings.xml`（及三语 `DefInjected` / `Keyed`）：
+    - `SM_ProtoCore`（初代分拣中枢，2×2，600HP，100W，+128 槽，免高级零件）
+    - `SM_FieldRack`（野战磁带集装架，1×2，450HP，30W，+128 槽，累加）
+    - `SM_Hopper`（制式吞吐漏斗，1×1，400HP，40W，接触吞入）
+    - 保留 `SM_Terminal` / `SM_WallTerminal` 供 S4 测试（贴图先沿用旧图，S7 统一换 DMS 矢量图）。
+  - 确认食物永久保鲜（保持原新鲜度冻结、不重置已腐烂状态）。
+- 验收：`build.ps1` + `check.ps1` 全绿；游戏内能研究、建造、通电、漏斗投入自动入库；DeepSeek `reviewer` 审码（若有 C# 改动）；`commit-step.ps1 -Step S3` 打标签 `step-S3`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
 |---|---|---|---|
 | S0 | 2026-12-15 | `step-S0` | About.xml、StorageMechanismMod.cs、build.ps1、check.ps1、commit-step.ps1、Git 初始化完成 |
 | S1 | 2026-12-15 | `step-S1` | VoidVault 移植并拆分为 15 个 `.cs`（全 <=406 行）+ 10 份 XML + 三语 Keyed + 贴图；编译 66,048 B（0 警告），`VerifySM.exe` 验证 15/15 Harmony 补丁 OK，DeepSeek 审码 PASS |
+| S2 | 2026-12-15 | `step-S2` | D0 两阶段原子交易引擎（`SMLedgerEngine` + `SMTransactionJournal` + `SMThingLedgerOps` + `txStaging`）落地；编译 86 KB（0 警告），`TestD0Ledger.exe` 4 套测试全 PASS（120 次存取/20 次回滚/崩盘恢复/AC2 唯一实例），DeepSeek 审码 PASS 并已修复全部 4 项 P1 |
