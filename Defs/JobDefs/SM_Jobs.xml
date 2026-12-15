@@ -34,4 +34,12 @@
     <reportString>正从虚空终端领取燃料为 TargetB 加注。</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
+
+  <JobDef>
+    <defName>SM_TakeApparelAndWear</defName>
+    <driverClass>StorageMechanism.JobDriver_SMTakeApparelAndWear</driverClass>
+    <reportString>正在从储能终端取用 TargetB 穿戴。</reportString>
+    <casualInterruptible>true</casualInterruptible>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
 </Defs>

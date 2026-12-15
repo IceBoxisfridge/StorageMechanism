@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace StorageMechanism
+{
+    // ==================== 6. Apparel Optimization ====================
+
+    [HarmonyPatch(typeof(JobGiver_OptimizeApparel), "TryGiveJob")]
+    internal static class Patch_OptimizeApparelFromPool
+    {
+        private const float MinApparelScoreGain = 0.05f;
+        private const int PerPawnCheckIntervalTicks = 60;
+
+        private static readonly FieldInfo NeededWarmthField =
+            AccessTools.Field(typeof(JobGiver_OptimizeApparel), "neededWarmth");
+
+        private static readonly ConditionalWeakTable<Pawn, TickStamp> LastChecks =
+            new ConditionalWeakTable<Pawn, TickStamp>();
+
+        private sealed class TickStamp
+        {
+            public int Tick;
+        }
+
+        private static void Postfix(Pawn pawn, ref Job __result)
+        {
+            if (__result != null || pawn == null || SMJobDefOf.SM_TakeApparelAndWear == null)
+            {
+                return;
+            }
+            try
+            {
+                if (!pawn.Spawned || pawn.Map == null || pawn.Drafted || pawn.Downed || pawn.InMentalState)
+                {
+                    return;
+                }
+                if (!pawn.IsColonistPlayerControlled)
+                {
+                    return;
+                }
+                if (pawn.outfits == null || pawn.apparel == null || pawn.RaceProps?.body == null)
+                {
+                    return;
+                }
+                var policy = pawn.outfits.CurrentApparelPolicy;
+                if (policy == null || policy.filter == null)
+                {
+                    return;
+                }
+                if (pawn.carryTracker == null || pawn.carryTracker.CarriedThing != null)
+                {
+                    return;
+                }
+                if (!ShouldCheckNow(pawn))
+                {
+                    return;
+                }
+
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+                if (pool == null || pool.ActiveUnitCount <= 0 || pool.ActiveTerminalCount <= 0)
+                {
+                    return;
+                }
+                Building_SMTerminal terminal = pool.FindNearestTerminal(pawn);
+                if (terminal == null || terminal.Destroyed || !terminal.IsActive || terminal.IsForbidden(pawn))
+                {
+                    return;
+                }
+                if (!pawn.CanReserveAndReach(terminal, terminal.AccessPathMode, Danger.Some, 1, -1, null, false))
+                {
+                    return;
+                }
+
+                IReadOnlyDictionary<ThingDef, List<Thing>> index = pool.GetIndexedStacks();
+                if (index == null || index.Count == 0)
+                {
+                    return;
+                }
+
+                object prevWarmth = null;
+                bool warmthChanged = false;
+                if (NeededWarmthField != null)
+                {
+                    try
+                    {
+                        prevWarmth = NeededWarmthField.GetValue(null);
+                        NeededWarmth warmth = PawnApparelGenerator.CalculateNeededWarmth(
+                            pawn, pawn.Map.TileInfo.tile, GenLocalDate.Twelfth(pawn));
+                        NeededWarmthField.SetValue(null, warmth);
+                        warmthChanged = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        Bootstrap.ReportError("ApparelWarmth", ex);
+                    }
+                }
+
+                Apparel bestApparel = null;
+                float bestGain = MinApparelScoreGain;
+                try
+                {
+                    List<Apparel> worn = pawn.apparel.WornApparel;
+                    List<float> wornScores = new List<float>(worn.Count);
+                    for (int i = 0; i < worn.Count; i++)
+                    {
+                        wornScores.Add(JobGiver_OptimizeApparel.ApparelScoreRaw(pawn, worn[i]));
+                    }
+                    foreach (KeyValuePair<ThingDef, List<Thing>> kv in index)
+                    {
+                        ThingDef def = kv.Key;
+                        if (def == null || !def.IsApparel || kv.Value == null)
+                        {
+                            continue;
+                        }
+                        List<Thing> bucket = kv.Value;
+                        for (int i = 0; i < bucket.Count; i++)
+                        {
+                            Apparel apparel = bucket[i] as Apparel;
+                            if (apparel == null || apparel.Destroyed || apparel.def == null || apparel.def.apparel == null)
+                            {
+                                continue;
+                            }
+                            if (!policy.filter.Allows(apparel))
+                            {
+                                continue;
+                            }
+                            if (!pool.IsStackUsable(apparel, pawn))
+                            {
+                                continue;
+                            }
+                            if (pool.AvailableToWithdraw(apparel, pawn) < 1)
+                            {
+                                continue;
+                            }
+                            if (apparel.IsBurning())
+                            {
+                                continue;
+                            }
+                            if (!PassesWearChecks(pawn, apparel))
+                            {
+                                continue;
+                            }
+                            float gain = JobGiver_OptimizeApparel.ApparelScoreGain(pawn, apparel, wornScores);
+                            if (gain > MinApparelScoreGain && gain > bestGain)
+                            {
+                                bestApparel = apparel;
+                                bestGain = gain;
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    if (warmthChanged)
+                    {
+                        try
+                        {
+                            NeededWarmthField.SetValue(null, prevWarmth);
+                        }
+                        catch (Exception ex)
+                        {
+                            Bootstrap.ReportError("ApparelWarmthRestore", ex);
+                        }
+                    }
+                }
+
+                if (bestApparel == null)
+                {
+                    return;
+                }
+                Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeApparelAndWear, terminal, bestApparel);
+                job.count = 1;
+                __result = job;
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("OptimizeApparelFromPool", ex);
+            }
+        }
+
+        private static bool ShouldCheckNow(Pawn pawn)
+        {
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (LastChecks.TryGetValue(pawn, out TickStamp stamp))
+            {
+                if (now >= stamp.Tick && now - stamp.Tick < PerPawnCheckIntervalTicks)
+                {
+                    return false;
+                }
+                stamp.Tick = now;
+                return true;
+            }
+            LastChecks.Add(pawn, new TickStamp { Tick = now });
+            return true;
+        }
+
+        private static bool PassesWearChecks(Pawn pawn, Apparel apparel)
+        {
+            if (apparel.def.apparel.gender != Gender.None && apparel.def.apparel.gender != pawn.gender)
+            {
+                return false;
+            }
+            if (!DevelopmentalStageExtensions.Has(apparel.def.apparel.developmentalStageFilter, pawn.DevelopmentalStage))
+            {
+                return false;
+            }
+            if (CompBiocodable.IsBiocoded(apparel) && !CompBiocodable.IsBiocodedFor(apparel, pawn))
+            {
+                return false;
+            }
+            if (!ApparelUtility.HasPartsToWear(pawn, apparel.def))
+            {
+                return false;
+            }
+            if (!EquipmentUtility.CanEquip(apparel, pawn))
+            {
+                return false;
+            }
+            List<Apparel> worn = pawn.apparel.WornApparel;
+            for (int i = 0; i < worn.Count; i++)
+            {
+                Apparel wornApparel = worn[i];
+                if (wornApparel == null || wornApparel == apparel)
+                {
+                    continue;
+                }
+                if (pawn.apparel.IsLocked(wornApparel)
+                    && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+}

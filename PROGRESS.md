@@ -1,9 +1,9 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：S0 骨架、S1 移植核心、S2 D0 交易引擎、S3 阶段 I 建筑与科技（2026-12-15，tag: `step-S3`）
-- **待确认**：下次启动 RimWorld 后可跑 `powershell -ExecutionPolicy Bypass -File check.ps1 -CheckLog` 确认加载无报错，并用 RimMolt 实测 S4。
-- **下一步**：**S4 殖民者自动取用（补全自动换衣 + RimMolt 实测验证）**（见下方 S4 任务卡）
+- **已完成**：S0 骨架、S1 移植核心、S2 D0 交易引擎、S3 阶段 I 建筑与科技、S4 自动取用与自动换衣（2026-12-15，tag: `step-S4`）
+- **待确认**：下次启动 RimWorld 后跑 `powershell -ExecutionPolicy Bypass -File check.ps1 -CheckLog` 确认 16/16（或 19 含 CeleTech）Harmony 补丁加载正常且零报错。
+- **下一步**：**S5 仓库界面 + `[×]` 安全倾倒 + SafeDropCellResolver + 防回吸租约**（见下方 S5 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -32,13 +32,17 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S4 任务卡（下一步：殖民者自动取用补全与实测）
-- 参考：`docs\STEPS.md` S4、`Source\Patches\SMColonistWorkPatches.cs`、`Source\Jobs\JobDriver_SMTerminalBase.cs`
-- 现状：建造（`ResourceDeliverJobFor`）、工作台制作（`SMDoBillPatches`）、医疗救治（`WorkGiver_Tend`）、进食（`JobGiver_GetFood`）、加燃料（`RefuelWorkGiverUtility`）已在 S1 移植就绪；尚缺 **自动换衣（`JobGiver_OptimizeApparel`）** 从虚空池按着装方案取更好衣物／护甲！
+## S5 任务卡（下一步：仓库界面 + `[×]` 一键安全倾倒 + 防回吸租约）
+- 参考：`docs\CHARTER.md` 第一节第 3 条（`SafeDropCellResolver`）与第三节第 2 条（UI `[×]` 倾倒防竞态）
 - 目标：
-  1. 新增 `SM_TakeApparelAndWear` JobDef + `JobDriver_SMTakeApparelAndWear` + `Patch_OptimizeApparelFromPool`（遵循原版 `ApparelScoreGain` 与着装方案，含生物编码／死人衣校验与 `AvailableToWithdraw` 预留）。
-  2. 补齐三语 `DefInjected/JobDef/SM_Jobs.xml`（含繁中／英文）。
-  3. 编译、跑 `check.ps1`（确认 `VerifySM.exe` 补丁数增至 16）、DeepSeek 审码 PASS、`commit-step.ps1 -Step S4` 打标签 `step-S4`；若游戏开启则用 RimMolt 实测盖墙＋制作账单。
+  1. 新增 `Source\Storage\SMSafeDropResolver.cs`：强制校验 ① 当前激活地图 `Find.CurrentMap`；② 气密室内（非太空真空）；③ 可站立、无火、未堵塞；支持无可用格时安全留池并提示。
+  2. 新增持久化防回吸租约表 `SMReabsorbLeaseTable`（存在 `MapComponent_StoragePool` `ExposeData` 中，按 `thingIDNumber` + 过期 tick 保护刚倒出的物品不被漏斗立刻吸回）。
+  3. 升级 `Source\UI\Dialog_SMInventory.cs`：
+     - 仅显示／允许倾倒扣除预留后的 `AvailableToWithdraw` 数量；
+     - 每行提供 `[×]` 倾倒按钮：单击倒 1 整组、`Ctrl+单击` 倒 1 个、右键输入精确数量 `×N`、`Shift+单击` 批量倾倒（超 5 组弹确认框）；
+     - 帧内去抖防双击重复倒出、快照防集合修改异常；
+     - 全部 UI 文案写入三语 `Keyed`。
+- 验收：`build.ps1` + `check.ps1` 全绿；DeepSeek 审码 PASS；`commit-step.ps1 -Step S5` 打标签 `step-S5`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -47,3 +51,4 @@
 | S1 | 2026-12-15 | `step-S1` | VoidVault 移植并拆分为 15 个 `.cs`（全 <=406 行）+ 10 份 XML + 三语 Keyed + 贴图；编译 66,048 B（0 警告），`VerifySM.exe` 验证 15/15 Harmony 补丁 OK，DeepSeek 审码 PASS |
 | S2 | 2026-12-15 | `step-S2` | D0 两阶段原子交易引擎（`SMLedgerEngine` + `SMTransactionJournal` + `SMThingLedgerOps` + `txStaging`）落地；编译 86 KB（0 警告），`TestD0Ledger.exe` 4 套测试全 PASS（120 次存取/20 次回滚/崩盘恢复/AC2 唯一实例），DeepSeek 审码 PASS 并已修复全部 4 项 P1 |
 | S3 | 2026-12-15 | `step-S3` | 阶段 I 研究 `SM_Research_Tier1`（500 点/电力）与三件核心建筑 `SM_ProtoCore`(2x2,128槽)、`SM_FieldRack`(1x2,+128槽)、`SM_Hopper`(1x1) + 三语 DefInjected 完成；`build.ps1` + `check.ps1`（15 补丁、0 FAIL/WARN）通过 |
+| S4 | 2026-12-15 | `step-S4` | 补全 `JobGiver_OptimizeApparel` 自动换衣（`SMApparelPatch.cs` + `JobDriver_SMTakeApparelAndWear.cs` + 三语 JobDef）；`VerifySM.exe` 16/16 补丁 OK，已修复 DeepSeek 审码发现的 P0 穿戴异常防丢物与 2 项 P1 预留/中断回收 |

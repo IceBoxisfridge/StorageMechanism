@@ -17,6 +17,7 @@ namespace StorageMechanism
         protected bool hasReservation;
         protected int reservedCount;
         protected bool withdrawn;
+        protected MapComponent_StoragePool reservedPool;
 
         protected Building_SMTerminal Terminal => job.GetTarget(TargetIndex.A).Thing as Building_SMTerminal;
         protected Thing TargetStack => job.GetTarget(TargetIndex.C).Thing;
@@ -37,7 +38,9 @@ namespace StorageMechanism
             finishRegistered = true;
             AddFinishAction(delegate
             {
-                MapComponent_StoragePool.Get(pawn?.Map)?.ReleaseOutgoing(this);
+                MapComponent_StoragePool pool = reservedPool ?? MapComponent_StoragePool.Get(pawn?.Map);
+                pool?.ReleaseOutgoing(this);
+                reservedPool = null;
                 hasReservation = false;
                 reservedCount = 0;
             });
@@ -62,6 +65,7 @@ namespace StorageMechanism
             {
                 return false;
             }
+            reservedPool = pool;
             hasReservation = true;
             reservedCount = granted;
             job.count = granted;

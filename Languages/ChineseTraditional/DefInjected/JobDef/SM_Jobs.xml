@@ -5,4 +5,5 @@
   <SM_TakeMedicineAndTend.reportString>正從虛空終端領取醫藥救治 TargetB。</SM_TakeMedicineAndTend.reportString>
   <SM_TakeFoodAndEat.reportString>正從虛空終端領取食物。</SM_TakeFoodAndEat.reportString>
   <SM_DeliverRefuel.reportString>正從虛空終端領取燃料為 TargetB 加注。</SM_DeliverRefuel.reportString>
+  <SM_TakeApparelAndWear.reportString>正在從儲能終端取用 TargetB 穿戴。</SM_TakeApparelAndWear.reportString>
 </LanguageData>

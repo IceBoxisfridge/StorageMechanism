@@ -51,7 +51,7 @@ internal static class VerifySM
         foreach (var pm in patched)
             Console.WriteLine("  OK: " + pm.DeclaringType?.FullName + "." + pm.Name);
 
-        if (patched.Count < 15) { Console.WriteLine("RESULT: FAIL (expected >= 15)"); return 1; }
+        if (patched.Count < 16) { Console.WriteLine("RESULT: FAIL (expected >= 16)"); return 1; }
         Console.WriteLine("RESULT: OK");
         return 0;
     }

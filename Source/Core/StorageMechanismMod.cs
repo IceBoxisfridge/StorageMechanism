@@ -17,6 +17,7 @@ namespace StorageMechanism
         public static JobDef SM_TakeMedicineAndTend;
         public static JobDef SM_TakeFoodAndEat;
         public static JobDef SM_DeliverRefuel;
+        public static JobDef SM_TakeApparelAndWear;
 
         static SMJobDefOf()
         {
