@@ -35,7 +35,7 @@ foreach ($d in 'About', 'Assemblies', 'Defs', 'Languages', 'Textures', 'Patches'
     $from = Join-Path $root $d
     $to   = Join-Path $modDir $d
     if (Test-Path $from) {
-        robocopy $from $to /MIR /NJH /NJS /NFL /NDL /NP | Out-Null
+        robocopy $from $to /MIR /R:1 /W:1 /NJH /NJS /NFL /NDL /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { Write-Host "DEPLOY FAILED: $d (robocopy $LASTEXITCODE)"; exit 1 }
     } elseif (Test-Path $to) {
         Remove-Item $to -Recurse -Force

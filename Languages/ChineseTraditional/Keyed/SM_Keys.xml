@@ -26,4 +26,16 @@
   <SM_SettingSlotMultiplier>存儲單元容量倍率：{0}x</SM_SettingSlotMultiplier>
   <SM_SettingHopperTicks>進料斗吞料間隔：{0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>普通工作台無線直供（關閉時：小人走到最近的取物終端抱原料去工作台）</SM_SettingDirectWorkbench>
+  <SM_MigrateVVLabel>一鍵遷移 VoidVault 物資</SM_MigrateVVLabel>
+  <SM_MigrateVVDesc>將本地圖 VoidVault 舊庫中的全部物資逐件原子遷入儲能機關庫存池。若剩餘槽位不足會安全停止，未遷移物資原樣保留在舊庫中，絕不丟失或複製。</SM_MigrateVVDesc>
+  <SM_MigrateVVDisabledNoActive>無法遷移：本地圖目前沒有通電且允許使用的儲能機關單元。</SM_MigrateVVDisabledNoActive>
+  <SM_MigrateVVConfirm>確定要將本地圖 VoidVault 中的 {0} 組（共 {1} 件）物資遷入儲能機關嗎？目前儲能池剩餘 {2} 個空槽（已用 {3} / {4}）。若空間不足會安全停止並將剩餘物資保留在舊庫中。</SM_MigrateVVConfirm>
+  <SM_MigrateVVSuccessAll>已完成 VoidVault 物資遷移：共遷入 {0} 組（{1} 件），本地圖舊庫已清空！確認無其他地圖殘留後即可拆除舊建築並安全停用 VoidVault。</SM_MigrateVVSuccessAll>
+  <SM_MigrateVVSuccessAllOtherMaps>已完成本地圖 VoidVault 遷移（遷入 {0} 組 / {1} 件），但其他地圖仍有 VoidVault 物資尚未遷移，請切換地圖完成遷移後再停用 VoidVault。</SM_MigrateVVSuccessAllOtherMaps>
+  <SM_MigrateVVPartialFull>儲能池容量不足，已安全停止遷移：本次遷入 {0} 組（{1} 件），仍有 {2} 組（{3} 件）保留在 VoidVault 舊庫中。請增建集裝架後再次點擊遷移。</SM_MigrateVVPartialFull>
+  <SM_MigrateVVNoneMovedFull>無法遷入任何物資：儲能池槽位已滿，VoidVault 中仍有 {0} 組（{1} 件）物資保留在原位。請增建集裝架後重試。</SM_MigrateVVNoneMovedFull>
+  <SM_MigrateVVEmpty>本地圖 VoidVault 中沒有可遷移的物資。</SM_MigrateVVEmpty>
+  <SM_MigrateVVAborted>VoidVault 遷移因異常或數量校驗未通過而中止（已遷入 {0} 件，舊庫剩餘 {1} 件）。請先勿停用 VoidVault，並查看日誌排查問題。</SM_MigrateVVAborted>
+  <SM_MigrateVVHasIneligible>已遷入 {0} 組（{1} 件）一般物資，但 VoidVault 內仍殘留 {2} 個無法自動遷移的特殊物件（如角色或屍體），請先妥善處理後再停用 VoidVault。</SM_MigrateVVHasIneligible>
+  <SM_MigrateVVMapChanged>已取消遷移：目標地圖已不再是當前顯示的地圖。</SM_MigrateVVMapChanged>
 </LanguageData>

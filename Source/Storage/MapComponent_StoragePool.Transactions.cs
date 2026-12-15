@@ -127,16 +127,50 @@ namespace StorageMechanism
             RescueOrphan(item, cell);
         }
 
+        private void ReturnStagedToOwnerOrWorld(Thing item, ThingOwner returnOwner, IntVec3 fallbackCell)
+        {
+            if (item == null)
+            {
+                return;
+            }
+            bool inStaging = txStaging != null && txStaging.Contains(item);
+            if (item.Destroyed || item.stackCount <= 0)
+            {
+                if (inStaging)
+                {
+                    txStaging.Remove(item);
+                }
+                return;
+            }
+            ThingOwner holder = item.holdingOwner;
+            if (holder != null && holder.Owner is Building_SMStorageUnit)
+            {
+                return;
+            }
+            if (returnOwner != null && !ReferenceEquals(returnOwner, txStaging))
+            {
+                if (holder != null)
+                {
+                    holder.Remove(item);
+                }
+                if (returnOwner.TryAdd(item, true))
+                {
+                    return;
+                }
+            }
+            ReturnStagedToWorld(item, fallbackCell);
+        }
+
         // ==================== Deposit pipeline ====================
 
         // Two-phase deposit of a stack that is already rooted inside txStaging.
         // Returns the number of items actually stored into units; any remainder is
-        // returned to the world at `fallbackCell` (never silently dropped).
-        private int ExecuteStagedDeposit(Thing staged, List<Building_SMStorageUnit> active, string sourceTag, IntVec3 fallbackCell)
+        // returned to `returnRemainderOwner` (if provided) or to the world at `fallbackCell`.
+        private int ExecuteStagedDeposit(Thing staged, List<Building_SMStorageUnit> active, string sourceTag, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null)
         {
             if (staged == null || staged.Destroyed || staged.stackCount <= 0 || active == null || active.Count == 0)
             {
-                ReturnStagedToWorld(staged, fallbackCell);
+                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
                 return 0;
             }
             SMTxHandle journalHandle = txJournal.Begin(SMTxKind.Deposit, NowTick(), staged.thingIDNumber, staged.stackCount, sourceTag, "pool");
@@ -149,18 +183,18 @@ namespace StorageMechanism
                 {
                     // Already held somewhere else: never store the same item twice.
                     txJournal.Rollback(journalHandle);
-                    ReturnStagedToWorld(staged, fallbackCell);
+                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
                     return 0;
                 }
                 if (!ledger.CommitDeposit(engineHandle, active, out int stored, out _))
                 {
                     ledger.RollbackDeposit(engineHandle, out _);
                     txJournal.Rollback(journalHandle);
-                    ReturnStagedToWorld(staged, fallbackCell);
+                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
                     return 0;
                 }
                 txJournal.Commit(journalHandle);
-                ReturnStagedToWorld(staged, fallbackCell);
+                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
                 if (stored > 0)
                 {
                     MarkDirty();
@@ -171,7 +205,7 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Log.Error("[StorageMechanism] Deposit transaction failed: " + ex);
-                SafeAbortDeposit(engineHandle, journalHandle, staged, fallbackCell);
+                SafeAbortDeposit(engineHandle, journalHandle, staged, fallbackCell, returnRemainderOwner);
                 return 0;
             }
             finally
@@ -180,7 +214,7 @@ namespace StorageMechanism
             }
         }
 
-        private void SafeAbortDeposit(SMTxHandle engineHandle, SMTxHandle journalHandle, Thing staged, IntVec3 fallbackCell)
+        private void SafeAbortDeposit(SMTxHandle engineHandle, SMTxHandle journalHandle, Thing staged, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null)
         {
             try
             {
@@ -206,9 +240,14 @@ namespace StorageMechanism
             }
             try
             {
-                if (txStaging != null)
+                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                if (txActiveDepth <= 1 && txStaging != null && txStaging.Count > 0)
                 {
-                    RescueAllFromTempOwner(txStaging, fallbackCell);
+                    for (int i = txStaging.Count - 1; i >= 0; i--)
+                    {
+                        Thing t = txStaging[i];
+                        ReturnStagedToOwnerOrWorld(t, returnRemainderOwner, fallbackCell);
+                    }
                 }
                 if (staged != null && !staged.Destroyed && staged.stackCount > 0
                     && staged.holdingOwner == null && !staged.Spawned)

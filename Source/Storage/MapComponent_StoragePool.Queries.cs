@@ -62,6 +62,23 @@ namespace StorageMechanism
             }
         }
 
+        public int AcceptingUnitCount
+        {
+            get
+            {
+                int c = 0;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    Building_SMStorageUnit u = units[i];
+                    if (u != null && u.IsActive && u.InnerContainer != null && !u.IsForbidden(Faction.OfPlayer))
+                    {
+                        c++;
+                    }
+                }
+                return c;
+            }
+        }
+
         public int ActiveTerminalCount
         {
             get
@@ -121,34 +138,54 @@ namespace StorageMechanism
             return stacksByDef.TryGetValue(def, out List<Thing> list) ? list : null;
         }
 
-        public bool CanAcceptAnyOf(Thing item)
+        public int ComputeAcceptableCount(Thing item)
         {
             if (item == null || item.Destroyed || item.stackCount <= 0 || item is Pawn || item is Corpse)
             {
-                return false;
+                return 0;
             }
-            for (int i = 0; i < units.Count; i++)
+            int need = item.stackCount;
+            int limit = item.def != null && item.def.stackLimit > 0 ? item.def.stackLimit : 1;
+            bool unique = SMThingLedgerItemOps.IsUniqueInstance(item);
+            long capacity = 0L;
+
+            for (int i = 0; i < units.Count && capacity < need; i++)
             {
                 Building_SMStorageUnit u = units[i];
-                if (u == null || !u.IsActive || u.IsForbidden(Faction.OfPlayer))
+                if (u == null || !u.IsActive || u.InnerContainer == null || u.IsForbidden(Faction.OfPlayer))
                 {
                     continue;
                 }
-                if (u.UsedSlots < u.SlotCapacity)
+                if (!unique && limit > 1)
                 {
-                    return true;
-                }
-                ThingOwner<Thing> cont = u.InnerContainer;
-                for (int j = 0; j < cont.Count; j++)
-                {
-                    Thing existing = cont[j];
-                    if (existing != null && existing.stackCount < existing.def.stackLimit && existing.CanStackWith(item))
+                    ThingOwner<Thing> cont = u.InnerContainer;
+                    for (int j = 0; j < cont.Count && capacity < need; j++)
                     {
-                        return true;
+                        Thing existing = cont[j];
+                        if (existing == null || existing.Destroyed || SMThingLedgerItemOps.IsUniqueInstance(existing))
+                        {
+                            continue;
+                        }
+                        int existingLimit = existing.def != null && existing.def.stackLimit > 0 ? existing.def.stackLimit : 1;
+                        int space = existingLimit - existing.stackCount;
+                        if (space > 0 && existing.CanStackWith(item))
+                        {
+                            capacity += space;
+                        }
                     }
                 }
+                int freeSlots = u.SlotCapacity - u.UsedSlots;
+                if (freeSlots > 0)
+                {
+                    capacity += (long)freeSlots * limit;
+                }
             }
-            return false;
+            return capacity >= need ? need : (int)capacity;
+        }
+
+        public bool CanAcceptAnyOf(Thing item)
+        {
+            return ComputeAcceptableCount(item) > 0;
         }
 
         public bool IsStackUsable(Thing stack, Pawn pawn)

@@ -26,4 +26,16 @@
   <SM_SettingSlotMultiplier>Storage unit capacity multiplier: {0}x</SM_SettingSlotMultiplier>
   <SM_SettingHopperTicks>Hopper intake interval: {0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>Direct wireless workbench supply (off: colonists walk to nearest terminal)</SM_SettingDirectWorkbench>
+  <SM_MigrateVVLabel>Migrate VoidVault Items</SM_MigrateVVLabel>
+  <SM_MigrateVVDesc>Atomically migrate stored items on this map from VoidVault into the Storage Mechanism pool. Stops safely if capacity runs out, leaving remaining items untouched in VoidVault with zero loss or duplication.</SM_MigrateVVDesc>
+  <SM_MigrateVVDisabledNoActive>Cannot migrate: no powered, allowed Storage Mechanism unit on this map.</SM_MigrateVVDisabledNoActive>
+  <SM_MigrateVVConfirm>Migrate {0} stacks ({1} items total) from VoidVault on this map into the Storage Mechanism? Current pool has {2} free slots ({3} / {4} used). If space runs out, migration stops safely and keeps remaining items in VoidVault.</SM_MigrateVVConfirm>
+  <SM_MigrateVVSuccessAll>VoidVault migration complete: moved {0} stacks ({1} items). VoidVault on this map is now empty! Once no other maps have remaining items, you can deconstruct old buildings and safely disable VoidVault.</SM_MigrateVVSuccessAll>
+  <SM_MigrateVVSuccessAllOtherMaps>VoidVault migration complete on this map ({0} stacks / {1} items moved), but other maps still contain VoidVault items. Switch maps and migrate them before disabling VoidVault.</SM_MigrateVVSuccessAllOtherMaps>
+  <SM_MigrateVVPartialFull>Storage pool full — migration stopped safely: moved {0} stacks ({1} items), with {2} stacks ({3} items) remaining safely in VoidVault. Build more storage racks and run migration again.</SM_MigrateVVPartialFull>
+  <SM_MigrateVVNoneMovedFull>No items migrated: the storage pool is full, and {0} stacks ({1} items) remain untouched in VoidVault. Build more storage racks and try again.</SM_MigrateVVNoneMovedFull>
+  <SM_MigrateVVEmpty>There are no migratable items in VoidVault on this map.</SM_MigrateVVEmpty>
+  <SM_MigrateVVAborted>VoidVault migration aborted due to an error or count-conservation mismatch ({0} items moved, {1} remaining). Do NOT disable VoidVault yet — check Player.log first.</SM_MigrateVVAborted>
+  <SM_MigrateVVHasIneligible>Migrated {0} stacks ({1} items), but {2} non-migratable entries (pawns/corpses) remain inside VoidVault. Clear them before disabling VoidVault.</SM_MigrateVVHasIneligible>
+  <SM_MigrateVVMapChanged>Migration cancelled: the target map is no longer the active map.</SM_MigrateVVMapChanged>
 </LanguageData>

@@ -115,16 +115,40 @@ if (Test-Path $langRoot) {
 if ($CheckLog) {
     $logPath = Join-Path $env:USERPROFILE 'AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log'
     if (Test-Path $logPath) {
-        $smLines = @(Select-String -Path $logPath -Pattern 'StorageMechanism' -SimpleMatch)
-        $loaded = @($smLines | Where-Object { $_.Line -match '\[StorageMechanism\] loaded' })
-        $logErrs = @($smLines | Where-Object { $_.Line -match 'ERROR|Exception|Failed' })
-        if ($loaded.Count -gt 0) {
-            Write-Host ("LOG_LOAD: " + $loaded[-1].Line.Trim())
+        $allLogLines = @(Get-Content $logPath -Encoding UTF8)
+        $loadedLine = $null
+        $logErrs = [System.Collections.Generic.List[string]]::new()
+        $currentIsError = $false
+        $currentHeader = ''
+        $currentHeaderLine = 0
+        $currentRecorded = $false
+        for ($i = 0; $i -lt $allLogLines.Count; $i++) {
+            $ln = $allLogLines[$i]
+            if ($ln -match '^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d+\s+(INFO|WARN|ERROR|FATAL)\b') {
+                $lvl = $Matches[1]
+                $currentIsError = ($lvl -eq 'ERROR' -or $lvl -eq 'FATAL')
+                $currentHeader = $ln.Trim()
+                $currentHeaderLine = $i + 1
+                $currentRecorded = $false
+                if ($ln -match '\[StorageMechanism\] loaded') {
+                    $loadedLine = $currentHeader
+                }
+                if ($ln -like '*StorageMechanism*' -and ($currentIsError -or $ln -match 'Exception|Failed')) {
+                    $logErrs.Add(("L{0}: {1}" -f $currentHeaderLine, $currentHeader))
+                    $currentRecorded = $true
+                }
+            } elseif ($currentIsError -and -not $currentRecorded -and $ln -like '*StorageMechanism*') {
+                $logErrs.Add(("L{0} (stack L{1}): {2}" -f $currentHeaderLine, ($i + 1), $currentHeader))
+                $currentRecorded = $true
+            }
+        }
+        if ($loadedLine) {
+            Write-Host ("LOG_LOAD: " + $loadedLine)
         } else {
             Add-Warn "LOG_LOAD: No '[StorageMechanism] loaded' line found in Player.log (game not restarted yet?)"
         }
-        foreach ($e in ($logErrs | Select-Object -First 5)) {
-            Add-Fail ("LOG_ERR: L{0}: {1}" -f $e.LineNumber, $e.Line.Trim())
+        foreach ($e in ($logErrs | Select-Object -First 8)) {
+            Add-Fail ("LOG_ERR: $e")
         }
     } else {
         Add-Warn "LOG_MISSING: Player.log not found"

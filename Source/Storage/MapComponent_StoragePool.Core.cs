@@ -89,18 +89,18 @@ namespace StorageMechanism
             base.ExposeData();
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
             Scribe_Values.Look(ref lastEvacuateCell, "lastEvacuateCell", IntVec3.Invalid);
-            Scribe_Deep.Look(ref recoveryContainer, "recoveryContainer", this, false, LookMode.Deep);
+            Scribe_Deep.Look(ref recoveryContainer, "recoveryContainer", this);
             if (recoveryContainer == null)
             {
-                recoveryContainer = new ThingOwner<Thing>(this, false, LookMode.Deep);
+                recoveryContainer = new ThingOwner<Thing>(this);
             }
             recoveryContainer.dontTickContents = true;
             // Deep (not reference) serialization keeps mid-transaction items alive across a
             // save/load, exactly like recoveryContainer.
-            Scribe_Deep.Look(ref txStaging, "txStaging", this, false, LookMode.Deep);
+            Scribe_Deep.Look(ref txStaging, "txStaging", this);
             if (txStaging == null)
             {
-                txStaging = new ThingOwner<Thing>(this, false, LookMode.Deep);
+                txStaging = new ThingOwner<Thing>(this);
             }
             txStaging.dontTickContents = true;
             Scribe_Deep.Look(ref txJournal, "txJournal");
@@ -332,15 +332,38 @@ namespace StorageMechanism
             {
                 return 0;
             }
-            if (!txStaging.TryAdd(taken, false))
+            bool stagedOk = false;
+            try
             {
-                if (!source.TryAdd(taken, true))
+                stagedOk = txStaging != null && txStaging.TryAdd(taken, false);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[StorageMechanism] TryStoreFromOwner staging failed: " + ex);
+                stagedOk = false;
+            }
+            if (!stagedOk)
+            {
+                bool restored = false;
+                try
+                {
+                    if (!taken.Destroyed && taken.stackCount > 0 && !ReferenceEquals(taken.holdingOwner, source))
+                    {
+                        taken.holdingOwner?.Remove(taken);
+                        restored = source.TryAdd(taken, true);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("[StorageMechanism] TryStoreFromOwner restore to source failed: " + ex);
+                }
+                if (!restored && !taken.Destroyed && taken.stackCount > 0 && taken.holdingOwner == null && !taken.Spawned)
                 {
                     RescueOrphan(taken, fallback);
                 }
                 return 0;
             }
-            return ExecuteStagedDeposit(taken, active, "owner", fallback);
+            return ExecuteStagedDeposit(taken, active, "owner", fallback, source);
         }
     }
 }

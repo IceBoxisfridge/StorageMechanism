@@ -28,6 +28,8 @@ namespace StorageMechanism
             }
         }
 
+        public bool IsCore => def?.GetModExtension<SMUnitExtension>()?.isCore ?? false;
+
         public int UsedSlots => innerContainer != null ? innerContainer.Count : 0;
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
@@ -92,10 +94,10 @@ namespace StorageMechanism
         {
             base.ExposeData();
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
-            Scribe_Deep.Look(ref innerContainer, "innerContainer", this, false, LookMode.Deep);
+            Scribe_Deep.Look(ref innerContainer, "innerContainer", this);
             if (innerContainer == null)
             {
-                innerContainer = new ThingOwner<Thing>(this, false, LookMode.Deep);
+                innerContainer = new ThingOwner<Thing>(this);
             }
             innerContainer.dontTickContents = true;
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -113,6 +115,10 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, Position);
+                if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
+                {
+                    yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
+                }
             }
         }
 
