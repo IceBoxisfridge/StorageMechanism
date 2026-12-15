@@ -10,4 +10,5 @@
 /r:"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Assembly-CSharp.dll"
 /r:"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\RimWorld.dll"
 /r:"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\UnityStubs.dll"
+/r:"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Waylith.dll"
 /r:"C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll"

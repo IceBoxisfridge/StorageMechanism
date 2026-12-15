@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：**第一期 MVP 全部封版！** S0 骨架、S1 移植核心、S2 D0 交易引擎、S3 阶段 I 建筑与科技、S4 自动取用与自动换衣、S5 安全落点＋防回吸租约＋`[×]` 倾倒 UI、**S6 第一期 MVP 实机验收＋VoidVault 一键迁移**（2026-12-15，tag: `step-S6`）
-- **下一步**：**S7 DMS 风格向量贴图 ＋ `_light.png` 呼吸灯**（进入第二期：成长型仓库，见下方 S7 任务卡）
+- **已完成**：第一期 MVP 全部封版（S0–S6）＋ **S7 DMS 风格向量贴图与 `_light.png` 呼吸灯**（2026-12-15，tag: `step-S7`）
+- **下一步**：**S8 全量三语 Keyed / DefInjected 抽离与校验**（见下方 S8 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S7 任务卡（下一步：DMS 风格向量贴图 + `_light.png` 呼吸灯）
-- 参考：`docs\STEPS.md` S7、`docs\CHARTER.md` 视觉与贴图规范
+## S8 任务卡（下一步：全量字串抽离 Keyed — 繁中／简中／英文三语完整覆盖）
+- 参考：`docs\STEPS.md` S8
 - 目标：
-  1. 用脚本（Python / Pillow / CairoSVG 等）生成整套 **DMS 工业冷钢／军工机箱风格** 向量贴图（替换 S1–S6 沿用的 VoidVault 旧贴图），涵盖当前阶段 I 建筑（`SM_ProtoCore`、`SM_FieldRack`、`SM_Hopper`、`SM_Terminal`、`SM_WallTerminal`）及 UI 图标，分辨率对齐 RimWorld 规范（128px/格、清晰描边与金属质感）。
-  2. 为核心与关键建筑配套 `_light.png` 状态呼吸灯贴图与轻量绘制组件（通电呼吸／离线熄灭／满槽警示，支持后续 S34 换肤／呼吸灯改色扩展）。
-  3. 确认 XML `graphicData` / `uiIconPath` 全部指向新贴图且删除残留旧贴图，`build.ps1` + `check.ps1 -Strict` 通过，DeepSeek 审码（若新增 C# 呼吸灯绘制代码 >30 行），`commit-step.ps1 -Step S7` 打标签 `step-S7`。
+  1. 扫描 `Source\**\*.cs` 全部面向玩家的硬编码 UI 字串（含 `Dialog_SMInventory`、按钮、提示、异常与日志可见文案等），统一抽离至 `Languages\{ChineseTraditional,ChineseSimplified,English}\Keyed\SM_Keys.xml`。
+  2. 补齐并校对 `Defs\` 与三语 `DefInjected\`（建筑、研究、分类、工作、JobDef）术语一致性（简体中文为基准 Def 或三语完整覆盖）。
+  3. 跑 `build.ps1`、`check.ps1 -Strict`（确认三语 Keyed 0 缺漏、0 FAIL / 0 WARN），`commit-step.ps1 -Step S8` 打标签 `step-S8`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -48,3 +48,4 @@
 | S4 | 2026-12-15 | `step-S4` | 补全 `JobGiver_OptimizeApparel` 自动换衣（`SMApparelPatch.cs` + `JobDriver_SMTakeApparelAndWear.cs` + 三语 JobDef）；`VerifySM.exe` 16/16 补丁 OK，已修复 DeepSeek 审码发现的 P0 穿戴异常防丢物与 2 项 P1 预留/中断回收 |
 | S5 | 2026-12-15 | `step-S5` | `SMSafeDropResolver`（当前图/气密非真空/整堆容积 Direct 落点防溢散）、`SMReabsorbLeaseTable`（持久化防回吸租约）、`Dialog_SMInventory` `[×]` 四模式倾倒 + 三语 Keyed；已修 DeepSeek 审码 2 项 P1（溢散与真空 Fail-Open）及 P2 计数与重入 |
 | S6 | 2026-12-15 | `step-S6` | **第一期 MVP 封版**：零硬依赖软反射迁移工具（`SMVoidVaultMigrator.cs` + `.UI.cs` + 三语 Keyed），修复 DeepSeek 审码 1×P1 / 7×P2；RimMolt 实机完成研究/建三件套/漏斗入库/一键迁移（15组972件零丢物零复制）/存读档往返守恒（修复 .NET 10 `ThingOwner` 3 参 `Scribe_Deep.Look` 致命 Bug 并同步救回旧库 `Autosave-4` 178槽 14,121 件物资）；`check.ps1 -CheckLog -Strict` 0 FAIL / 0 WARN |
+| S7 | 2026-12-15 | `step-S7` | DMS 军工冷钢 4× 超采样矢量贴图（`tools\GenerateTextures.ps1` 生成全套 35 张建筑/UI/`_light.png` 并清除全部旧 VoidVault 占位图）＋ `CompSMBreathingLight` 自发光呼吸灯组件（通电青绿呼吸/≥90%满槽琥珀警示/离线熄灭/预留 S34 改色，零逐帧分配）；DeepSeek 审码 PASS（无 P0/P1）并补齐 5 项 P2 硬化；`build.ps1` + `check.ps1 -Strict` 0 FAIL / 0 WARN |

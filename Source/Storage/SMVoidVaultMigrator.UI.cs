@@ -43,7 +43,9 @@ namespace StorageMechanism
             {
                 defaultLabel = "SM_MigrateVVLabel".Translate(),
                 defaultDesc = "SM_MigrateVVDesc".Translate(),
-                icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/VaultInventory", false) ?? BaseContent.BadTex,
+                icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/MigrateVoidVault", false)
+                    ?? ContentFinder<Texture2D>.Get("StorageMechanism/UI/VaultInventory", false)
+                    ?? BaseContent.BadTex,
                 action = delegate { OpenMigrationConfirmDialog(map); }
             };
             if (pool == null || pool.AcceptingUnitCount <= 0)

@@ -257,19 +257,26 @@ namespace StorageMechanism
 
         public static bool HasMigratableItemsOnAnyOtherMap(Map currentMap)
         {
-            if (!IsVoidVaultLoaded) return false;
-            List<Map> maps = Find.Maps;
-            if (maps == null) return false;
-            for (int i = 0; i < maps.Count; i++)
+            try
             {
-                Map m = maps[i];
-                if (m != null && m != currentMap)
+                if (!IsVoidVaultLoaded) return false;
+                List<Map> maps = Find.Maps;
+                if (maps == null) return false;
+                for (int i = 0; i < maps.Count; i++)
                 {
-                    MapComponent comp = GetVoidVaultComponent(m);
-                    if (comp == null) continue;
-                    ThingOwner rec = comp is IThingHolder ch ? ch.GetDirectlyHeldThings() : null;
-                    if (ScanMapHasMigratableItems(m, comp, rec)) return true;
+                    Map m = maps[i];
+                    if (m != null && m != currentMap)
+                    {
+                        MapComponent comp = GetVoidVaultComponent(m);
+                        if (comp == null) continue;
+                        ThingOwner rec = comp is IThingHolder ch ? ch.GetDirectlyHeldThings() : null;
+                        if (ScanMapHasMigratableItems(m, comp, rec)) return true;
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("SMVoidVaultMigrator.HasMigratableItemsOnAnyOtherMap", ex);
             }
             return false;
         }
