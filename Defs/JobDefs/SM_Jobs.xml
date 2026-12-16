@@ -25,7 +25,7 @@
     <defName>SM_TakeFoodAndEat</defName>
     <driverClass>StorageMechanism.JobDriver_SMTakeFoodAndEat</driverClass>
     <reportString>正从虚空终端领取食物。</reportString>
-    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
 
   <JobDef>
@@ -40,6 +40,6 @@
     <driverClass>StorageMechanism.JobDriver_SMTakeApparelAndWear</driverClass>
     <reportString>正在从储能终端取用 TargetB 穿戴。</reportString>
     <casualInterruptible>true</casualInterruptible>
-    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
 </Defs>

@@ -9,6 +9,9 @@ namespace StorageMechanism
 {
     public sealed class JobDriver_SMTakeApparelAndWear : JobDriver_SMTerminalBase
     {
+        private MapComponent_StoragePool cleanupPool;
+        private bool carryCleanupRegistered;
+
         private Apparel TargetApparel => job.GetTarget(TargetIndex.B).Thing as Apparel;
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
@@ -43,6 +46,11 @@ namespace StorageMechanism
 
         private void AddCarryCleanup()
         {
+            if (carryCleanupRegistered)
+            {
+                return;
+            }
+            carryCleanupRegistered = true;
             AddFinishAction(delegate
             {
                 Apparel apparel = job?.GetTarget(TargetIndex.B).Thing as Apparel;
@@ -54,15 +62,37 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                MapComponent_StoragePool pool = reservedPool ?? MapComponent_StoragePool.Get(pawn?.Map);
+                if (withdrawn && pawn != null)
+                {
+                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
+                }
+                MapComponent_StoragePool pool = cleanupPool ?? reservedPool ?? MapComponent_StoragePool.Get(pawn?.Map);
                 if (!apparel.Spawned && apparel.holdingOwner == null)
                 {
                     IntVec3 fallback = (pawn != null && pawn.Position.IsValid) ? pawn.Position : IntVec3.Invalid;
-                    pool?.RescueOrphan(apparel, fallback);
+                    if (pool != null)
+                    {
+                        pool.RescueOrphan(apparel, fallback);
+                    }
+                    else
+                    {
+                        Log.Error("[StorageMechanism] Apparel wear cleanup could not resolve pool for detached item: " + apparel.LabelShort);
+                        Map m = pawn?.MapHeld;
+                        if (m != null && fallback.IsValid && fallback.InBounds(m))
+                        {
+                            GenPlace.TryPlaceThing(apparel, fallback, m, ThingPlaceMode.Near);
+                        }
+                    }
                     return;
                 }
                 ThingOwner carry = pawn?.carryTracker?.innerContainer;
                 if (carry == null || !carry.Contains(apparel))
+                {
+                    return;
+                }
+                // Prefer returning unworn apparel straight back into the storage pool so hoppers don't ping-pong it.
+                if (pool != null && pool.TryStoreFromOwner(carry, apparel, apparel.stackCount) > 0
+                    && (apparel.Destroyed || !carry.Contains(apparel)))
                 {
                     return;
                 }
@@ -72,20 +102,17 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                if (pool != null)
+                if (pool != null && carry.Contains(apparel))
                 {
-                    int restored = pool.TryStoreFromOwner(carry, apparel, apparel.stackCount);
-                    if (restored <= 0 && carry.Contains(apparel))
-                    {
-                        carry.Remove(apparel);
-                        pool.RescueOrphan(apparel, IntVec3.Invalid);
-                    }
+                    carry.Remove(apparel);
+                    pool.RescueOrphan(apparel, IntVec3.Invalid);
                 }
             });
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            cleanupPool = MapComponent_StoragePool.Get(pawn?.Map) ?? reservedPool;
             EnsureFinishAction();
             AddCarryCleanup();
             this.FailOnDestroyedOrNull(TargetIndex.A);
@@ -126,6 +153,7 @@ namespace StorageMechanism
                     reservedCount = granted;
                 }
                 int moved = pool.TryWithdrawToContainer(this, apparel, 1, pawn.carryTracker.innerContainer, out Thing received);
+                cleanupPool = pool;
                 hasReservation = false;
                 reservedCount = 0;
                 if (moved < 1 || !(received is Apparel wornApparel) || wornApparel.Destroyed)
@@ -168,23 +196,44 @@ namespace StorageMechanism
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                if (!ApparelUtility.HasPartsToWear(pawn, apparel.def) || !EquipmentUtility.CanEquip(apparel, pawn))
+                if (!ApparelUtility.HasPartsToWear(pawn, apparel.def)
+                    || !EquipmentUtility.CanEquip(apparel, pawn)
+                    || !apparel.PawnCanWear(pawn, ignoreGender: true))
                 {
+                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                foreach (Apparel wornApparel in pawn.apparel.WornApparel)
+                var curPolicy = pawn.outfits?.CurrentApparelPolicy;
+                if (curPolicy != null && curPolicy.filter != null && !curPolicy.filter.Allows(apparel))
                 {
+                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                List<Apparel> wornList = pawn.apparel.WornApparel;
+                for (int i = 0; i < wornList.Count; i++)
+                {
+                    Apparel wornApparel = wornList[i];
                     if (wornApparel == null || wornApparel == apparel)
                     {
                         continue;
                     }
-                    if (pawn.apparel.IsLocked(wornApparel)
-                        && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
+                    bool protectedWorn = pawn.apparel.IsLocked(wornApparel)
+                        || (pawn.outfits?.forcedHandler != null && !pawn.outfits.forcedHandler.AllowedToAutomaticallyDrop(wornApparel));
+                    if (protectedWorn && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
                     {
+                        Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
                         EndJobWith(JobCondition.Incompletable);
                         return;
                     }
+                }
+                // Pawn_ApparelTracker.Wear calls wornApparel.TryAdd (not TryAddOrTransfer),
+                // so the apparel must be detached from carryTracker before wearing.
+                ThingOwner prevOwner = apparel.holdingOwner;
+                if (prevOwner != null && !ReferenceEquals(prevOwner, pawn.apparel.GetDirectlyHeldThings()))
+                {
+                    prevOwner.Remove(apparel);
                 }
                 try
                 {
@@ -194,11 +243,19 @@ namespace StorageMechanism
                 {
                     Bootstrap.ReportError("WearApparel", ex);
                 }
-                if (!apparel.Destroyed && !pawn.apparel.WornApparel.Contains(apparel)
-                    && !apparel.Spawned && apparel.holdingOwner == null)
+                if (!apparel.Destroyed && !pawn.apparel.WornApparel.Contains(apparel))
                 {
-                    MapComponent_StoragePool pool = reservedPool ?? MapComponent_StoragePool.Get(pawn.Map);
-                    pool?.RescueOrphan(apparel, pawn.Position);
+                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
+                    if (!apparel.Spawned && apparel.holdingOwner == null)
+                    {
+                        ThingOwner carry = pawn.carryTracker?.innerContainer;
+                        if (carry == null || !carry.TryAdd(apparel, false))
+                        {
+                            MapComponent_StoragePool pool = cleanupPool ?? reservedPool ?? MapComponent_StoragePool.Get(pawn.Map);
+                            pool?.RescueOrphan(apparel, pawn.Position);
+                        }
+                    }
+                    EndJobWith(JobCondition.Incompletable);
                 }
             };
             wear.defaultCompleteMode = ToilCompleteMode.Instant;

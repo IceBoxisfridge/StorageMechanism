@@ -15,7 +15,8 @@ namespace StorageMechanism
     internal static class Patch_OptimizeApparelFromPool
     {
         private const float MinApparelScoreGain = 0.05f;
-        private const int PerPawnCheckIntervalTicks = 60;
+        private const int PerPawnCheckIntervalTicks = 120;
+        private const int FailureBackoffTicks = 600;
 
         private static readonly FieldInfo NeededWarmthField =
             AccessTools.Field(typeof(JobGiver_OptimizeApparel), "neededWarmth");
@@ -25,7 +26,8 @@ namespace StorageMechanism
 
         private sealed class TickStamp
         {
-            public int Tick;
+            public int NextCheckTick;
+            public Dictionary<int, int> FailedItemUntil;
         }
 
         private static void Postfix(Pawn pawn, ref Job __result)
@@ -109,8 +111,9 @@ namespace StorageMechanism
                     List<float> wornScores = new List<float>(worn.Count);
                     for (int i = 0; i < worn.Count; i++)
                     {
-                        wornScores.Add(JobGiver_OptimizeApparel.ApparelScoreRaw(pawn, worn[i]));
+                        wornScores.Add(worn[i] != null ? JobGiver_OptimizeApparel.ApparelScoreRaw(pawn, worn[i]) : 0f);
                     }
+                    int nowTick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
                     foreach (KeyValuePair<ThingDef, List<Thing>> kv in index)
                     {
                         ThingDef def = kv.Key;
@@ -123,6 +126,10 @@ namespace StorageMechanism
                         {
                             Apparel apparel = bucket[i] as Apparel;
                             if (apparel == null || apparel.Destroyed || apparel.def == null || apparel.def.apparel == null)
+                            {
+                                continue;
+                            }
+                            if (IsItemBackedOff(pawn, apparel, nowTick))
                             {
                                 continue;
                             }
@@ -189,15 +196,53 @@ namespace StorageMechanism
             int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
             if (LastChecks.TryGetValue(pawn, out TickStamp stamp))
             {
-                if (now >= stamp.Tick && now - stamp.Tick < PerPawnCheckIntervalTicks)
+                if (now < stamp.NextCheckTick && stamp.NextCheckTick - now <= PerPawnCheckIntervalTicks)
                 {
                     return false;
                 }
-                stamp.Tick = now;
+                stamp.NextCheckTick = now + PerPawnCheckIntervalTicks;
                 return true;
             }
-            LastChecks.Add(pawn, new TickStamp { Tick = now });
+            LastChecks.Add(pawn, new TickStamp { NextCheckTick = now + PerPawnCheckIntervalTicks });
             return true;
+        }
+
+        private static bool IsItemBackedOff(Pawn pawn, Apparel apparel, int now)
+        {
+            if (pawn == null || apparel == null || !LastChecks.TryGetValue(pawn, out TickStamp stamp) || stamp.FailedItemUntil == null)
+            {
+                return false;
+            }
+            if (!stamp.FailedItemUntil.TryGetValue(apparel.thingIDNumber, out int until))
+            {
+                return false;
+            }
+            if (now < until && until - now <= FailureBackoffTicks)
+            {
+                return true;
+            }
+            stamp.FailedItemUntil.Remove(apparel.thingIDNumber);
+            return false;
+        }
+
+        internal static void NotifyWearFailed(Pawn pawn, Apparel apparel)
+        {
+            if (pawn == null || apparel == null)
+            {
+                return;
+            }
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            int until = now + FailureBackoffTicks;
+            if (!LastChecks.TryGetValue(pawn, out TickStamp stamp))
+            {
+                stamp = new TickStamp { NextCheckTick = now + PerPawnCheckIntervalTicks };
+                LastChecks.Add(pawn, stamp);
+            }
+            if (stamp.FailedItemUntil == null)
+            {
+                stamp.FailedItemUntil = new Dictionary<int, int>(4);
+            }
+            stamp.FailedItemUntil[apparel.thingIDNumber] = until;
         }
 
         private static bool PassesWearChecks(Pawn pawn, Apparel apparel)
@@ -218,7 +263,7 @@ namespace StorageMechanism
             {
                 return false;
             }
-            if (!EquipmentUtility.CanEquip(apparel, pawn))
+            if (!EquipmentUtility.CanEquip(apparel, pawn) || !apparel.PawnCanWear(pawn, ignoreGender: true))
             {
                 return false;
             }
@@ -230,8 +275,9 @@ namespace StorageMechanism
                 {
                     continue;
                 }
-                if (pawn.apparel.IsLocked(wornApparel)
-                    && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
+                bool protectedWorn = pawn.apparel.IsLocked(wornApparel)
+                    || (pawn.outfits?.forcedHandler != null && !pawn.outfits.forcedHandler.AllowedToAutomaticallyDrop(wornApparel));
+                if (protectedWorn && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
                 {
                     return false;
                 }
