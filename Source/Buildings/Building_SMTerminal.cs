@@ -88,8 +88,12 @@ namespace StorageMechanism
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
             if (pool != null)
             {
-                pool.GetTotalSlotStats(out int used, out int total);
-                sb.Append("SM_InspectPool".Translate(used, total, pool.ActiveUnitCount, pool.ActiveTerminalCount));
+                pool.GetTotalSlotStats(out long used, out long total);
+                sb.Append("SM_InspectPool".Translate(
+                    SMFormat.Exact(used),
+                    SMFormat.Exact(total),
+                    pool.ActiveUnitCount,
+                    pool.ActiveTerminalCount));
             }
             if (!IsActive)
             {

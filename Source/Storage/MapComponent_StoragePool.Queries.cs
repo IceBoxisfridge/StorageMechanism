@@ -97,19 +97,26 @@ namespace StorageMechanism
 
         public bool HasAnyActiveTerminal => ActiveTerminalCount > 0;
 
-        public void GetTotalSlotStats(out int usedSlots, out int totalSlots)
+        public void GetTotalSlotStats(out long usedSlots, out long totalSlots)
         {
-            usedSlots = 0;
-            totalSlots = 0;
+            usedSlots = 0L;
+            totalSlots = 0L;
             for (int i = 0; i < units.Count; i++)
             {
                 Building_SMStorageUnit u = units[i];
                 if (u != null && u.IsActive)
                 {
-                    usedSlots += u.UsedSlots;
-                    totalSlots += u.SlotCapacity;
+                    usedSlots = SMCapacityMath.SafeAdd(usedSlots, u.UsedSlots);
+                    totalSlots = SMCapacityMath.SafeAdd(totalSlots, u.SlotCapacity);
                 }
             }
+        }
+
+        public void GetTotalSlotStats(out int usedSlots, out int totalSlots)
+        {
+            GetTotalSlotStats(out long usedLong, out long totalLong);
+            usedSlots = SMCapacityMath.ClampToInt(usedLong);
+            totalSlots = SMCapacityMath.ClampToInt(totalLong);
         }
 
         public long GetTotalCount(ThingDef def)
@@ -177,7 +184,14 @@ namespace StorageMechanism
                 int freeSlots = u.SlotCapacity - u.UsedSlots;
                 if (freeSlots > 0)
                 {
-                    capacity += (long)freeSlots * limit;
+                    long slotCap = (long)freeSlots * limit;
+                    long remain = need - capacity;
+                    if (slotCap >= remain)
+                    {
+                        capacity = need;
+                        break;
+                    }
+                    capacity += slotCap;
                 }
             }
             return capacity >= need ? need : (int)capacity;

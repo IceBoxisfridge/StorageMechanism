@@ -2,4 +2,13 @@
 <LanguageData>
   <SM_Research_Tier1.label>Field Electromechanical Storage</SM_Research_Tier1.label>
   <SM_Research_Tier1.description>Unlocks early-game void storage units without requiring advanced components: Prototype Sorting Core, Field Tape Rack, and Standard Intake Hopper.</SM_Research_Tier1.description>
+
+  <SM_Research_Tier2.label>Folded Array Mechanism</SM_Research_Tier2.label>
+  <SM_Research_Tier2.description>Master microelectronic-grade spatial folding and array coordination to build the Array Master Core, Folded Storage Unit, and standing or wall supply terminals, raising single-unit capacity to 1,024 slots.</SM_Research_Tier2.description>
+
+  <SM_Research_Tier3.label>Gravship Vault &amp; Life Support</SM_Research_Tier3.label>
+  <SM_Research_Tier3.description>Combine precision fabrication with high-density phase matrix technology to build the 8,192-slot High-Density Phase Matrix and lay the theoretical groundwork for gravship vault bulkheads, ammo feed posts, and autonomous life support chips.</SM_Research_Tier3.description>
+
+  <SM_Research_Tier4.label>Singularity Folding Finale</SM_Research_Tier4.label>
+  <SM_Research_Tier4.description>Master macro-scale singularity fold containment to build the Singularity Fold Core — a 2x2 structure holding 65,536 ultimate slots — opening the final chapter of the entire Storage Mechanism line.</SM_Research_Tier4.description>
 </LanguageData>

@@ -14,4 +14,16 @@
 
   <SM_WallTerminal.label>wall supply terminal</SM_WallTerminal.label>
   <SM_WallTerminal.description>Wall-mounted zero-config void supply terminal that does not block movement. When powered, colonists near workshops, dining rooms, hospitals, or build sites can draw needed supplies directly from the wall.</SM_WallTerminal.description>
+
+  <SM_ArrayCore.label>array master core</SM_ArrayCore.label>
+  <SM_ArrayCore.description>Stage II storage master core built on a microelectronic folded-array architecture. Provides 1,024 stack slots to the map void pool when powered, with higher structural durability and stable throughput.</SM_ArrayCore.description>
+
+  <SM_FoldUnit.label>folded storage unit</SM_FoldUnit.label>
+  <SM_FoldUnit.description>Compact 1x2 Stage II high-density expansion unit. Adds +1,024 stack slots to the map void pool when powered, keeping stored food and organic goods at their original freshness forever.</SM_FoldUnit.description>
+
+  <SM_PhaseMatrix.label>high-density phase matrix</SM_PhaseMatrix.label>
+  <SM_PhaseMatrix.description>Stage III spacer-grade phase storage core that compresses storage space with a precision phase-folding lattice. Provides 8,192 stack slots to the map void pool when powered, with thick armor and better power efficiency.</SM_PhaseMatrix.description>
+
+  <SM_Singularity.label>singularity fold core</SM_Singularity.label>
+  <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
 </LanguageData>

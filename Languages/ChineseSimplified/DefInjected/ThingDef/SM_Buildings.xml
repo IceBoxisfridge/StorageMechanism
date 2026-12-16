@@ -14,4 +14,16 @@
 
   <SM_WallTerminal.label>嵌墙配给终端</SM_WallTerminal.label>
   <SM_WallTerminal.description>可直接安装在墙面上的零配置虚空取物终端，不阻挡通行。通电后，殖民者在车间、餐厅、病房或工地附近可就近走到墙边取用所需原料、餐食、医药或建材。</SM_WallTerminal.description>
+
+  <SM_ArrayCore.label>阵列主控机关</SM_ArrayCore.label>
+  <SM_ArrayCore.description>阶段 II 储能主控核心，采用微电子折叠阵列架构。通电后为本图虚空库存池提供 1,024 个堆叠槽位，兼具更高结构耐久与稳定吞吐能力。</SM_ArrayCore.description>
+
+  <SM_FoldUnit.label>制式折叠货柜</SM_FoldUnit.label>
+  <SM_FoldUnit.description>阶段 II 高密度扩展货柜，占地仅 1×2。通电后为本图虚空库存池额外累加 1,024 个堆叠槽位，内部食物与有机物资永久保持原始新鲜度。</SM_FoldUnit.description>
+
+  <SM_PhaseMatrix.label>高密相位矩阵</SM_PhaseMatrix.label>
+  <SM_PhaseMatrix.description>阶段 III 宇航级相位储能核心，以精密相位折叠晶格大幅压缩存储空间。通电后为本图虚空库存池提供 8,192 个堆叠槽位，装甲厚实且功耗更优。</SM_PhaseMatrix.description>
+
+  <SM_Singularity.label>奇点折叠核心仓</SM_Singularity.label>
+  <SM_Singularity.description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</SM_Singularity.description>
 </LanguageData>

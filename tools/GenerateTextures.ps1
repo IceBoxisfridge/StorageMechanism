@@ -27,6 +27,12 @@ $C_LED_OFF  = [System.Drawing.Color]::FromArgb(255, 22, 34, 38)
 $C_SCREEN_OFF = [System.Drawing.Color]::FromArgb(255, 20, 32, 36)
 $C_CYAN_UI  = [System.Drawing.Color]::FromArgb(255, 72, 228, 210)
 $C_CYAN_SOFT = [System.Drawing.Color]::FromArgb(140, 72, 228, 210)
+$C_PLASTEEL_LT = [System.Drawing.Color]::FromArgb(255, 168, 180, 192)
+$C_PLASTEEL_MD = [System.Drawing.Color]::FromArgb(255, 122, 134, 146)
+$C_TITAN_DK    = [System.Drawing.Color]::FromArgb(255, 52, 60, 70)
+$C_GOLD_LT     = [System.Drawing.Color]::FromArgb(255, 222, 182, 86)
+$C_GOLD_DK     = [System.Drawing.Color]::FromArgb(255, 142, 108, 40)
+$C_ABYSS       = [System.Drawing.Color]::FromArgb(255, 10, 14, 22)
 
 function New-Canvas([int]$w, [int]$h) {
     $bmp = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -653,13 +659,456 @@ function Build-UIIcons {
     Save-Downsampled $c2.Bmp 128 128 (Join-Path $uiDir 'MigrateVoidVault.png')
 }
 
+# =========================================================================
+# 7. SM_ArrayCore (Stage II, 2x2 -> 512x512, 4x = 2048x2048)
+# =========================================================================
+function Build-ArrayCore {
+    $S = 2048
+    $base = New-Canvas $S $S
+    $lite = New-Canvas $S $S
+    $g = $base.G; $gl = $lite.G
+
+    # Ground shadow
+    $bSh = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $pSh = New-ChamferPath 115 140 1830 1830 150
+    $g.FillPath($bSh, $pSh); $pSh.Dispose(); $bSh.Dispose()
+
+    # Outer heavy reinforced gunmetal hull
+    Fill-ChamferGrad $g 100 100 1848 1848 150 $C_PLASTEEL_LT $C_TITAN_DK 28 $C_INK
+
+    # Top/left bevel highlight
+    $pHi = New-Object System.Drawing.Pen($C_RIM_HI, 10)
+    $g.DrawLine($pHi, 260, 120, 1788, 120)
+    $g.DrawLine($pHi, 120, 260, 120, 1788)
+    $pHi.Dispose()
+
+    # Recessed dark titanium chassis deck
+    Fill-ChamferGrad $g 200 200 1648 1648 110 $C_STEEL_DK $C_DARKBAY 18 $C_INK_SOFT
+
+    # 4 heavy armored corner stabilizer modules
+    $mods = @(
+        @(160, 160), @(1580, 160), @(160, 1580), @(1580, 1580)
+    )
+    foreach ($mo in $mods) {
+        Fill-ChamferGrad $g $mo[0] $mo[1] 308 308 36 $C_OLIVE_LT $C_OLIVE_DK 16 $C_INK
+        Fill-ChamferGrad $g ($mo[0] + 42) ($mo[1] + 42) 224 224 22 $C_STEEL_MD $C_DARKBAY 12 $C_INK_SOFT
+        Draw-Rivet $g ($mo[0] + 74) ($mo[1] + 74) 14
+        Draw-Rivet $g ($mo[0] + 234) ($mo[1] + 74) 14
+        Draw-Rivet $g ($mo[0] + 74) ($mo[1] + 234) 14
+        Draw-Rivet $g ($mo[0] + 234) ($mo[1] + 234) 14
+    }
+
+    # 4 cardinal bus heatsink manifolds
+    Fill-ChamferGrad $g 560 190 928 175 24 $C_STEEL_MD $C_DARKBAY 14 $C_INK
+    Fill-ChamferGrad $g 560 1683 928 175 24 $C_STEEL_MD $C_DARKBAY 14 $C_INK
+    Fill-ChamferGrad $g 190 560 175 928 24 $C_STEEL_MD $C_DARKBAY 14 $C_INK
+    Fill-ChamferGrad $g 1683 560 175 928 24 $C_STEEL_MD $C_DARKBAY 14 $C_INK
+
+    # Heatsink fins on top/left/right; hazard strip on south front
+    $pFin = New-Object System.Drawing.Pen($C_INK, 14)
+    for ($fx = 616; $fx -le 1432; $fx += 58) {
+        $g.DrawLine($pFin, $fx, 212, $fx, 336)
+    }
+    for ($fy = 616; $fy -le 1432; $fy += 58) {
+        $g.DrawLine($pFin, 212, $fy, 336, $fy)
+        $g.DrawLine($pFin, 1712, $fy, 1836, $fy)
+    }
+    $pFin.Dispose()
+    Draw-HazardStrip $g 620 1720 808 92 40
+
+    # Central dual-stage octagonal folding array bay
+    Fill-ChamferGrad $g 420 420 1208 1208 250 $C_DARKBAY $C_ABYSS 24 $C_INK
+    Fill-ChamferGrad $g 504 504 1040 1040 210 $C_PLASTEEL_MD $C_TITAN_DK 18 $C_INK
+    Fill-ChamferGrad $g 596 596 856 856 170 $C_DARKBAY $C_ABYSS 16 $C_INK
+
+    # Recessed outer emitter ring (off state)
+    $pOff = New-Object System.Drawing.Pen($C_LED_OFF, 44)
+    $g.DrawEllipse($pOff, 654, 654, 740, 740)
+    $pOff.Dispose()
+
+    # 2x2 folded array core cells inside center
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $cells = @(
+        @(780, 780, 210, 210), @(1058, 780, 210, 210),
+        @(780, 1058, 210, 210), @(1058, 1058, 210, 210)
+    )
+    foreach ($ce in $cells) {
+        Fill-ChamferGrad $g $ce[0] $ce[1] $ce[2] $ce[3] 26 $C_STEEL_MD $C_DARKBAY 14 $C_INK
+        $g.FillRectangle($bLed, ($ce[0] + 44), ($ce[1] + 44), 122, 122)
+    }
+
+    # Cross armor bridges & central lock node
+    Fill-ChamferGrad $g 988 530 72 988 12 $C_PLASTEEL_LT $C_STEEL_DK 12 $C_INK
+    Fill-ChamferGrad $g 530 988 988 72 12 $C_PLASTEEL_LT $C_STEEL_DK 12 $C_INK
+    Fill-ChamferGrad $g 944 944 160 160 32 $C_PLASTEEL_LT $C_TITAN_DK 14 $C_INK
+    $g.FillEllipse($bLed, 984, 984, 80, 80)
+
+    # 4 side bus LED bars
+    $bars = @(
+        @(760, 382, 528, 28), @(760, 1638, 528, 28),
+        @(382, 760, 28, 528), @(1638, 760, 28, 528)
+    )
+    foreach ($br in $bars) {
+        $g.FillRectangle($bLed, $br[0], $br[1], $br[2], $br[3])
+    }
+    $bLed.Dispose()
+
+    # === Breathing Light Overlay ===
+    Draw-GlowRing $gl 1024 1024 370 36 48
+    foreach ($ce in $cells) {
+        Draw-GlowRect $gl ($ce[0] + 48) ($ce[1] + 48) 114 114 26
+    }
+    Draw-GlowRing $gl 1024 1024 44 22 26
+    foreach ($br in $bars) {
+        Draw-GlowRect $gl $br[0] $br[1] $br[2] $br[3] 24
+    }
+
+    # UI Icon
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.26; $cm.Matrix11 = 0.90; $cm.Matrix22 = 0.94; $cm.Matrix33 = 0.94
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 512 512 (Join-Path $bldDir 'SM_ArrayCore.png')
+    Save-Downsampled $lite.Bmp 512 512 (Join-Path $bldDir 'SM_ArrayCore_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_ArrayCore.png')
+}
+
+# =========================================================================
+# 8. SM_FoldUnit (Stage II, 1x2 -> N/S 288x544, E/W 544x288; 4x supersampled)
+# =========================================================================
+function Build-FoldUnitVariant([string]$dir) {
+    $horiz = ($dir -eq 'east' -or $dir -eq 'west')
+    $outW = if ($horiz) { 544 } else { 288 }
+    $outH = if ($horiz) { 288 } else { 544 }
+    $W = $outW * 4; $H = $outH * 4
+    $base = New-Canvas $W $H
+    $lite = New-Canvas $W $H
+    $g = $base.G; $gl = $lite.G
+
+    $m = 68
+    # Shadow
+    $bSh = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $pSh = New-ChamferPath ($m + 18) ($m + 28) ($W - $m * 2) ($H - $m * 2) 72
+    $g.FillPath($bSh, $pSh); $pSh.Dispose(); $bSh.Dispose()
+
+    # Plasteel-reinforced pressurized armored shell
+    Fill-ChamferGrad $g $m $m ($W - $m * 2) ($H - $m * 2) 72 $C_PLASTEEL_LT $C_TITAN_DK 26 $C_INK
+    Fill-ChamferGrad $g ($m + 52) ($m + 52) ($W - ($m + 52) * 2) ($H - ($m + 52) * 2) 44 $C_STEEL_MD $C_DARKBAY 16 $C_INK_SOFT
+
+    Draw-Rivet $g ($m + 92) ($m + 92) 14
+    Draw-Rivet $g ($W - $m - 92) ($m + 92) 14
+    Draw-Rivet $g ($m + 92) ($H - $m - 92) 14
+    Draw-Rivet $g ($W - $m - 92) ($H - $m - 92) 14
+
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    if (-not $horiz) {
+        # 3 pressurized dual-chamber folding pods + twin luminous side rails
+        $podX = $m + 146; $podW = $W - ($m + 146) * 2
+        $startY = $m + 172; $podH = 496; $gap = 58
+        for ($i = 0; $i -lt 3; $i++) {
+            $py = $startY + $i * ($podH + $gap)
+            Fill-ChamferGrad $g $podX $py $podW $podH 30 $C_DARKBAY $C_ABYSS 16 $C_INK
+            # Twin folding chamber lids
+            Fill-ChamferGrad $g ($podX + 34) ($py + 36) ($podW - 68) 190 18 $C_PLASTEEL_MD $C_STEEL_DK 12 $C_INK_SOFT
+            Fill-ChamferGrad $g ($podX + 34) ($py + 270) ($podW - 68) 190 18 $C_PLASTEEL_MD $C_STEEL_DK 12 $C_INK_SOFT
+            # Center folding seam glow bar
+            $g.FillRectangle($bLed, ($podX + 64), ($py + 236), ($podW - 128), 24)
+            Draw-GlowRect $gl ($podX + 64) ($py + 236) ($podW - 128) 24 22
+        }
+        # Twin vertical energy rails along left & right sides
+        $railY = $m + 200; $railH = $H - ($m + 200) * 2
+        $g.FillRectangle($bLed, ($m + 84), $railY, 34, $railH)
+        $g.FillRectangle($bLed, ($W - $m - 118), $railY, 34, $railH)
+        Draw-GlowRect $gl ($m + 84) $railY 34 $railH 22
+        Draw-GlowRect $gl ($W - $m - 118) $railY 34 $railH 22
+
+        $hy = if ($dir -eq 'south') { $H - $m - 122 } else { $m + 76 }
+        Draw-HazardStrip $g ($m + 168) $hy ($W - ($m + 168) * 2) 50 28
+    } else {
+        # Horizontal 3 pressurized dual-chamber folding pods + twin horizontal rails
+        $podY = $m + 146; $podH = $H - ($m + 146) * 2
+        $startX = $m + 172; $podW = 496; $gap = 58
+        for ($i = 0; $i -lt 3; $i++) {
+            $px = $startX + $i * ($podW + $gap)
+            Fill-ChamferGrad $g $px $podY $podW $podH 30 $C_DARKBAY $C_ABYSS 16 $C_INK
+            Fill-ChamferGrad $g ($px + 36) ($podY + 34) 190 ($podH - 68) 18 $C_PLASTEEL_MD $C_STEEL_DK 12 $C_INK_SOFT
+            Fill-ChamferGrad $g ($px + 270) ($podY + 34) 190 ($podH - 68) 18 $C_PLASTEEL_MD $C_STEEL_DK 12 $C_INK_SOFT
+            $g.FillRectangle($bLed, ($px + 236), ($podY + 64), 24, ($podH - 128))
+            Draw-GlowRect $gl ($px + 236) ($podY + 64) 24 ($podH - 128) 22
+        }
+        $railX = $m + 200; $railW = $W - ($m + 200) * 2
+        $g.FillRectangle($bLed, $railX, ($m + 84), $railW, 34)
+        $g.FillRectangle($bLed, $railX, ($H - $m - 118), $railW, 34)
+        Draw-GlowRect $gl $railX ($m + 84) $railW 34 22
+        Draw-GlowRect $gl $railX ($H - $m - 118) $railW 34 22
+
+        $hx = if ($dir -eq 'east') { $W - $m - 122 } else { $m + 76 }
+        Draw-HazardStrip $g $hx ($m + 168) 50 ($H - ($m + 168) * 2) 28
+    }
+    $bLed.Dispose()
+
+    if ($dir -eq 'south') {
+        $uiS = 1024
+        $ui = New-Canvas $uiS $uiS
+        $scale = 0.44
+        $dw = [int]($W * $scale); $dh = [int]($H * $scale)
+        $ox = [int](($uiS - $dw) / 2); $oy = [int](($uiS - $dh) / 2)
+        $ui.G.DrawImage($base.Bmp, $ox, $oy, $dw, $dh)
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        $cm.Matrix00 = 0.26; $cm.Matrix11 = 0.90; $cm.Matrix22 = 0.94; $cm.Matrix33 = 0.95
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes
+        $ia.SetColorMatrix($cm)
+        $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle($ox, $oy, $dw, $dh)), 0, 0, $W, $H, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $ia.Dispose(); $ui.G.Dispose()
+        Save-Downsampled $ui.Bmp 128 128 (Join-Path $uiDir 'SM_FoldUnit.png')
+    }
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp $outW $outH (Join-Path $bldDir ("SM_FoldUnit_{0}.png" -f $dir))
+    Save-Downsampled $lite.Bmp $outW $outH (Join-Path $bldDir ("SM_FoldUnit_{0}_light.png" -f $dir))
+}
+
+# =========================================================================
+# 9. SM_PhaseMatrix (Stage III, 2x2 -> 512x512, 4x = 2048x2048)
+# =========================================================================
+function Build-PhaseMatrix {
+    $S = 2048
+    $base = New-Canvas $S $S
+    $lite = New-Canvas $S $S
+    $g = $base.G; $gl = $lite.G
+
+    # Ground shadow
+    $bSh = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $pSh = New-ChamferPath 108 132 1848 1848 260
+    $g.FillPath($bSh, $pSh); $pSh.Dispose(); $bSh.Dispose()
+
+    # Spacer-grade octagonal plasteel-titanium hull
+    Fill-ChamferGrad $g 96 96 1856 1856 260 $C_PLASTEEL_LT $C_TITAN_DK 28 $C_INK
+    Fill-ChamferGrad $g 196 196 1656 1656 220 $C_TITAN_DK $C_DARKBAY 20 $C_INK
+
+    # 4 corner phase-capacitor towers with gold accent pins
+    $towers = @(
+        @(240, 240), @(1488, 240), @(240, 1488), @(1488, 1488)
+    )
+    foreach ($tw in $towers) {
+        Fill-ChamferGrad $g $tw[0] $tw[1] 320 320 56 $C_PLASTEEL_MD $C_TITAN_DK 16 $C_INK
+        Fill-ChamferGrad $g ($tw[0] + 68) ($tw[1] + 68) 184 184 32 $C_GOLD_LT $C_GOLD_DK 12 $C_INK
+        Draw-Rivet $g ($tw[0] + 160) ($tw[1] + 160) 24
+    }
+
+    # Deep phase matrix chamber
+    Fill-ChamferGrad $g 424 424 1200 1200 280 $C_ABYSS $C_DARKBAY 22 $C_INK
+
+    # Outer octagonal phase conduit ring (base off-state + glow)
+    $oct = @(
+        (New-Object System.Drawing.PointF(760, 488)),
+        (New-Object System.Drawing.PointF(1288, 488)),
+        (New-Object System.Drawing.PointF(1560, 760)),
+        (New-Object System.Drawing.PointF(1560, 1288)),
+        (New-Object System.Drawing.PointF(1288, 1560)),
+        (New-Object System.Drawing.PointF(760, 1560)),
+        (New-Object System.Drawing.PointF(488, 1288)),
+        (New-Object System.Drawing.PointF(488, 760))
+    )
+    $pOctOff = New-Object System.Drawing.Pen($C_LED_OFF, 36)
+    $pOctOff.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+    $g.DrawPolygon($pOctOff, $oct)
+    $pOctOff.Dispose()
+
+    # Draw glowing octagon perimeter (hollow ring)
+    foreach ($L in @( @{ w = 96; a = 28 }, @{ w = 64; a = 75 }, @{ w = 38; a = 170 }, @{ w = 24; a = 255 } )) {
+        $pGlow = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($L.a, 255, 255, 255), [float]$L.w)
+        $pGlow.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+        $gl.DrawPolygon($pGlow, $oct)
+        $pGlow.Dispose()
+    }
+
+    # 3x3 precision phase lattice grid in center
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    for ($r = 0; $r -lt 3; $r++) {
+        for ($c = 0; $c -lt 3; $c++) {
+            $cx = 682 + $c * 246; $cy = 682 + $r * 246
+            Fill-ChamferGrad $g $cx $cy 192 192 26 $C_STEEL_MD $C_TITAN_DK 14 $C_INK
+            $g.FillRectangle($bLed, ($cx + 38), ($cy + 38), 116, 116)
+            Draw-GlowRect $gl ($cx + 42) ($cy + 42) 108 108 26
+        }
+    }
+
+    # 4 cardinal alignment pylons pointing inward
+    $pylons = @(
+        @( (New-Object System.Drawing.PointF(944, 150)), (New-Object System.Drawing.PointF(1104, 150)), (New-Object System.Drawing.PointF(1060, 400)), (New-Object System.Drawing.PointF(988, 400)) ),
+        @( (New-Object System.Drawing.PointF(944, 1898)), (New-Object System.Drawing.PointF(1104, 1898)), (New-Object System.Drawing.PointF(1060, 1648)), (New-Object System.Drawing.PointF(988, 1648)) ),
+        @( (New-Object System.Drawing.PointF(150, 944)), (New-Object System.Drawing.PointF(150, 1104)), (New-Object System.Drawing.PointF(400, 1060)), (New-Object System.Drawing.PointF(400, 988)) ),
+        @( (New-Object System.Drawing.PointF(1898, 944)), (New-Object System.Drawing.PointF(1898, 1104)), (New-Object System.Drawing.PointF(1648, 1060)), (New-Object System.Drawing.PointF(1648, 988)) )
+    )
+    $bPyl = New-Object System.Drawing.SolidBrush($C_PLASTEEL_LT)
+    $pPyl = New-Object System.Drawing.Pen($C_INK, 16)
+    foreach ($py in $pylons) {
+        $g.FillPolygon($bPyl, $py)
+        $g.DrawPolygon($pPyl, $py)
+    }
+    $bPyl.Dispose(); $pPyl.Dispose()
+
+    # Cardinal emitter slits
+    $slits = @(
+        @(1006, 220, 36, 140), @(1006, 1688, 36, 140),
+        @(220, 1006, 140, 36), @(1688, 1006, 140, 36)
+    )
+    foreach ($sl in $slits) {
+        $g.FillRectangle($bLed, $sl[0], $sl[1], $sl[2], $sl[3])
+        Draw-GlowRect $gl $sl[0] $sl[1] $sl[2] $sl[3] 22
+    }
+    $bLed.Dispose()
+
+    # UI Icon
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.34; $cm.Matrix11 = 0.82; $cm.Matrix22 = 1.00; $cm.Matrix33 = 0.95
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 512 512 (Join-Path $bldDir 'SM_PhaseMatrix.png')
+    Save-Downsampled $lite.Bmp 512 512 (Join-Path $bldDir 'SM_PhaseMatrix_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_PhaseMatrix.png')
+}
+
+# =========================================================================
+# 10. SM_Singularity (Stage IV, 2x2 -> 512x512, 4x = 2048x2048)
+# =========================================================================
+function Build-Singularity {
+    $S = 2048
+    $base = New-Canvas $S $S
+    $lite = New-Canvas $S $S
+    $g = $base.G; $gl = $lite.G
+
+    # Ground shadow
+    $bSh = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $pSh = New-ChamferPath 96 124 1872 1872 340
+    $g.FillPath($bSh, $pSh); $pSh.Dispose(); $bSh.Dispose()
+
+    # Fortress-grade armored outer octagonal containment ring
+    Fill-ChamferGrad $g 84 84 1880 1880 340 $C_PLASTEEL_LT $C_TITAN_DK 30 $C_INK
+    Fill-ChamferGrad $g 184 184 1680 1680 300 $C_TITAN_DK $C_ABYSS 22 $C_INK
+
+    # Heavy circular gold-trimmed magnetic torus housing
+    $bTorus = New-Object System.Drawing.SolidBrush($C_STEEL_DK)
+    $g.FillEllipse($bTorus, 256, 256, 1536, 1536)
+    $bTorus.Dispose()
+    $pGold = New-Object System.Drawing.Pen($C_GOLD_LT, 34)
+    $g.DrawEllipse($pGold, 286, 286, 1476, 1476)
+    $pGold.Dispose()
+    $pInk = New-Object System.Drawing.Pen($C_INK, 22)
+    $g.DrawEllipse($pInk, 256, 256, 1536, 1536)
+    $g.DrawEllipse($pInk, 340, 340, 1368, 1368)
+    $pInk.Dispose()
+
+    # Deep abyssal gravitational containment well
+    $bAbyss = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bAbyss, 392, 392, 1264, 1264)
+    $bAbyss.Dispose()
+
+    # Concentric recessed accretion channels (off state on base)
+    $pCh1 = New-Object System.Drawing.Pen($C_LED_OFF, 48)
+    $g.DrawEllipse($pCh1, 474, 474, 1100, 1100)
+    $pCh1.Dispose()
+    $pCh2 = New-Object System.Drawing.Pen($C_LED_OFF, 36)
+    $g.DrawEllipse($pCh2, 664, 664, 720, 720)
+    $pCh2.Dispose()
+
+    # 4 heavy diagonal containment yokes clamped onto the torus
+    $state = $g.Save()
+    for ($a = 45; $a -lt 360; $a += 90) {
+        $g.TranslateTransform(1024, 1024)
+        $g.RotateTransform($a)
+        Fill-ChamferGrad $g -140 -860 280 340 34 $C_PLASTEEL_LT $C_TITAN_DK 18 $C_INK
+        Fill-ChamferGrad $g -72 -810 144 190 18 $C_GOLD_LT $C_GOLD_DK 12 $C_INK
+        Draw-Rivet $g -92 -580 16
+        Draw-Rivet $g  92 -580 16
+        $g.ResetTransform()
+    }
+    $g.Restore($state)
+
+    # 4 cardinal stabilizer spires pointing toward event horizon
+    $spires = @(
+        @(968, 224, 112, 380), @(968, 1444, 112, 380),
+        @(224, 968, 380, 112), @(1444, 968, 380, 112)
+    )
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    foreach ($sp in $spires) {
+        Fill-ChamferGrad $g $sp[0] $sp[1] $sp[2] $sp[3] 20 $C_PLASTEEL_MD $C_TITAN_DK 14 $C_INK
+    }
+    $g.FillRectangle($bLed, 1004, 290, 40, 270)
+    $g.FillRectangle($bLed, 1004, 1488, 40, 270)
+    $g.FillRectangle($bLed, 290, 1004, 270, 40)
+    $g.FillRectangle($bLed, 1488, 1004, 270, 40)
+
+    # Event horizon core chamber (dark obsidian center with hairline ring)
+    $bCore = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bCore, 824, 824, 400, 400)
+    $bCore.Dispose()
+    $pCoreRim = New-Object System.Drawing.Pen($C_GOLD_DK, 16)
+    $g.DrawEllipse($pCoreRim, 824, 824, 400, 400)
+    $pCoreRim.Dispose()
+    $g.FillEllipse($bLed, 934, 934, 180, 180)
+    $bLed.Dispose()
+
+    # === Breathing Light Overlay (dual accretion rings + stabilizer beams + radiant singularity core) ===
+    Draw-GlowRing $gl 1024 1024 550 38 56
+    Draw-GlowRing $gl 1024 1024 360 30 48
+    Draw-GlowRing $gl 1024 1024 145 24 44
+    Draw-GlowRect $gl 1004 290 40 270 24
+    Draw-GlowRect $gl 1004 1488 40 270 24
+    Draw-GlowRect $gl 290 1004 270 40 24
+    Draw-GlowRect $gl 1488 1004 270 40 24
+
+    # Radiant core pinpoint
+    $bGlow1 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 255, 255, 255))
+    $gl.FillEllipse($bGlow1, 864, 864, 320, 320)
+    $bGlow1.Dispose()
+    $bGlow2 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(180, 255, 255, 255))
+    $gl.FillEllipse($bGlow2, 924, 924, 200, 200)
+    $bGlow2.Dispose()
+    $bGlow3 = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 255, 255, 255))
+    $gl.FillEllipse($bGlow3, 964, 964, 120, 120)
+    $bGlow3.Dispose()
+
+    # UI Icon
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.52; $cm.Matrix11 = 0.86; $cm.Matrix22 = 1.00; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 512 512 (Join-Path $bldDir 'SM_Singularity.png')
+    Save-Downsampled $lite.Bmp 512 512 (Join-Path $bldDir 'SM_Singularity_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_Singularity.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
 Build-Hopper
 foreach ($d in 'north', 'south', 'east', 'west') { Build-TerminalVariant $d }
 foreach ($d in 'north', 'south', 'east', 'west') { Build-WallTerminalVariant $d }
+Build-ArrayCore
+foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
+Build-PhaseMatrix
+Build-Singularity
 Build-UIIcons
 
-$count = @(Get-ChildItem (Join-Path $root 'Textures\StorageMechanism') -Recurse -Filter 'SM_*.png').Count + 2
-Write-Host "TEXTURES OK: generated DMS textures + _light.png overlays (new files: $count)"
+$count = @(Get-ChildItem (Join-Path $root 'Textures\StorageMechanism') -Recurse -Filter '*.png').Count
+Write-Host "TEXTURES OK: generated DMS textures + _light.png overlays (total files: $count)"

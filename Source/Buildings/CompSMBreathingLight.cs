@@ -131,8 +131,8 @@ namespace StorageMechanism
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(parent.Map);
                 if (pool != null)
                 {
-                    pool.GetTotalSlotStats(out int used, out int total);
-                    if (total > 0 && (float)used / total >= Props.warningFillRatio)
+                    pool.GetTotalSlotStats(out long used, out long total);
+                    if (total > 0L && (double)used / (double)total >= Props.warningFillRatio)
                     {
                         cachedWarningState = true;
                     }

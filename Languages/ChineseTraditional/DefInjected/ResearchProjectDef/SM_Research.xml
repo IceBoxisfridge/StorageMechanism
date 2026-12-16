@@ -2,4 +2,13 @@
 <LanguageData>
   <SM_Research_Tier1.label>野戰機電集裝</SM_Research_Tier1.label>
   <SM_Research_Tier1.description>掌握基礎的機電虛空收納原理，可建造初代分揀中樞、野戰磁帶集裝架與制式吞吐漏斗，無需高級零件即可在前期建立永久保鮮的無線虛空倉庫。</SM_Research_Tier1.description>
+
+  <SM_Research_Tier2.label>折疊陣列機關</SM_Research_Tier2.label>
+  <SM_Research_Tier2.description>掌握微電子級空間折疊與陣列協同技術，可建造陣列主控機關、制式折疊貨櫃，以及立式與嵌牆配給終端，單台容量躍升至 1,024 槽。</SM_Research_Tier2.description>
+
+  <SM_Research_Tier3.label>艦載重裝與維生</SM_Research_Tier3.label>
+  <SM_Research_Tier3.description>結合精密裝配與高密相位矩陣技術，可建造單台 8,192 槽的高密相位矩陣，並為後續艦載儲能艙壁、供彈樁與自律維生芯片奠定理論基礎。</SM_Research_Tier3.description>
+
+  <SM_Research_Tier4.label>奇點折疊終章</SM_Research_Tier4.label>
+  <SM_Research_Tier4.description>掌控宏觀奇點折疊約束工藝，可建造佔地僅 2×2 卻擁有 65,536 槽終極容量的奇點折疊核心倉，開啟全系儲能機關的終極篇章。</SM_Research_Tier4.description>
 </LanguageData>

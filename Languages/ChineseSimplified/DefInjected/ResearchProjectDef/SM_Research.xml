@@ -2,4 +2,13 @@
 <LanguageData>
   <SM_Research_Tier1.label>野战机电集装</SM_Research_Tier1.label>
   <SM_Research_Tier1.description>掌握基础的机电虚空收纳原理，可建造初代分拣中枢、野战磁带集装架与制式吞吐漏斗，无需高级零件即可在前期建立永久保鲜的无线虚空仓库。</SM_Research_Tier1.description>
+
+  <SM_Research_Tier2.label>折叠阵列机关</SM_Research_Tier2.label>
+  <SM_Research_Tier2.description>掌握微电子级空间折叠与阵列协同技术，可建造阵列主控机关、制式折叠货柜，以及立式与嵌墙配给终端，单台容量跃升至 1,024 槽。</SM_Research_Tier2.description>
+
+  <SM_Research_Tier3.label>舰载重装与维生</SM_Research_Tier3.label>
+  <SM_Research_Tier3.description>结合精密装配与高密相位矩阵技术，可建造单台 8,192 槽的高密相位矩阵，并为后续舰载储能舱壁、供弹桩与自律维生芯片奠定理论基础。</SM_Research_Tier3.description>
+
+  <SM_Research_Tier4.label>奇点折叠终章</SM_Research_Tier4.label>
+  <SM_Research_Tier4.description>掌控宏观奇点折叠约束工艺，可建造占地仅 2×2 却拥有 65,536 槽终极容量的奇点折叠核心仓，开启全系储能机关的终极篇章。</SM_Research_Tier4.description>
 </LanguageData>

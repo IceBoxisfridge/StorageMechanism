@@ -22,6 +22,7 @@
   <SM_DumpSuccess>已将 {0} × {1} 倾倒到地面。</SM_DumpSuccess>
   <SM_EmptyVault>当前虚空库存为空（将物资搬入通电的「虚空进料斗」即可自动入库）。</SM_EmptyVault>
   <SM_SettingSlotMultiplier>存储单元容量倍率：{0}x</SM_SettingSlotMultiplier>
+  <SM_SettingSlotPreview>当前倍率下单台容量预览：I 阶 {0} / II 阶 {1} / III 阶 {2} / IV 阶 {3} 槽</SM_SettingSlotPreview>
   <SM_SettingHopperTicks>进料斗吞料间隔：{0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>普通工作台无线直供（关闭时：小人走到最近的取物终端抱原料去工作台）</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>一键迁移 VoidVault 物资</SM_MigrateVVLabel>

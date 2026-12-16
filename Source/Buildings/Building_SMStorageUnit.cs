@@ -18,13 +18,18 @@ namespace StorageMechanism
 
         public ThingOwner<Thing> InnerContainer => innerContainer;
 
+        public int BaseSlotCapacity => def?.GetModExtension<SMUnitExtension>()?.slotCapacity ?? 64;
+
+        public int Tier => def?.GetModExtension<SMUnitExtension>()?.tier ?? 1;
+
         public int SlotCapacity
         {
             get
             {
-                int baseSlots = def.GetModExtension<SMUnitExtension>()?.slotCapacity ?? 64;
-                float mult = StorageMechanismMod.Settings != null ? StorageMechanismMod.Settings.slotMultiplier : 1f;
-                return Mathf.Max(1, Mathf.RoundToInt(baseSlots * mult));
+                float mult = StorageMechanismMod.Settings != null
+                    ? StorageMechanismMod.Settings.slotMultiplier
+                    : SMCapacityMath.DefaultMultiplier;
+                return SMCapacityMath.ComputeUnitSlots(BaseSlotCapacity, mult);
             }
         }
 
@@ -133,8 +138,12 @@ namespace StorageMechanism
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
             if (pool != null)
             {
-                pool.GetTotalSlotStats(out int usedTotal, out int maxTotal);
-                sb.Append("SM_InspectSlots".Translate(UsedSlots, SlotCapacity, usedTotal, maxTotal));
+                pool.GetTotalSlotStats(out long usedTotal, out long maxTotal);
+                sb.Append("SM_InspectSlots".Translate(
+                    SMFormat.Exact(UsedSlots),
+                    SMFormat.Exact(SlotCapacity),
+                    SMFormat.Exact(usedTotal),
+                    SMFormat.Exact(maxTotal)));
             }
             if (!IsActive)
             {

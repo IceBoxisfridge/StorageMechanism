@@ -143,13 +143,16 @@ namespace StorageMechanism
                 return;
             }
             RebuildRowsIfNeeded(pool);
-            pool.GetTotalSlotStats(out int usedSlots, out int totalSlots);
+            pool.GetTotalSlotStats(out long usedSlots, out long totalSlots);
 
             Text.Font = GameFont.Medium;
             try
             {
                 Widgets.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 40f), 32f),
-                    "SM_WindowTitle".Translate(usedSlots, totalSlots, rows.Count));
+                    "SM_WindowTitle".Translate(
+                        SMFormat.Exact(usedSlots),
+                        SMFormat.Exact(totalSlots),
+                        SMFormat.Exact(rows.Count)));
             }
             finally
             {
@@ -225,10 +228,25 @@ namespace StorageMechanism
                     Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, rep);
 
                     Text.Anchor = TextAnchor.MiddleLeft;
-                    Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, Mathf.Max(60f, rowRect.width - 275f), rowRect.height), row.Label);
+                    float countX = Mathf.Max(rowRect.x + 62f, rowRect.xMax - 230f);
+                    float countW = Mathf.Max(0f, rowRect.xMax - 44f - countX);
+                    float rowLabelW = Mathf.Max(0f, countX - (rowRect.x + 66f));
+                    if (rowLabelW > 4f)
+                    {
+                        Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, rowLabelW, rowRect.height), row.Label);
+                    }
                     Text.Anchor = TextAnchor.MiddleRight;
-                    Widgets.Label(new Rect(rowRect.xMax - 208f, rowRect.y, 164f, rowRect.height),
-                        "SM_InventoryRowCount".Translate(row.TotalCount, row.AvailableTotal));
+                    Rect countRect = new Rect(countX, rowRect.y, countW, rowRect.height);
+                    if (countW > 4f)
+                    {
+                        Widgets.Label(countRect,
+                            "SM_InventoryRowCount".Translate(SMFormat.Compact(row.TotalCount), SMFormat.Compact(row.AvailableTotal)));
+                        if (row.TotalCount >= 1000000L || row.AvailableTotal >= 1000000L)
+                        {
+                            TooltipHandler.TipRegion(countRect,
+                                "SM_InventoryRowCount".Translate(SMFormat.Exact(row.TotalCount), SMFormat.Exact(row.AvailableTotal)));
+                        }
+                    }
                     Text.Anchor = TextAnchor.UpperLeft;
 
                     Rect dumpRect = new Rect(rowRect.xMax - 40f, rowRect.y + 3f, 38f, 26f);
@@ -282,7 +300,7 @@ namespace StorageMechanism
             ThingDef def = row.Def;
             string label = row.Label;
             int start = Mathf.Clamp(def.stackLimit > 0 ? def.stackLimit : 1, 1, max);
-            string title = "SM_DumpSliderTitle".Translate(label, max).ToString();
+            string title = "SM_DumpSliderTitle".Translate(label, SMFormat.Exact(max)).ToString();
             Find.WindowStack.Add(new Dialog_Slider(title, 1, max, delegate(int chosen)
             {
                 ExecuteBatchDump(pool, def, chosen, label);
@@ -314,7 +332,7 @@ namespace StorageMechanism
                 int stackCount = row.AvailableStackCount;
                 if (stackCount > 5)
                 {
-                    string text = "SM_DumpConfirmBatch".Translate(label, stackCount, row.AvailableTotal).ToString();
+                    string text = "SM_DumpConfirmBatch".Translate(label, stackCount, SMFormat.Exact(row.AvailableTotal)).ToString();
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, delegate
                     {
                         ExecuteBatchDump(pool, def, total, label);
@@ -343,7 +361,7 @@ namespace StorageMechanism
                 Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
                 return 0;
             }
-            Messages.Message("SM_DumpSuccess".Translate(dumped, label), MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("SM_DumpSuccess".Translate(SMFormat.Exact(dumped), label), MessageTypeDefOf.PositiveEvent, false);
             cachedRevision = -1;
             return dumped;
         }

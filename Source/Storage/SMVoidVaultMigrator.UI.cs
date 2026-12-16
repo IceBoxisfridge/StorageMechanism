@@ -74,9 +74,14 @@ namespace StorageMechanism
                 Messages.Message("SM_MigrateVVEmpty".Translate(), MessageTypeDefOf.NeutralEvent, false);
                 return;
             }
-            pool.GetTotalSlotStats(out int usedSlots, out int totalSlots);
-            int freeSlots = Math.Max(0, totalSlots - usedSlots);
-            TaggedString confirmText = "SM_MigrateVVConfirm".Translate(snap.StackCount, snap.ItemCount, freeSlots, usedSlots, totalSlots);
+            pool.GetTotalSlotStats(out long usedSlots, out long totalSlots);
+            long freeSlots = Math.Max(0L, totalSlots - usedSlots);
+            TaggedString confirmText = "SM_MigrateVVConfirm".Translate(
+                SMFormat.Exact(snap.StackCount),
+                SMFormat.Exact(snap.ItemCount),
+                SMFormat.Exact(freeSlots),
+                SMFormat.Exact(usedSlots),
+                SMFormat.Exact(totalSlots));
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(confirmText, delegate { ExecuteMigrationWithFeedback(map); }));
         }
 
@@ -91,7 +96,7 @@ namespace StorageMechanism
             if (res.ReentrantRejected) return;
             if (res.Aborted || res.ConservationMismatch)
             {
-                Messages.Message("SM_MigrateVVAborted".Translate(res.MigratedItems, res.RemainingItems), MessageTypeDefOf.RejectInput, false);
+                Messages.Message("SM_MigrateVVAborted".Translate(SMFormat.Exact(res.MigratedItems), SMFormat.Exact(res.RemainingItems)), MessageTypeDefOf.RejectInput, false);
                 return;
             }
             if (res.NoActiveStorageUnit)
@@ -107,25 +112,25 @@ namespace StorageMechanism
             if (res.RemainingStacks == 0 && res.SkippedIneligibleStacks > 0)
             {
                 Messages.Message(
-                    "SM_MigrateVVHasIneligible".Translate(res.TotalMigratedStacks, res.MigratedItems, res.SkippedIneligibleStacks),
+                    "SM_MigrateVVHasIneligible".Translate(SMFormat.Exact(res.TotalMigratedStacks), SMFormat.Exact(res.MigratedItems), SMFormat.Exact(res.SkippedIneligibleStacks)),
                     MessageTypeDefOf.CautionInput, false);
                 return;
             }
             if (res.RemainingStacks == 0)
             {
                 string key = HasMigratableItemsOnAnyOtherMap(map) ? "SM_MigrateVVSuccessAllOtherMaps" : "SM_MigrateVVSuccessAll";
-                Messages.Message(key.Translate(res.TotalMigratedStacks, res.MigratedItems), MessageTypeDefOf.PositiveEvent, false);
+                Messages.Message(key.Translate(SMFormat.Exact(res.TotalMigratedStacks), SMFormat.Exact(res.MigratedItems)), MessageTypeDefOf.PositiveEvent, false);
                 return;
             }
             if (res.MigratedItems > 0)
             {
                 Messages.Message(
-                    "SM_MigrateVVPartialFull".Translate(res.TotalMigratedStacks, res.MigratedItems, res.RemainingStacks, res.RemainingItems),
+                    "SM_MigrateVVPartialFull".Translate(SMFormat.Exact(res.TotalMigratedStacks), SMFormat.Exact(res.MigratedItems), SMFormat.Exact(res.RemainingStacks), SMFormat.Exact(res.RemainingItems)),
                     MessageTypeDefOf.CautionInput, false);
             }
             else
             {
-                Messages.Message("SM_MigrateVVNoneMovedFull".Translate(res.RemainingStacks, res.RemainingItems), MessageTypeDefOf.RejectInput, false);
+                Messages.Message("SM_MigrateVVNoneMovedFull".Translate(SMFormat.Exact(res.RemainingStacks), SMFormat.Exact(res.RemainingItems)), MessageTypeDefOf.RejectInput, false);
             }
         }
     }

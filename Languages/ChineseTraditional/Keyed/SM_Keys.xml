@@ -22,6 +22,7 @@
   <SM_DumpSuccess>已將 {0} × {1} 傾倒到地面。</SM_DumpSuccess>
   <SM_EmptyVault>當前虛空庫存為空（將物資搬入通電的「虛空進料斗」即可自動入庫）。</SM_EmptyVault>
   <SM_SettingSlotMultiplier>存儲單元容量倍率：{0}x</SM_SettingSlotMultiplier>
+  <SM_SettingSlotPreview>目前倍率下單台容量預覽：I 階 {0} / II 階 {1} / III 階 {2} / IV 階 {3} 槽</SM_SettingSlotPreview>
   <SM_SettingHopperTicks>進料斗吞料間隔：{0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>普通工作台無線直供（關閉時：小人走到最近的取物終端抱原料去工作台）</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>一鍵遷移 VoidVault 物資</SM_MigrateVVLabel>

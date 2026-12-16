@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP 全部封版（S0–S6）＋ S7 DMS 贴图与呼吸灯 ＋ **S8 全量三语 Keyed / DefInjected 抽离校验与开发者模式一键完成科技**（2026-12-16，tag: `step-S8`）
-- **下一步**：**S9 4 阶科技树 ＋ 容量 `128 → 1,024 → 8,192 → 65,536` ＋ 设置倍率**（见下方 S9 任务卡）
+- **已完成**：第一期 MVP 全部封版（S0–S6）＋ S7 DMS 贴图与呼吸灯 ＋ S8 三语校验与 Dev 一键科技 ＋ **S9 4 阶科技树与 8 倍指数容量体系（`128 → 1,024 → 8,192 → 65,536` ＋ 设置倍率防溢位与大数字 UI 格式化）**（2026-12-16，tag: `step-S9`）
+- **下一步**：**S10 `CompUpgradeInProgress` 原地不断电保物升级 ＋ 升级到一半存读档测试**（见下方 S10 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,17 +31,17 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S9 任务卡（下一步：4 阶科技树 + 容量 128 → 1,024 → 8,192 → 65,536 + 设置倍率）
-- 参考：`docs\STEPS.md` S9、`docs\CHARTER.md` 第二节 4 阶段科技树与硬件表
+## S10 任务卡（下一步：`CompUpgradeInProgress` 原地保物升级 + 升级到一半存读档测试）
+- 参考：`docs\STEPS.md` S10、`docs\CHARTER.md` 第二节硬件表与第四节 Batch 1 必过门禁
 - 目标：
-  1. 补齐 `Defs\ResearchProjectDefs\SM_Research.xml` 全部 4 阶科技树：
-     - 阶段 I：`SM_Research_Tier1`（500 点 · 电力）
-     - 阶段 II：`SM_Research_Tier2`（1400 点 · 微电子基础 `MicroelectronicsBasics` ＋ `SM_Research_Tier1`）
-     - 阶段 III：`SM_Research_Tier3`（2600 点 · 精密装配 `Fabrication` ＋ `SM_Research_Tier2`）
-     - 阶段 IV：`SM_Research_Tier4`（4000 点 · 高级精密装配 `AdvancedFabrication` ＋ `SM_Research_Tier3`）
-  2. 新增阶段 II–IV 核心与货柜建筑 Def（`SM_ArrayCore` 1,024 槽、`SM_FoldUnit` +1,024 槽、`SM_PhaseMatrix` 8,192 槽、`SM_Singularity` 65,536 槽），并将 `SM_Terminal` / `SM_WallTerminal` 归位阶段 II（或按章程配置），配套 `GenerateTextures.ps1` 生成对应 DMS 贴图＋`_light.png` 呼吸灯，以及完整三语 `DefInjected` / `Keyed`。
-  3. 验证设置倍率（最高 `10x` → 单台奇点核最高 65 万槽，注意整数溢出检查与 UI 大数字显示格式化），确保 S8 的 Dev Mode 一键完成科技自动涵盖全部 4 阶科技！
-  4. 跑 `build.ps1`、`check.ps1 -Strict`、DeepSeek 审码，`commit-step.ps1 -Step S9` 打标签 `step-S9`。
+  1. 新增 `CompProperties_SMUpgradeable` / `CompSMUpgradeInProgress`（挂载于核心升级链 `SM_ProtoCore → SM_ArrayCore → SM_PhaseMatrix → SM_Singularity` 与货柜升级链 `SM_FieldRack → SM_FoldUnit`）：
+     - 解锁对应下一阶科技后，选中建筑出现「升级至 <下一阶名称>」Gizmo（显示所需差额材料与工作量），支持点击开始升级与中途「取消升级」（全额退还已投入材料）。
+     - **不断电原地保物升级**：施工期间原建筑保持在线与全部内部 `ThingOwner` 物资完好可用；升级材料由殖民者搬运投入（或直从虚空池按 D0 事务扣取，若库存不足则提示/搬运）并执行建造读条。
+     - 完成那一帧执行原子替换：将原 `Building_SMStorageUnit.InnerContainer` 内全部原始 `Thing` 无损转移到新阶建筑（保留唯一实体引用，严禁 DTO 重建，严禁 `DeSpawn` 触发 `EvacuateUnit` 吐出或丢物），继承朝向、派系、禁止/通电开关与呼吸灯自定色。
+  2. **升级施工中途存读档门禁（必测）**：
+     - 完整 `ExposeData` 持久化升级状态（`upgrading`、`targetDef`、`workDone`、`deliveredMaterials` 内部 `ThingOwner`）；
+     - 读档后升级进度、已投入材料与原库物资 100% 守恒，可继续完工或取消并全额返还材料；升级中被摧毁时原物资走安全撤离且已投入材料掉落不消失。
+  3. 补齐三语 `Keyed` / `DefInjected`、必要 `JobDef`（如有独立施工 Job）、`build.ps1`、`check.ps1 -Strict`、DeepSeek 审码，`commit-step.ps1 -Step S10` 打标签 `step-S10`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -55,3 +55,4 @@
 | S6 | 2026-12-15 | `step-S6` | **第一期 MVP 封版**：零硬依赖软反射迁移工具（`SMVoidVaultMigrator.cs` + `.UI.cs` + 三语 Keyed），修复 DeepSeek 审码 1×P1 / 7×P2；RimMolt 实机完成研究/建三件套/漏斗入库/一键迁移（15组972件零丢物零复制）/存读档往返守恒（修复 .NET 10 `ThingOwner` 3 参 `Scribe_Deep.Look` 致命 Bug 并同步救回旧库 `Autosave-4` 178槽 14,121 件物资）；`check.ps1 -CheckLog -Strict` 0 FAIL / 0 WARN |
 | S7 | 2026-12-15 | `step-S7` | DMS 军工冷钢 4× 超采样矢量贴图（`tools\GenerateTextures.ps1` 生成全套 35 张建筑/UI/`_light.png` 并清除全部旧 VoidVault 占位图）＋ `CompSMBreathingLight` 自发光呼吸灯组件（通电青绿呼吸/≥90%满槽琥珀警示/离线熄灭/预留 S34 改色，零逐帧分配）；DeepSeek 审码 PASS（无 P0/P1）并补齐 5 项 P2 硬化；`build.ps1` + `check.ps1 -Strict` 0 FAIL / 0 WARN |
 | S8 | 2026-12-16 | `step-S8` | 全量三语 Keyed（42 键×3 语）与 DefInjected（21 项×3 语，补齐简中 5 份并清理废弃键）＋ 升级 `check.ps1`（Keyed/DefInjected 校验、占位符集合校验、重键检查、DLL 新鲜度与 Fail-Closed Harmony 验证）＋ 开发者模式一键完成储能科技（`SMDebugActions.cs` 除错菜单双动作 + `SMResearchDevPatch.cs` 研究分页直达按钮）；修复 DeepSeek 审码 2×P1 与多项 P2；`HARMONY_PATCHES=17`、0 FAIL / 0 WARN |
+| S9 | 2026-12-16 | `step-S9` | 4 阶科技树（`SM_Research_Tier1`–`Tier4`：500/1400/2600/4000 点，全挂 `SM_ResearchTab` 自动被 S8 Dev 一键完成覆盖）＋ 阶段 II–IV 四座核心与货柜（`SM_ArrayCore` 1,024 / `SM_FoldUnit` 1,024 / `SM_PhaseMatrix` 8,192 / `SM_Singularity` 65,536，终端归位阶段 II）＋ 18 张新 DMS 4× 超采样贴图/呼吸灯/UI 图标（全套 53 PNG）＋ 完整三语 DefInjected/Keyed ＋ `SMCapacityAndFormat.cs`（`long` 饱和累加、NaN/Inf 夹紧、10x 倍率 655,360 槽验证、千分位/紧凑大数字格式化与设置实时预览）；DeepSeek 审码 PASS（0 P0/P1）并补齐 3 项 P2 硬化；`TestD0Ledger` + 40 项 S9 断言 + `check.ps1 -Strict`（17 补丁、0 FAIL/WARN）全过 |

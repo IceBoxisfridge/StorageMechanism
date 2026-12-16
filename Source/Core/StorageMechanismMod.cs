@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -41,9 +42,11 @@ namespace StorageMechanism
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref slotMultiplier, "slotMultiplier", 1f);
-            Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", 30);
+            Scribe_Values.Look(ref slotMultiplier, "slotMultiplier", SMCapacityMath.DefaultMultiplier);
+            Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", SMCapacityMath.DefaultHopperTicks);
             Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
+            slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
+            hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(hopperIntervalTicks);
         }
     }
 
@@ -68,16 +71,47 @@ namespace StorageMechanism
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
+            float current = SMCapacityMath.ClampMultiplier(Settings.slotMultiplier);
+            Settings.slotMultiplier = current;
             Listing_Standard ls = new Listing_Standard();
             ls.Begin(inRect);
-            ls.Label("SM_SettingSlotMultiplier".Translate(Settings.slotMultiplier.ToString("0.0")));
-            Settings.slotMultiplier = (float)Math.Round(ls.Slider(Settings.slotMultiplier, 0.5f, 10f), 1);
+            ls.Label("SM_SettingSlotMultiplier".Translate(current.ToString("0.0", CultureInfo.InvariantCulture)));
+            Settings.slotMultiplier = SMCapacityMath.ClampMultiplier(
+                ls.Slider(current, SMCapacityMath.MinMultiplier, SMCapacityMath.MaxMultiplier));
+            ls.Label("SM_SettingSlotPreview".Translate(
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(128, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(1024, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(8192, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(65536, Settings.slotMultiplier))));
             ls.Gap(8f);
+            Settings.hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(Settings.hopperIntervalTicks);
             ls.Label("SM_SettingHopperTicks".Translate(Settings.hopperIntervalTicks));
-            Settings.hopperIntervalTicks = Mathf.RoundToInt(ls.Slider(Settings.hopperIntervalTicks, 10f, 180f));
+            Settings.hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(
+                Mathf.RoundToInt(ls.Slider(Settings.hopperIntervalTicks, SMCapacityMath.MinHopperTicks, SMCapacityMath.MaxHopperTicks)));
             ls.Gap(8f);
             ls.CheckboxLabeled("SM_SettingDirectWorkbench".Translate(), ref Settings.directWorkbenchSupply);
             ls.End();
+        }
+
+        public override void WriteSettings()
+        {
+            if (Settings != null)
+            {
+                Settings.slotMultiplier = SMCapacityMath.ClampMultiplier(Settings.slotMultiplier);
+                Settings.hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(Settings.hopperIntervalTicks);
+            }
+            base.WriteSettings();
+            if (Current.ProgramState == ProgramState.Playing && Find.Maps != null)
+            {
+                for (int i = 0; i < Find.Maps.Count; i++)
+                {
+                    MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Find.Maps[i]);
+                    if (pool != null)
+                    {
+                        pool.MarkDirty();
+                    }
+                }
+            }
         }
     }
 

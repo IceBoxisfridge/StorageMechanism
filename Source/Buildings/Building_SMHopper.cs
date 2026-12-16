@@ -37,7 +37,9 @@ namespace StorageMechanism
             {
                 return;
             }
-            int interval = StorageMechanismMod.Settings != null ? Mathf.Max(10, StorageMechanismMod.Settings.hopperIntervalTicks) : 30;
+            int interval = StorageMechanismMod.Settings != null
+                ? SMCapacityMath.ClampHopperTicks(StorageMechanismMod.Settings.hopperIntervalTicks)
+                : SMCapacityMath.DefaultHopperTicks;
             if (!pendingImmediateAbsorb && !this.IsHashIntervalTick(interval))
             {
                 return;
@@ -145,7 +147,7 @@ namespace StorageMechanism
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
                 if (pool != null)
                 {
-                    pool.GetTotalSlotStats(out int used, out int total);
+                    pool.GetTotalSlotStats(out long used, out long total);
                     sb.Append(total > 0 && used >= total
                         ? "SM_InspectHopperFull".Translate()
                         : "SM_InspectHopperReady".Translate());
