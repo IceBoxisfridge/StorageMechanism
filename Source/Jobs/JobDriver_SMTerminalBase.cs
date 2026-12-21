@@ -19,7 +19,7 @@ namespace StorageMechanism
         protected bool withdrawn;
         protected MapComponent_StoragePool reservedPool;
 
-        protected Building_SMTerminal Terminal => job.GetTarget(TargetIndex.A).Thing as Building_SMTerminal;
+        protected ISMTerminal Terminal => job.GetTarget(TargetIndex.A).Thing as ISMTerminal;
         protected Thing TargetStack => job.GetTarget(TargetIndex.C).Thing;
 
         public override void ExposeData()
@@ -49,7 +49,7 @@ namespace StorageMechanism
         protected bool TryReserveVaultStack()
         {
             EnsureFinishAction();
-            Building_SMTerminal term = Terminal;
+            ISMTerminal term = Terminal;
             Thing stack = TargetStack;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
             if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || stack == null || stack.Destroyed || job.count <= 0)
@@ -76,10 +76,10 @@ namespace StorageMechanism
         {
             received = null;
             EnsureFinishAction();
-            Building_SMTerminal term = Terminal;
+            ISMTerminal term = Terminal;
             Thing stack = TargetStack;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
-            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || stack == null || stack.Destroyed || dest == null)
+            if (pool == null || !pool.AllowsAutoWithdraw || term == null || term.AsBuilding == null || !term.IsActive || !term.IsAccessUsable || term.AsBuilding.IsForbidden(pawn) || stack == null || stack.Destroyed || dest == null)
             {
                 return false;
             }
@@ -113,14 +113,16 @@ namespace StorageMechanism
 
         protected Toil GotoTerminalToil(TargetIndex terminalInd = TargetIndex.A)
         {
-            Building_SMTerminal t = job.GetTarget(terminalInd).Thing as Building_SMTerminal;
-            PathEndMode mode = t != null ? t.AccessPathMode : PathEndMode.Touch;
-            return Toils_Goto.GotoThing(terminalInd, mode)
+            ISMTerminal t = job.GetTarget(terminalInd).Thing as ISMTerminal;
+            Toil gotoToil = (t != null && t.TerminalKind == SMTerminalKind.BulkheadPort && t.AccessCell.IsValid)
+                ? Toils_Goto.GotoCell(t.AccessCell, PathEndMode.OnCell)
+                : Toils_Goto.GotoThing(terminalInd, t != null ? t.AccessPathMode : PathEndMode.Touch);
+            return gotoToil
                 .FailOn(() =>
                 {
-                    Building_SMTerminal cur = job.GetTarget(terminalInd).Thing as Building_SMTerminal;
+                    ISMTerminal cur = job.GetTarget(terminalInd).Thing as ISMTerminal;
                     MapComponent_StoragePool p = MapComponent_StoragePool.Get(pawn?.Map);
-                    return p == null || !p.AllowsAutoWithdraw || cur == null || !cur.IsActive || !cur.IsAccessUsable || cur.IsForbidden(pawn);
+                    return p == null || !p.AllowsAutoWithdraw || cur == null || cur.AsBuilding == null || !cur.IsActive || !cur.IsAccessUsable || cur.AsBuilding.IsForbidden(pawn);
                 });
         }
     }

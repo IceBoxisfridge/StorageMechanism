@@ -134,4 +134,5 @@
   <SM_DevDiagClose>Close</SM_DevDiagClose>
   <SM_InspectTerminalBlocked>Access cell blocked (clear obstacles to enable withdrawals)</SM_InspectTerminalBlocked>
   <SM_SettingOrbitalTradeDirectDeposit>Direct orbital trade deposit into void pool (falls back to drop pods when full)</SM_SettingOrbitalTradeDirectDeposit>
+  <SM_InspectGravPortRole>Shipboard Mini-Core + Airtight Bulkhead Terminal</SM_InspectGravPortRole>
 </LanguageData>

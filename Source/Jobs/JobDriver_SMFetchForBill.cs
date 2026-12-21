@@ -67,7 +67,7 @@ namespace StorageMechanism
                 return false;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-            Building_SMTerminal term = job.targetB.Thing as Building_SMTerminal;
+            ISMTerminal term = job.targetB.Thing as ISMTerminal;
             if (pool == null || term == null || !term.IsActive)
             {
                 return false;
@@ -108,22 +108,24 @@ namespace StorageMechanism
             this.FailOnDestroyedNullOrForbidden(TargetIndex.A);
             this.FailOnDestroyedNullOrForbidden(TargetIndex.B);
 
-            Building_SMTerminal termInit = job.targetB.Thing as Building_SMTerminal;
-            PathEndMode mode = termInit != null ? termInit.AccessPathMode : PathEndMode.Touch;
+            ISMTerminal termInit = job.targetB.Thing as ISMTerminal;
+            Toil gotoTerm = (termInit != null && termInit.TerminalKind == SMTerminalKind.BulkheadPort && termInit.AccessCell.IsValid)
+                ? Toils_Goto.GotoCell(termInit.AccessCell, PathEndMode.OnCell)
+                : Toils_Goto.GotoThing(TargetIndex.B, termInit != null ? termInit.AccessPathMode : PathEndMode.Touch);
 
-            yield return Toils_Goto.GotoThing(TargetIndex.B, mode)
+            yield return gotoTerm
                 .FailOn(() =>
                 {
-                    Building_SMTerminal cur = job.targetB.Thing as Building_SMTerminal;
-                    return cur == null || !cur.IsActive || !cur.IsAccessUsable || job.bill == null || job.bill.DeletedOrDereferenced;
+                    ISMTerminal cur = job.targetB.Thing as ISMTerminal;
+                    return cur == null || cur.AsBuilding == null || !cur.IsActive || !cur.IsAccessUsable || cur.AsBuilding.IsForbidden(pawn) || job.bill == null || job.bill.DeletedOrDereferenced;
                 });
 
             Toil dispense = ToilMaker.MakeToil("DispenseBillIngredientsAtTerminal");
             dispense.initAction = delegate
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                Building_SMTerminal term = job.targetB.Thing as Building_SMTerminal;
-                if (pool == null || term == null || !term.IsActive || !term.IsAccessUsable || job.bill == null || job.bill.DeletedOrDereferenced)
+                ISMTerminal term = job.targetB.Thing as ISMTerminal;
+                if (pool == null || !pool.AllowsAutoWithdraw || term == null || term.AsBuilding == null || !term.IsActive || !term.IsAccessUsable || term.AsBuilding.IsForbidden(pawn) || job.bill == null || job.bill.DeletedOrDereferenced)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
@@ -159,14 +161,15 @@ namespace StorageMechanism
                     stagedItems.Add(recv);
                 }
 
-                IntVec3 dropCell = pawn.Spawned && pawn.Position.InBounds(pawn.Map) && pawn.Position.Standable(pawn.Map)
+                IntVec3 preferredDrop = pawn.Spawned && pawn.Position.InBounds(pawn.Map) && pawn.Position.Standable(pawn.Map) && !SMSafeDropResolver.IsCellInVacuum(pawn.Map, pawn.Position)
                     ? pawn.Position
                     : term.DropCell;
                 List<Thing> droppedList = new List<Thing>(stagedItems.Count);
                 for (int k = 0; k < stagedItems.Count; k++)
                 {
                     Thing sItem = stagedItems[k];
-                    if (!staging.TryDrop(sItem, dropCell, pawn.Map, ThingPlaceMode.Near, out Thing dropped) || dropped == null)
+                    if (!SMSafeDropResolver.TryResolveDropCell(pawn.Map, preferredDrop, sItem, out IntVec3 safeCell, out _)
+                        || !staging.TryDrop(sItem, safeCell, pawn.Map, ThingPlaceMode.Direct, out Thing dropped) || dropped == null)
                     {
                         for (int r = 0; r < droppedList.Count; r++)
                         {
@@ -175,7 +178,7 @@ namespace StorageMechanism
                                 pool.TryStoreSpawned(droppedList[r]);
                             }
                         }
-                        RefundStagedToVault(pool, staging, dropCell);
+                        RefundStagedToVault(pool, staging, preferredDrop);
                         EndJobWith(JobCondition.Incompletable);
                         return;
                     }

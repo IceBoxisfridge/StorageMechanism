@@ -11,7 +11,20 @@ namespace StorageMechanism
     {
         Standing = 0,
         Wall = 1,
-        FloorAnchor = 2
+        FloorAnchor = 2,
+        BulkheadPort = 3
+    }
+
+    public interface ISMTerminal
+    {
+        Building AsBuilding { get; }
+        SMTerminalKind TerminalKind { get; }
+        bool IsPowered { get; }
+        bool IsActive { get; }
+        PathEndMode AccessPathMode { get; }
+        IntVec3 AccessCell { get; }
+        bool IsAccessUsable { get; }
+        IntVec3 DropCell { get; }
     }
 
     public sealed class SMTerminalExtension : DefModExtension
@@ -37,6 +50,20 @@ namespace StorageMechanism
 
         public static bool IsAccessCellStandable(SMTerminalKind kind, bool hasInteractionCell, bool interactionStandable, bool positionStandable)
         {
+            return IsAccessUsable(kind, hasInteractionCell, interactionStandable, positionStandable, true);
+        }
+
+        public static bool IsAccessUsable(
+            SMTerminalKind kind,
+            bool hasInteractionCell,
+            bool interactionStandable,
+            bool positionStandable,
+            bool hasAdjacentStandable)
+        {
+            if (kind == SMTerminalKind.BulkheadPort)
+            {
+                return hasAdjacentStandable;
+            }
             if (kind == SMTerminalKind.FloorAnchor)
             {
                 return positionStandable;
@@ -47,12 +74,37 @@ namespace StorageMechanism
             }
             return true;
         }
+
+        // Pure helper: picks the first standable non-vacuum cardinal neighbor (pressurized interior).
+        // Never falls back to a vacuum-exposed cell; returns -1 if no safe pressurized neighbor exists.
+        public static int SelectBulkheadDropIndex(bool[] standable, bool[] inVacuum)
+        {
+            if (standable == null || standable.Length == 0)
+            {
+                return -1;
+            }
+            for (int i = 0; i < standable.Length; i++)
+            {
+                if (!standable[i])
+                {
+                    continue;
+                }
+                bool vacuum = inVacuum != null && i < inVacuum.Length && inVacuum[i];
+                if (!vacuum)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
     }
 
-    public sealed class Building_SMTerminal : Building
+    public sealed class Building_SMTerminal : Building, ISMTerminal
     {
         private CompPowerTrader powerComp;
         private CompFlickable flickComp;
+
+        public Building AsBuilding => this;
 
         public SMTerminalKind TerminalKind => def?.GetModExtension<SMTerminalExtension>()?.terminalKind ?? SMTerminalKind.Standing;
 

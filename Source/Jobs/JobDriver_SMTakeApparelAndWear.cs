@@ -18,7 +18,7 @@ namespace StorageMechanism
         {
             EnsureFinishAction();
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
-            Building_SMTerminal term = Terminal;
+            ISMTerminal term = Terminal;
             Apparel apparel = TargetApparel;
             if (pool == null || term == null || !term.IsActive || apparel == null || apparel.Destroyed)
             {
@@ -124,7 +124,7 @@ namespace StorageMechanism
             withdraw.initAction = delegate
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
-                Building_SMTerminal term = Terminal;
+                ISMTerminal term = Terminal;
                 Apparel apparel = TargetApparel;
                 if (pool == null || term == null || !term.IsActive || apparel == null || apparel.Destroyed || pawn.carryTracker == null)
                 {

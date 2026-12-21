@@ -51,12 +51,12 @@ namespace StorageMechanism
                     processed++;
                     continue;
                 }
-                IntVec3 cell = lastEvacuateCell.IsValid && lastEvacuateCell.InBounds(map)
+                IntVec3 preferred = lastEvacuateCell.IsValid && lastEvacuateCell.InBounds(map)
                     ? lastEvacuateCell
                     : GetFallbackDropCell();
-                if (cell.IsValid && cell.InBounds(map))
+                if (SMSafeDropResolver.TryResolveDropCell(map, preferred, item, out IntVec3 safeCell, out _))
                 {
-                    recoveryContainer.TryDrop(item, cell, map, ThingPlaceMode.Near, out _);
+                    recoveryContainer.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out _);
                     processed++;
                 }
             }

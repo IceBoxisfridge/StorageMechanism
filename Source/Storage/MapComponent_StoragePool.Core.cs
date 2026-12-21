@@ -37,7 +37,7 @@ namespace StorageMechanism
         private IntVec3 lastEvacuateCell = IntVec3.Invalid;
 
         private readonly List<Building_SMStorageUnit> units = new List<Building_SMStorageUnit>();
-        private readonly List<Building_SMTerminal> terminals = new List<Building_SMTerminal>();
+        private readonly List<ISMTerminal> terminals = new List<ISMTerminal>();
         private readonly List<Building_SMHopper> hoppers = new List<Building_SMHopper>();
 
         private readonly List<OutgoingClaim> claims = new List<OutgoingClaim>();
@@ -72,7 +72,7 @@ namespace StorageMechanism
 
         public IThingHolder ParentHolder => map;
         public IReadOnlyList<Building_SMStorageUnit> Units => units;
-        public IReadOnlyList<Building_SMTerminal> Terminals => terminals;
+        public IReadOnlyList<ISMTerminal> Terminals => terminals;
         public int CommittedTxCount => txJournal != null ? txJournal.CommittedCount : 0;
         public int RolledBackTxCount => txJournal != null ? txJournal.RolledBackCount : 0;
         public int PendingTxCount => txJournal != null ? txJournal.PendingCount : 0;
@@ -266,7 +266,7 @@ namespace StorageMechanism
             }
         }
 
-        public void RegisterTerminal(Building_SMTerminal terminal)
+        public void RegisterTerminal(ISMTerminal terminal)
         {
             if (terminal != null && !terminals.Contains(terminal))
             {
@@ -275,7 +275,7 @@ namespace StorageMechanism
             }
         }
 
-        public void UnregisterTerminal(Building_SMTerminal terminal)
+        public void UnregisterTerminal(ISMTerminal terminal)
         {
             if (terminal != null && terminals.Remove(terminal))
             {
@@ -297,6 +297,13 @@ namespace StorageMechanism
             {
                 hoppers.Remove(hopper);
             }
+        }
+
+        public void ReleaseClaimsForUnit(Building_SMStorageUnit unit)
+        {
+            ThingOwner<Thing> src = unit?.InnerContainer;
+            if (src == null) return;
+            for (int i = src.Count - 1; i >= 0; i--) ReleaseClaimsForStack(src[i]);
         }
 
         public void EvacuateUnit(Building_SMStorageUnit unit, IntVec3 dropOrigin)
@@ -369,7 +376,7 @@ namespace StorageMechanism
         {
             for (int i = 0; i < terminals.Count; i++)
             {
-                if (terminals[i] != null && terminals[i].Spawned)
+                if (terminals[i] != null && terminals[i].AsBuilding != null && terminals[i].AsBuilding.Spawned)
                 {
                     return terminals[i].DropCell;
                 }

@@ -71,12 +71,15 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                Building_SMTerminal terminal = pool.FindNearestTerminal(pawn);
-                if (terminal == null || terminal.Destroyed || !terminal.IsActive || terminal.IsForbidden(pawn))
+                ISMTerminal terminal = pool.FindNearestTerminal(pawn);
+                if (terminal == null || terminal.AsBuilding == null || terminal.AsBuilding.Destroyed || !terminal.IsActive || terminal.AsBuilding.IsForbidden(pawn))
                 {
                     return;
                 }
-                if (!pawn.CanReserveAndReach(terminal, terminal.AccessPathMode, Danger.Some, 1, -1, null, false))
+                bool canReachTerminal = terminal.TerminalKind == SMTerminalKind.BulkheadPort
+                    ? terminal.AccessCell.IsValid && pawn.CanReach(terminal.AccessCell, PathEndMode.OnCell, Danger.Some)
+                    : pawn.CanReserveAndReach(terminal.AsBuilding, terminal.AccessPathMode, Danger.Some, 1, -1, null, false);
+                if (!canReachTerminal)
                 {
                     return;
                 }
@@ -183,7 +186,7 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeApparelAndWear, terminal, bestApparel);
+                Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeApparelAndWear, terminal.AsBuilding, bestApparel);
                 job.count = 1;
                 __result = job;
             }

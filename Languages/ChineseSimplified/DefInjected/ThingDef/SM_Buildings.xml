@@ -27,6 +27,12 @@
   <SM_PhaseMatrix.label>高密相位矩阵</SM_PhaseMatrix.label>
   <SM_PhaseMatrix.description>阶段 III 宇航级相位储能核心，以精密相位折叠晶格大幅压缩存储空间。通电后为本图虚空库存池提供 8,192 个堆叠槽位，装甲厚实且功耗更优。</SM_PhaseMatrix.description>
 
+  <SM_GravWall.label>舰载重装储能舱壁</SM_GravWall.label>
+  <SM_GravWall.description>阶段 III 反重力船专用气密重装舱壁，遵循原版墙体气密契约（防太空真空、可承重屋顶、自带墙内输电并兼容暗管与原位替换）。每格零船舱额外占地提供 1,800HP 装甲与 1,024 个虚空堆叠槽位，随舰起降不丢物。</SM_GravWall.description>
+
+  <SM_GravPort.label>舰载舱壁配给口</SM_GravPort.label>
+  <SM_GravPort.description>阶段 III 一体化气密舱壁配给口，兼具 1,800HP 防真空舱壁、512 槽储能仓、微型舰载主控权限与零配置取物终端四重功能。反重力船在太空不带 2×2 大主控也能独立稳定运行，船员可直接在舱内墙边取料且倾倒物资永不落入真空。</SM_GravPort.description>
+
   <SM_Singularity.label>奇点折叠核心仓</SM_Singularity.label>
   <SM_Singularity.description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</SM_Singularity.description>
 </LanguageData>

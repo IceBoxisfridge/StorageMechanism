@@ -27,6 +27,12 @@
   <SM_PhaseMatrix.label>high-density phase matrix</SM_PhaseMatrix.label>
   <SM_PhaseMatrix.description>Stage III spacer-grade phase storage core that compresses storage space with a precision phase-folding lattice. Provides 8,192 stack slots to the map void pool when powered, with thick armor and better power efficiency.</SM_PhaseMatrix.description>
 
+  <SM_GravWall.label>gravship storage bulkhead</SM_GravWall.label>
+  <SM_GravWall.description>Stage III airtight armored bulkhead wall built to the vanilla Wall contract (vacuum-sealed, roof-supporting, power-transmitting, and compatible with concealed conduits and Replace Stuff). Adds 1,800 HP hull armor and +1,024 void slots per tile with zero interior deck footprint.</SM_GravWall.description>
+
+  <SM_GravPort.label>gravship bulkhead supply port</SM_GravPort.label>
+  <SM_GravPort.description>Stage III all-in-one airtight bulkhead combining a 1,800 HP vacuum-sealed wall, +512 void slots, compact shipboard core authority, and a zero-config supply terminal. Keeps gravship storage operational in space without a 2x2 master core while letting crew withdraw from the pressurized side.</SM_GravPort.description>
+
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
   <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
 </LanguageData>

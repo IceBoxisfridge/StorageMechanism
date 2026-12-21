@@ -57,12 +57,12 @@ namespace StorageMechanism
                     groundJob.count = count;
                     return groundJob;
                 }
-                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out Building_SMTerminal terminal, out Thing stack, out int avail)
-                    && terminal != null && stack != null && avail > 0)
+                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail)
+                    && terminal != null && terminal.AsBuilding != null && stack != null && avail > 0)
                 {
                     int count = Math.Min(missing, Math.Min(avail, space));
                     if (count <= 0) continue;
-                    Job poolJob = JobMaker.MakeJob(SMJobDefOf.SM_DeliverUpgradeFromPool, terminal, unit, stack);
+                    Job poolJob = JobMaker.MakeJob(SMJobDefOf.SM_DeliverUpgradeFromPool, terminal.AsBuilding, unit, stack);
                     poolJob.count = count;
                     return poolJob;
                 }
@@ -81,7 +81,7 @@ namespace StorageMechanism
                 if (req == null || req.thingDef == null) continue;
                 if (comp.GetMissingCount(req.thingDef) <= 0) continue;
                 if (FindGroundStack(pawn, req.thingDef, forced) != null) return true;
-                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out Building_SMTerminal terminal, out Thing stack, out int avail)
+                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail)
                     && terminal != null && stack != null && avail > 0) return true;
             }
             return false;

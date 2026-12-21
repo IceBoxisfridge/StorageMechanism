@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace StorageMechanism
 {
@@ -78,6 +79,24 @@ namespace StorageMechanism
                 return c;
             }
         }
+
+        public int ActiveCoreCount
+        {
+            get
+            {
+                int c = 0;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (units[i] != null && units[i].IsActive && units[i].IsCore)
+                    {
+                        c++;
+                    }
+                }
+                return c;
+            }
+        }
+
+        public bool HasActiveCore => ActiveCoreCount > 0;
 
         public int ActiveTerminalCount
         {
@@ -256,20 +275,24 @@ namespace StorageMechanism
             return Math.Max(0, stack.stackCount - otherRes);
         }
 
-        public Building_SMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null)
+        public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null)
         {
             if (pawn == null || !pawn.Spawned || pawn.Map != map || terminals.Count == 0)
             {
                 return null;
             }
             IntVec3 origin = fromCell ?? pawn.Position;
-            Building_SMTerminal best = null;
+            ISMTerminal best = null;
             int bestDist = int.MaxValue;
 
             for (int i = 0; i < terminals.Count; i++)
             {
-                Building_SMTerminal t = terminals[i];
-                if (t == null || !t.IsActive || !t.IsAccessUsable || t.IsForbidden(pawn))
+                ISMTerminal t = terminals[i];
+                if (t == null || t.AsBuilding == null || !t.IsActive || !t.IsAccessUsable || t.AsBuilding.IsForbidden(pawn))
+                {
+                    continue;
+                }
+                if (!t.AccessCell.IsValid)
                 {
                     continue;
                 }
@@ -278,7 +301,10 @@ namespace StorageMechanism
                 {
                     continue;
                 }
-                if (!pawn.CanReach(t, t.AccessPathMode, Danger.Some))
+                bool reachable = t.TerminalKind == SMTerminalKind.BulkheadPort
+                    ? pawn.CanReach(t.AccessCell, PathEndMode.OnCell, Danger.Some)
+                    : pawn.CanReach(t.AsBuilding, t.AccessPathMode, Danger.Some);
+                if (!reachable)
                 {
                     continue;
                 }
@@ -291,7 +317,7 @@ namespace StorageMechanism
         public bool TryFindStackOfDef(
             Pawn pawn,
             ThingDef def,
-            out Building_SMTerminal terminal,
+            out ISMTerminal terminal,
             out Thing foundStack,
             out int foundAvail)
         {
@@ -308,7 +334,7 @@ namespace StorageMechanism
             {
                 return false;
             }
-            Building_SMTerminal nearest = FindNearestTerminal(pawn);
+            ISMTerminal nearest = FindNearestTerminal(pawn);
             if (nearest == null)
             {
                 return false;
@@ -336,7 +362,7 @@ namespace StorageMechanism
             Pawn pawn,
             Predicate<ThingDef> defFilter,
             Func<Thing, float> scoreFunc,
-            out Building_SMTerminal terminal,
+            out ISMTerminal terminal,
             out Thing foundStack,
             out int foundAvail)
         {
@@ -353,7 +379,7 @@ namespace StorageMechanism
             {
                 return false;
             }
-            Building_SMTerminal nearest = FindNearestTerminal(pawn);
+            ISMTerminal nearest = FindNearestTerminal(pawn);
             if (nearest == null)
             {
                 return false;

@@ -29,7 +29,7 @@ namespace StorageMechanism
         }
 
         public static bool TryPlanFixFromPool(Pawn pawn, Thing t, bool forced,
-            out Building_SMTerminal terminal, out Thing compStack)
+            out ISMTerminal terminal, out Thing compStack)
         {
             terminal = null;
             compStack = null;
@@ -48,7 +48,7 @@ namespace StorageMechanism
         }
 
         public static bool TryPlanFeedPatientFromPool(WorkGiver_FeedPatient giver, Pawn pawn, Thing t, bool forced,
-            out Building_SMTerminal terminal, out Thing foodStack, out int takeCount)
+            out ISMTerminal terminal, out Thing foodStack, out int takeCount)
         {
             terminal = null;
             foodStack = null;
@@ -68,7 +68,7 @@ namespace StorageMechanism
         }
 
         private static bool TryFindFood(MapComponent_StoragePool pool, Pawn pawn, Pawn recipient, bool baby,
-            out Building_SMTerminal terminal, out Thing foodStack, out int takeCount)
+            out ISMTerminal terminal, out Thing foodStack, out int takeCount)
         {
             takeCount = 0;
             if (!pool.TryFindBestStack(pawn,
@@ -102,7 +102,7 @@ namespace StorageMechanism
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             if (pool == null || !pool.AllowsAutoWithdraw
-                || !TryFindFood(pool, pawn, baby, true, out Building_SMTerminal term, out Thing food, out int take)) return null;
+                || !TryFindFood(pool, pawn, baby, true, out ISMTerminal term, out Thing food, out int take)) return null;
             return MakeJob(SMJobDefOf.SM_BottleFeedBabyFromPool, term, baby, food, take);
         }
 
@@ -123,9 +123,9 @@ namespace StorageMechanism
             return null;
         }
 
-        public static Job MakeJob(JobDef def, Building_SMTerminal terminal, Thing recipient, Thing stack, int count)
+        public static Job MakeJob(JobDef def, ISMTerminal terminal, Thing recipient, Thing stack, int count)
         {
-            Job job = JobMaker.MakeJob(def, terminal, recipient, stack);
+            Job job = JobMaker.MakeJob(def, terminal?.AsBuilding, recipient, stack);
             job.count = count;
             return job;
         }
@@ -152,7 +152,7 @@ namespace StorageMechanism
                 || SMJobDefOf.SM_FixBrokenDownFromPool == null) return;
             try
             {
-                if (SMFixAndFeedPlanner.TryPlanFixFromPool(pawn, t, forced, out Building_SMTerminal term, out Thing stack))
+                if (SMFixAndFeedPlanner.TryPlanFixFromPool(pawn, t, forced, out ISMTerminal term, out Thing stack))
                     __result = SMFixAndFeedPlanner.MakeJob(SMJobDefOf.SM_FixBrokenDownFromPool, term, t, stack, 1);
             }
             catch (Exception ex) { Bootstrap.ReportError("FixFromPool", ex); }
@@ -178,7 +178,7 @@ namespace StorageMechanism
             if (__result != null || SMJobDefOf.SM_FeedPatientFromPool == null) return;
             try
             {
-                if (SMFixAndFeedPlanner.TryPlanFeedPatientFromPool(__instance, pawn, t, forced, out Building_SMTerminal term, out Thing stack, out int count))
+                if (SMFixAndFeedPlanner.TryPlanFeedPatientFromPool(__instance, pawn, t, forced, out ISMTerminal term, out Thing stack, out int count))
                     __result = SMFixAndFeedPlanner.MakeJob(SMJobDefOf.SM_FeedPatientFromPool, term, t, stack, count);
             }
             catch (Exception ex) { Bootstrap.ReportError("FeedPatientFromPool", ex); }

@@ -65,14 +65,14 @@ namespace StorageMechanism
                     {
                         continue;
                     }
-                    if (pool.TryFindStackOfDef(pawn, entry.thingDef, out Building_SMTerminal term, out Thing stack, out int avail))
+                    if (pool.TryFindStackOfDef(pawn, entry.thingDef, out ISMTerminal term, out Thing stack, out int avail))
                     {
                         int take = Math.Min(needed, Math.Min(maxCarry, avail));
                         if (take <= 0)
                         {
                             continue;
                         }
-                        Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverConstruction, term, target, stack);
+                        Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverConstruction, term.AsBuilding, target, stack);
                         job.count = take;
                         job.haulMode = HaulMode.ToContainer;
                         __result = job;
@@ -120,14 +120,14 @@ namespace StorageMechanism
                     pawn,
                     def => def.IsMedicine && care.AllowsMedicine(def),
                     stack => Mathf.Max(0.01f, stack.GetStatValue(StatDefOf.MedicalPotency)),
-                    out Building_SMTerminal term,
+                    out ISMTerminal term,
                     out Thing medStack,
                     out int avail))
                 {
                     int take = Math.Min(needed, Math.Min(avail, medStack.def.stackLimit));
                     if (take > 0)
                     {
-                        Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeMedicineAndTend, term, patient, medStack);
+                        Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeMedicineAndTend, term.AsBuilding, patient, medStack);
                         job.count = take;
                         __result = job;
                     }
@@ -195,7 +195,7 @@ namespace StorageMechanism
                         float nut = FoodUtility.GetNutrition(pawn, stack, stack.def);
                         return nut > 0f ? (int)stack.def.ingestible.preferability * 100f + nut : float.NegativeInfinity;
                     },
-                    out Building_SMTerminal term,
+                    out ISMTerminal term,
                     out Thing foodStack,
                     out int avail))
                 {
@@ -204,7 +204,7 @@ namespace StorageMechanism
                     int take = Math.Min(want, Math.Min(avail, foodStack.def.stackLimit));
                     if (take > 0)
                     {
-                        Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeFoodAndEat, term, LocalTargetInfo.Invalid, foodStack);
+                        Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeFoodAndEat, term.AsBuilding, LocalTargetInfo.Invalid, foodStack);
                         job.count = take;
                         __result = job;
                     }
@@ -225,7 +225,7 @@ namespace StorageMechanism
             Pawn pawn,
             Thing target,
             bool forced,
-            out Building_SMTerminal terminal,
+            out ISMTerminal terminal,
             out Thing fuelStack,
             out int count)
         {
@@ -279,7 +279,7 @@ namespace StorageMechanism
                     }
                     return 1f;
                 },
-                out Building_SMTerminal term,
+                out ISMTerminal term,
                 out Thing stackFound,
                 out int avail))
             {
@@ -333,9 +333,9 @@ namespace StorageMechanism
             }
             try
             {
-                if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out Building_SMTerminal term, out Thing stack, out int count))
+                if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out ISMTerminal term, out Thing stack, out int count))
                 {
-                    Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverRefuel, term, t, stack);
+                    Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverRefuel, term.AsBuilding, t, stack);
                     job.count = count;
                     __result = job;
                 }

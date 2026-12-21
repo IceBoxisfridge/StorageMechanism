@@ -1157,6 +1157,179 @@ function Build-FloorAnchor {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_FloorAnchor.png')
 }
 
+function Draw-GravWallTile([System.Drawing.Graphics]$g, [float]$ox, [float]$oy, [float]$T, [int]$mask) {
+    $hasN = (($mask -band 1) -ne 0)
+    $hasE = (($mask -band 2) -ne 0)
+    $hasS = (($mask -band 4) -ne 0)
+    $hasW = (($mask -band 8) -ne 0)
+
+    $pad = $T * 0.08
+    $x0 = if ($hasW) { $ox } else { $ox + $pad }
+    $y0 = if ($hasN) { $oy } else { $oy + $pad }
+    $x1 = if ($hasE) { $ox + $T } else { $ox + $T - $pad }
+    $y1 = if ($hasS) { $oy + $T } else { $oy + $T - $pad }
+    $w = $x1 - $x0
+    $h = $y1 - $y0
+
+    # Armored bulkhead body (spacer titanium + plasteel trim)
+    $rect = New-Object System.Drawing.RectangleF($x0, $y0, $w, $h)
+    $brBody = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $C_PLASTEEL_MD, $C_TITAN_DK, 90.0)
+    $g.FillRectangle($brBody, $rect)
+    $brBody.Dispose()
+
+    # Inner recessed armor plate
+    $inPad = $T * 0.14
+    $ix0 = if ($hasW) { $ox } else { $ox + $inPad }
+    $iy0 = if ($hasN) { $oy } else { $oy + $inPad }
+    $ix1 = if ($hasE) { $ox + $T } else { $ox + $T - $inPad }
+    $iy1 = if ($hasS) { $oy + $T } else { $oy + $T - $inPad }
+    $brIn = New-Object System.Drawing.SolidBrush($C_STEEL_DK)
+    $g.FillRectangle($brIn, $ix0, $iy0, ($ix1 - $ix0), ($iy1 - $iy0))
+    $brIn.Dispose()
+
+    # Outer dark ink borders on unconnected edges + specular rim highlight
+    $pInk = New-Object System.Drawing.Pen($C_INK, ($T * 0.032))
+    $pRim = New-Object System.Drawing.Pen($C_PLASTEEL_LT, ($T * 0.016))
+    if (-not $hasN) {
+        $g.DrawLine($pInk, $x0, $y0, $x1, $y0)
+        $g.DrawLine($pRim, $x0 + $T * 0.04, $y0 + $T * 0.03, $x1 - $T * 0.04, $y0 + $T * 0.03)
+    }
+    if (-not $hasS) { $g.DrawLine($pInk, $x0, $y1, $x1, $y1) }
+    if (-not $hasW) {
+        $g.DrawLine($pInk, $x0, $y0, $x0, $y1)
+        $g.DrawLine($pRim, $x0 + $T * 0.03, $y0 + $T * 0.04, $x0 + $T * 0.03, $y1 - $T * 0.04)
+    }
+    if (-not $hasE) { $g.DrawLine($pInk, $x1, $y0, $x1, $y1) }
+    $pInk.Dispose(); $pRim.Dispose()
+
+    # Structural bulkhead conduit spine along connected axes
+    $bSpine = New-Object System.Drawing.SolidBrush($C_DARKBAY)
+    $spineW = $T * 0.16
+    if ($hasN) { $g.FillRectangle($bSpine, ($ox + ($T - $spineW) * 0.5), $oy, $spineW, ($T * 0.5)) }
+    if ($hasS) { $g.FillRectangle($bSpine, ($ox + ($T - $spineW) * 0.5), ($oy + $T * 0.5), $spineW, ($T * 0.5)) }
+    if ($hasW) { $g.FillRectangle($bSpine, $ox, ($oy + ($T - $spineW) * 0.5), ($T * 0.5), $spineW) }
+    if ($hasE) { $g.FillRectangle($bSpine, ($ox + $T * 0.5), ($oy + ($T - $spineW) * 0.5), ($T * 0.5), $spineW) }
+    $bSpine.Dispose()
+
+    # Central phase-storage cell module + dark LED bar
+    $mod = $T * 0.44
+    $mx = $ox + ($T - $mod) * 0.5
+    $my = $oy + ($T - $mod) * 0.5
+    Fill-ChamferGrad $g $mx $my $mod $mod ($T * 0.05) $C_STEEL_MD $C_DARKBAY ($T * 0.018) $C_INK
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillRectangle($bLed, ($ox + $T * 0.36), ($oy + $T * 0.46), ($T * 0.28), ($T * 0.08))
+    $bLed.Dispose()
+
+    # Corner rivets inside module
+    $r = $T * 0.022
+    Draw-Rivet $g ($mx + $T * 0.06) ($my + $T * 0.06) $r
+    Draw-Rivet $g ($mx + $mod - $T * 0.06) ($my + $T * 0.06) $r
+    Draw-Rivet $g ($mx + $T * 0.06) ($my + $mod - $T * 0.06) $r
+    Draw-Rivet $g ($mx + $mod - $T * 0.06) ($my + $mod - $T * 0.06) $r
+}
+
+function Build-GravWall {
+    # 16-tile linked atlas (4x4 grid, 512px per tile -> 2048x2048 -> 1024x1024)
+    $tile = 512
+    $A = $tile * 4
+    $atlas = New-Canvas $A $A; $ga = $atlas.G
+    for ($mask = 0; $mask -lt 16; $mask++) {
+        $col = $mask % 4
+        $gdiRow = 3 - [int][Math]::Floor($mask / 4)
+        Draw-GravWallTile $ga ($col * $tile) ($gdiRow * $tile) $tile $mask
+    }
+    $ga.Dispose()
+    Save-Downsampled $atlas.Bmp 1024 1024 (Join-Path $bldDir 'SM_GravWall_Atlas.png')
+
+    # Breathing light overlay (1x1 centered status bar + twin phase pips)
+    $S = 1024
+    $lite = New-Canvas $S $S; $gl = $lite.G
+    Draw-GlowRect $gl 368 472 288 80 26
+    Draw-GlowRect $gl 308 492 32 40 16
+    Draw-GlowRect $gl 684 492 32 40 16
+    $gl.Dispose()
+
+    # UI Icon (horizontal linked bulkhead mask=10 E+W + cyan-blue phase glow)
+    $ui = New-Canvas $S $S
+    Draw-GravWallTile $ui.G 0 0 $S 10
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.34; $cm.Matrix11 = 0.86; $cm.Matrix22 = 1.00; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    Save-Downsampled $lite.Bmp 256 256 (Join-Path $bldDir 'SM_GravWall_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_GravWall.png')
+}
+
+function Build-GravPort {
+    $S = 1024
+    $base = New-Canvas $S $S; $g = $base.G
+    $lite = New-Canvas $S $S; $gl = $lite.G
+
+    # Full-tile heavy airtight bulkhead armor block
+    $rect = New-Object System.Drawing.RectangleF(12, 12, 1000, 1000)
+    $brOuter = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $C_PLASTEEL_LT, $C_TITAN_DK, 90.0)
+    $g.FillRectangle($brOuter, $rect)
+    $brOuter.Dispose()
+    $pOuter = New-Object System.Drawing.Pen($C_INK, 26)
+    $g.DrawRectangle($pOuter, 12, 12, 1000, 1000)
+    $pOuter.Dispose()
+
+    # Recessed armored dispenser housing
+    Fill-ChamferGrad $g 92 92 840 840 64 $C_STEEL_DK $C_DARKBAY 18 $C_INK
+    Fill-ChamferGrad $g 150 150 724 724 46 $C_RECESSED $C_ABYSS 12 $C_INK_SOFT
+
+    # Top and bottom amber hazard bulkhead trim
+    Draw-HazardStrip $g 256 108 512 42 28
+    Draw-HazardStrip $g 256 874 512 42 28
+
+    # Heavy corner bolts
+    foreach ($pt in @(@(138,138), @(886,138), @(138,886), @(886,886))) {
+        Draw-Rivet $g $pt[0] $pt[1] 28
+    }
+
+    # Gold-accented mini-core ring + recessed terminal aperture
+    $pGold = New-Object System.Drawing.Pen($C_GOLD_LT, 22)
+    $g.DrawEllipse($pGold, 252, 252, 520, 520)
+    $pGold.Dispose()
+    $bCore = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bCore, 274, 274, 476, 476)
+    $bCore.Dispose()
+
+    # Dark LED core ring + side dispenser bars
+    $pLedOff = New-Object System.Drawing.Pen($C_LED_OFF, 34)
+    $g.DrawEllipse($pLedOff, 326, 326, 372, 372)
+    $pLedOff.Dispose()
+    $bBar = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillRectangle($bBar, 174, 384, 48, 256)
+    $g.FillRectangle($bBar, 802, 384, 48, 256)
+    $g.FillEllipse($bBar, 448, 448, 128, 128)
+    $bBar.Dispose()
+
+    # Breathing light overlay: mini-core ring + center node + twin bulkhead port bars
+    Draw-GlowRing $gl 512 512 186 28 32
+    Draw-GlowRing $gl 512 512 64 20 24
+    Draw-GlowRect $gl 178 392 40 240 20
+    Draw-GlowRect $gl 806 392 40 240 20
+
+    # UI Icon
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.30; $cm.Matrix11 = 0.94; $cm.Matrix22 = 0.96; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 256 256 (Join-Path $bldDir 'SM_GravPort.png')
+    Save-Downsampled $lite.Bmp 256 256 (Join-Path $bldDir 'SM_GravPort_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_GravPort.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1167,6 +1340,8 @@ Build-FloorAnchor
 Build-ArrayCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
 Build-PhaseMatrix
+Build-GravWall
+Build-GravPort
 Build-Singularity
 Build-UIIcons
 

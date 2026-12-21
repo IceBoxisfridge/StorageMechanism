@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using RimWorld;
 using UnityEngine;
@@ -7,14 +8,18 @@ using Verse;
 
 namespace StorageMechanism
 {
-    public sealed class Building_SMStorageUnit : Building, IThingHolder
+    public class Building_SMStorageUnit : Building, IThingHolder
     {
         private const int CurrentSchemaVersion = 1;
+
+        private static bool gravshipFieldProbed;
+        private static FieldInfo generatingGravshipField;
 
         private int schemaVersion = CurrentSchemaVersion;
         private ThingOwner<Thing> innerContainer;
         private CompPowerTrader powerComp;
         private CompFlickable flickComp;
+        private bool relocatingAcrossMaps;
 
         public ThingOwner<Thing> InnerContainer => innerContainer;
 
@@ -44,6 +49,8 @@ namespace StorageMechanism
         public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
 
         public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this);
+
+        protected virtual IntVec3 VaultDropCell => Position;
 
         public Building_SMStorageUnit()
         {
@@ -75,8 +82,55 @@ namespace StorageMechanism
             }
         }
 
+        public override void PreSwapMap()
+        {
+            relocatingAcrossMaps = true;
+            base.PreSwapMap();
+        }
+
+        public override void PostSwapMap()
+        {
+            base.PostSwapMap();
+            relocatingAcrossMaps = false;
+        }
+
+        private static bool IsGeneratingGravship()
+        {
+            if (!gravshipFieldProbed)
+            {
+                gravshipFieldProbed = true;
+                try
+                {
+                    Type util = typeof(Map).Assembly.GetType("RimWorld.GravshipUtility", false);
+                    if (util != null)
+                    {
+                        generatingGravshipField = util.GetField("generatingGravship",
+                            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                    }
+                }
+                catch
+                {
+                    generatingGravshipField = null;
+                }
+            }
+            if (generatingGravshipField == null)
+            {
+                return false;
+            }
+            try
+            {
+                object val = generatingGravshipField.GetValue(null);
+                return val is bool b && b;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
+            relocatingAcrossMaps = false;
             base.SpawnSetup(map, respawningAfterLoad);
             powerComp = GetComp<CompPowerTrader>();
             flickComp = GetComp<CompFlickable>();
@@ -96,8 +150,13 @@ namespace StorageMechanism
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(prevMap);
             if (pool != null)
             {
+                bool preserveForTransfer = SuppressEvacuateOnDespawn || relocatingAcrossMaps || IsGeneratingGravship();
+                if (preserveForTransfer)
+                {
+                    pool.ReleaseClaimsForUnit(this);
+                }
                 pool.UnregisterUnit(this);
-                if (!SuppressEvacuateOnDespawn)
+                if (!preserveForTransfer)
                 {
                     if (mode == DestroyMode.KillFinalize || mode == DestroyMode.FailConstruction) pool.FreezeUnitToCryo(this, prevPos); else pool.EvacuateUnit(this, prevPos);
                 }
@@ -140,7 +199,7 @@ namespace StorageMechanism
             }
             if (Faction == Faction.OfPlayer)
             {
-                yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, Position);
+                yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, VaultDropCell);
                 if (IsCore && Map != null) yield return SMReadinessUI.CreateReadinessGizmo(Map);
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                 {

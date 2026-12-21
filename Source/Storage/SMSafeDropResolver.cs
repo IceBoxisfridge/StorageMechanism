@@ -45,14 +45,14 @@ namespace StorageMechanism
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (pool == null) return origins;
 
-            Building_SMTerminal nearestTerminal = null;
+            ISMTerminal nearestTerminal = null;
             int bestTerminalDist = int.MaxValue;
-            IReadOnlyList<Building_SMTerminal> terminals = pool.Terminals;
+            IReadOnlyList<ISMTerminal> terminals = pool.Terminals;
             for (int i = 0; i < terminals.Count; i++)
             {
-                Building_SMTerminal t = terminals[i];
-                if (t == null || !t.IsActive) continue;
-                int dist = reference.IsValid ? t.Position.DistanceToSquared(reference) : 0;
+                ISMTerminal t = terminals[i];
+                if (t == null || !t.IsActive || t.AsBuilding == null) continue;
+                int dist = reference.IsValid ? t.AsBuilding.Position.DistanceToSquared(reference) : 0;
                 if (dist < bestTerminalDist) { bestTerminalDist = dist; nearestTerminal = t; }
             }
             if (nearestTerminal != null)
@@ -90,7 +90,7 @@ namespace StorageMechanism
             if (!c.InBounds(map) || !c.Standable(map) || c.Fogged(map) || c.Impassable(map)) return false;
             if (c.GetFirstThing(map, ThingDefOf.Fire) != null) return false;
             if (c.GetFirstThing<Building_SMHopper>(map) != null) return false;
-            if (IsInVacuum(map, c)) return false;
+            if (IsCellInVacuum(map, c)) return false;
             if (c.GetEdifice(map) != null) return false;
             return HasRoomForItem(map, c, sampleItem);
         }
@@ -119,7 +119,7 @@ namespace StorageMechanism
             return itemCount < maxItems;
         }
 
-        private static bool IsInVacuum(Map map, IntVec3 c)
+        internal static bool IsCellInVacuum(Map map, IntVec3 c)
         {
             EnsureVacuumProbe();
             if (vacuumMethod != null)
@@ -136,14 +136,10 @@ namespace StorageMechanism
                     vacuumMethod = null;
                 }
             }
-            // Fail-closed on vacuum biomes if reflection is unavailable: require an indoor roofed room.
+            // Fail-closed on vacuum biomes if reflection is unavailable: never assume pressurized.
             if (map != null && map.Biome != null && map.Biome.inVacuum)
             {
-                Room room = c.GetRoom(map);
-                if (room == null || room.PsychologicallyOutdoors || room.OpenRoofCount > 0)
-                {
-                    return true;
-                }
+                return true;
             }
             return false;
         }

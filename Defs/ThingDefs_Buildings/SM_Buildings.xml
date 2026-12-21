@@ -594,6 +594,180 @@
     <uiOrder>3120</uiOrder>
   </ThingDef>
 
+  <!-- 阶段 III 反重力船气密储能舱壁基类 (原版 Wall 气密契约，兼容暗管与 Replace Stuff) -->
+  <ThingDef Name="SM_GravWallBase" ParentName="BuildingBase" Abstract="True">
+    <category>Building</category>
+    <selectable>true</selectable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <blockWind>true</blockWind>
+    <blockLight>true</blockLight>
+    <castEdgeShadows>true</castEdgeShadows>
+    <fillPercent>1</fillPercent>
+    <coversFloor>true</coversFloor>
+    <holdsRoof>true</holdsRoof>
+    <staticSunShadowHeight>1.0</staticSunShadowHeight>
+    <canOverlapZones>false</canOverlapZones>
+    <fertility>0</fertility>
+    <noRightClickDraftAttack>true</noRightClickDraftAttack>
+    <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+    <designationCategory>SM_Category</designationCategory>
+    <constructEffect>ConstructMetal</constructEffect>
+    <repairEffect>Repair</repairEffect>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <drawStyleCategory>Walls</drawStyleCategory>
+    <replaceTags>
+      <li>Wall</li>
+    </replaceTags>
+    <statBases>
+      <MaxHitPoints>1800</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <isWall>true</isWall>
+      <isPlaceOverableWall>true</isPlaceOverableWall>
+      <supportsWallAttachments>true</supportsWallAttachments>
+      <isAirtight>true</isAirtight>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <!-- 阶段 III-2：舰载重装储能舱壁 (1x1 气密墙, 1800HP, 20W, +1024 槽/格) -->
+  <ThingDef ParentName="SM_GravWallBase">
+    <defName>SM_GravWall</defName>
+    <label>舰载重装储能舱壁</label>
+    <description>阶段 III 反重力船专用气密重装舱壁，遵循原版墙体气密契约（防太空真空、可承重屋顶、自带墙内输电并兼容暗管与原位替换）。每格零船舱额外占地提供 1,800HP 装甲与 1,024 个虚空堆叠槽位，随舰起降不丢物。</description>
+    <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>1800</MaxHitPoints>
+      <WorkToBuild>950</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <blueprintGraphicData>
+        <texPath>Things/Building/Linked/Wall_Blueprint_Atlas</texPath>
+      </blueprintGraphicData>
+    </building>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_GravWall_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <linkType>CornerFiller</linkType>
+      <linkFlags>
+        <li>Wall</li>
+        <li>Rock</li>
+      </linkFlags>
+      <damageData>
+        <cornerTL>Damage/Corner</cornerTL>
+        <cornerTR>Damage/Corner</cornerTR>
+        <cornerBL>Damage/Corner</cornerBL>
+        <cornerBR>Damage/Corner</cornerBR>
+        <edgeTop>Damage/Edge</edgeTop>
+        <edgeBot>Damage/Edge</edgeBot>
+        <edgeLeft>Damage/Edge</edgeLeft>
+        <edgeRight>Damage/Edge</edgeRight>
+      </damageData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_GravWall</uiIconPath>
+    <costList>
+      <Steel>45</Steel>
+      <Plasteel>25</Plasteel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier3</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>20</basePowerConsumption>
+        <transmitsPower>true</transmitsPower>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_GravWall</texPath>
+        <directional>false</directional>
+        <drawSize>(1.0,1.0)</drawSize>
+        <pulsePeriod>3.2</pulsePeriod>
+        <normalColor>(0.34, 0.86, 1.0, 1)</normalColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="StorageMechanism.SMUnitExtension">
+        <slotCapacity>1024</slotCapacity>
+        <isCore>false</isCore>
+        <tier>3</tier>
+      </li>
+    </modExtensions>
+    <uiOrder>3121</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 III-3：舰载舱壁配给口 (1x1 气密墙, 1800HP, 35W, +512 槽 + 微型舰载主控 + 终端) -->
+  <ThingDef ParentName="SM_GravWallBase">
+    <defName>SM_GravPort</defName>
+    <label>舰载舱壁配给口</label>
+    <description>阶段 III 一体化气密舱壁配给口，兼具 1,800HP 防真空舱壁、512 槽储能仓、微型舰载主控权限与零配置取物终端四重功能。反重力船在太空不带 2×2 大主控也能独立稳定运行，船员可直接在舱内墙边取料且倾倒物资永不落入真空。</description>
+    <thingClass>StorageMechanism.Building_SMGravPort</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>1800</MaxHitPoints>
+      <WorkToBuild>1400</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_GravPort</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.0,1.0)</drawSize>
+      <linkFlags>
+        <li>Wall</li>
+      </linkFlags>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_GravPort</uiIconPath>
+    <costList>
+      <Steel>60</Steel>
+      <Plasteel>35</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier3</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>35</basePowerConsumption>
+        <transmitsPower>true</transmitsPower>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_GravPort</texPath>
+        <directional>false</directional>
+        <drawSize>(1.0,1.0)</drawSize>
+        <pulsePeriod>2.8</pulsePeriod>
+        <normalColor>(0.30, 0.94, 0.96, 1)</normalColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="StorageMechanism.SMUnitExtension">
+        <slotCapacity>512</slotCapacity>
+        <isCore>true</isCore>
+        <tier>3</tier>
+      </li>
+      <li Class="StorageMechanism.SMTerminalExtension">
+        <terminalKind>BulkheadPort</terminalKind>
+      </li>
+    </modExtensions>
+    <uiOrder>3122</uiOrder>
+  </ThingDef>
+
   <!-- 阶段 IV：奇点折叠核心仓 (2x2, 2500HP, 400W, +65536 槽) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_Singularity</defName>

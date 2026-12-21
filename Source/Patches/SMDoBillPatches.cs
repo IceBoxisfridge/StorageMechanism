@@ -307,14 +307,14 @@ namespace StorageMechanism
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 Thing giverThing = giver as Thing;
-                Building_SMTerminal term = pool != null && pool.AllowsAutoWithdraw ? pool.FindNearestTerminal(pawn, giverThing?.Position) : null;
-                if (term == null || giverThing == null)
+                ISMTerminal term = pool != null && pool.AllowsAutoWithdraw ? pool.FindNearestTerminal(pawn, giverThing?.Position) : null;
+                if (term == null || term.AsBuilding == null || giverThing == null)
                 {
                     __result = null;
                     return;
                 }
 
-                Job fetchJob = JobMaker.MakeJob(SMJobDefOf.SM_FetchDoBillIngredients, giverThing, term);
+                Job fetchJob = JobMaker.MakeJob(SMJobDefOf.SM_FetchDoBillIngredients, giverThing, term.AsBuilding);
                 fetchJob.bill = bill;
                 fetchJob.haulMode = __result.haulMode;
                 fetchJob.targetQueueB = new List<LocalTargetInfo>(__result.targetQueueB);
