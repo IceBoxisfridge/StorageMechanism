@@ -151,6 +151,7 @@ namespace StorageMechanism
                 SMDoBillPatches.Apply(harmony);
                 SMGravshipLifecyclePatch.TryApply(harmony);
                 CeleTechSoftBridge.TryApply(harmony);
+                SMMechModSoftBridge.Initialize();
 
                 int count = 0;
                 foreach (MethodBase m in harmony.GetPatchedMethods())

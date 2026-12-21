@@ -281,4 +281,10 @@
   <SM_MechBayFloatWork>优先为 {0} 改装：{1}</SM_MechBayFloatWork>
   <SM_MechBayFloatWorkDisabled>无法在 {0} 施工改装（{1}）</SM_MechBayFloatWorkDisabled>
   <SM_MechBayInspectProgress>当前改装进度：{0}%</SM_MechBayInspectProgress>
+
+  <!-- S28 DMS/龙骑兵软桥接与防微缩守卫 -->
+  <SM_MechBayGuardOccupied>机兵驻留或待施工队列非空期间，禁止打包微缩或拆除改装架（请先解除停靠）</SM_MechBayGuardOccupied>
+  <SM_MechBayBridgeActive>已启用机兵软桥接：{0}</SM_MechBayBridgeActive>
+  <SM_MechBaySwapFailExosuitMismatch>该外骨骼模块与当前停靠机兵／龙骑兵核心不兼容</SM_MechBaySwapFailExosuitMismatch>
+  <SM_MechBayFailMarkedForRemoval>改装架已标记拆除或打包，取消标记后方可入架</SM_MechBayFailMarkedForRemoval>
 </LanguageData>

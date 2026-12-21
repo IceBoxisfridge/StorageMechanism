@@ -68,6 +68,17 @@ namespace StorageMechanism
                 return false;
             }
 
+            bool isExosuitMod = SMMechModSoftBridge.IsExosuitModuleItem(item);
+            if (isExosuitMod)
+            {
+                if (ExternalModuleInstaller == null)
+                {
+                    failReasonKey = "SM_MechBaySwapFailNoModuleSlot";
+                    return false;
+                }
+                return ExternalModuleInstaller.CanInstall(mech, item, out failReasonKey);
+            }
+
             bool isWeaponWithComps = item is ThingWithComps && item.def != null && item.def.IsWeapon;
             bool isApparel = item is Apparel;
             if (!CanInstallIntoSlot(slotKind, mech.equipment != null, mech.apparel != null,
@@ -179,7 +190,13 @@ namespace StorageMechanism
                 installedDefName = withdrawn.def?.defName;
 
                 bool installed = false;
-                if (order.slotKind == SMMechModSlotKind.PrimaryWeapon)
+                if (SMMechModSoftBridge.IsExosuitModuleItem(withdrawn) && ExternalModuleInstaller != null)
+                {
+                    usedExternalInstaller = true;
+                    newStaging.Remove(withdrawn);
+                    installed = ExternalModuleInstaller.TryInstall(mech, withdrawn, displacedExternal, out externalRollbackToken);
+                }
+                else if (order.slotKind == SMMechModSlotKind.PrimaryWeapon)
                 {
                     installed = InstallWeapon(mech, (ThingWithComps)withdrawn, newStaging, out displacedWeapon);
                 }

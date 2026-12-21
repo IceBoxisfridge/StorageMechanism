@@ -161,7 +161,8 @@ namespace StorageMechanism
                 yield break;
             }
 
-            if (selPawn.RaceProps != null && selPawn.RaceProps.IsMechanoid)
+            bool isMechOrExosuit = SMMechModSoftBridge.IsMechOrExosuitUnit(selPawn);
+            if (isMechOrExosuit)
             {
                 if (!CanAcceptMech(selPawn, out string failReasonKey))
                 {

@@ -27,6 +27,7 @@ namespace StorageMechanism
         public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this);
         public Pawn DockedMech => dockedMech;
         public bool HasDockedMech => dockedMech != null && IsDockedMechValidNow(dockedMech);
+        public bool IsLockedForDeconstructOrMinify => SMMechModBayGuardLogic.ShouldBlockUninstallOrDeconstruct(true, HasDockedMech, PendingOrderCount);
         public IReadOnlyList<SMMechModOrder> PendingOrders => pendingOrders;
         public int PendingOrderCount => pendingOrders != null ? pendingOrders.Count : 0;
         public IntVec3 DockCell => Position;
@@ -38,8 +39,7 @@ namespace StorageMechanism
             if (mech == null || !IsActive) return false;
             bool onSameMap = mech.Spawned && mech.Map == Map;
             bool onFootprint = onSameMap && this.OccupiedRect().Contains(mech.Position);
-            bool isMech = mech.RaceProps != null && mech.RaceProps.IsMechanoid;
-            if (!isMech) return false;
+            if (!SMMechModSoftBridge.IsMechOrExosuitUnit(mech)) return false;
             return !SMMechModBayRules.ShouldAutoUndock(
                 IsActive, true, onSameMap, mech.Dead || mech.Destroyed, mech.Downed,
                 mech.Drafted, mech.Faction == Faction.OfPlayer, mech.InMentalState, onFootprint);
@@ -98,10 +98,18 @@ namespace StorageMechanism
             }
         }
 
+        public bool HasPendingRemovalDesignation()
+        {
+            if (Map == null || Map.designationManager == null) return false;
+            return Map.designationManager.DesignationOn(this, DesignationDefOf.Deconstruct) != null
+                || Map.designationManager.DesignationOn(this, DesignationDefOf.Uninstall) != null;
+        }
+
         public bool CanAcceptMech(Pawn mech, out string failReasonKey)
         {
             if (!IsActive) { failReasonKey = "SM_MechBayFailOffline"; return false; }
             if (this.IsForbidden(Faction.OfPlayer)) { failReasonKey = "SM_MechBayFailForbidden"; return false; }
+            if (HasPendingRemovalDesignation()) { failReasonKey = "SM_MechBayFailMarkedForRemoval"; return false; }
             if (!SMMechModBayRules.IsEligibleMech(mech, out failReasonKey)) return false;
             if (mech.Drafted) { failReasonKey = "SM_MechBayFailMechIncapacitated"; return false; }
             if (HasDockedMech && dockedMech != mech) { failReasonKey = "SM_MechBayFailOccupied"; return false; }
@@ -400,6 +408,11 @@ namespace StorageMechanism
             else
             {
                 sb.Append("SM_MechBayInspectIdle".Translate());
+            }
+            if (SMMechModSoftBridge.Capabilities.AnyExternalBridge)
+            {
+                sb.AppendLine();
+                sb.Append("SM_MechBayBridgeActive".Translate(SMMechModSoftBridge.Capabilities.BuildSummary()));
             }
 
             return sb.ToString().TrimEnd();

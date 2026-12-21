@@ -281,4 +281,10 @@
   <SM_MechBayFloatWork>Prioritize modifying {0}: {1}</SM_MechBayFloatWork>
   <SM_MechBayFloatWorkDisabled>Cannot service {0} ({1})</SM_MechBayFloatWorkDisabled>
   <SM_MechBayInspectProgress>Modification progress: {0}%</SM_MechBayInspectProgress>
+
+  <!-- S28 DMS/Exosuit Soft Bridge & Minify Guard -->
+  <SM_MechBayGuardOccupied>Cannot uninstall, minify, or deconstruct while a mechanoid is docked or orders are queued (undock first)</SM_MechBayGuardOccupied>
+  <SM_MechBayBridgeActive>Soft bridge active: {0}</SM_MechBayBridgeActive>
+  <SM_MechBaySwapFailExosuitMismatch>exosuit module is incompatible with the docked mechanoid or exosuit frame</SM_MechBaySwapFailExosuitMismatch>
+  <SM_MechBayFailMarkedForRemoval>bay is marked for deconstruction or uninstallation</SM_MechBayFailMarkedForRemoval>
 </LanguageData>

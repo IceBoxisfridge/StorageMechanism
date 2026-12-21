@@ -163,7 +163,7 @@ namespace StorageMechanism
                 failReasonKey = "SM_MechBayFailNotPlayerMech";
                 return false;
             }
-            if (pawn.RaceProps == null || !pawn.RaceProps.IsMechanoid)
+            if (!SMMechModSoftBridge.IsMechOrExosuitUnit(pawn))
             {
                 failReasonKey = "SM_MechBayFailNotMech";
                 return false;
@@ -198,6 +198,12 @@ namespace StorageMechanism
             if (def == null)
             {
                 return false;
+            }
+            // Route verified Exosuit modules first so weapon/apparel-hybrid modules never bypass the module installer.
+            if (SMMechModSoftBridge.IsExosuitModuleDef(def))
+            {
+                slotKind = SMMechModSlotKind.UtilityOrImplant;
+                return true;
             }
             if (def.IsWeapon)
             {
