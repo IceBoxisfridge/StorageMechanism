@@ -287,4 +287,48 @@
   <SM_MechBayBridgeActive>Soft bridge active: {0}</SM_MechBayBridgeActive>
   <SM_MechBaySwapFailExosuitMismatch>exosuit module is incompatible with the docked mechanoid or exosuit frame</SM_MechBaySwapFailExosuitMismatch>
   <SM_MechBayFailMarkedForRemoval>bay is marked for deconstruction or uninstallation</SM_MechBayFailMarkedForRemoval>
+
+  <!-- S29 RingBuffer Telemetry & Depletion Forecast -->
+  <SM_TelemetryGizmoLabel>Telemetry &amp; Forecast</SM_TelemetryGizmoLabel>
+  <SM_TelemetryGizmoDesc>Open the fixed-length daily/seasonal line chart and D0 in-transit depletion forecast for this map's void storage pool.</SM_TelemetryGizmoDesc>
+  <SM_TelemetryReportTitle>Void Storage Telemetry &amp; Depletion Forecast</SM_TelemetryReportTitle>
+  <SM_TelemetryDailyBtn>Daily (15d)</SM_TelemetryDailyBtn>
+  <SM_TelemetrySeasonalBtn>Seasonal (4Q)</SM_TelemetrySeasonalBtn>
+  <SM_TelemetrySampleNowBtn>Sample Now</SM_TelemetrySampleNowBtn>
+  <SM_TelemetryMetricSlots>Total Slots</SM_TelemetryMetricSlots>
+  <SM_TelemetryMetricFood>Food</SM_TelemetryMetricFood>
+  <SM_TelemetryMetricMedicine>Medicine</SM_TelemetryMetricMedicine>
+  <SM_TelemetryMetricFuel>Fuel</SM_TelemetryMetricFuel>
+  <SM_TelemetryMetricSteel>Steel</SM_TelemetryMetricSteel>
+  <SM_TelemetryMetricComponents>Components</SM_TelemetryMetricComponents>
+  <SM_TelemetryChartHeaderSlots>{0}  |  Current: {1} / {2}  |  Samples: {3}/{4}</SM_TelemetryChartHeaderSlots>
+  <SM_TelemetryChartHeaderRes>{0}  |  Physical: {1}  |  In-Transit D0: {2}  |  Samples: {3}/{4}</SM_TelemetryChartHeaderRes>
+  <SM_TelemetryNoData>No telemetry samples recorded yet. Click 'Sample Now' or wait for the daily 60,000-tick cycle.</SM_TelemetryNoData>
+  <SM_TelemetrySingleSampleHint>Baseline recorded (1 sample). Trend lines and consumption rates will appear after the next daily cycle.</SM_TelemetrySingleSampleHint>
+  <SM_TelemetryPointTipSlots>{0}: {1} / {2} slots used</SM_TelemetryPointTipSlots>
+  <SM_TelemetryPointTipRes>{0} - {1}: {2}</SM_TelemetryPointTipRes>
+  <SM_TelemetryDayAxis>D{0}</SM_TelemetryDayAxis>
+  <SM_TelemetryQuadrumAxis>Q{0}</SM_TelemetryQuadrumAxis>
+  <SM_TelemetryForecastHeader>Depletion Forecast (D0 In-Transit Reservations Deducted)</SM_TelemetryForecastHeader>
+  <SM_TelemetryColResource>Resource</SM_TelemetryColResource>
+  <SM_TelemetryColPhysical>Stock</SM_TelemetryColPhysical>
+  <SM_TelemetryColReserved>In-Transit</SM_TelemetryColReserved>
+  <SM_TelemetryColNetAvail>Net Avail</SM_TelemetryColNetAvail>
+  <SM_TelemetryColRate>Daily Rate</SM_TelemetryColRate>
+  <SM_TelemetryColDays>Est. Depletion</SM_TelemetryColDays>
+  <SM_TelemetryColStatus>Status</SM_TelemetryColStatus>
+  <SM_TelemetryRatePerDay>{0}/d</SM_TelemetryRatePerDay>
+  <SM_TelemetryDaysZero>0.0 d</SM_TelemetryDaysZero>
+  <SM_TelemetryDaysStable>Stable</SM_TelemetryDaysStable>
+  <SM_TelemetryDaysValue>{0} d</SM_TelemetryDaysValue>
+  <SM_TelemetryStatusDepleted>Depleted</SM_TelemetryStatusDepleted>
+  <SM_TelemetryStatusCritical>Critical</SM_TelemetryStatusCritical>
+  <SM_TelemetryStatusWarning>Warning</SM_TelemetryStatusWarning>
+  <SM_TelemetryStatusSafe>Safe</SM_TelemetryStatusSafe>
+  <SM_TelemetryStatusStable>Stable</SM_TelemetryStatusStable>
+  <SM_TelemetryStatusCollecting>Collecting</SM_TelemetryStatusCollecting>
+  <SM_TelemetryRowTooltip>{0}  |  3d Rate: {1}  |  7d Rate: {2}  |  Weighted: {3}  ({4} daily samples)</SM_TelemetryRowTooltip>
+  <SM_TelemetryFooterHint>Auto-sampled every game day (60,000 ticks) into a fixed-length RingBuffer (15 days / 4 quadrums, zero memory bloat). Weighted rate = 65% 3-day + 35% 7-day.</SM_TelemetryFooterHint>
+  <SM_TelemetryDebugSampledMsg>[DEV] Telemetry sample recorded (Daily: {0}/15, Seasonal: {1}/4).</SM_TelemetryDebugSampledMsg>
+  <SM_TelemetryDebugSampleSkippedMsg>[DEV] Telemetry sample skipped: current game day is earlier than last recorded day (D{0}).</SM_TelemetryDebugSampleSkippedMsg>
 </LanguageData>

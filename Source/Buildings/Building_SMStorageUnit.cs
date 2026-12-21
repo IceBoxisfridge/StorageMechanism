@@ -431,7 +431,7 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, VaultDropCell);
-                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); }
+                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); }
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                 {
                     yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);

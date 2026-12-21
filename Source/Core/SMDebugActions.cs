@@ -176,5 +176,23 @@ namespace StorageMechanism
             Messages.Message("SM_DebugFinishSingleResearchDone".Translate(proj.LabelCap), MessageTypeDefOf.TaskCompletion, false);
             Log.Message("[StorageMechanism] [DEV] Finished research project: " + proj.defName);
         }
+
+        [DebugAction("StorageMechanism", "Record telemetry sample now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void RecordTelemetrySampleNow()
+        {
+            if (!Prefs.DevMode || Find.CurrentMap == null) return;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Find.CurrentMap);
+            if (pool == null) return;
+            bool recorded = pool.RecordTelemetrySampleNow(forceUpdateCurrentDay: true);
+            SMTelemetryHistoryState st = pool.TelemetryStore.State;
+            if (recorded)
+            {
+                Messages.Message("SM_TelemetryDebugSampledMsg".Translate(st.Daily.Count, st.Quadrum.Count), MessageTypeDefOf.TaskCompletion, false);
+            }
+            else
+            {
+                Messages.Message("SM_TelemetryDebugSampleSkippedMsg".Translate(st.LastSampledDay + 1), MessageTypeDefOf.RejectInput, false);
+            }
+        }
     }
 }

@@ -287,4 +287,48 @@
   <SM_MechBayBridgeActive>已启用机兵软桥接：{0}</SM_MechBayBridgeActive>
   <SM_MechBaySwapFailExosuitMismatch>该外骨骼模块与当前停靠机兵／龙骑兵核心不兼容</SM_MechBaySwapFailExosuitMismatch>
   <SM_MechBayFailMarkedForRemoval>改装架已标记拆除或打包，取消标记后方可入架</SM_MechBayFailMarkedForRemoval>
+
+  <!-- S29 定长 RingBuffer 折线报表与缺料日预测 -->
+  <SM_TelemetryGizmoLabel>折线报表与预测</SM_TelemetryGizmoLabel>
+  <SM_TelemetryGizmoDesc>打开本图虚空仓库的定长每日/每季折线报表，以及含在途 D0 预约扣除的缺料日预测面板。</SM_TelemetryGizmoDesc>
+  <SM_TelemetryReportTitle>虚空仓储折线报表与缺料日预测</SM_TelemetryReportTitle>
+  <SM_TelemetryDailyBtn>每日（近15日）</SM_TelemetryDailyBtn>
+  <SM_TelemetrySeasonalBtn>每季（近4季）</SM_TelemetrySeasonalBtn>
+  <SM_TelemetrySampleNowBtn>立即采样</SM_TelemetrySampleNowBtn>
+  <SM_TelemetryMetricSlots>总槽位</SM_TelemetryMetricSlots>
+  <SM_TelemetryMetricFood>食物</SM_TelemetryMetricFood>
+  <SM_TelemetryMetricMedicine>医药</SM_TelemetryMetricMedicine>
+  <SM_TelemetryMetricFuel>燃料</SM_TelemetryMetricFuel>
+  <SM_TelemetryMetricSteel>钢材</SM_TelemetryMetricSteel>
+  <SM_TelemetryMetricComponents>零件</SM_TelemetryMetricComponents>
+  <SM_TelemetryChartHeaderSlots>{0}  ｜  当前：{1} / {2}  ｜  样本数：{3}/{4}</SM_TelemetryChartHeaderSlots>
+  <SM_TelemetryChartHeaderRes>{0}  ｜  库存：{1}  ｜  在途 D0 预约：{2}  ｜  样本数：{3}/{4}</SM_TelemetryChartHeaderRes>
+  <SM_TelemetryNoData>尚无历史采样记录。可点击“立即采样”或等待每日（60,000 ticks）自动采样。</SM_TelemetryNoData>
+  <SM_TelemetrySingleSampleHint>已记录基准点（1 笔样本），跨过下一个游戏日后即会绘制趋势折线与消耗速率。</SM_TelemetrySingleSampleHint>
+  <SM_TelemetryPointTipSlots>{0}：{1} / {2} 槽位</SM_TelemetryPointTipSlots>
+  <SM_TelemetryPointTipRes>{0} - {1}：{2}</SM_TelemetryPointTipRes>
+  <SM_TelemetryDayAxis>第{0}日</SM_TelemetryDayAxis>
+  <SM_TelemetryQuadrumAxis>第{0}季</SM_TelemetryQuadrumAxis>
+  <SM_TelemetryForecastHeader>核心物资缺料日预测（已扣除在途 D0 预留量）</SM_TelemetryForecastHeader>
+  <SM_TelemetryColResource>物资</SM_TelemetryColResource>
+  <SM_TelemetryColPhysical>现有库存</SM_TelemetryColPhysical>
+  <SM_TelemetryColReserved>在途预约</SM_TelemetryColReserved>
+  <SM_TelemetryColNetAvail>净可用量</SM_TelemetryColNetAvail>
+  <SM_TelemetryColRate>日均净变化</SM_TelemetryColRate>
+  <SM_TelemetryColDays>预计耗尽</SM_TelemetryColDays>
+  <SM_TelemetryColStatus>状态</SM_TelemetryColStatus>
+  <SM_TelemetryRatePerDay>{0}/天</SM_TelemetryRatePerDay>
+  <SM_TelemetryDaysZero>0.0 天</SM_TelemetryDaysZero>
+  <SM_TelemetryDaysStable>稳定</SM_TelemetryDaysStable>
+  <SM_TelemetryDaysValue>{0} 天</SM_TelemetryDaysValue>
+  <SM_TelemetryStatusDepleted>已耗尽</SM_TelemetryStatusDepleted>
+  <SM_TelemetryStatusCritical>告急</SM_TelemetryStatusCritical>
+  <SM_TelemetryStatusWarning>预警</SM_TelemetryStatusWarning>
+  <SM_TelemetryStatusSafe>安全</SM_TelemetryStatusSafe>
+  <SM_TelemetryStatusStable>稳定</SM_TelemetryStatusStable>
+  <SM_TelemetryStatusCollecting>采集中</SM_TelemetryStatusCollecting>
+  <SM_TelemetryRowTooltip>{0}  ｜  近3日：{1}  ｜  近7日：{2}  ｜  加权日均：{3}（共 {4} 笔日样本）</SM_TelemetryRowTooltip>
+  <SM_TelemetryFooterHint>每游戏日（60,000 ticks）自动写入定长 RingBuffer（近 15 日/近 4 季，内存零膨胀）。加权速率 = 65% 近 3 日 + 35% 近 7 日。</SM_TelemetryFooterHint>
+  <SM_TelemetryDebugSampledMsg>[DEV] 已手动记录仓储遥测样本（每日：{0}/15，每季：{1}/4）。</SM_TelemetryDebugSampledMsg>
+  <SM_TelemetryDebugSampleSkippedMsg>[DEV] 已跳过遥测采样：当前游戏日早于上次记录日（第 {0} 日）。</SM_TelemetryDebugSampleSkippedMsg>
 </LanguageData>

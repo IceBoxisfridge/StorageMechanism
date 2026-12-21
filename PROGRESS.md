@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ **第七期机兵改装架封版（S26–S28）**（S28 DMS `Fortified`／机动龙骑兵三层软桥接＋生物编码重武白名单＋驻留禁微缩拆架，2026-12-21，tag: `step-S28`）
-- **下一步**：**S29 第八期物流与扩充起点：定长 `RingBuffer` 每日／每季折线报表 ＋ 含在途预约的缺料日预测**（见下方 S29 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ **第八期物流与扩充起点（S29）**（S29 定长 `RingBuffer` 每日／每季折线报表 ＋ 含在途 D0 预约的缺料日预测，2026-12-21，tag: `step-S29`）
+- **下一步**：**S30 阶段 IV 跨地图并网**（见下方 S30 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S29 任务卡（下一步：第八期物流与扩充起点 — 定长 `RingBuffer` 每日／每季折线报表 ＋ 缺料日预测）
-- 参考：`docs\STEPS.md` S29、`docs\CHARTER.md` 第四节 Batch 5（定长 `RingBuffer` 每日／每季折线图与含在途预约的缺料日预测）
+## S30 任务卡（下一步：阶段 IV 跨地图并网）
+- 参考：`docs\STEPS.md` S30、`docs\CHARTER.md` 第三节（阶段 IV `SM_Singularity` 跨地图全殖民地/飞船并网）与第四节 Batch 5
 - 目标：
-  1. 新增持久化定长环形缓冲区（`SMInventoryTelemetry.cs`）：按游戏日（每日 60,000 ticks）自动采样并记录核心资源与总槽位占用历史（最近 15 日与最近 4 季），持久化进 `MapComponent_StoragePool`，内存定长零膨胀。
-  2. 实现含在途 D0 预留（`reservedTotals`）的净消耗速率与缺料日预测算法（`SMDepletionForecast`：按近 3/7 日加权净变化计算预计耗尽天数，识别告急物资与安全余量）。
-  3. 新增折线报表弹窗（`Dialog_SMTelemetryReport.cs`）与核心/终端 Gizmo 入口（切换总槽位/食物/医药/燃料/钢材/零件等曲线，显示每日/每季折线与缺料预测表），含完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S29` 打标签 `step-S29`。
+  1. 实现 `WorldComponent_SMGlobalGrid` 与跨地图联邦查询/调度协议：仅在解锁阶段 IV（`SM_Research_Tier4`）且地图具备活跃并网核心时启用，支持多殖民地与反重力船之间安全共享虚空库存视图与 D0 跨图原子调拨（严守唯一实体身份、防跨图重复计数与未加载地图安全边界）。
+  2. 提供并网开关 Gizmo／面板与跨图仓位总览，含断网/离线/飞船起降安全隔离与回退机制。
+  3. 含完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、跨图原子守恒单元测试、跨家审码，`commit-step.ps1 -Step S30` 打标签 `step-S30`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -70,3 +70,4 @@
 | S26 | 2026-12-21 | `step-S26` | **第七期机兵改装架起点**：新增阶段 II 2×2 `SM_MechModBay` 机兵整备改装架（`SMMechModBayCore.cs` ＋ `Building_SMMechModBay.cs` ＋ `JobDriver_SMEnterMechModBay.cs` ＋ `Dialog_SMMechModSelector.cs` ＋ `SMAuditKind.MechModBay` ＋ `SM_EnterMechModBay` `JobDef` ＋ 3 张 DMS 4× 超采样贴图/呼吸灯/UI 图标，全套 74 PNG ＋ 48 组三语 Keyed 与 DefInjected），落地友军机械体右键入架停靠/离架、从本图虚空库存池直接按分类与搜索筛选武器/装甲/模块并建立独立 D0 预留的待施工队列（零复制、零地面散落、征召/断电自动安全离架释预留）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 2×P0（补全 `<tickerType>Normal</tickerType>` 保障 6,000 tick D0 续期、拆分 `UndockMech(reason, endMechJob)` 杜绝 `AddFinishAction` 重入 `EndCurrentJob`）、5×P1（读档恢复延后至首次 `Tick()` 等候仓网就绪、新增 `HasActiveReservation` 实测续期与重取、统一 `IsDockedMechValidNow` 实时校验、更换停靠机兵前清空旧订单、`JobDriver` 全程校验资格与位置）及 2×P2（新增 `ReservationRevision` 驱动 UI 无死角刷新、`TryQueueOrder` 强制校验 `ClassifyPoolItem` 权威分类）；`TestD0Ledger` + 43 项 S26 断言 + `check.ps1 -Strict`（36 补丁、0 警告、0 FAIL/WARN）全过 |
 | S27 | 2026-12-21 | `step-S27` | 新增 `SMMechModSwapEngine.cs` ＋ `Building_SMMechModBay.Work.cs` ＋ `SMMechModWorkJobs.cs`（`WorkGiver_SMMechModBay` / `JobDriver_SMDoMechModWork` ＋ `SM_WorkGiver_MechModBay` / `SM_DoMechModWork` Def ＋ 16 组三语 Keyed 与 DefInjected），落地机兵改装架**完成帧单事务原子换装**（读条期间仅持 D0 预留零散落、完成帧原子扣虚空新件并换装、旧件直回虚空池且满池安全落格/救援、殖民者空闲自动施工与右键优先强制施工，工匠预约建筑与机兵预约 `DockCell` 互不冲突）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 5×P0（交易级集中追踪所有参与实体与验证式回滚防游离丢物、异常不丢原配装、将外部模块钩子升级为可回滚事务接口 `ISMMechModuleInstaller`、确立明确 Commit Boundary 隔离提交后稽核异常防重复换装、`MapComponent_StoragePool` 提交后异常隔离且未提交回退强制经 `SMSafeDropResolver` 防真空吐物）、10×P1（补全生物编码/锁定服饰/`HasPartsToWear`/`CanEquip`/`PawnCanWear` 前置校验、移除背包假安装、验证回滚所有权、背景图 `requireCurrentMap:false` 安全落点、确认救援所有权、施工前持续验证重取 D0 claim、执行中持续复检工匠能力与 `WorkCell` 站位、`WorkGiver` 对齐 `InteractionCell`）及 3×P2（区分回池/安全落格/救援统计与完成提示、`JobDriver_SMEnterMechModBay` 显式寻路至 `DockCell`）；`TestD0Ledger` + 43 项 S26 + 31 项 S27 断言 + `check.ps1 -Strict`（36 补丁、0 警告、0 FAIL/WARN）全过 |
 | S28 | 2026-12-21 | `step-S28` | **第七期机兵改装架封版**：新增 `SMMechModSoftBridge.cs` ＋ `SMMechModBayGuardPatch.cs` ＋ 4 组三语 Keyed，落地 ① **三层防崩软反射桥接**（`Capability Detect → Adapter → Biotech Fallback`，零硬依赖探测 DMS `Fortified` / `Exosuit Framework` / `dms.mechstorage`，实作 `SMMechModuleSoftInstaller` 事务性模块安装/快照回滚器，并扩展入架与右键支持机动龙骑兵外骨骼驾驶员）、② **机兵重武器生物编码白名单**（接入 S11 `SMBiocodedWhitelist`，放行玩家机兵编码装备与玩家持有的 DMS/Exosuit 重武模块，对未知编码者或敌对海盗生物编码垃圾枪严格 Fail-Closed 拒收）、③ **驻留禁微缩/禁拆除守卫**（5 项 Harmony 补丁覆盖 `Designator_Uninstall`/`Designator_Deconstruct`/`WorkGiver_Uninstall`/`WorkGiver_Deconstruct`/`MinifyUtility.MakeMinified` ＋ 入架前检查既有拆除/打包标记）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 2×P0（Exosuit 安装前建模块快照＋记录被置换旧模块＋验证式回滚、移除 `holdingOwner != null` 宽松成功判定）、6×P1（严格非泛型/单重载/可读集合签名校验、Exosuit 混合模块优先路由至专用 Installer、未知编码者 Fail-Closed、收紧玩家外骨骼驾驶员豁免范围、`WorkGiver` 执行期封堵既有拆除/打包标记＋入架预检）及 2×P2（统一 Exosuit 满载 FloatMenu 分支、异常时清空反射缓存且禁用名称猜测）；`TestD0Ledger` + 43 项 S26 + 31 项 S27 + 29 项 S28 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
+| S29 | 2026-12-21 | `step-S29` | **第八期物流与扩充起点**：新增定长持久化环形缓冲区与遥测系统（`SMInventoryTelemetryCore.cs` ＋ `SMDepletionForecast.cs` ＋ `SMInventoryTelemetry.cs` ＋ `Dialog_SMTelemetryReport.cs` ＋ 42 组三语 Keyed ＋ 核心/终端 Gizmo 与 Dev 手动采样动作），落地 ① **定长 `RingBuffer` 每日（15日）／每季（4季）自动采样**（每 60,000 ticks 自动记录总槽位/食物/医药/燃料/钢材/零件，经 `Scribe_Deep` 持久化进 `MapComponent_StoragePool`，读档强制单调截断零膨胀）、② **含在途 D0 预留扣除的缺料日预测**（以 `IsStackUsable` 同步过滤活跃未过期 `claims` 扣除净可用量，按 65% 近 3 日 ＋ 35% 近 7 日加权净变化计算预计耗尽天数与告急/预警/安全/稳定状态，并纳入日内实体库存骤降检测与跨时间跳跃窗口校验）、③ **折线报表弹窗**（每日/每季切换、6 项指标曲线、时间比例 X 轴、容量参考线、节点悬浮提示与可点击缺料预测表）；修复 ChatGPT Plus (`codex · reviewer · L2`, PASS) 审码全部 4×P1（Reserved 同步 `IsStackUsable` 防重复扣减、时间跳跃窗口校验防失真、日内库存骤降即时反映防误报 Stable、新增 `TelemetryRevision` 与 60-tick 低频刷新）及 5×P2（排除已过期 claim、O(1) `ShouldSampleAtTick` 前置短接、时间比例 X 轴、Y 轴防 `long` 溢位、Dev 动作校验返回值）；`TestD0Ledger` + 407 项 S29 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
