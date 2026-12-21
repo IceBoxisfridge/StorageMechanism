@@ -11,7 +11,7 @@ namespace StorageMechanism
     // S26 scope: friendly mechanoid right-click docking + direct selection of void-pool
     // equipment/modules into a D0-reserved pending work queue (zero ground drop, zero duplication).
     // Foundation for S27 atomic completion-frame swap and S28 DMS Fortified / Exosuit soft bridge.
-    public sealed class Building_SMMechModBay : Building
+    public sealed partial class Building_SMMechModBay : Building
     {
         private const int CurrentSchemaVersion = 1;
 
@@ -334,39 +334,6 @@ namespace StorageMechanism
             }
         }
 
-        public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
-        {
-            foreach (FloatMenuOption opt in base.GetFloatMenuOptions(selPawn)) yield return opt;
-            if (selPawn == null || Faction != Faction.OfPlayer) yield break;
-
-            if (dockedMech == selPawn && HasDockedMech)
-            {
-                yield return new FloatMenuOption("SM_MechBayFloatUndock".Translate(LabelShort), delegate { UndockMech("float_menu", true); });
-                yield break;
-            }
-
-            if (selPawn.RaceProps == null || !selPawn.RaceProps.IsMechanoid) yield break;
-
-            if (!CanAcceptMech(selPawn, out string failReasonKey))
-            {
-                yield return new FloatMenuOption("SM_MechBayFloatEnterDisabled".Translate(LabelShort, failReasonKey.Translate()), null);
-                yield break;
-            }
-
-            if (!selPawn.CanReach(this, PathEndMode.OnCell, Danger.Deadly))
-            {
-                yield return new FloatMenuOption("SM_MechBayFloatEnterDisabled".Translate(LabelShort, "NoPath".Translate()), null);
-                yield break;
-            }
-
-            yield return new FloatMenuOption("SM_MechBayFloatEnter".Translate(LabelShort), delegate
-            {
-                JobDef jobDef = DefDatabase<JobDef>.GetNamedSilentFail("SM_EnterMechModBay");
-                if (jobDef == null) return;
-                selPawn.jobs?.TryTakeOrderedJob(JobMaker.MakeJob(jobDef, this), JobTag.Misc);
-            });
-        }
-
         public override IEnumerable<Gizmo> GetGizmos()
         {
             foreach (Gizmo g in base.GetGizmos()) yield return g;
@@ -419,7 +386,14 @@ namespace StorageMechanism
             {
                 sb.AppendLine("SM_MechBayInspectDocked".Translate(dockedMech.LabelShortCap));
                 if (PendingOrderCount > 0)
+                {
                     sb.Append("SM_MechBayInspectQueue".Translate(PendingOrderCount, SMMechModBayRules.MaxQueuedOrders, pendingOrders[0].DisplayLabel));
+                    if (CurrentWorkProgress > 0f)
+                    {
+                        sb.AppendLine();
+                        sb.Append("SM_MechBayInspectProgress".Translate(Mathf.RoundToInt(CurrentWorkProgress * 100f)));
+                    }
+                }
                 else
                     sb.Append("SM_MechBayInspectQueueEmpty".Translate());
             }

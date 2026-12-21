@@ -263,4 +263,22 @@
   <SM_MechBayQueueHint>Queued items are locked in the void pool via D0 reservations (zero copies, zero ground clutter). Drafting or undocking releases all reservations safely.</SM_MechBayQueueHint>
   <SM_MechBayQueuedMsg>Reserved {0} for {1}.</SM_MechBayQueuedMsg>
   <SM_MechBayQueueFailMsg>Cannot queue modification: {0}</SM_MechBayQueueFailMsg>
+
+  <!-- S27 Atomic Mech Modification Swap & Worker Servicing -->
+  <SM_MechBaySwapFailNoEquipSlot>mechanoid has no compatible weapon equipment slot</SM_MechBaySwapFailNoEquipSlot>
+  <SM_MechBaySwapFailNoApparelSlot>mechanoid has no compatible apparel slot</SM_MechBaySwapFailNoApparelSlot>
+  <SM_MechBaySwapFailNoModuleSlot>mechanoid has no compatible module slot</SM_MechBaySwapFailNoModuleSlot>
+  <SM_MechBaySwapFailEquipRejected>equipment install rejected; rolled back atomically with zero loss</SM_MechBaySwapFailEquipRejected>
+  <SM_MechBaySwapFailBiocoded>item is biocoded to another pawn and cannot be installed</SM_MechBaySwapFailBiocoded>
+  <SM_MechBaySwapFailLockedApparel>mechanoid has locked apparel in a conflicting slot</SM_MechBaySwapFailLockedApparel>
+  <SM_MechBayFailWorkerUnavailable>worker is unavailable</SM_MechBayFailWorkerUnavailable>
+  <SM_MechBayFailNoWorkableOrder>no workable modification order queued</SM_MechBayFailNoWorkableOrder>
+  <SM_MechBayFailNoWorkCell>bay servicing cell is invalid or blocked</SM_MechBayFailNoWorkCell>
+  <SM_MechBayFailWorkerIncapable>incapable of modification work (requires manipulation and crafting)</SM_MechBayFailWorkerIncapable>
+  <SM_MechBaySwapDoneMsg>Mech modification complete: {0} atomically equipped {1} ({2} old item(s) returned to void pool).</SM_MechBaySwapDoneMsg>
+  <SM_MechBaySwapDoneWithFallbackMsg>Mech modification complete: {0} atomically equipped {1} ({2} returned to void pool, {3} safely dropped/rescued).</SM_MechBaySwapDoneWithFallbackMsg>
+  <SM_MechBaySwapFailMsg>Mech modification cancelled ({0}): {1}</SM_MechBaySwapFailMsg>
+  <SM_MechBayFloatWork>Prioritize modifying {0}: {1}</SM_MechBayFloatWork>
+  <SM_MechBayFloatWorkDisabled>Cannot service {0} ({1})</SM_MechBayFloatWorkDisabled>
+  <SM_MechBayInspectProgress>Modification progress: {0}%</SM_MechBayInspectProgress>
 </LanguageData>

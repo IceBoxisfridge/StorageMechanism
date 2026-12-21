@@ -44,4 +44,19 @@
     <nonColonistsCanDo>true</nonColonistsCanDo>
     <prioritizeSustains>true</prioritizeSustains>
   </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>SM_WorkGiver_MechModBay</defName>
+    <label>改装停靠机兵</label>
+    <giverClass>StorageMechanism.WorkGiver_SMMechModBay</giverClass>
+    <workType>Crafting</workType>
+    <priorityInType>80</priorityInType>
+    <verb>改装</verb>
+    <gerund>改装中</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <nonColonistsCanDo>true</nonColonistsCanDo>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
 </Defs>

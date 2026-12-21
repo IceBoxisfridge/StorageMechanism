@@ -9,4 +9,7 @@
   <SM_WorkGiver_UpgradeDeliverHaul.label>搬运储能机关升级材料</SM_WorkGiver_UpgradeDeliverHaul.label>
   <SM_WorkGiver_UpgradeDeliverHaul.verb>运送材料至</SM_WorkGiver_UpgradeDeliverHaul.verb>
   <SM_WorkGiver_UpgradeDeliverHaul.gerund>运送材料至</SM_WorkGiver_UpgradeDeliverHaul.gerund>
+  <SM_WorkGiver_MechModBay.label>改装停靠机兵</SM_WorkGiver_MechModBay.label>
+  <SM_WorkGiver_MechModBay.verb>改装</SM_WorkGiver_MechModBay.verb>
+  <SM_WorkGiver_MechModBay.gerund>改装中</SM_WorkGiver_MechModBay.gerund>
 </LanguageData>

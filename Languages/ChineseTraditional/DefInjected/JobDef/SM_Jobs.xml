@@ -13,4 +13,5 @@
   <SM_FeedPatientFromPool.reportString>正從虛空終端領取食物餵給 TargetB。</SM_FeedPatientFromPool.reportString>
   <SM_BottleFeedBabyFromPool.reportString>正從虛空終端領取嬰兒食品餵給 TargetB。</SM_BottleFeedBabyFromPool.reportString>
   <SM_EnterMechModBay.reportString>正在停靠至 TargetA 進行機兵整備。</SM_EnterMechModBay.reportString>
+  <SM_DoMechModWork.reportString>正在 TargetA 為停靠機兵執行原子改裝。</SM_DoMechModWork.reportString>
 </LanguageData>

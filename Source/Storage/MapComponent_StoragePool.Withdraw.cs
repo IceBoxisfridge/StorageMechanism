@@ -244,6 +244,7 @@ namespace StorageMechanism
             Thing staged = null;
             SMTxHandle engineHandle = default(SMTxHandle);
             SMTxHandle journalHandle = default(SMTxHandle);
+            bool committed = false;
             try
             {
                 if (!TryStageWithdraw(unit, stack, take, SMTxKind.WithdrawToContainer, "external",
@@ -268,15 +269,29 @@ namespace StorageMechanism
                     return 0;
                 }
                 txJournal.Commit(journalHandle);
-                ReleaseOwnedClaim(owner, stack);
+                committed = true;
                 received = delivered;
-                RecordAudit(SMAuditKind.Withdraw, delivered.def?.defName, delivered.stackCount, "container");
-                MarkDirty();
-                map?.resourceCounter?.UpdateResourceCounts();
-                return delivered.stackCount;
+                int deliveredCount = delivered.stackCount;
+                try
+                {
+                    ReleaseOwnedClaim(owner, stack);
+                    RecordAudit(SMAuditKind.Withdraw, delivered.def?.defName, deliveredCount, "container");
+                    MarkDirty();
+                    map?.resourceCounter?.UpdateResourceCounts();
+                }
+                catch (Exception postEx)
+                {
+                    Log.Error("[StorageMechanism] Post-commit bookkeeping failed after container withdraw: " + postEx);
+                }
+                return deliveredCount;
             }
             catch (Exception ex)
             {
+                if (committed)
+                {
+                    Log.Error("[StorageMechanism] Post-commit exception in container withdraw: " + ex);
+                    return received != null ? received.stackCount : 0;
+                }
                 Log.Error("[StorageMechanism] Withdraw transaction failed: " + ex);
                 if (staged != null && destination.Contains(staged))
                 {

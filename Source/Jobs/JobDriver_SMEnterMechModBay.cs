@@ -20,7 +20,9 @@ namespace StorageMechanism
             {
                 return false;
             }
-            return pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
+            // Reserve the docking cell instead of the bay building so a crafting worker can
+            // exclusively reserve the bay itself during S27 servicing without reservation conflict.
+            return pawn.Reserve(bay.DockCell, job, 1, -1, null, errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
@@ -44,8 +46,19 @@ namespace StorageMechanism
                 }
             });
 
-            // 1. Walk onto the 2x2 bay docking cell.
-            Toil gotoBay = Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.OnCell);
+            // 1. Walk explicitly onto the reserved docking cell.
+            Toil gotoBay = ToilMaker.MakeToil("SM_GotoMechModDockCell");
+            gotoBay.initAction = delegate
+            {
+                Building_SMMechModBay bay = Bay;
+                if (bay == null || !bay.DockCell.IsValid || !bay.DockCell.InBounds(pawn.Map))
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                pawn.pather.StartPath(bay.DockCell, PathEndMode.OnCell);
+            };
+            gotoBay.defaultCompleteMode = ToilCompleteMode.PatherArrival;
             yield return gotoBay;
 
             // 2. Engage docking clamps and hold position until undocked, drafted, or moved off bay.

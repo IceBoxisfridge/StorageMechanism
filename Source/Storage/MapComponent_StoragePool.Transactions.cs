@@ -118,10 +118,13 @@ namespace StorageMechanism
             }
             if (cell.IsValid && map != null && cell.InBounds(map))
             {
-                GenPlace.TryPlaceThing(item, cell, map, ThingPlaceMode.Near);
-                if (item.Spawned || item.Destroyed || item.stackCount <= 0)
+                if (SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _, requireCurrentMap: false))
                 {
-                    return;
+                    GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct);
+                    if (item.Spawned || item.Destroyed || item.stackCount <= 0)
+                    {
+                        return;
+                    }
                 }
             }
             RescueOrphan(item, cell);

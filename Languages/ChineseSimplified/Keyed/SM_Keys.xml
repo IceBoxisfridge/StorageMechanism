@@ -263,4 +263,22 @@
   <SM_MechBayQueueHint>提示：队列中的物品已通过 D0 事务在虚空池锁定（零复制、不落地）。机兵被征召或离架时将自动安全释放预留。</SM_MechBayQueueHint>
   <SM_MechBayQueuedMsg>已为 {1} 预留改装件：{0}</SM_MechBayQueuedMsg>
   <SM_MechBayQueueFailMsg>无法加入改装队列：{0}</SM_MechBayQueueFailMsg>
+
+  <!-- S27 机兵原子换装与工匠施工 -->
+  <SM_MechBaySwapFailNoEquipSlot>该机兵无可用武器装备槽位</SM_MechBaySwapFailNoEquipSlot>
+  <SM_MechBaySwapFailNoApparelSlot>该机兵无可用装甲穿戴槽位</SM_MechBaySwapFailNoApparelSlot>
+  <SM_MechBaySwapFailNoModuleSlot>该机兵无可用模块装载槽位</SM_MechBaySwapFailNoModuleSlot>
+  <SM_MechBaySwapFailEquipRejected>装备安装被拒绝，已自动原子回滚并保留原件</SM_MechBaySwapFailEquipRejected>
+  <SM_MechBaySwapFailBiocoded>该装备已生物编码绑定至其他单位，无法安装</SM_MechBaySwapFailBiocoded>
+  <SM_MechBaySwapFailLockedApparel>机兵当前槽位存在锁定装备，禁止强行替换</SM_MechBaySwapFailLockedApparel>
+  <SM_MechBayFailWorkerUnavailable>当前施工人员不可用</SM_MechBayFailWorkerUnavailable>
+  <SM_MechBayFailNoWorkableOrder>当前无待施工的改装订单</SM_MechBayFailNoWorkableOrder>
+  <SM_MechBayFailNoWorkCell>改装架施工交互格被阻塞或无效</SM_MechBayFailNoWorkCell>
+  <SM_MechBayFailWorkerIncapable>无法胜任改装作业（缺少操作能力或禁用手工）</SM_MechBayFailWorkerIncapable>
+  <SM_MechBaySwapDoneMsg>机兵改装完成：{0} 已原子换装 {1}（{2} 件旧装备直回虚空池）。</SM_MechBaySwapDoneMsg>
+  <SM_MechBaySwapDoneWithFallbackMsg>机兵改装完成：{0} 已原子换装 {1}（{2} 件旧装备直回虚空池，{3} 件安全落格/救援）。</SM_MechBaySwapDoneWithFallbackMsg>
+  <SM_MechBaySwapFailMsg>机兵改装取消（{0}）：{1}</SM_MechBaySwapFailMsg>
+  <SM_MechBayFloatWork>优先为 {0} 改装：{1}</SM_MechBayFloatWork>
+  <SM_MechBayFloatWorkDisabled>无法在 {0} 施工改装（{1}）</SM_MechBayFloatWorkDisabled>
+  <SM_MechBayInspectProgress>当前改装进度：{0}%</SM_MechBayInspectProgress>
 </LanguageData>

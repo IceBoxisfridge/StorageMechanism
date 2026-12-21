@@ -13,4 +13,5 @@
   <SM_FeedPatientFromPool.reportString>taking food from the void terminal to feed TargetB.</SM_FeedPatientFromPool.reportString>
   <SM_BottleFeedBabyFromPool.reportString>taking baby food from the void terminal to feed TargetB.</SM_BottleFeedBabyFromPool.reportString>
   <SM_EnterMechModBay.reportString>docking at TargetA for mechanoid servicing.</SM_EnterMechModBay.reportString>
+  <SM_DoMechModWork.reportString>performing atomic mechanoid modification at TargetA.</SM_DoMechModWork.reportString>
 </LanguageData>
