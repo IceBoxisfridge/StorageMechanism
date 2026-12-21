@@ -935,6 +935,59 @@
     <uiOrder>3123</uiOrder>
   </ThingDef>
 
+  <!-- 阶段 III：战术弹射装填器 (1x1, 600HP, 60W, 空投舱/穿梭机自动装填 + 旅队瞬发入口) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_PodLoader</defName>
+    <label>战术弹射装填器</label>
+    <description>阶段 III 战术物流装填节点（1×1，600HP，60W）。通电后自动扫描半径 10.9 格内待装填的空投舱与穿梭机，严格按物资出库后 100% 真实原始重量预校验载重上限，经由 D0 原子事务直接从虚空库存池秒填剩余清单，并提供空投舱／旅队瞬发装填控制台。</description>
+    <thingClass>StorageMechanism.Building_SMPodLoader</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>600</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <Mass>30</Mass>
+      <Flammability>0.1</Flammability>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_PodLoader</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.15,1.15)</drawSize>
+      <shadowData>
+        <volume>(0.9, 0.8, 0.9)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_PodLoader</uiIconPath>
+    <costList>
+      <Steel>70</Steel>
+      <Plasteel>35</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier3</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>60</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_PodLoader</texPath>
+        <directional>false</directional>
+        <drawSize>(1.15,1.15)</drawSize>
+        <pulsePeriod>2.6</pulsePeriod>
+        <normalColor>(0.24, 0.82, 1.0, 1)</normalColor>
+        <warningColor>(0.98, 0.62, 0.18, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>3124</uiOrder>
+  </ThingDef>
+
   <!-- 阶段 III 迫降黑匣子救生舱 (非建造生成, 1x1, 3000HP, 耐火耐真空) -->
   <ThingDef ParentName="BuildingBase">
     <defName>SM_BlackboxPod</defName>

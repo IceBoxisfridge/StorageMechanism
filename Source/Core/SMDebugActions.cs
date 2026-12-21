@@ -16,6 +16,9 @@ namespace StorageMechanism
         [DebugAction("StorageMechanism", "Open SM Chip Policy Panel", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void OpenChipPolicyPanel() { if (Find.CurrentMap != null) Find.WindowStack.Add(new Dialog_SMChipPolicy(Find.CurrentMap)); }
 
+        [DebugAction("StorageMechanism", "Open SM Pod & Caravan Console", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void OpenPodAndCaravanConsole() { if (Find.CurrentMap != null) Find.WindowStack.Add(new Dialog_SMPodAndCaravanLoad(Find.CurrentMap, Find.CurrentMap.Center)); }
+
         [DebugAction("StorageMechanism", "Trigger EMP on SM Units", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void TriggerEmpOnUnits()
         {

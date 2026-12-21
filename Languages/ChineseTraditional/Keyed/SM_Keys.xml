@@ -397,4 +397,40 @@
   <SM_SupplyCrateQuotaEmpty>尚未設定配額。可點擊上方快速加入，或於右側搜尋可堆疊物資加入。</SM_SupplyCrateQuotaEmpty>
   <SM_SupplyCrateAddHeader>新增可堆疊補給物資</SM_SupplyCrateAddHeader>
   <SM_SupplyCrateAddBtn>加入</SM_SupplyCrateAddBtn>
+  <SM_PodLoaderAutoLabel>自動裝填：{0}</SM_PodLoaderAutoLabel>
+  <SM_PodLoaderAutoDesc>開啟時每 60 刻自動掃描半徑 10.9 格內待裝填的空投艙與穿梭機，嚴格按 100% 真實原始重量預校驗後由虛空庫存池秒填剩餘清單。</SM_PodLoaderAutoDesc>
+  <SM_PodLoaderScanNowLabel>立即掃描裝填</SM_PodLoaderScanNowLabel>
+  <SM_PodLoaderScanNowDesc>立刻掃描半徑 10.9 格內所有待裝填的空投艙與穿梭機，並按 100% 真實重量預校驗執行一次 D0 原子補填。</SM_PodLoaderScanNowDesc>
+  <SM_PodLoaderOpenDialogLabel>空投／旅隊裝填</SM_PodLoaderOpenDialogLabel>
+  <SM_PodLoaderOpenDialogDesc>開啟戰術空投艙／穿梭機秒填與旅隊瞬發控制台，直接從本圖虛空庫存池按 100% 真實原始重量預校驗裝填物資，嚴禁超重。</SM_PodLoaderOpenDialogDesc>
+  <SM_PodLoaderInspectAuto>自動裝填：{0}（半徑 {1} 格）｜累計裝填 {2} 件（{3} kg）</SM_PodLoaderInspectAuto>
+  <SM_PodLoaderInspectOverweight>超重攔截：{0} 項需求因超出空投艙／穿梭機載重上限而被阻止</SM_PodLoaderInspectOverweight>
+  <SM_PodLoaderScanLoadedMsg>戰術彈射裝填器已原子裝填 {0} 件物資（{1} kg）。</SM_PodLoaderScanLoadedMsg>
+  <SM_PodLoaderScanBlockedMsg>範圍內沒有可裝填物資，或剩餘需求已觸發 100% 實重超重攔截（攔截 {0} 項）。</SM_PodLoaderScanBlockedMsg>
+  <SM_PodLoaderNeedTier3>需完成階段 III 科技「艦載重裝與維生」或建造戰術彈射裝填器。</SM_PodLoaderNeedTier3>
+  <SM_PodLoaderNeedCore>本圖沒有運行中的儲能核心或處於緊急靜默／飛船起降鎖定狀態。</SM_PodLoaderNeedCore>
+  <SM_PodDialogTitle>戰術空投艙與旅隊瞬發控制台</SM_PodDialogTitle>
+  <SM_PodDialogTabPods>空投艙／穿梭機秒填</SM_PodDialogTabPods>
+  <SM_PodDialogTabCaravan>旅隊瞬發與裝填</SM_PodDialogTabCaravan>
+  <SM_PodDialogNoTransporters>本圖目前沒有己方空投艙或穿梭機。</SM_PodDialogNoTransporters>
+  <SM_PodDialogMassBar>真實負重預校驗（100% 原重）：{0} / {1} kg（含待裝 {2} kg）</SM_PodDialogMassBar>
+  <SM_PodDialogOverweightWarn>超重攔截！預計負重已超出載重上限，禁止執行裝填。</SM_PodDialogOverweightWarn>
+  <SM_PodDialogFillManifestBtn>秒填待裝清單</SM_PodDialogFillManifestBtn>
+  <SM_PodDialogDirectLoadBtn>原子裝填入艙（{0} 件）</SM_PodDialogDirectLoadBtn>
+  <SM_PodDialogClearSelBtn>清空已選</SM_PodDialogClearSelBtn>
+  <SM_PodDialogMaxByMassBtn>滿重</SM_PodDialogMaxByMassBtn>
+  <SM_PodDialogDirectLoadedMsg>已透過 D0 原子事務裝填 {0} 件物資（{1} kg）至 {2}。</SM_PodDialogDirectLoadedMsg>
+  <SM_PodDialogDirectBlockedMsg>裝填未完成：已攔截超重、預留不足或容器不可用（實際裝填 {0} 件）。</SM_PodDialogDirectBlockedMsg>
+  <SM_CaravanModeForming>整編中旅隊（{0}）</SM_CaravanModeForming>
+  <SM_CaravanModeQuick>本圖快速成隊瞬發</SM_CaravanModeQuick>
+  <SM_CaravanNoForming>本圖目前沒有整編中的旅隊，可切換至「本圖快速成隊瞬發」。</SM_CaravanNoForming>
+  <SM_CaravanSelectPawnsHeader>選擇出征人員與馱獸（已選 {0} 名｜負重上限 {1} kg）</SM_CaravanSelectPawnsHeader>
+  <SM_CaravanFillManifestBtn>補滿旅隊清單</SM_CaravanFillManifestBtn>
+  <SM_CaravanLoadOnlyBtn>原子裝入背包（{0} 件）</SM_CaravanLoadOnlyBtn>
+  <SM_CaravanInstantDepartBtn>瞬發成隊出發（{0} 人 / {1} 件）</SM_CaravanInstantDepartBtn>
+  <SM_CaravanForceDepartBtn>立即發車出發</SM_CaravanForceDepartBtn>
+  <SM_CaravanNoPawnsSelected>請至少選擇 1 名可行動的己方殖民者。</SM_CaravanNoPawnsSelected>
+  <SM_CaravanLoadedMsg>已按 100% 實重預校驗將 {0} 件物資（{1} kg）裝入旅隊背包。</SM_CaravanLoadedMsg>
+  <SM_CaravanDepartedMsg>旅隊已瞬發成隊出發（{0} 名成員，裝填 {1} 件物資，共 {2} kg）。</SM_CaravanDepartedMsg>
+  <SM_CaravanDepartFailedMsg>旅隊瞬發失敗或已超重，所有預提物資已原子退回虛空庫存池。</SM_CaravanDepartFailedMsg>
 </LanguageData>

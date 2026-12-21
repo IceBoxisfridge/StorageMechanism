@@ -397,4 +397,40 @@
   <SM_SupplyCrateQuotaEmpty>No quotas configured. Click Quick Add above or add stackable supplies on the right.</SM_SupplyCrateQuotaEmpty>
   <SM_SupplyCrateAddHeader>Add Stackable Supply</SM_SupplyCrateAddHeader>
   <SM_SupplyCrateAddBtn>Add</SM_SupplyCrateAddBtn>
+  <SM_PodLoaderAutoLabel>Auto-load: {0}</SM_PodLoaderAutoLabel>
+  <SM_PodLoaderAutoDesc>When enabled, scans transport pods and shuttles within a 10.9-cell radius every 60 ticks, pre-validating 100% real item mass before filling pending manifests from the void pool via D0 atomic transfers.</SM_PodLoaderAutoDesc>
+  <SM_PodLoaderScanNowLabel>Scan &amp; load now</SM_PodLoaderScanNowLabel>
+  <SM_PodLoaderScanNowDesc>Immediately scan nearby transport pods and shuttles within 10.9 cells and run one D0 atomic top-up with 100% real-mass pre-validation.</SM_PodLoaderScanNowDesc>
+  <SM_PodLoaderOpenDialogLabel>Pod / caravan load</SM_PodLoaderOpenDialogLabel>
+  <SM_PodLoaderOpenDialogDesc>Open the tactical pod/shuttle instant-load and caravan instant-dispatch console with strict 100% real-mass pre-validation against capacity.</SM_PodLoaderOpenDialogDesc>
+  <SM_PodLoaderInspectAuto>Auto-load: {0} (radius {1})  |  Loaded {2} items ({3} kg)</SM_PodLoaderInspectAuto>
+  <SM_PodLoaderInspectOverweight>Overweight blocked: {0} manifest entries exceeded transporter mass capacity</SM_PodLoaderInspectOverweight>
+  <SM_PodLoaderScanLoadedMsg>Tactical pod loader atomically loaded {0} item(s) ({1} kg).</SM_PodLoaderScanLoadedMsg>
+  <SM_PodLoaderScanBlockedMsg>No eligible items loaded, or remaining requests were blocked by 100% real-mass cap ({0} blocked).</SM_PodLoaderScanBlockedMsg>
+  <SM_PodLoaderNeedTier3>Requires Stage III research (Shipborne Armor &amp; Life Support) or a Tactical Pod Loader.</SM_PodLoaderNeedTier3>
+  <SM_PodLoaderNeedCore>No active storage core on this map, or blocked by Emergency Silent / gravship transit lock.</SM_PodLoaderNeedCore>
+  <SM_PodDialogTitle>Tactical Pod &amp; Caravan Instant-Load Console</SM_PodDialogTitle>
+  <SM_PodDialogTabPods>Pod / Shuttle Load</SM_PodDialogTabPods>
+  <SM_PodDialogTabCaravan>Caravan Instant Dispatch</SM_PodDialogTabCaravan>
+  <SM_PodDialogNoTransporters>No player transport pods or shuttles found on this map.</SM_PodDialogNoTransporters>
+  <SM_PodDialogMassBar>Real-mass check (100% raw mass): {0} / {1} kg (staged +{2} kg)</SM_PodDialogMassBar>
+  <SM_PodDialogOverweightWarn>OVERWEIGHT BLOCKED! Projected mass exceeds capacity; loading is disabled.</SM_PodDialogOverweightWarn>
+  <SM_PodDialogFillManifestBtn>Fill pending manifest</SM_PodDialogFillManifestBtn>
+  <SM_PodDialogDirectLoadBtn>Atomic load ({0})</SM_PodDialogDirectLoadBtn>
+  <SM_PodDialogClearSelBtn>Clear</SM_PodDialogClearSelBtn>
+  <SM_PodDialogMaxByMassBtn>Max</SM_PodDialogMaxByMassBtn>
+  <SM_PodDialogDirectLoadedMsg>Atomically loaded {0} item(s) ({1} kg) into {2}.</SM_PodDialogDirectLoadedMsg>
+  <SM_PodDialogDirectBlockedMsg>Load incomplete: blocked by mass cap, reservation, or container limit ({0} loaded).</SM_PodDialogDirectBlockedMsg>
+  <SM_CaravanModeForming>Forming caravan ({0})</SM_CaravanModeForming>
+  <SM_CaravanModeQuick>Quick-form &amp; depart</SM_CaravanModeQuick>
+  <SM_CaravanNoForming>No caravan is currently forming on this map. Switch to Quick-form &amp; depart.</SM_CaravanNoForming>
+  <SM_CaravanSelectPawnsHeader>Select pawns &amp; pack animals ({0} selected  |  Capacity {1} kg)</SM_CaravanSelectPawnsHeader>
+  <SM_CaravanFillManifestBtn>Fill caravan manifest</SM_CaravanFillManifestBtn>
+  <SM_CaravanLoadOnlyBtn>Load into packs ({0})</SM_CaravanLoadOnlyBtn>
+  <SM_CaravanInstantDepartBtn>Instant depart ({0} pawns / {1} items)</SM_CaravanInstantDepartBtn>
+  <SM_CaravanForceDepartBtn>Depart now</SM_CaravanForceDepartBtn>
+  <SM_CaravanNoPawnsSelected>Select at least 1 capable player colonist.</SM_CaravanNoPawnsSelected>
+  <SM_CaravanLoadedMsg>Loaded {0} item(s) ({1} kg) into caravan inventories with 100% real-mass validation.</SM_CaravanLoadedMsg>
+  <SM_CaravanDepartedMsg>Caravan instantly dispatched ({0} pawns, {1} items, {2} kg).</SM_CaravanDepartedMsg>
+  <SM_CaravanDepartFailedMsg>Caravan instant dispatch failed or overweight; all staged items were atomically returned to the void pool.</SM_CaravanDepartFailedMsg>
 </LanguageData>

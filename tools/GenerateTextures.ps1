@@ -1684,6 +1684,62 @@ function Build-SupplyCrateVariant([string]$dir) {
     Save-Downsampled $lite.Bmp $outW $outH (Join-Path $bldDir "SM_SupplyCrate_${dir}_light.png")
 }
 
+# =========================================================================
+# 17. SM_PodLoader (Stage III, 1x1 -> 256x256, 4x = 1024x1024)
+# =========================================================================
+function Build-PodLoader {
+    $S = 1024
+    $base = New-Canvas $S $S
+    $lite = New-Canvas $S $S
+    $g = $base.G; $gl = $lite.G
+
+    $bSh = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $pSh = New-ChamferPath 82 96 876 876 116
+    $g.FillPath($bSh, $pSh); $pSh.Dispose(); $bSh.Dispose()
+
+    # Heavy plasteel-steel tactical catapult base
+    Fill-ChamferGrad $g 72 72 880 880 116 $C_PLASTEEL_LT $C_TITAN_DK 22 $C_INK
+    Fill-ChamferGrad $g 144 144 736 736 84 $C_STEEL_MD $C_DARKBAY 16 $C_INK_SOFT
+
+    # Corner bolts + hazard rail strips
+    Draw-Rivet $g 128 128 14
+    Draw-Rivet $g 896 128 14
+    Draw-Rivet $g 128 896 14
+    Draw-Rivet $g 896 896 14
+    Draw-HazardStrip $g 220 816 584 42 26
+
+    # Central electromagnetic catapult launcher cradle + twin rail arms
+    Fill-ChamferGrad $g 230 220 140 540 24 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+    Fill-ChamferGrad $g 654 220 140 540 24 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+    Fill-ChamferGrad $g 370 250 284 480 34 $C_DARKBAY $C_ABYSS 16 $C_INK
+
+    # Directional launch chevron emitter core
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillRectangle($bLed, 278, 260, 44, 460)
+    $g.FillRectangle($bLed, 702, 260, 44, 460)
+    $g.FillEllipse($bLed, 436, 414, 152, 152)
+    $bLed.Dispose()
+
+    # Breathing light overlay (cyan-blue rail rails + emitter ring)
+    Draw-GlowRect $gl 278 260 44 460 22
+    Draw-GlowRect $gl 702 260 44 460 22
+    Draw-GlowRing $gl 512 490 76 24 32
+
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.24; $cm.Matrix11 = 0.82; $cm.Matrix22 = 1.00; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 256 256 (Join-Path $bldDir 'SM_PodLoader.png')
+    Save-Downsampled $lite.Bmp 256 256 (Join-Path $bldDir 'SM_PodLoader_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_PodLoader.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1702,6 +1758,7 @@ Build-AmmoPylon
 Build-BlackboxPod
 Build-Singularity
 foreach ($d in 'north', 'south', 'east', 'west') { Build-SupplyCrateVariant $d }
+Build-PodLoader
 Build-UIIcons
 
 $count = @(Get-ChildItem (Join-Path $root 'Textures\StorageMechanism') -Recurse -Filter '*.png').Count

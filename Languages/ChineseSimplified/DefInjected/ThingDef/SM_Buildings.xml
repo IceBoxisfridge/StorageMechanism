@@ -39,6 +39,9 @@
   <SM_AmmoPylon.label>阵地自动供弹桩</SM_AmmoPylon.label>
   <SM_AmmoPylon.description>阶段 III 战术防线供弹节点（1×1，1,200HP，60W）。通电后自动以 D0 原子事务从虚空库存池为半径 12.9 格内的友军炮塔（原版机枪／迫击炮及 DMS／VFE 炮塔）秒补弹药；支持礼让炮塔管道网与全局战备防御模式。</SM_AmmoPylon.description>
 
+  <SM_PodLoader.label>战术弹射装填器</SM_PodLoader.label>
+  <SM_PodLoader.description>阶段 III 战术物流装填节点（1×1，600HP，60W）。通电后自动扫描半径 10.9 格内待装填的空投舱与穿梭机，严格按物资出库后 100% 真实原始重量预校验载重上限，经由 D0 原子事务直接从虚空库存池秒填剩余清单，并提供空投舱／旅队瞬发装填控制台。</SM_PodLoader.description>
+
   <SM_DecoyCore.label>诱饵伪核机关</SM_DecoyCore.label>
   <SM_DecoyCore.description>阶段 II 战术诱敌装甲伪核（2×2，2,200HP，40W）。不提供存储槽位、不存放任何真实物资，通电广播后模拟高价值储能核心电磁特征，优先吸引半径 28 格内的海盗与敌对袭击者集火，保护真正的虚空核心。</SM_DecoyCore.description>
 
