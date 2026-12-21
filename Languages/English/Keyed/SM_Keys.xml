@@ -178,4 +178,10 @@
   <SM_ChipTipDailyDoses>Doses today: {0} / {1} (total: {2})</SM_ChipTipDailyDoses>
   <SM_ChipTipLastDose>Last dose: {0}</SM_ChipTipLastDose>
   <SM_ChipTipPausedSilent>Emergency Silent Mode: automatic chip dosing paused</SM_ChipTipPausedSilent>
+  <SM_ChipTipModes>Preventive: {0} | Combat First-Aid: {1}</SM_ChipTipModes>
+  <SM_ChipModeOn>ON</SM_ChipModeOn>
+  <SM_ChipModeOff>OFF</SM_ChipModeOff>
+  <SM_ChipHemostasisMote>Field Hemostasis ({0})</SM_ChipHemostasisMote>
+  <SM_ChipPreventiveTendMote>Preventive Tend ({0})</SM_ChipPreventiveTendMote>
+  <SM_ChipHypothermiaMote>Hypothermia Stabilized ({0})</SM_ChipHypothermiaMote>
 </LanguageData>

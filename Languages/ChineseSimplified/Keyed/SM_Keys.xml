@@ -178,4 +178,10 @@
   <SM_ChipTipDailyDoses>今日微输：{0} / {1} 次（累计 {2} 次）</SM_ChipTipDailyDoses>
   <SM_ChipTipLastDose>上次微输：{0}</SM_ChipTipLastDose>
   <SM_ChipTipPausedSilent>紧急静默模式：芯片自动微输已暂停</SM_ChipTipPausedSilent>
+  <SM_ChipTipModes>预防模式：{0} ｜ 战斗急救：{1}</SM_ChipTipModes>
+  <SM_ChipModeOn>启用</SM_ChipModeOn>
+  <SM_ChipModeOff>关闭</SM_ChipModeOff>
+  <SM_ChipHemostasisMote>战地止血（{0}）</SM_ChipHemostasisMote>
+  <SM_ChipPreventiveTendMote>预防微疗（{0}）</SM_ChipPreventiveTendMote>
+  <SM_ChipHypothermiaMote>低体温维稳（{0}）</SM_ChipHypothermiaMote>
 </LanguageData>

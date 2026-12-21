@@ -7,12 +7,14 @@ using Verse;
 
 namespace StorageMechanism
 {
+    public enum SMDoseAttemptResult { NotConsumed = 0, Consumed = 1, IndeterminateConsumed = 2 }
+
     // Stage III Autonomic Life-Support Chip implant (S21).
     // Monitors addictions, Biotech genetic chemical dependencies, Luciferium, and scheduled
     // maintenance consumables (Ambrosia, Psychite Tea, Beer, Insect Jelly, K/stimulants, etc.)
     // using absolute TicksGame deltas so tick-rate throttling mods never distort dosing.
     // All withdrawals go through MapComponent_StoragePool D0 atomic transactions.
-    public sealed class Hediff_SMAutonomicChip : Hediff_Implant
+    public sealed partial class Hediff_SMAutonomicChip : Hediff_Implant
     {
         private int lastEvalTick = -1;
         private int dayWindowStartTick = -1;
@@ -40,6 +42,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref lastDrugLabel, "smChipLastDrugLabel");
             Scribe_Values.Look(ref lastDrugTick, "smChipLastDrugTick", -1);
             Scribe_Collections.Look(ref lastDoseTickByDef, "smChipLastDoseByDef", LookMode.Value, LookMode.Value, ref scribeKeys, ref scribeVals);
+            ExposePreventiveAndCombatData();
             if (lastDoseTickByDef == null)
             {
                 lastDoseTickByDef = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -99,15 +102,32 @@ namespace StorageMechanism
                 ReadinessMode = pool.ReadinessMode
             };
 
+            // Strict clinical priority:
+            // 1) Emergency Hemostasis (active fatal bleed-out)
+            if (TryRunEmergencyHemostasis(pool, ctx)) return;
+
             List<SMChipDrugCandidate> candidates = new List<SMChipDrugCandidate>(12);
             List<Thing> candidateStacks = new List<Thing>(12);
             CollectCandidates(pool, ctx, candidates, candidateStacks);
-            if (candidates.Count == 0) return;
 
+            // 2) Life-critical S21 dependencies & Luciferium BEFORE non-critical combat stim or preventive mode.
             int chosenIdx = SMAutonomicChipLogic.SelectBestCandidateIndex(ctx, candidates);
-            if (chosenIdx < 0 || chosenIdx >= candidateStacks.Count) return;
+            if (chosenIdx >= 0 && chosenIdx < candidateStacks.Count && candidates[chosenIdx].IsLifeCritical)
+            {
+                if (TryAdministerOneDose(pool, candidateStacks[chosenIdx], candidates[chosenIdx], now) != SMDoseAttemptResult.NotConsumed)
+                {
+                    return;
+                }
+            }
 
-            TryAdministerOneDose(pool, candidateStacks[chosenIdx], candidates[chosenIdx], now);
+            // 3) Secondary combat first-aid (stimulant) & preventive mode (disease tend / hypothermia / Penoxycyline).
+            if (TryRunSecondaryAidActions(pool, ctx)) return;
+
+            // 4) Routine S21 addiction & scheduled maintenance.
+            if (chosenIdx >= 0 && chosenIdx < candidateStacks.Count && !candidates[chosenIdx].IsLifeCritical)
+            {
+                TryAdministerOneDose(pool, candidateStacks[chosenIdx], candidates[chosenIdx], now);
+            }
         }
 
         private bool CanTakeNonCriticalConsumables()
@@ -315,9 +335,9 @@ namespace StorageMechanism
             return null;
         }
 
-        private bool TryAdministerOneDose(MapComponent_StoragePool pool, Thing stack, SMChipDrugCandidate cand, int now)
+        private SMDoseAttemptResult TryAdministerOneDose(MapComponent_StoragePool pool, Thing stack, SMChipDrugCandidate cand, int now)
         {
-            if (pool == null || stack == null || stack.Destroyed || !stack.IngestibleNow) return false;
+            if (pool == null || stack == null || stack.Destroyed || !stack.IngestibleNow) return SMDoseAttemptResult.NotConsumed;
             ThingOwner<Thing> temp = new ThingOwner<Thing>(pool, false, LookMode.Deep);
             Thing dose = null;
             string defName = null;
@@ -326,7 +346,7 @@ namespace StorageMechanism
             try
             {
                 int moved = pool.TryWithdrawToContainer(this, stack, 1, temp, out dose);
-                if (moved <= 0 || dose == null || dose.Destroyed || !dose.IngestibleNow) return false;
+                if (moved <= 0 || dose == null || dose.Destroyed || !dose.IngestibleNow) return SMDoseAttemptResult.NotConsumed;
 
                 defName = dose.def?.defName;
                 label = dose.LabelShortCap;
@@ -346,7 +366,7 @@ namespace StorageMechanism
                     {
                         pool.RescueOrphan(dose, pawn.Position);
                     }
-                    return false;
+                    return SMDoseAttemptResult.NotConsumed;
                 }
 
                 // Destroy any unexpected residual of the single-dose item rather than returning partial effects.
@@ -366,23 +386,26 @@ namespace StorageMechanism
                 {
                     MoteMaker.ThrowText(pawn.DrawPos, pawn.Map, "SM_ChipDosedMote".Translate(label), new Color(0.32f, 0.92f, 0.86f), 2.2f);
                 }
-                return true;
+                return SMDoseAttemptResult.Consumed;
             }
             catch (Exception ex)
             {
                 Bootstrap.ReportError("Hediff_SMAutonomicChip.TryAdministerOneDose", ex);
                 if (ingestionStarted)
                 {
-                    // Record cooldown and consume residual so a throwing PostIngested can never
-                    // refund the dose or trigger repeated free-effect loops.
+                    // Record cooldown and daily count and consume residual so a throwing PostIngested
+                    // can never refund the dose or trigger repeated free-effect loops.
                     if (!string.IsNullOrEmpty(defName)) lastDoseTickByDef[defName] = now;
+                    dailyDosesUsed++;
+                    totalDosesAdministered++;
                     if (dose != null && !dose.Destroyed) dose.Destroy(DestroyMode.Vanish);
+                    return SMDoseAttemptResult.IndeterminateConsumed;
                 }
                 else if (dose != null && !dose.Destroyed && dose.stackCount > 0 && !temp.Contains(dose))
                 {
                     if (!temp.TryAdd(dose, false)) pool.RescueOrphan(dose, pawn.Position);
                 }
-                return false;
+                return SMDoseAttemptResult.NotConsumed;
             }
             finally
             {
@@ -428,6 +451,10 @@ namespace StorageMechanism
                 string baseTip = base.TipStringExtra;
                 if (!string.IsNullOrEmpty(baseTip)) sb.AppendLine(baseTip);
                 sb.Append("SM_ChipTipDailyDoses".Translate(displayUsed, DailyDoseCap, totalDosesAdministered));
+                sb.AppendLine();
+                sb.Append("SM_ChipTipModes".Translate(
+                    (preventiveModeEnabled ? "SM_ChipModeOn" : "SM_ChipModeOff").Translate(),
+                    (combatFirstAidEnabled ? "SM_ChipModeOn" : "SM_ChipModeOff").Translate()));
                 if (!string.IsNullOrEmpty(lastDrugLabel) && lastDrugTick >= 0)
                 {
                     sb.AppendLine();
