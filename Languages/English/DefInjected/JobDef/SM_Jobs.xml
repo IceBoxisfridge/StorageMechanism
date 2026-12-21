@@ -9,4 +9,7 @@
   <SM_DeliverUpgradeMaterial.reportString>hauling upgrade materials to TargetB.</SM_DeliverUpgradeMaterial.reportString>
   <SM_DeliverUpgradeFromPool.reportString>taking upgrade materials from the void terminal to TargetB.</SM_DeliverUpgradeFromPool.reportString>
   <SM_DoUpgradeWork.reportString>upgrading TargetA in place.</SM_DoUpgradeWork.reportString>
+  <SM_FixBrokenDownFromPool.reportString>taking a component from the void terminal to repair TargetB.</SM_FixBrokenDownFromPool.reportString>
+  <SM_FeedPatientFromPool.reportString>taking food from the void terminal to feed TargetB.</SM_FeedPatientFromPool.reportString>
+  <SM_BottleFeedBabyFromPool.reportString>taking baby food from the void terminal to feed TargetB.</SM_BottleFeedBabyFromPool.reportString>
 </LanguageData>

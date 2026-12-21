@@ -29,6 +29,9 @@ namespace StorageMechanism
         public static JobDef SM_DeliverUpgradeMaterial;
         public static JobDef SM_DeliverUpgradeFromPool;
         public static JobDef SM_DoUpgradeWork;
+        public static JobDef SM_FixBrokenDownFromPool;
+        public static JobDef SM_FeedPatientFromPool;
+        public static JobDef SM_BottleFeedBabyFromPool;
 
         static SMJobDefOf()
         {

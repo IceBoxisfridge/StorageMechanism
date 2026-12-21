@@ -9,4 +9,7 @@
   <SM_DeliverUpgradeMaterial.reportString>正搬运升级材料前往 TargetB。</SM_DeliverUpgradeMaterial.reportString>
   <SM_DeliverUpgradeFromPool.reportString>正从虚空终端领取升级材料送往 TargetB。</SM_DeliverUpgradeFromPool.reportString>
   <SM_DoUpgradeWork.reportString>正在原地升级 TargetA。</SM_DoUpgradeWork.reportString>
+  <SM_FixBrokenDownFromPool.reportString>正从虚空终端领取零件修理 TargetB。</SM_FixBrokenDownFromPool.reportString>
+  <SM_FeedPatientFromPool.reportString>正从虚空终端领取食物喂给 TargetB。</SM_FeedPatientFromPool.reportString>
+  <SM_BottleFeedBabyFromPool.reportString>正从虚空终端领取婴儿食品喂给 TargetB。</SM_BottleFeedBabyFromPool.reportString>
 </LanguageData>

@@ -52,7 +52,7 @@ namespace StorageMechanism
             Building_SMTerminal term = Terminal;
             Thing stack = TargetStack;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
-            if (pool == null || term == null || !term.IsActive || stack == null || stack.Destroyed || job.count <= 0)
+            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || stack == null || stack.Destroyed || job.count <= 0)
             {
                 return false;
             }
@@ -79,7 +79,7 @@ namespace StorageMechanism
             Building_SMTerminal term = Terminal;
             Thing stack = TargetStack;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
-            if (pool == null || term == null || !term.IsActive || stack == null || stack.Destroyed || dest == null)
+            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || stack == null || stack.Destroyed || dest == null)
             {
                 return false;
             }
@@ -119,7 +119,8 @@ namespace StorageMechanism
                 .FailOn(() =>
                 {
                     Building_SMTerminal cur = job.GetTarget(terminalInd).Thing as Building_SMTerminal;
-                    return cur == null || !cur.IsActive || !cur.IsAccessUsable || cur.IsForbidden(pawn);
+                    MapComponent_StoragePool p = MapComponent_StoragePool.Get(pawn?.Map);
+                    return p == null || !p.AllowsAutoWithdraw || cur == null || !cur.IsActive || !cur.IsAccessUsable || cur.IsForbidden(pawn);
                 });
         }
     }
