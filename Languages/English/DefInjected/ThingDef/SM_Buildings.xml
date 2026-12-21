@@ -33,6 +33,9 @@
   <SM_GravPort.label>gravship bulkhead supply port</SM_GravPort.label>
   <SM_GravPort.description>Stage III all-in-one airtight bulkhead combining a 1,800 HP vacuum-sealed wall, +512 void slots, compact shipboard core authority, and a zero-config supply terminal. Keeps gravship storage operational in space without a 2x2 master core while letting crew withdraw from the pressurized side.</SM_GravPort.description>
 
+  <SM_BlackboxPod.label>crash-landing blackbox escape pod</SM_BlackboxPod.label>
+  <SM_BlackboxPod.description>Armored 3,000 HP fireproof and vacuum-proof blackbox escape pod automatically ejected when a shipboard storage unit or the last storage core on a map is destroyed. Preserves original items indefinitely; select to recover directly into the void pool or safely unload indoors.</SM_BlackboxPod.description>
+
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
   <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
 </LanguageData>

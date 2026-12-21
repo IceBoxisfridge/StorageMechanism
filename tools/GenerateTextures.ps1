@@ -1330,6 +1330,66 @@ function Build-GravPort {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_GravPort.png')
 }
 
+function Build-BlackboxPod {
+    $S = 1024
+    $base = New-Canvas $S $S; $g = $base.G
+    $lite = New-Canvas $S $S; $gl = $lite.G
+
+    # Drop shadow
+    $bShad = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $g.FillEllipse($bShad, 118, 152, 788, 788)
+    $bShad.Dispose()
+
+    # Heavy octagonal titanium shock-absorbing crash frame
+    Fill-ChamferGrad $g 112 112 800 800 185 $C_TITAN_DK $C_DARKBAY 24 $C_INK
+    Fill-ChamferGrad $g 178 178 668 668 140 $C_AMBER $C_AMBER_DK 18 $C_INK
+
+    # Armored impact ribs & hazard bands
+    Draw-HazardStrip $g 292 198 440 44 26
+    Draw-HazardStrip $g 292 782 440 44 26
+
+    # Central dark titanium vault core
+    Fill-ChamferGrad $g 268 268 488 488 96 $C_STEEL_MD $C_DARKBAY 18 $C_INK
+    $bAb = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bAb, 336, 336, 352, 352)
+    $bAb.Dispose()
+
+    # Heavy reinforcement bolts
+    foreach ($pt in @(@(238,238), @(786,238), @(238,786), @(786,786))) {
+        Draw-Rivet $g $pt[0] $pt[1] 28
+    }
+
+    # Unlit emergency transponder ring + center beacon
+    $pOff = New-Object System.Drawing.Pen($C_LED_OFF, 30)
+    $g.DrawEllipse($pOff, 372, 372, 280, 280)
+    $pOff.Dispose()
+    $bOff = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillEllipse($bOff, 456, 456, 112, 112)
+    $bOff.Dispose()
+
+    # Emergency beacon glow overlay
+    Draw-GlowRing $gl 512 512 140 26 32
+    Draw-GlowRing $gl 512 512 56 20 26
+    foreach ($pt in @(@(512,162), @(512,862), @(162,512), @(862,512))) {
+        Draw-GlowRect $gl ($pt[0] - 20) ($pt[1] - 20) 40 40 18
+    }
+
+    # UI Icon (amber-orange emergency beacon tint)
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.98; $cm.Matrix11 = 0.66; $cm.Matrix22 = 0.16; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 256 256 (Join-Path $bldDir 'SM_BlackboxPod.png')
+    Save-Downsampled $lite.Bmp 256 256 (Join-Path $bldDir 'SM_BlackboxPod_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_BlackboxPod.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1342,6 +1402,7 @@ foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
 Build-PhaseMatrix
 Build-GravWall
 Build-GravPort
+Build-BlackboxPod
 Build-Singularity
 Build-UIIcons
 

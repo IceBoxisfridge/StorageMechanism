@@ -33,6 +33,9 @@
   <SM_GravPort.label>舰载舱壁配给口</SM_GravPort.label>
   <SM_GravPort.description>阶段 III 一体化气密舱壁配给口，兼具 1,800HP 防真空舱壁、512 槽储能仓、微型舰载主控权限与零配置取物终端四重功能。反重力船在太空不带 2×2 大主控也能独立稳定运行，船员可直接在舱内墙边取料且倾倒物资永不落入真空。</SM_GravPort.description>
 
+  <SM_BlackboxPod.label>迫降黑匣子救生舱</SM_BlackboxPod.label>
+  <SM_BlackboxPod.description>舰载储能舱壁或最后一座储能核心在战斗、真空事故或迫降中损毁时自动弹射的高耐久黑匣子救生舱（3,000HP，完全耐火、耐真空、内部物资永久保鲜）。选中后可一键回收至虚空库存池或在加压室内安全卸出。</SM_BlackboxPod.description>
+
   <SM_Singularity.label>奇点折叠核心仓</SM_Singularity.label>
   <SM_Singularity.description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</SM_Singularity.description>
 </LanguageData>

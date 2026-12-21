@@ -44,6 +44,7 @@ namespace StorageMechanism
         public int slotCapacity = 128;
         public bool isCore = false;
         public int tier = 1;
+        public bool isShipboard = false;
     }
 
     public sealed class StorageMechanismSettings : ModSettings
@@ -148,6 +149,7 @@ namespace StorageMechanism
                 harmony.PatchAll(Assembly.GetExecutingAssembly());
                 PawnScanIsolationPatch.Apply(harmony);
                 SMDoBillPatches.Apply(harmony);
+                SMGravshipLifecyclePatch.TryApply(harmony);
                 CeleTechSoftBridge.TryApply(harmony);
 
                 int count = 0;

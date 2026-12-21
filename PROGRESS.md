@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ **S16 反重力船气密舱壁与配给口**（`SM_GravWall` 1,800HP 气密墙 +1,024 槽 ＋ `SM_GravPort` 1,800HP 气密舱壁 +512 槽＋微型舰载主控＋终端，2026-12-21，tag: `step-S16`）
-- **下一步**：**S17 第四期反重力船封版：飞船起降物品与殖民者守恒验证 ＋ 迫降黑匣子救生舱**（见下方 S17 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ **第四期反重力船全部封版（S16–S17）**（S17 飞船起降物品/唯一实体/殖民者守恒软反射监控 ＋ `SM_BlackboxPod` 3,000HP 耐火耐真空迫降黑匣子救生舱，2026-12-21，tag: `step-S17`）
+- **下一步**：**S18 第五期防御与供弹起点：`SM_AmmoPylon` 阵地自动供弹桩（原版/DMS/VFE 秒补弹，礼让 Turret Pipeline，CE 独立文件冻结隔离）**（见下方 S18 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,13 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S17 任务卡（下一步：飞船起降守恒验证 + 迫降黑匣子救生舱）
-- 参考：`docs\STEPS.md` S17、`docs\CHARTER.md` 第二节阶段 III 反重力船物理与迫降黑匣保护
+## S18 任务卡（下一步：`SM_AmmoPylon` 阵地自动供弹桩）
+- 参考：`docs\STEPS.md` S18、`docs\CHARTER.md` 第二节阶段 III 硬件表（`SM_AmmoPylon` `1×1`、1,200HP、60W）与第三节第 4 条（管道与炮塔网协同、CE 100% 独立文件冻结隔离）
 - 目标：
-  1. **飞船起降守恒与跨图迁移加固**：系统化覆盖 `Gravship` 起降/跨图生命周期（`PreSwapMap` / `PostSwapMap` / `GravshipUtility.generatingGravship`），确保舰载 `SM_GravWall` / `SM_GravPort` / 船上货柜内所有原始 `Thing`（含唯一实体/皮质栈）与随舰殖民者 100% 守恒、旧图不残留幽灵预留、新图自动重建索引与容量。
-  2. **迫降黑匣子救生舱**：当舰载核心/舱壁在迫降或轨道事故中摧毁或坠毁时，触发高耐久耐火耐真空的黑匣救生舱（封装冷冻层/待抢救物资并在新落点可一键回收或解冻），杜绝全舰物资蒸发。
-  3. 完整三语 Keyed/DefInjected、DMS 贴图（如新增黑匣子实体）、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S17` 打标签 `step-S17`。
+  1. **`SM_AmmoPylon`（阵地自动供弹桩）**：阶段 III（`SM_Research_Tier3`）解锁，`1×1`、`1,200HP`、`60W`，通电后周期性为范围内友军炮塔（原版 `CompRefuelable` 机枪/迫击炮、DMS/VFE 弹药型炮塔）直接走 D0 事务从虚空池秒补弹，并响应全局战备三态总闸门（`AllowsAmmoAndCombatMed`：正常与战备防御开放，紧急静默暂停）。
+  2. **礼让 `Reel's Turret Pipeline` 防抢弹**：检测目标炮塔是否已接入管道供弹且管道有余量时礼让，避免重复抢弹；支持自定义补弹阈值与范围显示圈。
+  3. **CE（Combat Extended）绝对独立文件隔离**：将 CE 相关软桥接/预留逻辑 100% 置于 `Compat_CombatExtended.cs`（未加载 CE 时零执行），确保 `check.ps1 -Strict` 的 `CE_LEAK` 检查 0 报错。
+  4. 配齐 DMS 4× 超采样贴图/呼吸灯/UI 图标、完整三语 DefInjected/Keyed、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S18` 打标签 `step-S18`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -58,3 +59,4 @@
 | S14 | 2026-12-21 | `step-S14` | 建造选材 `StuffDef` 透传（`SMBuildStuffPatch.cs` Postfix `ResourceCounter.GetCount`，零双计数且遵循迷雾与新鲜度过滤）＋ 修故障机器自动拿零件（`SMFixAndFeedPatches.cs` + `JobDriver_SMFixBrokenDownFromPool`，D0 事务取 1 零件且完成帧原子消耗防刷）＋ 喂病患/喂婴儿（`WorkGiver_FeedPatient` / `JobInfo` / `WorkGiver_BottleFeedBaby` / `JobGiver_Autofeed` + `JobDriver_SMFeedPatientFromPool` / `JobDriver_SMBottleFeedBabyFromPool` + 3 组三语 `JobDef`）；修复 ChatGPT Plus (`codex · reviewer`) 审码 1×P0（`JobDriver_SMTerminalBase` 预留/寻路/取物三处复检 `AllowsAutoWithdraw`，彻底堵死紧急静默竞态）、4×P1（征召中止防丢喂食衔接、`AutofeedMode.Urgent` 优先级对齐、交由 `FoodUtility.WillEat` 统一政策、建材统计对齐迷雾/新鲜度）及 1×P2（核对 `ReferenceEquals(carried, TargetStack)`）；`TestD0Ledger` + 16 项 S14 断言 + `check.ps1 -Strict`（26 补丁、0 警告、0 FAIL/WARN）全过 |
 | S15 | 2026-12-21 | `step-S15` | **第三期终端与交易封版**：免信标轨道电台交易（`SMOrbitalTradePatch.cs`，6 项 Harmony 补丁：`AllLaunchableThingsForTrade` / `InSellablePosition` / `TradeDeal.TryExecute` 成交前全额预校验 / `GiveSoldThingToTrader` D0 原子扣库 / `GiveSoldThingToPlayer` 买进直入虚空池且满池无缝转空投 / `LaunchThingsOfType` 电台扣费隔离防绕过 D0）＋ Mod 设置 `orbitalTradeDirectDeposit`（默认开启）与三语 Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码 2×P0（`TradeDeal.TryExecute` 成交前核验全额可交付防半套结算、`ExecuteStagedDeposit` 事务提交后刷新包裹 `try/catch` 防超额交付）、3×P1（`SuppressPoolItems` 线程静态隔离原版地面筛选与防绕过 D0、`toGive` 失效引用保护、`InSellablePosition` 限定 `TradeShip` 兼容 `TradeHelper`）及 1×P2（移除重复 Deposit 稽核）；`TestD0Ledger` + 17 项 S15 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN）全过 |
 | S16 | 2026-12-21 | `step-S16` | **第四期反重力船起点**：新增阶段 III 气密舱壁基类 `SM_GravWallBase`（原版 `Wall` 气密契约 `isAirtight=true`/`isWall=true`/`isPlaceOverableWall=true`/`supportsWallAttachments=true`/`replaceTags=Wall`/`holdsRoof=true`/`transmitsPower=true`，兼容暗管与 `Replace Stuff`）＋ `SM_GravWall`（`1×1`、1,800HP、20W、`+1,024` 槽、16 格无缝拼接图集）＋ `SM_GravPort`（`Building_SMGravPort`：`1×1`、1,800HP、35W、`+512` 槽、`isCore=true` 舰载微型主控＋`ISMTerminal` 气密舱壁终端）＋ `ISMTerminal` 接口重构（统一 4 型态终端与 `ActiveCoreCount`/`HasActiveCore`）＋ 6 张 DMS 4× 超采样新贴图/呼吸灯/UI 图标（全套 62 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 2×P0（`PreSwapMap`/`PostSwapMap`＋`GravshipUtility.generatingGravship` 飞船起降保物不遗留、`FlushRecoveryBatch` 改走 `SMSafeDropResolver`＋`Direct` 防真空吐料）、4×P1（`SelectBulkheadDropIndex` 严禁回退真空格、`BulkheadPort` 强制路由至加压舱内 `AccessCell`、`JobDriver_SMFetchForBill` 经 `SMSafeDropResolver` 安全落料、`TryWithdrawAtTerminal` 补全到站禁用与可达复检）及 1×P2（真空反射缺失时真空生态 Fail-Closed）；`TestD0Ledger` + 53 项 S16 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN）全过 |
+| S17 | 2026-12-21 | `step-S17` | **第四期反重力船封版**：飞船起降守恒软反射监控（`SMGravshipLifecyclePatch.cs`，零硬依赖 Odyssey，双端签名校验与回滚，Prefix＋Postfix 捕获 `GravshipUtility.GenerateGravship` 与 `GravshipPlacementUtility.PlaceGravshipInMap`，`ConditionalWeakTable` 零泄漏追踪，逐 `defName` 数量＋唯一实体 ID＋黑匣子 Pod ID＋全图含容器内殖民者 `AllPawns` 守恒校验与稽核日志）＋ 迫降黑匣子救生舱（`SM_BlackboxPod` / `Building_SMBlackboxPod.cs`，`3,000HP` 零可燃零劣化、`IThingHolder`＋3 参 `Scribe_Deep.Look`、舰载/真空生态/末核损毁自动弹射、一键原子回收回池与加压室内安全卸出、`PreSwapMap`/`PostSwapMap` 随舰迁移与 Fail-Closed 兜底回冷冻层）＋ 3 张 DMS 4× 超采样贴图/琥珀应急信标灯/UI 图标（全套 65 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 2×P0（先生成空舱再转移防异常丢物＋`RollbackFailedPod` 严禁销毁非空舱、`DeSpawn`/`RescueOrphan` Fail-Closed 转存与真空安全落点）、8×P1（Prefix 起飞前快照、按 `defName` 校验防互抵掩盖、限定已起飞 `PodIds`、`AllPawns` 覆盖容器内殖民者、`ConditionalWeakTable` 防泄漏、Harmony 签名预检与半补丁回滚、`generatingGravship` 反射漂移告警、`WipeMode.VanishOrMoveAside` 防毁地物）及 2×P2（合堆精确计件与空舱自动清理）；`TestD0Ledger` + 32 项 S17 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN）全过 |

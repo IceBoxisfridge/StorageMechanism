@@ -702,6 +702,7 @@
         <slotCapacity>1024</slotCapacity>
         <isCore>false</isCore>
         <tier>3</tier>
+        <isShipboard>true</isShipboard>
       </li>
     </modExtensions>
     <uiOrder>3121</uiOrder>
@@ -760,12 +761,62 @@
         <slotCapacity>512</slotCapacity>
         <isCore>true</isCore>
         <tier>3</tier>
+        <isShipboard>true</isShipboard>
       </li>
       <li Class="StorageMechanism.SMTerminalExtension">
         <terminalKind>BulkheadPort</terminalKind>
       </li>
     </modExtensions>
     <uiOrder>3122</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 III 迫降黑匣子救生舱 (非建造生成, 1x1, 3000HP, 耐火耐真空) -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>SM_BlackboxPod</defName>
+    <label>迫降黑匣子救生舱</label>
+    <description>舰载储能舱壁或最后一座储能核心在战斗、真空事故或迫降中损毁时自动弹射的高耐久黑匣子救生舱（3,000HP，完全耐火、耐真空、内部物资永久保鲜）。选中后可一键回收至虚空库存池或在加压室内安全卸出。</description>
+    <thingClass>StorageMechanism.Building_SMBlackboxPod</thingClass>
+    <category>Building</category>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <selectable>true</selectable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>40</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <statBases>
+      <MaxHitPoints>3000</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <DeteriorationRate>0</DeteriorationRate>
+      <Mass>40</Mass>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+    </building>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_BlackboxPod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.1,1.1)</drawSize>
+      <shadowData>
+        <volume>(0.85, 0.8, 0.85)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_BlackboxPod</uiIconPath>
+    <comps>
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_BlackboxPod</texPath>
+        <directional>false</directional>
+        <drawSize>(1.1,1.1)</drawSize>
+        <pulsePeriod>1.8</pulsePeriod>
+        <normalColor>(0.98, 0.66, 0.16, 1)</normalColor>
+        <warningColor>(1.0, 0.48, 0.12, 1)</warningColor>
+      </li>
+    </comps>
   </ThingDef>
 
   <!-- 阶段 IV：奇点折叠核心仓 (2x2, 2500HP, 400W, +65536 槽) -->

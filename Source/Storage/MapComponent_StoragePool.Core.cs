@@ -194,6 +194,10 @@ namespace StorageMechanism
         {
             if (unit?.InnerContainer == null || cryoVault == null) return;
             for (int i = unit.InnerContainer.Count - 1; i >= 0; i--) ReleaseClaimsForStack(unit.InnerContainer[i]);
+            bool vacuumBiome = map != null && map.Biome != null && map.Biome.inVacuum;
+            if (SMBlackboxLogic.ShouldDeployBlackbox(unit.IsShipboard, vacuumBiome, ActiveUnitCount, unit.UsedSlots)
+                && Building_SMBlackboxPod.TryDeployFromUnit(map, unit, origin, out _) && unit.InnerContainer.Count == 0)
+            { MarkDirty(); map?.resourceCounter?.UpdateResourceCounts(); return; }
             int stacks = cryoVault.SealFromOwner(unit.InnerContainer, out long items);
             if (unit.InnerContainer.Count > 0) EvacuateUnit(unit, origin);
             if (stacks <= 0) return;
@@ -352,9 +356,9 @@ namespace StorageMechanism
             IntVec3 cell = preferredCell.IsValid && map != null && preferredCell.InBounds(map)
                 ? preferredCell
                 : GetFallbackDropCell();
-            if (map != null && cell.IsValid && cell.InBounds(map))
+            if (map != null && SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _))
             {
-                GenPlace.TryPlaceThing(item, cell, map, ThingPlaceMode.Near);
+                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct);
             }
         }
 

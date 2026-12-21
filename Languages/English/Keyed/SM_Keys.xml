@@ -135,4 +135,16 @@
   <SM_InspectTerminalBlocked>Access cell blocked (clear obstacles to enable withdrawals)</SM_InspectTerminalBlocked>
   <SM_SettingOrbitalTradeDirectDeposit>Direct orbital trade deposit into void pool (falls back to drop pods when full)</SM_SettingOrbitalTradeDirectDeposit>
   <SM_InspectGravPortRole>Shipboard Mini-Core + Airtight Bulkhead Terminal</SM_InspectGravPortRole>
+  <SM_BlackboxDeployedTitle>Blackbox Escape Pod Deployed</SM_BlackboxDeployedTitle>
+  <SM_BlackboxDeployedBody>When {0} was destroyed, its crash-landing blackbox automatically sealed {1} stack(s) ({2} items) inside a 3,000 HP fireproof, vacuum-proof escape pod. Restore powered storage capacity and select the pod to recover everything.</SM_BlackboxDeployedBody>
+  <SM_BlackboxRecoverLabel>Recover to Pool ({0})</SM_BlackboxRecoverLabel>
+  <SM_BlackboxRecoverDesc>Atomically transfer {0} stack(s) ({1} items) from this blackbox escape pod back into the map void pool. Disassembles automatically once empty.</SM_BlackboxRecoverDesc>
+  <SM_BlackboxRecoverAll>Recovered all {0} stack(s) ({1} items) from the blackbox escape pod.</SM_BlackboxRecoverAll>
+  <SM_BlackboxRecoverPartial>Recovered {0} stack(s) ({1} items); {2} stack(s) remain sealed inside the blackbox due to full pool capacity.</SM_BlackboxRecoverPartial>
+  <SM_BlackboxRecoverFull>No active powered void pool capacity available; {0} stack(s) remain safely sealed inside the blackbox.</SM_BlackboxRecoverFull>
+  <SM_BlackboxUnloadLabel>Safe Unload Contents</SM_BlackboxUnloadLabel>
+  <SM_BlackboxUnloadDesc>Safely drop sealed contents onto nearby pressurized indoor tiles with anti-reabsorb protection.</SM_BlackboxUnloadDesc>
+  <SM_BlackboxUnloadDone>Safely unloaded {0} stack(s) ({1} items) from the blackbox escape pod.</SM_BlackboxUnloadDone>
+  <SM_BlackboxInspectOrigin>Sealed from: {0}</SM_BlackboxInspectOrigin>
+  <SM_BlackboxInspectContents>Blackbox cargo: {0} stack(s) ({1} items, preserved / vacuum-proof)</SM_BlackboxInspectContents>
 </LanguageData>

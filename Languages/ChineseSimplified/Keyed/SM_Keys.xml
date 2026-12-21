@@ -135,4 +135,16 @@
   <SM_InspectTerminalBlocked>取物格受阻（请清除前方或脚下障碍物）</SM_InspectTerminalBlocked>
   <SM_SettingOrbitalTradeDirectDeposit>电台交易买进直接入库（虚空池已满时自动改为空投落地）</SM_SettingOrbitalTradeDirectDeposit>
   <SM_InspectGravPortRole>舰载微型主控 ＋ 气密舱壁取物终端</SM_InspectGravPortRole>
+  <SM_BlackboxDeployedTitle>黑匣子救生舱已弹射</SM_BlackboxDeployedTitle>
+  <SM_BlackboxDeployedBody>{0} 损毁时已自动启动迫降黑匣子保护，将 {1} 组（共 {2} 件）原始物资完整封存入 3,000HP 耐火耐真空救生舱。补建储能槽位后点击救生舱即可一键回收。</SM_BlackboxDeployedBody>
+  <SM_BlackboxRecoverLabel>回收至虚空池（{0}）</SM_BlackboxRecoverLabel>
+  <SM_BlackboxRecoverDesc>将黑匣子救生舱内封存的 {0} 组（共 {1} 件）物资以原子事务安全收回本图虚空库存池；全部收回后自动清理救生舱。</SM_BlackboxRecoverDesc>
+  <SM_BlackboxRecoverAll>黑匣子救生舱已全数回收：{0} 组（共 {1} 件）物资已安全归位。</SM_BlackboxRecoverAll>
+  <SM_BlackboxRecoverPartial>黑匣子救生舱已部分回收 {0} 组（共 {1} 件），剩余 {2} 组因槽位不足仍安全封存于舱内。</SM_BlackboxRecoverPartial>
+  <SM_BlackboxRecoverFull>本图目前无可用通电储能槽位，{0} 组物资继续安全封存于黑匣子内。</SM_BlackboxRecoverFull>
+  <SM_BlackboxUnloadLabel>安全卸出物资</SM_BlackboxUnloadLabel>
+  <SM_BlackboxUnloadDesc>在附近加压非真空安全格位卸出黑匣子内的物资，并自动附带防回吸保护租约。</SM_BlackboxUnloadDesc>
+  <SM_BlackboxUnloadDone>黑匣子已安全卸出 {0} 组（共 {1} 件）物资。</SM_BlackboxUnloadDone>
+  <SM_BlackboxInspectOrigin>封存来源：{0}</SM_BlackboxInspectOrigin>
+  <SM_BlackboxInspectContents>黑匣子封存：{0} 组（共 {1} 件，永久保鲜／耐真空）</SM_BlackboxInspectContents>
 </LanguageData>

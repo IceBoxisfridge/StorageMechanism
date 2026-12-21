@@ -44,6 +44,8 @@ namespace StorageMechanism
 
         public bool IsCore => def?.GetModExtension<SMUnitExtension>()?.isCore ?? false;
 
+        public bool IsShipboard => def?.GetModExtension<SMUnitExtension>()?.isShipboard ?? false;
+
         public int UsedSlots => innerContainer != null ? innerContainer.Count : 0;
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
@@ -94,7 +96,7 @@ namespace StorageMechanism
             relocatingAcrossMaps = false;
         }
 
-        private static bool IsGeneratingGravship()
+        internal static bool IsGeneratingGravship()
         {
             if (!gravshipFieldProbed)
             {
@@ -106,6 +108,11 @@ namespace StorageMechanism
                     {
                         generatingGravshipField = util.GetField("generatingGravship",
                             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                        if (generatingGravshipField == null || generatingGravshipField.FieldType != typeof(bool))
+                        {
+                            generatingGravshipField = null;
+                            Log.WarningOnce("[StorageMechanism] GravshipUtility.generatingGravship field not found or non-bool; relying on PreSwapMap/PostSwapMap.", 8821703);
+                        }
                     }
                 }
                 catch
