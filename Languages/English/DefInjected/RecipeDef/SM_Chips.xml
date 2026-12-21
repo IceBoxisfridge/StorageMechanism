@@ -6,4 +6,10 @@
   <SM_RemoveAutonomicLifeChip.label>remove autonomic life-support chip</SM_RemoveAutonomicLifeChip.label>
   <SM_RemoveAutonomicLifeChip.description>Safely remove the autonomic life-support chip from the torso.</SM_RemoveAutonomicLifeChip.description>
   <SM_RemoveAutonomicLifeChip.jobString>Removing autonomic life-support chip.</SM_RemoveAutonomicLifeChip.jobString>
+  <SM_InstallNutritionChip.label>install nutrition life-support chip</SM_InstallNutritionChip.label>
+  <SM_InstallNutritionChip.description>Install a nutrition life-support chip into the torso to enable direct nutrition infusion during coma, bed rest, or space operations.</SM_InstallNutritionChip.description>
+  <SM_InstallNutritionChip.jobString>Installing nutrition life-support chip.</SM_InstallNutritionChip.jobString>
+  <SM_RemoveNutritionChip.label>remove nutrition life-support chip</SM_RemoveNutritionChip.label>
+  <SM_RemoveNutritionChip.description>Safely remove the nutrition life-support chip from the torso.</SM_RemoveNutritionChip.description>
+  <SM_RemoveNutritionChip.jobString>Removing nutrition life-support chip.</SM_RemoveNutritionChip.jobString>
 </LanguageData>

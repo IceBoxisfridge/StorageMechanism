@@ -30,7 +30,18 @@ namespace StorageMechanism
         [DebugAction("StorageMechanism", "Install SM Autonomic Chip (Selected)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void InstallAutonomicChipSelected()
         {
-            HediffDef chipDef = DefDatabase<HediffDef>.GetNamedSilentFail("SM_AutonomicLifeChip");
+            InstallChipOnSelected("SM_AutonomicLifeChip");
+        }
+
+        [DebugAction("StorageMechanism", "Install SM Nutrition Chip (Selected)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void InstallNutritionChipSelected()
+        {
+            InstallChipOnSelected("SM_NutritionChip");
+        }
+
+        private static void InstallChipOnSelected(string hediffDefName)
+        {
+            HediffDef chipDef = DefDatabase<HediffDef>.GetNamedSilentFail(hediffDefName);
             if (chipDef == null || Find.Selector == null) return;
             foreach (object obj in Find.Selector.SelectedObjects)
             {

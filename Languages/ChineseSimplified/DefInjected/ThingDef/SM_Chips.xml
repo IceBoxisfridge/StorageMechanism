@@ -2,4 +2,6 @@
 <LanguageData>
   <SM_AutonomicLifeChip_Item.label>自律维生芯片</SM_AutonomicLifeChip_Item.label>
   <SM_AutonomicLifeChip_Item.description>阶段 III 躯干微输植入芯片，可接入本图虚空库存池。植入后自动监测成瘾、基因依赖、魔鬼素及日常维持类物品（仙修果、茶类、酒、凝胶、兴奋剂等），内置每日安全剂量上限与防过量熔断，并尊重戒断方针。</SM_AutonomicLifeChip_Item.description>
+  <SM_NutritionChip_Item.label>营养维生芯片</SM_NutritionChip_Item.label>
+  <SM_NutritionChip_Item.description>阶段 III 躯干营养微输植入芯片，接入本图虚空库存池。昏迷、卧床、太空作业或高饥饿时自动按饮食政策与可消化性直接微输新鲜餐食，免去人工喂食与脱盔风险。</SM_NutritionChip_Item.description>
 </LanguageData>

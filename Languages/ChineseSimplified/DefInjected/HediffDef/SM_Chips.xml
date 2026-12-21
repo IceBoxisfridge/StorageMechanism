@@ -3,4 +3,7 @@
   <SM_AutonomicLifeChip.label>自律维生芯片</SM_AutonomicLifeChip.label>
   <SM_AutonomicLifeChip.labelNoun>一枚自律维生芯片</SM_AutonomicLifeChip.labelNoun>
   <SM_AutonomicLifeChip.description>阶段 III 虚空直连自律维生芯片。以绝对游戏帧差定时监测佩戴者的成瘾、基因依赖、魔鬼素以及日常维持类物品（仙修果、精神茶、啤酒、虫胶、提神剂等），在满足每日安全上限、防过量阈值与戒断方针的前提下，通过 D0 事务直接从本图虚空库存池安全微输服药。</SM_AutonomicLifeChip.description>
+  <SM_NutritionChip.label>营养维生芯片</SM_NutritionChip.label>
+  <SM_NutritionChip.labelNoun>一枚营养维生芯片</SM_NutritionChip.labelNoun>
+  <SM_NutritionChip.description>阶段 III 虚空直连营养微输芯片。在佩戴者昏迷、卧床休养、处于太空／真空环境作业或濒临饥饿时，严格校验可消化性、饮食政策、婴儿食物及文化基因限制，经由 D0 原子事务直接从本图虚空库存池安全直输营养。</SM_NutritionChip.description>
 </LanguageData>

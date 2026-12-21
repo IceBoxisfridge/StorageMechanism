@@ -84,4 +84,89 @@
     <jobString>正在取出自律维生芯片。</jobString>
     <removesHediff>SM_AutonomicLifeChip</removesHediff>
   </RecipeDef>
+
+  <HediffDef ParentName="ImplantHediffBase">
+    <defName>SM_NutritionChip</defName>
+    <label>营养维生芯片</label>
+    <labelNoun>一枚营养维生芯片</labelNoun>
+    <description>阶段 III 虚空直连营养微输芯片。在佩戴者昏迷、卧床休养、处于太空/真空环境作业或濒临饥饿时，严格校验可消化性、饮食政策、婴儿食物及文化基因限制，经由 D0 原子事务直接从本图虚空库存池安全直输营养。</description>
+    <hediffClass>StorageMechanism.Hediff_SMNutritionChip</hediffClass>
+    <defaultLabelColor>(0.42, 0.94, 0.58)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>SM_NutritionChip_Item</spawnThingOnRemoved>
+    <countsAsAddedPartOrImplant>true</countsAsAddedPartOrImplant>
+    <priceImpact>true</priceImpact>
+  </HediffDef>
+
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>SM_NutritionChip_Item</defName>
+    <label>营养维生芯片</label>
+    <description>阶段 III 躯干营养微输植入芯片，接入本图虚空库存池。昏迷、卧床、太空作业或高饥饿时自动按饮食政策与可消化性直接微输新鲜餐食，免去人工喂食与脱盔风险。</description>
+    <techLevel>Spacer</techLevel>
+    <costList>
+      <Plasteel>12</Plasteel>
+      <Gold>2</Gold>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <statBases>
+      <WorkToMake>15000</WorkToMake>
+      <Mass>0.3</Mass>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>SM_Research_Tier3</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+  </ThingDef>
+
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>SM_InstallNutritionChip</defName>
+    <label>植入营养维生芯片</label>
+    <description>将营养维生芯片植入躯干消化与循环枢纽，使佩戴者在昏迷、卧床或太空作业时自动从虚空库存池获得营养补给。</description>
+    <descriptionHyperlinks>
+      <ThingDef>SM_NutritionChip_Item</ThingDef>
+      <HediffDef>SM_NutritionChip</HediffDef>
+    </descriptionHyperlinks>
+    <jobString>正在植入营养维生芯片。</jobString>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>SM_NutritionChip_Item</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>SM_NutritionChip_Item</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <appliedOnFixedBodyParts>
+      <li>Torso</li>
+    </appliedOnFixedBodyParts>
+    <addsHediff>SM_NutritionChip</addsHediff>
+    <researchPrerequisite>SM_Research_Tier3</researchPrerequisite>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>SM_RemoveNutritionChip</defName>
+    <label>取出营养维生芯片</label>
+    <description>从躯干中安全取出营养维生芯片。</description>
+    <descriptionHyperlinks>
+      <ThingDef>SM_NutritionChip_Item</ThingDef>
+      <HediffDef>SM_NutritionChip</HediffDef>
+    </descriptionHyperlinks>
+    <jobString>正在取出营养维生芯片。</jobString>
+    <removesHediff>SM_NutritionChip</removesHediff>
+  </RecipeDef>
 </Defs>

@@ -3,4 +3,7 @@
   <SM_AutonomicLifeChip.label>自律維生晶片</SM_AutonomicLifeChip.label>
   <SM_AutonomicLifeChip.labelNoun>一枚自律維生晶片</SM_AutonomicLifeChip.labelNoun>
   <SM_AutonomicLifeChip.description>階段 III 虛空直連自律維生晶片。以絕對遊戲幀差定時監測配戴者的成癮、基因依賴、魔鬼素以及日常維持類物品（仙修果、精神茶、啤酒、蟲膠、提神劑等），在滿足每日安全上限、防過量閾值與戒斷方針的前提下，透過 D0 事務直接從本圖虛空庫存池安全微輸服藥。</SM_AutonomicLifeChip.description>
+  <SM_NutritionChip.label>營養維生晶片</SM_NutritionChip.label>
+  <SM_NutritionChip.labelNoun>一枚營養維生晶片</SM_NutritionChip.labelNoun>
+  <SM_NutritionChip.description>階段 III 虛空直連營養微輸晶片。在配戴者昏迷、臥床休養、處於太空／真空環境作業或瀕臨飢餓時，嚴格校驗可消化性、飲食政策、嬰兒食物及文化基因限制，經由 D0 原子事務直接從本圖虛空庫存池安全直輸營養。</SM_NutritionChip.description>
 </LanguageData>

@@ -6,4 +6,10 @@
   <SM_RemoveAutonomicLifeChip.label>取出自律维生芯片</SM_RemoveAutonomicLifeChip.label>
   <SM_RemoveAutonomicLifeChip.description>从躯干中安全取出自律维生芯片。</SM_RemoveAutonomicLifeChip.description>
   <SM_RemoveAutonomicLifeChip.jobString>正在取出自律维生芯片。</SM_RemoveAutonomicLifeChip.jobString>
+  <SM_InstallNutritionChip.label>植入营养维生芯片</SM_InstallNutritionChip.label>
+  <SM_InstallNutritionChip.description>将营养维生芯片植入躯干消化与循环枢纽，使佩戴者在昏迷、卧床或太空作业时自动从虚空库存池获得营养补给。</SM_InstallNutritionChip.description>
+  <SM_InstallNutritionChip.jobString>正在植入营养维生芯片。</SM_InstallNutritionChip.jobString>
+  <SM_RemoveNutritionChip.label>取出营养维生芯片</SM_RemoveNutritionChip.label>
+  <SM_RemoveNutritionChip.description>从躯干中安全取出营养维生芯片。</SM_RemoveNutritionChip.description>
+  <SM_RemoveNutritionChip.jobString>正在取出营养维生芯片。</SM_RemoveNutritionChip.jobString>
 </LanguageData>

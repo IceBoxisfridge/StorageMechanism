@@ -3,4 +3,7 @@
   <SM_AutonomicLifeChip.label>autonomic life-support chip</SM_AutonomicLifeChip.label>
   <SM_AutonomicLifeChip.labelNoun>an autonomic life-support chip</SM_AutonomicLifeChip.labelNoun>
   <SM_AutonomicLifeChip.description>Stage III void-linked autonomic life-support implant. Monitors chemical addictions, Biotech genetic dependencies, Luciferium, and scheduled maintenance consumables (ambrosia, psychite tea, beer, insect jelly, stimulants, etc.) using absolute TicksGame intervals, safely micro-dosing via D0 atomic pool transactions while enforcing daily caps, overdose safety guards, and drug rehab policies.</SM_AutonomicLifeChip.description>
+  <SM_NutritionChip.label>nutrition life-support chip</SM_NutritionChip.label>
+  <SM_NutritionChip.labelNoun>a nutrition life-support chip</SM_NutritionChip.labelNoun>
+  <SM_NutritionChip.description>Stage III void-linked nutrition micro-infusion implant. Automatically infuses fresh, digestible, policy-compliant meals via D0 atomic pool transactions when the wearer is comatose, bedridden, working in space/vacuum, or nearing starvation.</SM_NutritionChip.description>
 </LanguageData>

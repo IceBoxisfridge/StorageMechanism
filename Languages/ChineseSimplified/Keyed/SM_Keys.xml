@@ -184,4 +184,7 @@
   <SM_ChipHemostasisMote>战地止血（{0}）</SM_ChipHemostasisMote>
   <SM_ChipPreventiveTendMote>预防微疗（{0}）</SM_ChipPreventiveTendMote>
   <SM_ChipHypothermiaMote>低体温维稳（{0}）</SM_ChipHypothermiaMote>
+  <SM_NutritionFedMote>营养直输：{0}</SM_NutritionFedMote>
+  <SM_NutritionTipDaily>今日直输：{0} / {1} 次（累计 {2} 次）</SM_NutritionTipDaily>
+  <SM_NutritionTipLastFood>上次直输：{0}</SM_NutritionTipLastFood>
 </LanguageData>
