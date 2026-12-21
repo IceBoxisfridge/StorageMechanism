@@ -115,7 +115,7 @@ namespace StorageMechanism
                 .FailOn(() =>
                 {
                     Building_SMTerminal cur = job.targetB.Thing as Building_SMTerminal;
-                    return cur == null || !cur.IsActive || job.bill == null || job.bill.DeletedOrDereferenced;
+                    return cur == null || !cur.IsActive || !cur.IsAccessUsable || job.bill == null || job.bill.DeletedOrDereferenced;
                 });
 
             Toil dispense = ToilMaker.MakeToil("DispenseBillIngredientsAtTerminal");
@@ -123,7 +123,7 @@ namespace StorageMechanism
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 Building_SMTerminal term = job.targetB.Thing as Building_SMTerminal;
-                if (pool == null || term == null || !term.IsActive || job.bill == null || job.bill.DeletedOrDereferenced)
+                if (pool == null || term == null || !term.IsActive || !term.IsAccessUsable || job.bill == null || job.bill.DeletedOrDereferenced)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
@@ -159,7 +159,9 @@ namespace StorageMechanism
                     stagedItems.Add(recv);
                 }
 
-                IntVec3 dropCell = term.DropCell;
+                IntVec3 dropCell = pawn.Spawned && pawn.Position.InBounds(pawn.Map) && pawn.Position.Standable(pawn.Map)
+                    ? pawn.Position
+                    : term.DropCell;
                 List<Thing> droppedList = new List<Thing>(stagedItems.Count);
                 for (int k = 0; k < stagedItems.Count; k++)
                 {

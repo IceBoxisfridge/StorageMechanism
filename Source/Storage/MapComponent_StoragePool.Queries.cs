@@ -269,11 +269,11 @@ namespace StorageMechanism
             for (int i = 0; i < terminals.Count; i++)
             {
                 Building_SMTerminal t = terminals[i];
-                if (t == null || !t.IsActive || t.IsForbidden(pawn))
+                if (t == null || !t.IsActive || !t.IsAccessUsable || t.IsForbidden(pawn))
                 {
                     continue;
                 }
-                int dist = t.Position.DistanceToSquared(origin);
+                int dist = t.AccessCell.DistanceToSquared(origin);
                 if (dist >= bestDist)
                 {
                     continue;

@@ -132,4 +132,5 @@
   <SM_DevDiagYes>开启</SM_DevDiagYes>
   <SM_DevDiagNo>关闭</SM_DevDiagNo>
   <SM_DevDiagClose>关闭</SM_DevDiagClose>
+  <SM_InspectTerminalBlocked>取物格受阻（请清除前方或脚下障碍物）</SM_InspectTerminalBlocked>
 </LanguageData>

@@ -15,6 +15,9 @@
   <SM_WallTerminal.label>嵌墙配给终端</SM_WallTerminal.label>
   <SM_WallTerminal.description>可直接安装在墙面上的零配置虚空取物终端，不阻挡通行。通电后，殖民者在车间、餐厅、病房或工地附近可就近走到墙边取用所需原料、餐食、医药或建材。</SM_WallTerminal.description>
 
+  <SM_FloorAnchor.label>地坪配给锚点</SM_FloorAnchor.label>
+  <SM_FloorAnchor.description>嵌入式 10W 超低功耗地坪取物锚点，与地面齐平、完全不阻挡通行也不占用建筑格位。可铺设在车间工作台旁、病房走道、餐厅或工地中央，通电后殖民者可就近踩踏锚点自动从虚空库存池取料。</SM_FloorAnchor.description>
+
   <SM_ArrayCore.label>阵列主控机关</SM_ArrayCore.label>
   <SM_ArrayCore.description>阶段 II 储能主控核心，采用微电子折叠阵列架构。通电后为本图虚空库存池提供 1,024 个堆叠槽位，兼具更高结构耐久与稳定吞吐能力。</SM_ArrayCore.description>
 

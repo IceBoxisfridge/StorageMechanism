@@ -1098,12 +1098,72 @@ function Build-Singularity {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_Singularity.png')
 }
 
+function Build-FloorAnchor {
+    $S = 1024
+    $base = New-Canvas $S $S; $g = $base.G
+    $lite = New-Canvas $S $S; $gl = $lite.G
+
+    # Low-profile recessed military floor plate (flush with floor, subtle rim)
+    Fill-ChamferGrad $g 76 76 872 872 72 $C_STEEL_DK $C_DARKBAY 16 $C_INK
+    Fill-ChamferGrad $g 128 128 768 768 54 $C_RECESSED $C_DARKBAY 10 $C_INK_SOFT
+
+    # Corner mounting bolts + amber alignment ticks
+    foreach ($pt in @(@(168,168), @(856,168), @(168,856), @(856,856))) {
+        Draw-Rivet $g $pt[0] $pt[1] 24
+    }
+    $bAm = New-Object System.Drawing.SolidBrush($C_AMBER)
+    $g.FillRectangle($bAm, 456, 98, 112, 22)
+    $g.FillRectangle($bAm, 456, 904, 112, 22)
+    $g.FillRectangle($bAm, 98, 456, 22, 112)
+    $g.FillRectangle($bAm, 904, 456, 22, 112)
+    $bAm.Dispose()
+
+    # Recessed circular emitter pad
+    $bPad = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bPad, 236, 236, 552, 552)
+    $bPad.Dispose()
+    $pRim = New-Object System.Drawing.Pen($C_STEEL_LT, 18)
+    $g.DrawEllipse($pRim, 236, 236, 552, 552)
+    $pRim.Dispose()
+
+    # Inner dark LED ring + center beacon socket
+    $pLedOff = New-Object System.Drawing.Pen($C_LED_OFF, 30)
+    $g.DrawEllipse($pLedOff, 306, 306, 412, 412)
+    $pLedOff.Dispose()
+    $bCen = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillEllipse($bCen, 444, 444, 136, 136)
+    $bCen.Dispose()
+
+    # Breathing light overlay: clean floor ring + center pad + 4 corner status pips
+    Draw-GlowRing $gl 512 512 206 24 30
+    Draw-GlowRing $gl 512 512 68 18 24
+    foreach ($pt in @(@(228,228), @(796,228), @(228,796), @(796,796))) {
+        Draw-GlowRect $gl ($pt[0] - 14) ($pt[1] - 14) 28 28 16
+    }
+
+    # UI Icon (composite base + cyan tinted glow)
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.28; $cm.Matrix11 = 0.92; $cm.Matrix22 = 0.84; $cm.Matrix33 = 0.95
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 256 256 (Join-Path $bldDir 'SM_FloorAnchor.png')
+    Save-Downsampled $lite.Bmp 256 256 (Join-Path $bldDir 'SM_FloorAnchor_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_FloorAnchor.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
 Build-Hopper
 foreach ($d in 'north', 'south', 'east', 'west') { Build-TerminalVariant $d }
 foreach ($d in 'north', 'south', 'east', 'west') { Build-WallTerminalVariant $d }
+Build-FloorAnchor
 Build-ArrayCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
 Build-PhaseMatrix

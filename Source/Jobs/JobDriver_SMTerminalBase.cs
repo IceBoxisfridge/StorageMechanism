@@ -119,7 +119,7 @@ namespace StorageMechanism
                 .FailOn(() =>
                 {
                     Building_SMTerminal cur = job.GetTarget(terminalInd).Thing as Building_SMTerminal;
-                    return cur == null || !cur.IsActive || cur.IsForbidden(pawn);
+                    return cur == null || !cur.IsActive || !cur.IsAccessUsable || cur.IsForbidden(pawn);
                 });
         }
     }

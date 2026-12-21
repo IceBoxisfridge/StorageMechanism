@@ -15,6 +15,9 @@
   <SM_WallTerminal.label>wall supply terminal</SM_WallTerminal.label>
   <SM_WallTerminal.description>Wall-mounted zero-config void supply terminal that does not block movement. When powered, colonists near workshops, dining rooms, hospitals, or build sites can draw needed supplies directly from the wall.</SM_WallTerminal.description>
 
+  <SM_FloorAnchor.label>floor supply anchor</SM_FloorAnchor.label>
+  <SM_FloorAnchor.description>Flush-mounted 10W ultra-low-power floor withdrawal anchor that never blocks movement or occupies edifice space. Place beside workbenches, hospital aisles, dining rooms, or build sites so colonists can draw directly from the void pool.</SM_FloorAnchor.description>
+
   <SM_ArrayCore.label>array master core</SM_ArrayCore.label>
   <SM_ArrayCore.description>Stage II storage master core built on a microelectronic folded-array architecture. Provides 1,024 stack slots to the map void pool when powered, with higher structural durability and stable throughput.</SM_ArrayCore.description>
 

@@ -276,6 +276,11 @@
     <placeWorkers>
       <li>PlaceWorker_PreventInteractionSpotOverlap</li>
     </placeWorkers>
+    <modExtensions>
+      <li Class="StorageMechanism.SMTerminalExtension">
+        <terminalKind>Standing</terminalKind>
+      </li>
+    </modExtensions>
     <uiOrder>3112</uiOrder>
   </ThingDef>
 
@@ -340,7 +345,75 @@
     <placeWorkers>
       <li>Placeworker_AttachedToWall</li>
     </placeWorkers>
+    <modExtensions>
+      <li Class="StorageMechanism.SMTerminalExtension">
+        <terminalKind>Wall</terminalKind>
+      </li>
+    </modExtensions>
     <uiOrder>3113</uiOrder>
+  </ThingDef>
+
+  <!-- 10W 地坪锚点 (阶段 II, 1x1 可通行, 10W) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_FloorAnchor</defName>
+    <label>地坪配给锚点</label>
+    <description>嵌入式 10W 超低功耗地坪取物锚点，与地面齐平、完全不阻挡通行也不占用建筑格位。可铺设在车间工作台旁、病房走道、餐厅或工地中央，通电后殖民者可就近踩踏锚点自动从虚空库存池取料。</description>
+    <thingClass>StorageMechanism.Building_SMTerminal</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0.05</fillPercent>
+    <clearBuildingArea>false</clearBuildingArea>
+    <canOverlapZones>true</canOverlapZones>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+      <WorkToBuild>900</WorkToBuild>
+      <Mass>10</Mass>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <isEdifice>false</isEdifice>
+    </building>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_FloorAnchor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.0,1.0)</drawSize>
+      <damageData>
+        <enabled>false</enabled>
+      </damageData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_FloorAnchor</uiIconPath>
+    <costList>
+      <Steel>25</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier2</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>10</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_FloorAnchor</texPath>
+        <directional>false</directional>
+        <drawSize>(1.0,1.0)</drawSize>
+        <pulsePeriod>3.6</pulsePeriod>
+        <altitudeOffset>0.02</altitudeOffset>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="StorageMechanism.SMTerminalExtension">
+        <terminalKind>FloorAnchor</terminalKind>
+      </li>
+    </modExtensions>
+    <uiOrder>3114</uiOrder>
   </ThingDef>
 
   <!-- 阶段 II-1：阵列主控机关 (2x2, 1200HP, 250W, +1024 槽) -->

@@ -15,6 +15,9 @@
   <SM_WallTerminal.label>嵌牆配給終端</SM_WallTerminal.label>
   <SM_WallTerminal.description>可直接安裝在牆面上的零配置虛空取物終端，不阻擋通行。通電後，殖民者在車間、餐廳、病房或工地附近可就近走到牆邊取用所需原料、餐食、醫藥或建材。</SM_WallTerminal.description>
 
+  <SM_FloorAnchor.label>地坪配給錨點</SM_FloorAnchor.label>
+  <SM_FloorAnchor.description>嵌入式 10W 超低功耗地坪取物錨點，與地面齊平、完全不阻擋通行也不佔用建築格位。可鋪設在車間工作台旁、病房走道、餐廳或工地中央，通電後殖民者可就近踩踏錨點自動從虛空庫存池取料。</SM_FloorAnchor.description>
+
   <SM_ArrayCore.label>陣列主控機關</SM_ArrayCore.label>
   <SM_ArrayCore.description>階段 II 儲能主控核心，採用微電子折疊陣列架構。通電後為本圖虛空庫存池提供 1,024 個堆疊槽位，兼具更高結構耐久與穩定吞吐能力。</SM_ArrayCore.description>
 

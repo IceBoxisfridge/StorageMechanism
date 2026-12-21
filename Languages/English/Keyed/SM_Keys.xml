@@ -132,4 +132,5 @@
   <SM_DevDiagYes>On</SM_DevDiagYes>
   <SM_DevDiagNo>Off</SM_DevDiagNo>
   <SM_DevDiagClose>Close</SM_DevDiagClose>
+  <SM_InspectTerminalBlocked>Access cell blocked (clear obstacles to enable withdrawals)</SM_InspectTerminalBlocked>
 </LanguageData>
