@@ -532,7 +532,64 @@
     <uiOrder>3111</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 II-3：诱饵伪核机关 (2x2, 2200HP, 40W, 诱敌装甲伪核) -->
+  <!-- 阶段 II-3：机兵整备改装架 (2x2, 1000HP, 120W, 机兵入架 + 虚空直选改装件) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_MechModBay</defName>
+    <label>机兵整备改装架</label>
+    <description>阶段 II 机兵与外骨骼整备平台（2×2，1,000HP，120W）。支持友军机械体右键入架停靠锁定，并直接从本图虚空库存池中挑选武器、装甲或战术模块建立待施工改装队列（与 D0 事务预留联动，零地面散落、零复制）。</description>
+    <thingClass>StorageMechanism.Building_SMMechModBay</thingClass>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <pathCost>14</pathCost>
+    <fillPercent>0.25</fillPercent>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <statBases>
+      <MaxHitPoints>1000</MaxHitPoints>
+      <WorkToBuild>3200</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Mass>85</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_MechModBay</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+      <shadowData>
+        <volume>(1.85, 0.45, 1.85)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_MechModBay</uiIconPath>
+    <costList>
+      <Steel>140</Steel>
+      <Plasteel>35</Plasteel>
+      <ComponentIndustrial>6</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier2</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_MechModBay</texPath>
+        <directional>false</directional>
+        <drawSize>(2.15,2.15)</drawSize>
+        <pulsePeriod>2.4</pulsePeriod>
+        <normalColor>(0.24, 0.88, 0.96, 1)</normalColor>
+        <warningColor>(0.98, 0.66, 0.18, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>3114</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 II-4：诱饵伪核机关 (2x2, 2200HP, 40W, 诱敌装甲伪核) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_DecoyCore</defName>
     <label>诱饵伪核机关</label>

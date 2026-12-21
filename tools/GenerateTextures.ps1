@@ -1530,6 +1530,94 @@ function Build-DecoyCore {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_DecoyCore.png')
 }
 
+function Build-MechModBay {
+    $S = 2048
+    $base = New-Canvas $S $S; $g = $base.G
+    $lite = New-Canvas $S $S; $gl = $lite.G
+
+    # Ground shadow
+    $bShad = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $g.FillRectangle($bShad, 118, 138, 1812, 1812)
+    $bShad.Dispose()
+
+    # Outer heavy gantry frame (2x2 military-industrial mech bay)
+    Fill-ChamferGrad $g 120 120 1808 1808 180 $C_TITAN_DK $C_DARKBAY 36 $C_INK
+    Fill-ChamferGrad $g 210 210 1628 1628 130 $C_RECESSED $C_DARKBAY 24 $C_INK
+
+    # Top and bottom hazard guide rails
+    Draw-HazardStrip $g 440 214 1168 64 42
+    Draw-HazardStrip $g 440 1770 1168 64 42
+
+    # 4 corner hydraulic locking clamps
+    foreach ($blk in @(@(228,228), @(1480,228), @(228,1480), @(1480,1480))) {
+        Fill-ChamferGrad $g $blk[0] $blk[1] 340 340 48 $C_STEEL_LT $C_STEEL_DK 22 $C_INK
+        Draw-Rivet $g ($blk[0] + 62) ($blk[1] + 62) 24
+        Draw-Rivet $g ($blk[0] + 278) ($blk[1] + 278) 24
+    }
+
+    # Left & right articulated servicing gantry rails
+    Fill-ChamferGrad $g 228 620 220 808 32 $C_OLIVE_LT $C_OLIVE_DK 20 $C_INK
+    Fill-ChamferGrad $g 1600 620 220 808 32 $C_OLIVE_LT $C_OLIVE_DK 20 $C_INK
+    $pRail = New-Object System.Drawing.Pen($C_PLASTEEL_LT, 18)
+    $g.DrawLine($pRail, 338, 670, 338, 1378)
+    $g.DrawLine($pRail, 1710, 670, 1710, 1378)
+    $pRail.Dispose()
+
+    # Central rotating mech docking turntable
+    $bPit = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bPit, 494, 494, 1060, 1060)
+    $bPit.Dispose()
+    $bDeck = New-Object System.Drawing.SolidBrush($C_STEEL_DK)
+    $g.FillEllipse($bDeck, 554, 554, 940, 940)
+    $bDeck.Dispose()
+    $pRing = New-Object System.Drawing.Pen($C_PLASTEEL_LT, 30)
+    $g.DrawEllipse($pRing, 514, 514, 1020, 1020)
+    $pRing.Dispose()
+
+    # Alignment crosshair & footpad slots on turntable
+    $pCross = New-Object System.Drawing.Pen($C_DARKBAY, 28)
+    $g.DrawLine($pCross, 1024, 584, 1024, 1464)
+    $g.DrawLine($pCross, 584, 1024, 1464, 1024)
+    $pCross.Dispose()
+    Fill-ChamferGrad $g 724 844 210 360 28 $C_STEEL_MD $C_RECESSED 16 $C_INK
+    Fill-ChamferGrad $g 1114 844 210 360 28 $C_STEEL_MD $C_RECESSED 16 $C_INK
+
+    # Unlit LED channels (docking ring + 4 clamp beacons + side telemetry bars)
+    $pOff = New-Object System.Drawing.Pen($C_LED_OFF, 34)
+    $g.DrawEllipse($pOff, 614, 614, 820, 820)
+    $pOff.Dispose()
+    $bOff = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    foreach ($pt in @(@(368,368), @(1620,368), @(368,1620), @(1620,1620))) {
+        $g.FillEllipse($bOff, $pt[0], $pt[1], 60, 60)
+    }
+    $g.FillRectangle($bOff, 290, 740, 36, 568)
+    $g.FillRectangle($bOff, 1722, 740, 36, 568)
+    $bOff.Dispose()
+
+    # Emissive breathing light overlay
+    Draw-GlowRing $gl 1024 1024 410 28 38
+    foreach ($pt in @(@(398,398), @(1650,398), @(398,1650), @(1650,1650))) {
+        Draw-GlowRing $gl $pt[0] $pt[1] 28 18 28
+    }
+    Draw-GlowRect $gl 294 748 28 552 22
+    Draw-GlowRect $gl 1726 748 28 552 22
+
+    # UI Icon with cyan mech-bay tint
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.24; $cm.Matrix11 = 0.88; $cm.Matrix22 = 0.96; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 512 512 (Join-Path $bldDir 'SM_MechModBay.png')
+    Save-Downsampled $lite.Bmp 512 512 (Join-Path $bldDir 'SM_MechModBay_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_MechModBay.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1539,6 +1627,7 @@ foreach ($d in 'north', 'south', 'east', 'west') { Build-WallTerminalVariant $d 
 Build-FloorAnchor
 Build-ArrayCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
+Build-MechModBay
 Build-DecoyCore
 Build-PhaseMatrix
 Build-GravWall

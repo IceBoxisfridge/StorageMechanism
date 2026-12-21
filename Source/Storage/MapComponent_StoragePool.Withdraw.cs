@@ -9,7 +9,42 @@ namespace StorageMechanism
     // recovery flush), two-phase reservations, withdrawal and drop helpers.
     public sealed partial class MapComponent_StoragePool
     {
-        public int ReleaseAllOutgoing() { int count = claims.Count; claims.Clear(); reservedTotals.Clear(); return count; }
+        public long ReservationRevision { get; private set; } = 1;
+
+        public int ReleaseAllOutgoing()
+        {
+            int count = claims.Count;
+            if (count > 0)
+            {
+                claims.Clear();
+                reservedTotals.Clear();
+                ReservationRevision++;
+            }
+            return count;
+        }
+
+        public bool HasActiveReservation(object owner, Thing stack, int minCount = 1)
+        {
+            if (owner == null || stack == null || stack.Destroyed || minCount <= 0 || claims.Count == 0)
+            {
+                return false;
+            }
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            int total = 0;
+            for (int i = 0; i < claims.Count; i++)
+            {
+                OutgoingClaim c = claims[i];
+                if (ReferenceEquals(c.Owner, owner) && c.Stack == stack && now < c.ExpiryTick)
+                {
+                    total += c.Count;
+                    if (total >= minCount)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
         public override void MapComponentTick()
         {
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
@@ -98,6 +133,7 @@ namespace StorageMechanism
                 ExpiryTick = now + ReservationTimeoutTicks
             });
             AdjustReservedTotal(stack, grant);
+            ReservationRevision++;
             return grant;
         }
 
@@ -107,6 +143,7 @@ namespace StorageMechanism
             {
                 return;
             }
+            bool removed = false;
             for (int i = claims.Count - 1; i >= 0; i--)
             {
                 OutgoingClaim c = claims[i];
@@ -114,7 +151,12 @@ namespace StorageMechanism
                 {
                     AdjustReservedTotal(c.Stack, -c.Count);
                     claims.RemoveAt(i);
+                    removed = true;
                 }
+            }
+            if (removed)
+            {
+                ReservationRevision++;
             }
         }
 
@@ -124,18 +166,25 @@ namespace StorageMechanism
             {
                 return;
             }
+            bool removed = false;
             for (int i = claims.Count - 1; i >= 0; i--)
             {
                 if (claims[i].Stack == stack)
                 {
                     claims.RemoveAt(i);
+                    removed = true;
                 }
             }
             reservedTotals.Remove(stack);
+            if (removed)
+            {
+                ReservationRevision++;
+            }
         }
 
         private void PruneExpiredClaims(int currentTick)
         {
+            bool pruned = false;
             for (int i = claims.Count - 1; i >= 0; i--)
             {
                 OutgoingClaim c = claims[i];
@@ -146,7 +195,12 @@ namespace StorageMechanism
                         AdjustReservedTotal(c.Stack, -c.Count);
                     }
                     claims.RemoveAt(i);
+                    pruned = true;
                 }
+            }
+            if (pruned)
+            {
+                ReservationRevision++;
             }
         }
 

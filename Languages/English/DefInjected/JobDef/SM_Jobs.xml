@@ -12,4 +12,5 @@
   <SM_FixBrokenDownFromPool.reportString>taking a component from the void terminal to repair TargetB.</SM_FixBrokenDownFromPool.reportString>
   <SM_FeedPatientFromPool.reportString>taking food from the void terminal to feed TargetB.</SM_FeedPatientFromPool.reportString>
   <SM_BottleFeedBabyFromPool.reportString>taking baby food from the void terminal to feed TargetB.</SM_BottleFeedBabyFromPool.reportString>
+  <SM_EnterMechModBay.reportString>docking at TargetA for mechanoid servicing.</SM_EnterMechModBay.reportString>
 </LanguageData>

@@ -116,6 +116,7 @@ namespace StorageMechanism
             }
             if (parent is Building_SMStorageUnit unit) return unit.IsActive;
             if (parent is Building_SMDecoyCore decoy) return decoy.IsTaunting;
+            if (parent is Building_SMMechModBay bay) return bay.IsActive;
             if (parent is Building_SMHopper hopper) return hopper.IsActive;
             if (parent is Building_SMTerminal terminal) return terminal.IsActive;
             bool powered = (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);

@@ -350,6 +350,7 @@ namespace StorageMechanism
             {
                 return;
             }
+            bool removed = false;
             for (int i = claims.Count - 1; i >= 0; i--)
             {
                 OutgoingClaim c = claims[i];
@@ -357,7 +358,12 @@ namespace StorageMechanism
                 {
                     AdjustReservedTotal(stack, -c.Count);
                     claims.RemoveAt(i);
+                    removed = true;
                 }
+            }
+            if (removed)
+            {
+                ReservationRevision++;
             }
         }
     }

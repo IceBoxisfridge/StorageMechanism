@@ -213,4 +213,54 @@
   <SM_AlertLowChipStockLabel>Low chip supplies</SM_AlertLowChipStockLabel>
   <SM_AlertLowChipStockHeader>The following void pool life-support supplies are below chip policy thresholds:</SM_AlertLowChipStockHeader>
   <SM_AlertLowChipStockLine>• {0}: {1} / threshold {2}</SM_AlertLowChipStockLine>
+
+  <!-- S26 Mech Modification Bay -->
+  <SM_MechBayFailOffline>bay is unpowered or offline</SM_MechBayFailOffline>
+  <SM_MechBayFailForbidden>bay is forbidden</SM_MechBayFailForbidden>
+  <SM_MechBayFailOccupied>bay is occupied by another mechanoid</SM_MechBayFailOccupied>
+  <SM_MechBayFailInvalidMech>target mechanoid is invalid</SM_MechBayFailInvalidMech>
+  <SM_MechBayFailNotPlayerMech>only friendly mechanoids can dock</SM_MechBayFailNotPlayerMech>
+  <SM_MechBayFailNotMech>only mechanoids can dock at this bay</SM_MechBayFailNotMech>
+  <SM_MechBayFailMechIncapacitated>mechanoid is downed or in a mental state</SM_MechBayFailMechIncapacitated>
+  <SM_MechBayFailNoPool>no active void storage pool on this map</SM_MechBayFailNoPool>
+  <SM_MechBayFailInvalidItem>item is not a valid mechanoid modification</SM_MechBayFailInvalidItem>
+  <SM_MechBayFailNoMech>dock a friendly mechanoid first</SM_MechBayFailNoMech>
+  <SM_MechBayFailEmergencySilent>cannot reserve items during Emergency Silent mode</SM_MechBayFailEmergencySilent>
+  <SM_MechBayFailQueueFull>modification queue is full</SM_MechBayFailQueueFull>
+  <SM_MechBayFailAlreadyQueued>item is already in the modification queue</SM_MechBayFailAlreadyQueued>
+  <SM_MechBayFailUnavailable>item is unavailable or reserved by another task</SM_MechBayFailUnavailable>
+  <SM_MechBaySlotWeapon>Weapon</SM_MechBaySlotWeapon>
+  <SM_MechBaySlotApparel>Armor</SM_MechBaySlotApparel>
+  <SM_MechBaySlotModule>Module</SM_MechBaySlotModule>
+  <SM_MechBayFloatEnter>Dock at {0} for servicing</SM_MechBayFloatEnter>
+  <SM_MechBayFloatEnterDisabled>Cannot dock at {0} ({1})</SM_MechBayFloatEnterDisabled>
+  <SM_MechBayFloatUndock>Undock from {0}</SM_MechBayFloatUndock>
+  <SM_MechBayOpenSelectorLabel>Select parts</SM_MechBayOpenSelectorLabel>
+  <SM_MechBayOpenSelectorDesc>Browse weapons, armor, and modules directly in the map void pool and queue D0-reserved modifications (zero ground drop).</SM_MechBayOpenSelectorDesc>
+  <SM_MechBayUndockLabel>Undock mech</SM_MechBayUndockLabel>
+  <SM_MechBayUndockDesc>Release {0} from the bay and immediately free all pending D0 void pool reservations.</SM_MechBayUndockDesc>
+  <SM_MechBayClearQueueLabel>Clear queue ({0})</SM_MechBayClearQueueLabel>
+  <SM_MechBayClearQueueDesc>Cancel all queued modification orders and release their D0 void pool reservations.</SM_MechBayClearQueueDesc>
+  <SM_MechBayInspectOffline>Bay status: Offline (power and switch required)</SM_MechBayInspectOffline>
+  <SM_MechBayInspectIdle>Bay status: Idle (select a friendly mechanoid and right-click to dock)</SM_MechBayInspectIdle>
+  <SM_MechBayInspectDocked>Docked mechanoid: {0}</SM_MechBayInspectDocked>
+  <SM_MechBayInspectQueue>Pending queue: {0} / {1} (Next: {2})</SM_MechBayInspectQueue>
+  <SM_MechBayInspectQueueEmpty>Pending queue: Empty (click 'Select parts' to pick from void pool)</SM_MechBayInspectQueueEmpty>
+  <SM_MechBayDialogTitle>{0} — Void Modification Selector</SM_MechBayDialogTitle>
+  <SM_MechBayDialogDockedHeader>Docked: {0}  |  Pending Queue: {1} / {2}</SM_MechBayDialogDockedHeader>
+  <SM_MechBayDialogNoMechBanner>No mechanoid docked: you can preview pool parts; right-click the bay with a friendly mechanoid to dock before queuing.</SM_MechBayDialogNoMechBanner>
+  <SM_MechBayDialogSearch>Search:</SM_MechBayDialogSearch>
+  <SM_MechBayFilterAll>All</SM_MechBayFilterAll>
+  <SM_MechBayPoolHeader>Available Void Pool Parts ({0})</SM_MechBayPoolHeader>
+  <SM_MechBayQueueHeader>Pending Modification Queue ({0} / {1})</SM_MechBayQueueHeader>
+  <SM_MechBayPoolEmpty>No matching weapons, armor, or modules found in this map's void pool.</SM_MechBayPoolEmpty>
+  <SM_MechBayQueueEmpty>No modifications queued yet. Click 'Queue' on the left to reserve an item via D0.</SM_MechBayQueueEmpty>
+  <SM_MechBayQueueBtn>Queue</SM_MechBayQueueBtn>
+  <SM_MechBayQueuedTag>Queued</SM_MechBayQueuedTag>
+  <SM_MechBayReservedTag>Reserved</SM_MechBayReservedTag>
+  <SM_MechBayCancelOrderBtn>Cancel</SM_MechBayCancelOrderBtn>
+  <SM_MechBayClearAllBtn>Clear all</SM_MechBayClearAllBtn>
+  <SM_MechBayQueueHint>Queued items are locked in the void pool via D0 reservations (zero copies, zero ground clutter). Drafting or undocking releases all reservations safely.</SM_MechBayQueueHint>
+  <SM_MechBayQueuedMsg>Reserved {0} for {1}.</SM_MechBayQueuedMsg>
+  <SM_MechBayQueueFailMsg>Cannot queue modification: {0}</SM_MechBayQueueFailMsg>
 </LanguageData>

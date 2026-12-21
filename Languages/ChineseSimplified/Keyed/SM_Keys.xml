@@ -213,4 +213,54 @@
   <SM_AlertLowChipStockLabel>芯片维生耗材告急</SM_AlertLowChipStockLabel>
   <SM_AlertLowChipStockHeader>以下虚空库存维生耗材已低于芯片方针警戒线：</SM_AlertLowChipStockHeader>
   <SM_AlertLowChipStockLine>• {0}：{1} ／ 警戒线 {2}</SM_AlertLowChipStockLine>
+
+  <!-- S26 机兵整备改装架 -->
+  <SM_MechBayFailOffline>改装架未通电或离线</SM_MechBayFailOffline>
+  <SM_MechBayFailForbidden>改装架已被禁止</SM_MechBayFailForbidden>
+  <SM_MechBayFailOccupied>改装架已被其他机兵占用</SM_MechBayFailOccupied>
+  <SM_MechBayFailInvalidMech>目标机兵状态无效</SM_MechBayFailInvalidMech>
+  <SM_MechBayFailNotPlayerMech>仅支持友军机兵入架</SM_MechBayFailNotPlayerMech>
+  <SM_MechBayFailNotMech>仅机械体可停靠此平台</SM_MechBayFailNotMech>
+  <SM_MechBayFailMechIncapacitated>机兵已倒地或精神异常</SM_MechBayFailMechIncapacitated>
+  <SM_MechBayFailNoPool>本图无可用虚空库存池</SM_MechBayFailNoPool>
+  <SM_MechBayFailInvalidItem>该物品不可作为机兵改装件</SM_MechBayFailInvalidItem>
+  <SM_MechBayFailNoMech>请先派遣友军机兵入架停靠</SM_MechBayFailNoMech>
+  <SM_MechBayFailEmergencySilent>当前处于紧急静默模式，无法预留虚空改装件</SM_MechBayFailEmergencySilent>
+  <SM_MechBayFailQueueFull>待施工改装队列已满</SM_MechBayFailQueueFull>
+  <SM_MechBayFailAlreadyQueued>该改装件已在待施工队列中</SM_MechBayFailAlreadyQueued>
+  <SM_MechBayFailUnavailable>该物品当前不可用或已被其他任务预留</SM_MechBayFailUnavailable>
+  <SM_MechBaySlotWeapon>武器</SM_MechBaySlotWeapon>
+  <SM_MechBaySlotApparel>装甲</SM_MechBaySlotApparel>
+  <SM_MechBaySlotModule>模块</SM_MechBaySlotModule>
+  <SM_MechBayFloatEnter>进入 {0} 停靠整备</SM_MechBayFloatEnter>
+  <SM_MechBayFloatEnterDisabled>无法进入 {0}（{1}）</SM_MechBayFloatEnterDisabled>
+  <SM_MechBayFloatUndock>从 {0} 解除停靠离架</SM_MechBayFloatUndock>
+  <SM_MechBayOpenSelectorLabel>选择改装件</SM_MechBayOpenSelectorLabel>
+  <SM_MechBayOpenSelectorDesc>从本图虚空库存池直接挑选武器、装甲或模块，加入当前机兵的待施工改装队列（D0 事务预留，零地面散落）。</SM_MechBayOpenSelectorDesc>
+  <SM_MechBayUndockLabel>解除停靠</SM_MechBayUndockLabel>
+  <SM_MechBayUndockDesc>让 {0} 立即离开改装架，并自动释放全部待施工改装件的虚空预留。</SM_MechBayUndockDesc>
+  <SM_MechBayClearQueueLabel>清空队列 ({0})</SM_MechBayClearQueueLabel>
+  <SM_MechBayClearQueueDesc>取消所有待施工改装订单并立即释放 D0 虚空库存预留。</SM_MechBayClearQueueDesc>
+  <SM_MechBayInspectOffline>改装架状态：离线（需通电并开启）</SM_MechBayInspectOffline>
+  <SM_MechBayInspectIdle>改装架状态：待机（选中友军机兵右键点击入架）</SM_MechBayInspectIdle>
+  <SM_MechBayInspectDocked>已停靠机兵：{0}</SM_MechBayInspectDocked>
+  <SM_MechBayInspectQueue>待施工队列：{0} / {1}（下一项：{2}）</SM_MechBayInspectQueue>
+  <SM_MechBayInspectQueueEmpty>待施工队列：空（点击「选择改装件」从虚空池直选）</SM_MechBayInspectQueueEmpty>
+  <SM_MechBayDialogTitle>{0} — 虚空直选改装件</SM_MechBayDialogTitle>
+  <SM_MechBayDialogDockedHeader>当前停靠机兵：{0}　｜　待施工队列：{1} / {2}</SM_MechBayDialogDockedHeader>
+  <SM_MechBayDialogNoMechBanner>当前未停靠机兵：可预览虚空池改装件；请先选中友军机兵右键入架后再加入队列。</SM_MechBayDialogNoMechBanner>
+  <SM_MechBayDialogSearch>搜索：</SM_MechBayDialogSearch>
+  <SM_MechBayFilterAll>全部</SM_MechBayFilterAll>
+  <SM_MechBayPoolHeader>虚空库存池可用改装件（{0}）</SM_MechBayPoolHeader>
+  <SM_MechBayQueueHeader>待施工改装队列（{0} / {1}）</SM_MechBayQueueHeader>
+  <SM_MechBayPoolEmpty>本图虚空库存池中暂无匹配的武器、装甲或模块。</SM_MechBayPoolEmpty>
+  <SM_MechBayQueueEmpty>尚未选择改装件。从左侧点击「加入队列」即可锁定 D0 预留。</SM_MechBayQueueEmpty>
+  <SM_MechBayQueueBtn>加入队列</SM_MechBayQueueBtn>
+  <SM_MechBayQueuedTag>已在队列</SM_MechBayQueuedTag>
+  <SM_MechBayReservedTag>已预留</SM_MechBayReservedTag>
+  <SM_MechBayCancelOrderBtn>取消</SM_MechBayCancelOrderBtn>
+  <SM_MechBayClearAllBtn>清空全部</SM_MechBayClearAllBtn>
+  <SM_MechBayQueueHint>提示：队列中的物品已通过 D0 事务在虚空池锁定（零复制、不落地）。机兵被征召或离架时将自动安全释放预留。</SM_MechBayQueueHint>
+  <SM_MechBayQueuedMsg>已为 {1} 预留改装件：{0}</SM_MechBayQueuedMsg>
+  <SM_MechBayQueueFailMsg>无法加入改装队列：{0}</SM_MechBayQueueFailMsg>
 </LanguageData>

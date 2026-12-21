@@ -42,6 +42,9 @@
   <SM_DecoyCore.label>诱饵伪核机关</SM_DecoyCore.label>
   <SM_DecoyCore.description>阶段 II 战术诱敌装甲伪核（2×2，2,200HP，40W）。不提供存储槽位、不存放任何真实物资，通电广播后模拟高价值储能核心电磁特征，优先吸引半径 28 格内的海盗与敌对袭击者集火，保护真正的虚空核心。</SM_DecoyCore.description>
 
+  <SM_MechModBay.label>机兵整备改装架</SM_MechModBay.label>
+  <SM_MechModBay.description>阶段 II 机兵与外骨骼整备平台（2×2，1,000HP，120W）。支持友军机械体右键入架停靠锁定，并直接从本图虚空库存池中挑选武器、装甲或战术模块建立待施工改装队列（与 D0 事务预留联动，零地面散落、零复制）。</SM_MechModBay.description>
+
   <SM_Singularity.label>奇点折叠核心仓</SM_Singularity.label>
   <SM_Singularity.description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</SM_Singularity.description>
 </LanguageData>

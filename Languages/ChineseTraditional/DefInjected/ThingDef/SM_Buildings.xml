@@ -42,6 +42,9 @@
   <SM_DecoyCore.label>誘餌偽核機關</SM_DecoyCore.label>
   <SM_DecoyCore.description>階段 II 戰術誘敵裝甲偽核（2×2，2,200HP，40W）。不提供存儲槽位、不存放任何真實物資，通電廣播後模擬高價值儲能核心電磁特徵，優先吸引半徑 28 格內的海盜與敵對襲擊者集火，保護真正的虛空核心。</SM_DecoyCore.description>
 
+  <SM_MechModBay.label>機兵整備改裝架</SM_MechModBay.label>
+  <SM_MechModBay.description>階段 II 機兵與外骨骼整備平台（2×2，1,000HP，120W）。支援友軍機械體右鍵入架停靠鎖定，並直接從本圖虛空庫存池中挑選武器、裝甲或戰術模組建立待施工改裝佇列（與 D0 事務預留聯動，零地面散落、零複製）。</SM_MechModBay.description>
+
   <SM_Singularity.label>奇點折疊核心倉</SM_Singularity.label>
   <SM_Singularity.description>階段 IV 終極儲能核心，在 2×2 電磁約束腔內維持受控折疊奇點。通電後單台即可提供 65,536 個堆疊槽位（在設定 10 倍倍率下高達 655,360 槽），並擁有堡壘級裝甲。</SM_Singularity.description>
 </LanguageData>

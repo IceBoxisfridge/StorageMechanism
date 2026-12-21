@@ -42,6 +42,9 @@
   <SM_DecoyCore.label>armored decoy core</SM_DecoyCore.label>
   <SM_DecoyCore.description>Stage II heavily armored tactical decoy core (2x2, 2,200 HP, 40W). Holds zero items and adds no storage slots; when powered and broadcasting, it mimics a high-value storage core signature to draw hostile raiders and sappers within 28 tiles away from your real cores.</SM_DecoyCore.description>
 
+  <SM_MechModBay.label>mech modification bay</SM_MechModBay.label>
+  <SM_MechModBay.description>Stage II mechanoid and exosuit servicing gantry (2x2, 1,000 HP, 120W). Allows friendly mechanoids to dock via right-click order and lets you queue weapons, armor, or tactical modules directly from the map void pool with D0 transaction reservations (zero ground clutter, zero duplication).</SM_MechModBay.description>
+
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
   <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
 </LanguageData>
