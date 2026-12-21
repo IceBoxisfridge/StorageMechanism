@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <KeyBindingCategoryDef>
+    <defName>SM_KeyCategory</defName>
+    <label>储能机关</label>
+    <description>《储能机关》模组快捷按键。</description>
+    <isGameUniversal>true</isGameUniversal>
+  </KeyBindingCategoryDef>
+</Defs>

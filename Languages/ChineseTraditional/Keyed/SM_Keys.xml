@@ -105,4 +105,31 @@
   <SM_RejectPoolFull>虛空池槽位已滿</SM_RejectPoolFull>
   <SM_RejectForbidden>物品已被禁止</SM_RejectForbidden>
   <SM_RejectReserved>正被殖民者預留</SM_RejectReserved>
+  <SM_CryoSealedMsg>{0} 被摧毀，內部 {1} 組（{2} 件）物資已安全封入局部冷凍層（其他完好建築不受影響）。</SM_CryoSealedMsg>
+  <SM_CryoThawGizmoLabel>解凍冷凍層（{0} 組）</SM_CryoThawGizmoLabel>
+  <SM_CryoThawGizmoDesc>將局部安全冷凍層中的 {0} 組（{1} 件）受保護物資一鍵解凍回本圖虛空庫存池。若容量不足則剩餘物資安全留在冷凍層中。</SM_CryoThawGizmoDesc>
+  <SM_CryoThawSuccessAll>局部冷凍層已全部解凍：成功回池 {0} 組（{1} 件）物資。</SM_CryoThawSuccessAll>
+  <SM_CryoThawPartial>部分解凍：回池 {0} 組（{1} 件），剩餘 {2} 組安全保留在冷凍層（請補建容量後再解凍）。</SM_CryoThawPartial>
+  <SM_CryoThawNoneFull>無法解凍：虛空庫存池已滿，{0} 組物資繼續安全封存在冷凍層中。</SM_CryoThawNoneFull>
+  <SM_CryoInspectBanner>局部冷凍層封存中：{0} 組（{1} 件）</SM_CryoInspectBanner>
+  <SM_SettingHidePoolWealth>財富隱匿：虛空庫存池與冷凍層內物資不計入殖民地財富</SM_SettingHidePoolWealth>
+  <SM_OnboardingTitle>儲能機關已上線</SM_OnboardingTitle>
+  <SM_OnboardingBody>你已建成首座《儲能機關》核心！\n\n• 存入：建造「制式吞吐漏斗」並通電，搬運工或 1～5 格範圍吸收會自動將物資納入虛空池並永久保鮮。\n• 取用：研究階段 II 解鎖配給終端後，殖民者建造／製作／醫療／進食會自動取料；隨時按 V 鍵（可在按鍵設定修改）開啟虛空庫存面板。\n• 安全：單個貨櫃被毀時，其內部物資會自動封入「局部安全冷凍層」不連坐其他建築；來襲時可一鍵切換「戰備防禦」凍結漏斗掃地。</SM_OnboardingBody>
+  <SM_DevDiagTitle>儲能機關 · 開發者診斷與 500 筆稽核日誌</SM_DevDiagTitle>
+  <SM_DevDiagTabOverview>總覽與自癒</SM_DevDiagTabOverview>
+  <SM_DevDiagTabAudit>稽核日誌 ({0}/500)</SM_DevDiagTabAudit>
+  <SM_DevDiagOpenBtn>DEV 診斷</SM_DevDiagOpenBtn>
+  <SM_DevDiagPoolStats>槽位：{0} / {1}｜活躍建築：容器 {2} / 終端 {3} / 漏斗 {4}</SM_DevDiagPoolStats>
+  <SM_DevDiagGateStats>戰備閘門：{0}｜財富隱匿：{1}｜活躍預留：{2}｜防回吸租約：{3}</SM_DevDiagGateStats>
+  <SM_DevDiagTxStats>事務帳本（獨立持久化）：已提交 {0} / 已回滾 {1} / 未完成 {2} / 暫存區 {3}</SM_DevDiagTxStats>
+  <SM_DevDiagCryoStats>局部安全冷凍層：{0} 組（{1} 件）</SM_DevDiagCryoStats>
+  <SM_DevDiagSelfHealStats>分級幽靈自癒（上次 Tick {0}）：空／毀清除 {1} · 重複去重 {2} · 孤兒救援 {3} · 過期清理 {4}</SM_DevDiagSelfHealStats>
+  <SM_DevDiagRunSelfHeal>立即執行分級自癒</SM_DevDiagRunSelfHeal>
+  <SM_DevDiagSelfHealDone>分級自癒完成：共修復 {0} 項異常。</SM_DevDiagSelfHealDone>
+  <SM_DevDiagThawNow>一鍵解凍冷凍層</SM_DevDiagThawNow>
+  <SM_DevDiagClearAudit>清空 500 筆唯讀日誌</SM_DevDiagClearAudit>
+  <SM_DevDiagAuditEmpty>暫無稽核日誌記錄。</SM_DevDiagAuditEmpty>
+  <SM_DevDiagYes>開啟</SM_DevDiagYes>
+  <SM_DevDiagNo>關閉</SM_DevDiagNo>
+  <SM_DevDiagClose>關閉</SM_DevDiagClose>
 </LanguageData>

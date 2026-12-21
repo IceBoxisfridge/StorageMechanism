@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP 全部封版（S0–S6）＋ S7 DMS 贴图与呼吸灯 ＋ S8 三语校验与 Dev 一键科技 ＋ S9 4 阶科技树与 8 倍指数容量体系 ＋ S10 原地不断电保物升级 ＋ **S11 漏斗 1～5 格范围吸收、战备三态总闸门、拒收原因诊断与地面保留 N 个**（2026-12-21，tag: `step-S11`）
-- **下一步**：**S12 局部安全冷冻层 ＋ 幽灵物品分级自愈 ＋ 财富隐匿 ＋ `V` 热键 ＋ 新手图文提示 ＋ 开发者诊断面板 ＋ 500 笔独立稽核日志**（见下方 S12 任务卡）
+- **已完成**：第一期 MVP 全部封版（S0–S6）＋ **第二期成长型仓库全部封版（S7–S12）**（S12 局部安全冷冻层、幽灵物品分级自愈、财富隐匿、`V` 热键、新手引导、开发者诊断面板与 500 笔独立稽核日志，2026-12-21，tag: `step-S12`）
+- **下一步**：**S13 第三期起点：立式／嵌墙配给终端完善 ＋ 10W 地坪锚点（`SM_FloorAnchor`）**（见下方 S13 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,15 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S12 任务卡（下一步：局部安全冷冻层 + 幽灵自愈 + 财富隐匿 + V 热键 + 诊断面板 + 500 笔稽核日志）
-- 参考：`docs\STEPS.md` S12、`docs\CHARTER.md` 第一节第 1/2 点、第二节（局部安全冷冻层不连坐）、第四节 Batch 1 门禁
+## S13 任务卡（下一步：立式／嵌墙终端完善 + 10W 地坪锚点 `SM_FloorAnchor`）
+- 参考：`docs\STEPS.md` S13、`docs\CHARTER.md` 第二节阶段 II 硬件表（嵌墙/立式终端 & 10W 地坪锚点）
 - 目标：
-  1. **局部安全冷冻层（`SMCryoVault`）**：建筑被摧毁时，仅将该被毁核心/货柜内部的物资安全封入独立冷冻仓（挂在 `IThingHolder` 树下、不连坐冻结其他完好建筑），维修或补建容量后一键解冻回池。
-  2. **幽灵物品分级自愈**：在 `PostLoadInit / FinalizeInit` 分级扫描并自愈异常/孤儿/幽灵引用，与 500 笔 UI 稽核日志物理分离。
-  3. **财富隐匿**：可选设置或规则控制虚空池物资是否计入殖民地财富（防止后期 65 万槽触发极端袭击点数失衡）。
-  4. **`V` 热键（可改键）与新手首次建造提示**：绑定 `KeyBindingDef` 快速打开虚空库存面板；首次建成阶段 I 储能核心时弹出简洁新手引导。
-  5. **开发者诊断面板 ＋ 500 笔独立唯读稽核日志**：与事务恢复表/租约表物理分离的环形 500 笔稽核日志，以及 Dev 诊断窗口查看槽位、预留、租约、冷冻层、交易计数与自愈报告。
-  6. 补齐三语 `Keyed`、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S12` 打标签 `step-S12`。
+  1. **10W 地坪锚点（`SM_FloorAnchor`）**：阶段 II 解锁，1×1、可通行（`Standable`、`pathCost=0`、`altitudeLayer=FloorEmplacement` 不挡路/不占位）、10W 超低功耗零配置无线取物出口，配齐 DMS 4× 超采样贴图＋呼吸灯＋三语 DefInjected。
+  2. **立式 / 嵌墙 / 地坪终端协同优化**：核对三类终端的交互格、墙面附着校验、通电呼吸灯与 `FindNearestTerminal` 选点逻辑，确保车间/餐厅/病房/工地零配置就近取料。
+  3. 补齐三语 `Keyed`/`DefInjected`、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S13` 打标签 `step-S13`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -56,3 +53,4 @@
 | S9 | 2026-12-16 | `step-S9` | 4 阶科技树（`SM_Research_Tier1`–`Tier4`：500/1400/2600/4000 点，全挂 `SM_ResearchTab` 自动被 S8 Dev 一键完成覆盖）＋ 阶段 II–IV 四座核心与货柜（`SM_ArrayCore` 1,024 / `SM_FoldUnit` 1,024 / `SM_PhaseMatrix` 8,192 / `SM_Singularity` 65,536，终端归位阶段 II）＋ 18 张新 DMS 4× 超采样贴图/呼吸灯/UI 图标（全套 53 PNG）＋ 完整三语 DefInjected/Keyed ＋ `SMCapacityAndFormat.cs`（`long` 饱和累加、NaN/Inf 夹紧、10x 倍率 655,360 槽验证、千分位/紧凑大数字格式化与设置实时预览）；DeepSeek 审码 PASS（0 P0/P1）并补齐 3 项 P2 硬化；`TestD0Ledger` + 40 项 S9 断言 + `check.ps1 -Strict`（17 补丁、0 FAIL/WARN）全过 |
 | S10 | 2026-12-21 | `step-S10` | `CompProperties_SMUpgradeable` / `CompSMUpgradeInProgress`（`SMUpgradeCore.cs` + `CompSMUpgradeInProgress.cs` + `.Swap.cs` + `SMUpgradeJobs.cs`）落地 4 条原地不断电保物升级链（`ProtoCore→ArrayCore→PhaseMatrix→Singularity`、`FieldRack→FoldUnit`），含差额材料自动计算、殖民者地面/终端运料与一键从虚空池拉料、施工进度条、完成帧唯一实体引用原子替换与状态继承、3 参 `Scribe_Deep.Look` ＋ `IThingHolder` 挂树持久化与完整三语 Keyed/DefInjected；修复 DeepSeek 审码 1×P0（交换段异常回滚防丢物）、2×P1（回滚残余救援与 `PostDeSpawn` 坐标防真空倾倒）及 2×P2；`TestD0Ledger` + 66 项 S10 断言 + `check.ps1 -Strict`（17 补丁、0 警告、0 FAIL/WARN）全过 |
 | S11 | 2026-12-21 | `step-S11` | 漏斗 `Building_SMHopper` 升级（`SMHopperFilterCore.cs` + `Dialog_SMHopperConfig.cs`）落地 `0`/`1～5` 格范围吸收（`SM_Research_Tier2` 解锁、选中范围边界框）、品质/耐久/死人衣/生物编码过滤（预留 S28 `SMBiocodedWhitelist` 机兵重武器白名单）、`SMForeignStorageDetector` 自动跳过 `Magic Storage`/`VoidVault`/SM 出料格与建筑格、地面保留 N 个（`Keep Stock` + `TryStoreSpawnedCount` 部分拆堆入库）与检视/悬浮/弹窗拒收原因诊断；全局战备三态总闸门（`SMReadinessMode.cs`：正常/战备防御/紧急静默，全图核心/终端/漏斗 Gizmo、全自动出入库补丁门控、`ReleaseAllOutgoing` 安全释预留与 `ExposeData` 持久化）＋ 46 组三语 Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码 1×P1（`TryStoreSpawned`/`TryStoreSpawnedCount` 暂存与落地双失败兜底 `RescueOrphan` 防丢物）及 1×P2（`DrawGUIOverlay` 地图上下文与异常保护）；`TestD0Ledger` + 53 项 S11 断言 + `check.ps1 -Strict`（17 补丁、0 警告、0 FAIL/WARN）全过 |
+| S12 | 2026-12-21 | `step-S12` | **第二期成长型仓库封版**：局部安全冷冻层（`SMCryoVault.cs`，建筑被毁仅封存该建筑物资不连坐、3 参 `Scribe_Deep.Look` 挂树 `IThingHolder`、一键解冻回池 Gizmo/UI）＋ 幽灵物品四级自愈（`SMGhostSelfHealer.cs`，`FinalizeInit` 自动执行，参考身份＋所有权校验不误伤有效实例）＋ 财富隐匿（`SMWealthConcealPatch.cs` Postfix `WealthWatcher.WealthItemsFilter` + Mod 设置实时重算）＋ `V` 热键（`SM_OpenVaultHotkey` 可改键 + 文本输入焦点防护）＋ 首次建核新手引导信件 ＋ 开发者诊断面板与 500 笔物理隔离唯读稽核日志（`SMAuditLog.cs` + `Dialog_SMDevDiagnostics.cs` + `SMDebugActions`）＋ 27 组三语 Keyed 及 KeyBinding DefInjected；修复 ChatGPT Plus (`codex · reviewer`) 审码 2×P0（自愈去重保 `holdingOwner`、冷冻转存残余兜底 `EvacuateUnit` 防丢物）及 4×P1（部分解冻精确计数与预检不溢出、审计异常与交易提交隔离、`V` 键文本焦点防误触、解冻提示占位符参数对齐）；`TestD0Ledger` + 53 项 S11 + 15 项 S12 断言 + `check.ps1 -Strict`（18 补丁、0 警告、0 FAIL/WARN）全过 |

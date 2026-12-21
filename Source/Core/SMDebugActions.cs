@@ -10,6 +10,9 @@ namespace StorageMechanism
     // the Debug Actions menu and the Dev Mode button on the SM Research Tab).
     public static class SMDebugActions
     {
+        [DebugAction("StorageMechanism", "Open SM Diagnostics Panel", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void OpenDiagnosticsPanel() { if (Find.CurrentMap != null) Find.WindowStack.Add(new Dialog_SMDevDiagnostics(Find.CurrentMap)); }
+
         public const string ResearchTabDefName = "SM_ResearchTab";
 
         public static bool IsSMResearch(ResearchProjectDef proj)

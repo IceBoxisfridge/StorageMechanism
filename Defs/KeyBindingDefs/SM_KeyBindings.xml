@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <KeyBindingDef>
+    <defName>SM_OpenVaultHotkey</defName>
+    <category>SM_KeyCategory</category>
+    <label>打开虚空库存面板</label>
+    <defaultKeyCodeA>V</defaultKeyCodeA>
+  </KeyBindingDef>
+</Defs>

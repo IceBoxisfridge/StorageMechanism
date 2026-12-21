@@ -75,6 +75,8 @@ namespace StorageMechanism
             {
                 yield return CreateOpenVaultGizmo(Map, DropCell);
                 if (Map != null) yield return SMReadinessUI.CreateReadinessGizmo(Map);
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+                if (Map != null && pool != null && pool.HasCryoItems) yield return SMCryoVault.CreateThawGizmo(Map);
             }
         }
 

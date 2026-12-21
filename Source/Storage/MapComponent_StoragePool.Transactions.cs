@@ -194,6 +194,7 @@ namespace StorageMechanism
                     return 0;
                 }
                 txJournal.Commit(journalHandle);
+                if (stored > 0) RecordAudit(SMAuditKind.Deposit, staged?.def?.defName, stored, sourceTag);
                 ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
                 if (stored > 0)
                 {

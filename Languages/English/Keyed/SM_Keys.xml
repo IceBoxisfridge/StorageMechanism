@@ -105,4 +105,31 @@
   <SM_RejectPoolFull>Void pool full</SM_RejectPoolFull>
   <SM_RejectForbidden>Item forbidden</SM_RejectForbidden>
   <SM_RejectReserved>Reserved by colonist</SM_RejectReserved>
+  <SM_CryoSealedMsg>{0} was destroyed; {1} stack(s) ({2} items) were safely sealed in the local cryo-vault (intact units remain unaffected).</SM_CryoSealedMsg>
+  <SM_CryoThawGizmoLabel>Thaw Cryo-Vault ({0})</SM_CryoThawGizmoLabel>
+  <SM_CryoThawGizmoDesc>Thaw {0} protected stack(s) ({1} items) from the local cryo-vault back into this map's void pool. If capacity is insufficient, remaining items stay safely frozen.</SM_CryoThawGizmoDesc>
+  <SM_CryoThawSuccessAll>Cryo-vault fully thawed: restored {0} stack(s) ({1} items) into the void pool.</SM_CryoThawSuccessAll>
+  <SM_CryoThawPartial>Partially thawed: restored {0} stack(s) ({1} items); {2} stack(s) remain safely frozen (build more capacity and thaw again).</SM_CryoThawPartial>
+  <SM_CryoThawNoneFull>Cannot thaw: the void pool is full. {0} stack(s) remain safely frozen in the cryo-vault.</SM_CryoThawNoneFull>
+  <SM_CryoInspectBanner>Cryo-vault holding: {0} stack(s) ({1} items)</SM_CryoInspectBanner>
+  <SM_SettingHidePoolWealth>Wealth concealment: exclude void pool &amp; cryo-vault items from colony wealth</SM_SettingHidePoolWealth>
+  <SM_OnboardingTitle>Storage Mechanism Online</SM_OnboardingTitle>
+  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby (1–5 cells at Tier II) items into the void pool with permanent freshness.\n• Withdraw: Unlock Distribution Terminals at Tier II so colonists automatically fetch materials for building, crafting, medicine, and meals. Press V anytime (rebindable in Controls) to open the Void Pool.\n• Safety: Destroyed units seal their contents into a local Cryo-Vault without affecting intact units; switch the Readiness Gate to Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
+  <SM_DevDiagTitle>Storage Mechanism — Dev Diagnostics &amp; 500-Entry Audit Log</SM_DevDiagTitle>
+  <SM_DevDiagTabOverview>Overview &amp; Self-Heal</SM_DevDiagTabOverview>
+  <SM_DevDiagTabAudit>Audit Log ({0}/500)</SM_DevDiagTabAudit>
+  <SM_DevDiagOpenBtn>DEV Diag</SM_DevDiagOpenBtn>
+  <SM_DevDiagPoolStats>Slots: {0} / {1} | Active: Units {2} / Terminals {3} / Hoppers {4}</SM_DevDiagPoolStats>
+  <SM_DevDiagGateStats>Readiness: {0} | Wealth Hidden: {1} | Active Claims: {2} | Reabsorb Leases: {3}</SM_DevDiagGateStats>
+  <SM_DevDiagTxStats>Tx Journal (isolated): Committed {0} / RolledBack {1} / Pending {2} / Staging {3}</SM_DevDiagTxStats>
+  <SM_DevDiagCryoStats>Local Cryo-Vault: {0} stack(s) ({1} items)</SM_DevDiagCryoStats>
+  <SM_DevDiagSelfHealStats>Staged Self-Heal (last tick {0}): Null/Destroyed {1} · Deduped {2} · Orphans {3} · Pruned {4}</SM_DevDiagSelfHealStats>
+  <SM_DevDiagRunSelfHeal>Run Staged Self-Heal Now</SM_DevDiagRunSelfHeal>
+  <SM_DevDiagSelfHealDone>Staged self-heal completed: repaired {0} issue(s).</SM_DevDiagSelfHealDone>
+  <SM_DevDiagThawNow>Thaw Cryo-Vault</SM_DevDiagThawNow>
+  <SM_DevDiagClearAudit>Clear 500-Entry Audit Log</SM_DevDiagClearAudit>
+  <SM_DevDiagAuditEmpty>No audit log entries recorded yet.</SM_DevDiagAuditEmpty>
+  <SM_DevDiagYes>On</SM_DevDiagYes>
+  <SM_DevDiagNo>Off</SM_DevDiagNo>
+  <SM_DevDiagClose>Close</SM_DevDiagClose>
 </LanguageData>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -26,6 +27,10 @@ namespace StorageMechanism
         private ThingOwner<Thing> txStaging;
         private SMTransactionJournal txJournal = new SMTransactionJournal();
         private SMReabsorbLeaseTable reabsorbLeases = new SMReabsorbLeaseTable();
+        private SMCryoVault cryoVault;
+        private SMAuditLog auditLog = new SMAuditLog();
+        private SMSelfHealReport lastSelfHealReport = new SMSelfHealReport();
+        private bool onboardingShown;
         private readonly SMLedgerEngine<Thing, Building_SMStorageUnit> ledger;
         private int txActiveDepth;
         private SMReadinessMode readinessMode = SMReadinessMode.Normal;
@@ -44,6 +49,13 @@ namespace StorageMechanism
 
         public long Revision { get; private set; } = 1;
         public SMReadinessMode ReadinessMode => readinessMode;
+        public SMCryoVault CryoVault => cryoVault;
+        public bool HasCryoItems => cryoVault != null && cryoVault.HasFrozenItems;
+        public SMAuditLog AuditLog => auditLog;
+        public SMSelfHealReport LastSelfHealReport => lastSelfHealReport;
+        public bool OnboardingShown => onboardingShown;
+        public int ActiveClaimCount => claims.Count;
+        public int ActiveHopperCount { get { int n = 0; foreach (Building_SMHopper h in hoppers) if (h != null && h.Spawned && !h.Destroyed) n++; return n; } }
         public bool AllowsHopperContactAbsorb => SMReadinessLogic.AllowsHopperContactAbsorb(readinessMode);
         public bool AllowsHopperRangeAbsorb => SMReadinessLogic.AllowsHopperRangeAbsorb(readinessMode);
         public bool AllowsAutoWithdraw => SMReadinessLogic.AllowsAutoWithdraw(readinessMode);
@@ -54,6 +66,7 @@ namespace StorageMechanism
             readinessMode = SMReadinessLogic.Clamp((int)next);
             int released = readinessMode == SMReadinessMode.EmergencySilent ? ReleaseAllOutgoing() : 0;
             MarkDirty();
+            RecordAudit(SMAuditKind.ReadinessChange, null, released, readinessMode.ToString());
             return released;
         }
 
@@ -64,6 +77,8 @@ namespace StorageMechanism
         public int RolledBackTxCount => txJournal != null ? txJournal.RolledBackCount : 0;
         public int PendingTxCount => txJournal != null ? txJournal.PendingCount : 0;
         public int TxStagingCount => txStaging != null ? txStaging.Count : 0;
+        internal ThingOwner<Thing> RecoveryContainer => recoveryContainer;
+        internal ThingOwner<Thing> TxStaging => txStaging;
         public int ActiveReabsorbLeaseCount => reabsorbLeases != null ? reabsorbLeases.ActiveCount : 0;
 
         public MapComponent_StoragePool(Map map) : base(map)
@@ -77,6 +92,7 @@ namespace StorageMechanism
                 dontTickContents = true
             };
             ledger = new SMLedgerEngine<Thing, Building_SMStorageUnit>(new SMThingLedgerItemOps(), new SMThingLedgerUnitOps());
+            cryoVault = new SMCryoVault(this);
         }
 
         public static MapComponent_StoragePool Get(Map map)
@@ -96,6 +112,7 @@ namespace StorageMechanism
             {
                 ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, txStaging);
             }
+            if (cryoVault != null) outChildren.Add(cryoVault);
         }
 
         public override void ExposeData()
@@ -128,6 +145,13 @@ namespace StorageMechanism
             {
                 reabsorbLeases = new SMReabsorbLeaseTable();
             }
+            Scribe_Deep.Look(ref cryoVault, "cryoVault", this);
+            if (cryoVault == null) cryoVault = new SMCryoVault(this); else cryoVault.SetParentHolder(this);
+            Scribe_Deep.Look(ref auditLog, "auditLog");
+            if (auditLog == null) auditLog = new SMAuditLog();
+            Scribe_Deep.Look(ref lastSelfHealReport, "lastSelfHealReport");
+            if (lastSelfHealReport == null) lastSelfHealReport = new SMSelfHealReport();
+            Scribe_Values.Look(ref onboardingShown, "onboardingShown", false);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 schemaVersion = CurrentSchemaVersion;
@@ -141,6 +165,58 @@ namespace StorageMechanism
             indexDirty = true;
             Revision++;
         }
+
+        public override void FinalizeInit() { base.FinalizeInit(); SMGhostSelfHealer.RunStagedSelfHeal(this); }
+
+        public override void MapComponentOnGUI()
+        {
+            base.MapComponentOnGUI();
+            UnityEngine.Event ev = UnityEngine.Event.current;
+            if (ev == null || ev.type != UnityEngine.EventType.KeyDown || ev.control || ev.alt || ev.command) return;
+            if (Find.CurrentMap != map || SMKeyBindingDefOf.SM_OpenVaultHotkey == null) return;
+            if (UnityEngine.GUIUtility.keyboardControl != 0 || (Find.WindowStack != null && Find.WindowStack.WindowsForcePause)) return;
+            if (!SMKeyBindingDefOf.SM_OpenVaultHotkey.KeyDownEvent) return;
+            Dialog_SMInventory open = Find.WindowStack.Windows.OfType<Dialog_SMInventory>().FirstOrDefault();
+            if (open != null) { open.Close(); ev.Use(); return; }
+            if (ActiveUnitCount > 0 || ActiveTerminalCount > 0 || HasCryoItems) { Find.WindowStack.Add(new Dialog_SMInventory(map, GetFallbackDropCell())); ev.Use(); }
+        }
+
+        public void RecordAudit(SMAuditKind kind, string defName, int count, string detail)
+        {
+            try { if (auditLog == null) auditLog = new SMAuditLog(); auditLog.Record(NowTick(), kind, defName, count, detail); }
+            catch (Exception ex) { Bootstrap.ReportError("RecordAudit", ex); }
+        }
+
+        public void MarkOnboardingShown() { onboardingShown = true; }
+        internal void SetSelfHealReport(SMSelfHealReport report) { lastSelfHealReport = report ?? new SMSelfHealReport(); }
+
+        public void FreezeUnitToCryo(Building_SMStorageUnit unit, IntVec3 origin)
+        {
+            if (unit?.InnerContainer == null || cryoVault == null) return;
+            for (int i = unit.InnerContainer.Count - 1; i >= 0; i--) ReleaseClaimsForStack(unit.InnerContainer[i]);
+            int stacks = cryoVault.SealFromOwner(unit.InnerContainer, out long items);
+            if (unit.InnerContainer.Count > 0) EvacuateUnit(unit, origin);
+            if (stacks <= 0) return;
+            MarkDirty();
+            map?.resourceCounter?.UpdateResourceCounts();
+            RecordAudit(SMAuditKind.FreezeCryo, null, (int)Math.Min(int.MaxValue, items), unit.LabelCap);
+            Messages.Message("SM_CryoSealedMsg".Translate(unit.LabelCap, stacks, SMFormat.Exact(items)), MessageTypeDefOf.CautionInput, false);
+        }
+
+        public int ThawCryoVaultWithFeedback()
+        {
+            if (cryoVault == null) return 0;
+            int stacks = cryoVault.ThawAllToPool(this, out long items, out int remain);
+            if (stacks > 0) RecordAudit(SMAuditKind.ThawCryo, null, (int)Math.Min(int.MaxValue, items), "thawed");
+            MarkDirty();
+            map?.resourceCounter?.UpdateResourceCounts();
+            if (stacks == 0) Messages.Message("SM_CryoThawNoneFull".Translate(remain), MessageTypeDefOf.RejectInput, false);
+            else if (remain == 0) Messages.Message("SM_CryoThawSuccessAll".Translate(stacks, SMFormat.Exact(items)), MessageTypeDefOf.PositiveEvent, false);
+            else Messages.Message("SM_CryoThawPartial".Translate(stacks, SMFormat.Exact(items), remain), MessageTypeDefOf.PositiveEvent, false);
+            return stacks;
+        }
+        internal int FlushStagingForSelfHeal() { int before = txStaging != null ? txStaging.Count : 0; FlushStagingIfIdle(); return before; }
+        internal int PruneStaleClaimsAndLeasesForSelfHeal() { int before = claims.Count; for (int i = claims.Count - 1; i >= 0; i--) { Thing t = claims[i].Stack; if (t == null || t.Destroyed || !(t.holdingOwner?.Owner is Building_SMStorageUnit u) || !u.IsActive) { if (t != null) AdjustReservedTotal(t, -claims[i].Count); claims.RemoveAt(i); } } reabsorbLeases?.PruneExpired(NowTick()); return before - claims.Count; }
 
         public bool IsProtectedFromReabsorb(Thing item)
         {

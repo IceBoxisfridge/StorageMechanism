@@ -215,6 +215,7 @@ namespace StorageMechanism
                 txJournal.Commit(journalHandle);
                 ReleaseOwnedClaim(owner, stack);
                 received = delivered;
+                RecordAudit(SMAuditKind.Withdraw, delivered.def?.defName, delivered.stackCount, "container");
                 MarkDirty();
                 map?.resourceCounter?.UpdateResourceCounts();
                 return delivered.stackCount;
@@ -270,6 +271,7 @@ namespace StorageMechanism
                     ledger.CommitWithdraw(engineHandle, out _);
                     txJournal.Commit(journalHandle);
                     ReleaseOwnedClaim(owner, stack);
+                    RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, dropped.stackCount, "ground");
                     MarkDirty();
                     map?.resourceCounter?.UpdateResourceCounts();
                     return true;
@@ -315,6 +317,7 @@ namespace StorageMechanism
             if (TryWithdrawToGround(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct) && dropped != null)
             {
                 GrantReabsorbLease(dropped, leaseTicks);
+                RecordAudit(SMAuditKind.Dump, dropped.def?.defName, want, "safe ground");
                 failReasonKey = null;
                 return want;
             }

@@ -85,6 +85,8 @@ namespace StorageMechanism
                 innerContainer.dontTickContents = true;
             }
             MapComponent_StoragePool.Get(map)?.RegisterUnit(this);
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            if (!respawningAfterLoad && IsCore && Faction == Faction.OfPlayer && pool != null && !pool.OnboardingShown) { pool.MarkOnboardingShown(); Find.LetterStack.ReceiveLetter("SM_OnboardingTitle".Translate(), "SM_OnboardingBody".Translate(), LetterDefOf.PositiveEvent, this); }
         }
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
@@ -97,7 +99,7 @@ namespace StorageMechanism
                 pool.UnregisterUnit(this);
                 if (!SuppressEvacuateOnDespawn)
                 {
-                    pool.EvacuateUnit(this, prevPos);
+                    if (mode == DestroyMode.KillFinalize || mode == DestroyMode.FailConstruction) pool.FreezeUnitToCryo(this, prevPos); else pool.EvacuateUnit(this, prevPos);
                 }
             }
             base.DeSpawn(mode);
@@ -144,6 +146,8 @@ namespace StorageMechanism
                 {
                     yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
                 }
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+                if (Map != null && pool != null && pool.HasCryoItems) yield return SMCryoVault.CreateThawGizmo(Map);
             }
         }
 
@@ -157,6 +161,7 @@ namespace StorageMechanism
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
             if (pool != null && pool.ReadinessMode != SMReadinessMode.Normal) sb.AppendLine("SM_InspectReadinessBanner".Translate(SMReadinessLogic.GetLabelKey(pool.ReadinessMode).Translate()));
+            if (pool != null && pool.HasCryoItems) sb.AppendLine("SM_CryoInspectBanner".Translate(pool.CryoVault.FrozenStackCount, SMFormat.Exact(pool.CryoVault.FrozenItemCount)));
             if (pool != null)
             {
                 pool.GetTotalSlotStats(out long usedTotal, out long maxTotal);

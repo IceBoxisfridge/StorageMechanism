@@ -162,13 +162,18 @@ namespace StorageMechanism
             float searchY = inRect.y + 38f;
             float labelW = 165f;
             float clearW = 80f;
-            float fieldW = Mathf.Max(60f, inRect.width - labelW - clearW - 12f);
+            float cryoW = pool.HasCryoItems ? 130f : 0f;
+            float devW = Prefs.DevMode ? 105f : 0f;
+            float fieldW = Mathf.Max(60f, inRect.width - labelW - clearW - cryoW - devW - 16f);
             Widgets.Label(new Rect(inRect.x, searchY + 4f, labelW, 26f), "SM_SearchPlaceholder".Translate());
             searchText = Widgets.TextField(new Rect(inRect.x + labelW + 4f, searchY, fieldW, 28f), searchText ?? "");
             if (Widgets.ButtonText(new Rect(inRect.xMax - clearW, searchY, clearW, 28f), "SM_ClearSearch".Translate()))
             {
                 searchText = "";
             }
+            float rightX = inRect.xMax - clearW - 4f;
+            if (pool.HasCryoItems) { rightX -= cryoW; if (Widgets.ButtonText(new Rect(rightX, searchY, cryoW - 4f, 28f), "SM_CryoThawGizmoLabel".Translate(pool.CryoVault.FrozenStackCount))) pool.ThawCryoVaultWithFeedback(); }
+            if (Prefs.DevMode) { rightX -= devW; if (Widgets.ButtonText(new Rect(rightX, searchY, devW - 4f, 28f), "SM_DevDiagOpenBtn".Translate())) Find.WindowStack.Add(new Dialog_SMDevDiagnostics(map)); }
 
             Rect listOutRect = new Rect(inRect.x, searchY + 36f, Mathf.Max(120f, inRect.width), Mathf.Max(60f, inRect.height - 122f));
             if (rows.Count == 0)

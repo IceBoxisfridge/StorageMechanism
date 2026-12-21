@@ -11,6 +11,13 @@ using Verse.AI;
 namespace StorageMechanism
 {
     [DefOf]
+    public static class SMKeyBindingDefOf
+    {
+        public static KeyBindingDef SM_OpenVaultHotkey;
+        static SMKeyBindingDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(SMKeyBindingDefOf)); }
+    }
+
+    [DefOf]
     public static class SMJobDefOf
     {
         public static JobDef SM_DeliverConstruction;
@@ -41,6 +48,7 @@ namespace StorageMechanism
         public float slotMultiplier = 1f;
         public int hopperIntervalTicks = 30;
         public bool directWorkbenchSupply = false;
+        public bool hidePoolWealth = false;
 
         public override void ExposeData()
         {
@@ -48,6 +56,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref slotMultiplier, "slotMultiplier", SMCapacityMath.DefaultMultiplier);
             Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", SMCapacityMath.DefaultHopperTicks);
             Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
+            Scribe_Values.Look(ref hidePoolWealth, "hidePoolWealth", false);
             slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
             hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(hopperIntervalTicks);
         }
@@ -93,6 +102,8 @@ namespace StorageMechanism
                 Mathf.RoundToInt(ls.Slider(Settings.hopperIntervalTicks, SMCapacityMath.MinHopperTicks, SMCapacityMath.MaxHopperTicks)));
             ls.Gap(8f);
             ls.CheckboxLabeled("SM_SettingDirectWorkbench".Translate(), ref Settings.directWorkbenchSupply);
+            ls.Gap(8f);
+            ls.CheckboxLabeled("SM_SettingHidePoolWealth".Translate(), ref Settings.hidePoolWealth);
             ls.End();
         }
 
@@ -113,6 +124,7 @@ namespace StorageMechanism
                     {
                         pool.MarkDirty();
                     }
+                    Find.Maps[i]?.wealthWatcher?.ForceRecount(false);
                 }
             }
         }
