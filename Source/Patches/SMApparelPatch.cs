@@ -38,6 +38,8 @@ namespace StorageMechanism
             }
             try
             {
+                MapComponent_StoragePool readinessPool = MapComponent_StoragePool.Get(pawn.Map);
+                if (readinessPool != null && !readinessPool.AllowsAutoWithdraw) return;
                 if (!pawn.Spawned || pawn.Map == null || pawn.Drafted || pawn.Downed || pawn.InMentalState)
                 {
                     return;

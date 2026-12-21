@@ -146,6 +146,7 @@
     <description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。可通过「存储」标签页调整接收优先级与物品筛选。</description>
     <thingClass>StorageMechanism.Building_SMHopper</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
+    <drawGUIOverlay>true</drawGUIOverlay>
     <tickerType>Normal</tickerType>
     <size>(1,1)</size>
     <rotatable>false</rotatable>

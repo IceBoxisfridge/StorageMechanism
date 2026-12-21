@@ -28,6 +28,7 @@ namespace StorageMechanism
         private SMReabsorbLeaseTable reabsorbLeases = new SMReabsorbLeaseTable();
         private readonly SMLedgerEngine<Thing, Building_SMStorageUnit> ledger;
         private int txActiveDepth;
+        private SMReadinessMode readinessMode = SMReadinessMode.Normal;
         private IntVec3 lastEvacuateCell = IntVec3.Invalid;
 
         private readonly List<Building_SMStorageUnit> units = new List<Building_SMStorageUnit>();
@@ -42,6 +43,19 @@ namespace StorageMechanism
         private readonly Dictionary<ThingDef, long> countsByDef = new Dictionary<ThingDef, long>();
 
         public long Revision { get; private set; } = 1;
+        public SMReadinessMode ReadinessMode => readinessMode;
+        public bool AllowsHopperContactAbsorb => SMReadinessLogic.AllowsHopperContactAbsorb(readinessMode);
+        public bool AllowsHopperRangeAbsorb => SMReadinessLogic.AllowsHopperRangeAbsorb(readinessMode);
+        public bool AllowsAutoWithdraw => SMReadinessLogic.AllowsAutoWithdraw(readinessMode);
+        public bool AllowsAmmoAndCombatMed => SMReadinessLogic.AllowsAmmoAndCombatMed(readinessMode);
+
+        public int SetReadinessMode(SMReadinessMode next)
+        {
+            readinessMode = SMReadinessLogic.Clamp((int)next);
+            int released = readinessMode == SMReadinessMode.EmergencySilent ? ReleaseAllOutgoing() : 0;
+            MarkDirty();
+            return released;
+        }
 
         public IThingHolder ParentHolder => map;
         public IReadOnlyList<Building_SMStorageUnit> Units => units;
@@ -89,6 +103,7 @@ namespace StorageMechanism
             base.ExposeData();
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
             Scribe_Values.Look(ref lastEvacuateCell, "lastEvacuateCell", IntVec3.Invalid);
+            Scribe_Values.Look(ref readinessMode, "readinessMode", SMReadinessMode.Normal);
             Scribe_Deep.Look(ref recoveryContainer, "recoveryContainer", this);
             if (recoveryContainer == null)
             {
@@ -116,6 +131,7 @@ namespace StorageMechanism
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 schemaVersion = CurrentSchemaVersion;
+                readinessMode = SMReadinessLogic.Clamp((int)readinessMode);
                 MarkDirty();
             }
         }
@@ -306,12 +322,39 @@ namespace StorageMechanism
             IntVec3 origin = item.Position;
             // Root the exact Thing inside the D0 staging container before touching units.
             item.DeSpawn(DestroyMode.Vanish);
-            if (!txStaging.TryAdd(item, false))
+            if (txStaging == null || !txStaging.TryAdd(item, false))
             {
-                GenPlace.TryPlaceThing(item, origin, map, ThingPlaceMode.Near);
+                if (!GenPlace.TryPlaceThing(item, origin, map, ThingPlaceMode.Near) && !item.Spawned && !item.Destroyed && item.stackCount > 0)
+                {
+                    RescueOrphan(item, origin);
+                }
                 return 0;
             }
             return ExecuteStagedDeposit(item, active, "map", origin);
+        }
+
+        public int TryStoreSpawnedCount(Thing item, int maxCount)
+        {
+            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || maxCount <= 0 || item is Pawn || item is Corpse) return 0;
+            if (maxCount >= item.stackCount) return TryStoreSpawned(item);
+            List<Building_SMStorageUnit> active = CollectActiveUnits();
+            if (active.Count == 0) return 0;
+            int acceptable = ComputeAcceptableCount(item);
+            int take = Math.Min(maxCount, Math.Min(item.stackCount, acceptable));
+            if (take <= 0) return 0;
+            if (take >= item.stackCount) return TryStoreSpawned(item);
+            IntVec3 origin = item.Position;
+            Thing split = item.SplitOff(take);
+            if (split == null || split.Destroyed || split.stackCount <= 0) return 0;
+            if (txStaging == null || !txStaging.TryAdd(split, false))
+            {
+                if (!GenPlace.TryPlaceThing(split, origin, map, ThingPlaceMode.Near) && !split.Spawned && !split.Destroyed && split.stackCount > 0)
+                {
+                    RescueOrphan(split, origin);
+                }
+                return 0;
+            }
+            return ExecuteStagedDeposit(split, active, "map", origin);
         }
 
         public int TryStoreFromOwner(ThingOwner source, Thing item, int count)

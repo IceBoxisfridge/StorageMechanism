@@ -59,4 +59,50 @@
   <SM_UpgradePulledMaterials>Pulled {0} upgrade materials from the void pool</SM_UpgradePulledMaterials>
   <SM_UpgradeNoPoolMaterials>No upgrade materials available in the void pool</SM_UpgradeNoPoolMaterials>
   <SM_UpgradeCostNone>No extra materials</SM_UpgradeCostNone>
+  <SM_ReadinessGizmoLabel>Readiness: {0}</SM_ReadinessGizmoLabel>
+  <SM_ReadinessGizmoDesc>Switch the map-wide Storage Mechanism readiness gate:\n• Normal: Full automatic intake, range sweeping, ammo, and routine withdrawals\n• Combat Defense: Freezes all hopper range sweeping while keeping ammo and combat-med channels open\n• Emergency Silent: Pauses all automatic intake/withdrawal and safely releases active reservations</SM_ReadinessGizmoDesc>
+  <SM_ReadinessNormal>Normal</SM_ReadinessNormal>
+  <SM_ReadinessCombatDefense>Combat Defense</SM_ReadinessCombatDefense>
+  <SM_ReadinessEmergencySilent>Emergency Silent</SM_ReadinessEmergencySilent>
+  <SM_ReadinessSwitched>Readiness gate switched to: {0}</SM_ReadinessSwitched>
+  <SM_ReadinessSilentReleased>Emergency Silent enabled: automatic I/O paused and {0} reservation(s) released.</SM_ReadinessSilentReleased>
+  <SM_InspectReadinessBanner>Readiness gate: {0}</SM_InspectReadinessBanner>
+  <SM_HopperRangeGizmoLabel>Absorb range: {0} cells</SM_HopperRangeGizmoLabel>
+  <SM_HopperRangeGizmoContact>Absorb range: Contact only</SM_HopperRangeGizmoContact>
+  <SM_HopperRangeGizmoDesc>Configure this hopper's ground auto-absorb radius (0 = contact cell only; 1–5 cells requires Tier II research 'Folding Array Mechanism').</SM_HopperRangeGizmoDesc>
+  <SM_HopperRangeNeedTier2>Requires 'Folding Array Mechanism' research to unlock 1–5 cell range absorption.</SM_HopperRangeNeedTier2>
+  <SM_HopperRangeOptionContact>0 cells (contact only)</SM_HopperRangeOptionContact>
+  <SM_HopperRangeOptionCells>{0} cells radius</SM_HopperRangeOptionCells>
+  <SM_HopperConfigGizmoLabel>Hopper rules</SM_HopperConfigGizmoLabel>
+  <SM_HopperConfigGizmoDesc>Configure quality/HP filters, tainted apparel &amp; biocoded weapon rejection, Keep Stock threshold, and inspect live rejection diagnostics.</SM_HopperConfigGizmoDesc>
+  <SM_HopperConfigTitle>Hopper Absorption Rules &amp; Diagnostics</SM_HopperConfigTitle>
+  <SM_HopperCfgRadius>Range absorb radius: {0}</SM_HopperCfgRadius>
+  <SM_HopperCfgDisallowTainted>Reject tainted apparel (worn by corpse)</SM_HopperCfgDisallowTainted>
+  <SM_HopperCfgDisallowBiocoded>Reject biocoded weapons (whitelisted mech heavy weapons exempt)</SM_HopperCfgDisallowBiocoded>
+  <SM_HopperCfgQualityRange>Allowed quality range</SM_HopperCfgQualityRange>
+  <SM_HopperCfgHitPointsRange>Allowed hit points range</SM_HopperCfgHitPointsRange>
+  <SM_HopperCfgKeepStock>Keep Stock on ground: {0} (items of the same def at or below this count are left on ground)</SM_HopperCfgKeepStock>
+  <SM_HopperCfgDiagHeader>Live rejection diagnostics (latest scan):</SM_HopperCfgDiagHeader>
+  <SM_HopperCfgDiagEmpty>No rejected items detected in range.</SM_HopperCfgDiagEmpty>
+  <SM_HopperCfgReset>Reset defaults</SM_HopperCfgReset>
+  <SM_HopperCfgClose>Close</SM_HopperCfgClose>
+  <SM_InspectHopperRange>Absorb range: {0} cells</SM_InspectHopperRange>
+  <SM_InspectHopperContactOnly>Absorb range: Contact only</SM_InspectHopperContactOnly>
+  <SM_InspectHopperKeepStock>Keep stock: {0}</SM_InspectHopperKeepStock>
+  <SM_InspectHopperRejectHeader>Rejected: {0}</SM_InspectHopperRejectHeader>
+  <SM_HoverRejectLabel>Rejected: {0}</SM_HoverRejectLabel>
+  <SM_RejectTainted>Tainted apparel</SM_RejectTainted>
+  <SM_RejectBiocoded>Biocoded weapon</SM_RejectBiocoded>
+  <SM_RejectQuality>Quality out of range</SM_RejectQuality>
+  <SM_RejectHitPoints>Hit points out of range</SM_RejectHitPoints>
+  <SM_RejectStorageFilter>Disallowed by storage filter</SM_RejectStorageFilter>
+  <SM_RejectForeignStorage>Foreign storage output protected</SM_RejectForeignStorage>
+  <SM_RejectBuildingCell>Building cell protected</SM_RejectBuildingCell>
+  <SM_RejectReabsorbLease>Reabsorb lease {0}s left</SM_RejectReabsorbLease>
+  <SM_RejectCombatDefense>Frozen by Combat Defense</SM_RejectCombatDefense>
+  <SM_RejectEmergencySilent>Paused by Emergency Silent</SM_RejectEmergencySilent>
+  <SM_RejectKeepStock>Keep stock active (&lt;={0})</SM_RejectKeepStock>
+  <SM_RejectPoolFull>Void pool full</SM_RejectPoolFull>
+  <SM_RejectForbidden>Item forbidden</SM_RejectForbidden>
+  <SM_RejectReserved>Reserved by colonist</SM_RejectReserved>
 </LanguageData>

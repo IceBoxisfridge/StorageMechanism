@@ -59,4 +59,50 @@
   <SM_UpgradePulledMaterials>已从虚空池领取 {0} 件升级材料</SM_UpgradePulledMaterials>
   <SM_UpgradeNoPoolMaterials>虚空池中没有可用的升级材料</SM_UpgradeNoPoolMaterials>
   <SM_UpgradeCostNone>无需额外材料</SM_UpgradeCostNone>
+  <SM_ReadinessGizmoLabel>战备闸门：{0}</SM_ReadinessGizmoLabel>
+  <SM_ReadinessGizmoDesc>切换本图储能机关的全局战备三态总闸门：\n• 正常模式：全自动吞吐、范围吸收、供弹与日常取用\n• 战备防御模式：冻结全图漏斗范围扫地吸收，保留供弹与急救通道\n• 紧急静默模式：暂停一切自动出入库并安全释放全部预留</SM_ReadinessGizmoDesc>
+  <SM_ReadinessNormal>正常模式</SM_ReadinessNormal>
+  <SM_ReadinessCombatDefense>战备防御</SM_ReadinessCombatDefense>
+  <SM_ReadinessEmergencySilent>紧急静默</SM_ReadinessEmergencySilent>
+  <SM_ReadinessSwitched>战备总闸门已切换为：{0}</SM_ReadinessSwitched>
+  <SM_ReadinessSilentReleased>紧急静默已开启：暂停自动出入库并释放了 {0} 条预留。</SM_ReadinessSilentReleased>
+  <SM_InspectReadinessBanner>战备总闸门：{0}</SM_InspectReadinessBanner>
+  <SM_HopperRangeGizmoLabel>吸收范围：{0} 格</SM_HopperRangeGizmoLabel>
+  <SM_HopperRangeGizmoContact>吸收范围：仅自身格</SM_HopperRangeGizmoContact>
+  <SM_HopperRangeGizmoDesc>调整此漏斗的地面自动吸收半径（0 格 = 仅自身格；1～5 格需完成阶段 II 科技「折叠阵列机关」）。</SM_HopperRangeGizmoDesc>
+  <SM_HopperRangeNeedTier2>需完成「折叠阵列机关」研究以解锁 1～5 格范围吸收。</SM_HopperRangeNeedTier2>
+  <SM_HopperRangeOptionContact>0 格（仅自身格）</SM_HopperRangeOptionContact>
+  <SM_HopperRangeOptionCells>{0} 格范围</SM_HopperRangeOptionCells>
+  <SM_HopperConfigGizmoLabel>漏斗规则</SM_HopperConfigGizmoLabel>
+  <SM_HopperConfigGizmoDesc>配置此漏斗的品质／耐久过滤、死人衣物／生物编码拒收、地面保留数量（Keep Stock），并查看范围内拒收诊断。</SM_HopperConfigGizmoDesc>
+  <SM_HopperConfigTitle>漏斗吸收规则与拒收诊断</SM_HopperConfigTitle>
+  <SM_HopperCfgRadius>范围吸收半径：{0}</SM_HopperCfgRadius>
+  <SM_HopperCfgDisallowTainted>禁止吸收死人衣物（Tainted）</SM_HopperCfgDisallowTainted>
+  <SM_HopperCfgDisallowBiocoded>禁止吸收生物编码武器（机兵重武器白名单自动豁免）</SM_HopperCfgDisallowBiocoded>
+  <SM_HopperCfgQualityRange>允许品质区间</SM_HopperCfgQualityRange>
+  <SM_HopperCfgHitPointsRange>允许耐久度区间</SM_HopperCfgHitPointsRange>
+  <SM_HopperCfgKeepStock>地面保留数量（Keep Stock）：{0}（范围内同种物资 ≤ 此数时不吸走）</SM_HopperCfgKeepStock>
+  <SM_HopperCfgDiagHeader>当前范围拒收诊断（最近扫描）：</SM_HopperCfgDiagHeader>
+  <SM_HopperCfgDiagEmpty>范围内暂无被拒收的物品。</SM_HopperCfgDiagEmpty>
+  <SM_HopperCfgReset>恢复默认</SM_HopperCfgReset>
+  <SM_HopperCfgClose>关闭</SM_HopperCfgClose>
+  <SM_InspectHopperRange>吸收范围：{0} 格</SM_InspectHopperRange>
+  <SM_InspectHopperContactOnly>吸收范围：仅自身格</SM_InspectHopperContactOnly>
+  <SM_InspectHopperKeepStock>地面保留：{0}</SM_InspectHopperKeepStock>
+  <SM_InspectHopperRejectHeader>拒收诊断：{0}</SM_InspectHopperRejectHeader>
+  <SM_HoverRejectLabel>拒收：{0}</SM_HoverRejectLabel>
+  <SM_RejectTainted>死人衣物</SM_RejectTainted>
+  <SM_RejectBiocoded>生物编码武器</SM_RejectBiocoded>
+  <SM_RejectQuality>品质不符</SM_RejectQuality>
+  <SM_RejectHitPoints>耐久度不符</SM_RejectHitPoints>
+  <SM_RejectStorageFilter>存储筛选排除</SM_RejectStorageFilter>
+  <SM_RejectForeignStorage>异构库出料格保护</SM_RejectForeignStorage>
+  <SM_RejectBuildingCell>建筑格保护</SM_RejectBuildingCell>
+  <SM_RejectReabsorbLease>防回吸租约剩余 {0}s</SM_RejectReabsorbLease>
+  <SM_RejectCombatDefense>战备防御冻结范围吸收</SM_RejectCombatDefense>
+  <SM_RejectEmergencySilent>紧急静默暂停</SM_RejectEmergencySilent>
+  <SM_RejectKeepStock>地面保留中（≤{0}）</SM_RejectKeepStock>
+  <SM_RejectPoolFull>虚空池槽位已满</SM_RejectPoolFull>
+  <SM_RejectForbidden>物品已被禁止</SM_RejectForbidden>
+  <SM_RejectReserved>正被殖民者预留</SM_RejectReserved>
 </LanguageData>

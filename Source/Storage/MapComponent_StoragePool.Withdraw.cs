@@ -9,6 +9,7 @@ namespace StorageMechanism
     // recovery flush), two-phase reservations, withdrawal and drop helpers.
     public sealed partial class MapComponent_StoragePool
     {
+        public int ReleaseAllOutgoing() { int count = claims.Count; claims.Clear(); reservedTotals.Clear(); return count; }
         public override void MapComponentTick()
         {
             int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;

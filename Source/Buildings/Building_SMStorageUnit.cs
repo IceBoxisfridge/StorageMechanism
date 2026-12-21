@@ -139,6 +139,7 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, Position);
+                if (IsCore && Map != null) yield return SMReadinessUI.CreateReadinessGizmo(Map);
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                 {
                     yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
@@ -155,6 +156,7 @@ namespace StorageMechanism
                 sb.AppendLine(baseStr);
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+            if (pool != null && pool.ReadinessMode != SMReadinessMode.Normal) sb.AppendLine("SM_InspectReadinessBanner".Translate(SMReadinessLogic.GetLabelKey(pool.ReadinessMode).Translate()));
             if (pool != null)
             {
                 pool.GetTotalSlotStats(out long usedTotal, out long maxTotal);

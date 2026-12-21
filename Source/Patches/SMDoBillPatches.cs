@@ -187,7 +187,7 @@ namespace StorageMechanism
             try
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(billGiver.Map);
-                if (pool == null || pool.FindNearestTerminal(pawn) == null)
+                if (pool == null || !pool.AllowsAutoWithdraw || pool.FindNearestTerminal(pawn) == null)
                 {
                     return;
                 }
@@ -307,7 +307,7 @@ namespace StorageMechanism
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 Thing giverThing = giver as Thing;
-                Building_SMTerminal term = pool?.FindNearestTerminal(pawn, giverThing?.Position);
+                Building_SMTerminal term = pool != null && pool.AllowsAutoWithdraw ? pool.FindNearestTerminal(pawn, giverThing?.Position) : null;
                 if (term == null || giverThing == null)
                 {
                     __result = null;
@@ -348,7 +348,7 @@ namespace StorageMechanism
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             Thing giver = job.targetA.Thing;
-            if (pool == null || giver == null || !pool.HasAnyActiveTerminal)
+            if (pool == null || !pool.AllowsAutoWithdraw || giver == null || !pool.HasAnyActiveTerminal)
             {
                 __result = false;
                 return false;

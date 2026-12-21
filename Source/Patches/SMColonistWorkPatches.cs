@@ -39,7 +39,7 @@ namespace StorageMechanism
                     return;
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                if (pool == null)
+                if (pool == null || !pool.AllowsAutoWithdraw)
                 {
                     return;
                 }
@@ -111,7 +111,7 @@ namespace StorageMechanism
                     return;
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                if (pool == null)
+                if (pool == null || !pool.AllowsAutoWithdraw)
                 {
                     return;
                 }
@@ -166,7 +166,7 @@ namespace StorageMechanism
                     return;
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                if (pool == null)
+                if (pool == null || !pool.AllowsAutoWithdraw)
                 {
                     return;
                 }
@@ -257,7 +257,7 @@ namespace StorageMechanism
                 return false;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-            if (pool == null)
+            if (pool == null || !pool.AllowsAutoWithdraw)
             {
                 return false;
             }

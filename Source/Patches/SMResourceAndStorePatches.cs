@@ -169,7 +169,7 @@ namespace StorageMechanism
                         return;
                     }
                     MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-                    if (pool == null || !pool.CanAcceptAnyOf(t))
+                    if (pool == null || !pool.AllowsHopperContactAbsorb || !pool.CanAcceptAnyOf(t))
                     {
                         __result = false;
                         return;
