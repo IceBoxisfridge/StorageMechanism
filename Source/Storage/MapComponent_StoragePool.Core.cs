@@ -151,7 +151,7 @@ namespace StorageMechanism
             if (auditLog == null) auditLog = new SMAuditLog();
             Scribe_Deep.Look(ref lastSelfHealReport, "lastSelfHealReport");
             if (lastSelfHealReport == null) lastSelfHealReport = new SMSelfHealReport();
-            Scribe_Values.Look(ref onboardingShown, "onboardingShown", false);
+            Scribe_Values.Look(ref onboardingShown, "onboardingShown", false); ExposeResilienceData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 schemaVersion = CurrentSchemaVersion;

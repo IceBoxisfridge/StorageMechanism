@@ -13,6 +13,20 @@ namespace StorageMechanism
         [DebugAction("StorageMechanism", "Open SM Diagnostics Panel", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         public static void OpenDiagnosticsPanel() { if (Find.CurrentMap != null) Find.WindowStack.Add(new Dialog_SMDevDiagnostics(Find.CurrentMap)); }
 
+        [DebugAction("StorageMechanism", "Trigger EMP on SM Units", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void TriggerEmpOnUnits()
+        {
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Find.CurrentMap);
+            if (pool == null) return;
+            for (int i = 0; i < pool.Units.Count; i++) pool.Units[i]?.ApplyEmpDisruption(40f);
+        }
+
+        [DebugAction("StorageMechanism", "Trigger SM Void Overload", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void TriggerVoidOverload()
+        {
+            if (Find.CurrentMap != null) SMVoidOverloadController.TriggerOverload(Find.CurrentMap);
+        }
+
         public const string ResearchTabDefName = "SM_ResearchTab";
 
         public static bool IsSMResearch(ResearchProjectDef proj)

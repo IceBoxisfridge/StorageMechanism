@@ -158,4 +158,20 @@
   <SM_DecoyInspectActive>诱敌广播启动中（吸引半径 {0} 格，不含任何实物）</SM_DecoyInspectActive>
   <SM_DecoyInspectStandby>诱敌广播已待机（不吸引敌火）</SM_DecoyInspectStandby>
   <SM_DecoyInspectOffline>诱饵伪核离线（未通电，不吸引敌火）</SM_DecoyInspectOffline>
+  <SM_EmpResistedMote>电磁遮蔽免疫</SM_EmpResistedMote>
+  <SM_EmpOfflineMsg>{0} 受到 EMP 干扰，短暂离线 {1} 秒（内部物资完好锁存，未遗失）。</SM_EmpOfflineMsg>
+  <SM_EmShieldNeedMaterials>虚空池材料不足：加装电磁遮蔽涂层需要玻璃钢 ×{0}、工业零件 ×{1}。</SM_EmShieldNeedMaterials>
+  <SM_EmShieldAppliedMsg>{0} 已加装电磁遮蔽涂层，永久免疫 EMP 离线。</SM_EmShieldAppliedMsg>
+  <SM_ApplyEmShieldLabel>加装电磁遮蔽涂层</SM_ApplyEmShieldLabel>
+  <SM_ApplyEmShieldDesc>从虚空池消耗玻璃钢 ×{0}、工业零件 ×{1}，为此阶段 I／II 储能建筑加装电磁遮蔽涂层，永久免疫 EMP 干扰离线并缩短过载降频时间。</SM_ApplyEmShieldDesc>
+  <SM_EmShieldNeedTier3>需完成阶段 III 科技「舰载重装与维生」解锁电磁遮蔽涂层</SM_EmShieldNeedTier3>
+  <SM_InspectEmpOffline>EMP 干扰离线中：约 {0} 秒后恢复（物资安全锁存）</SM_InspectEmpOffline>
+  <SM_InspectEmShieldInherent>电磁遮蔽：阶段 III+ 内建免疫 EMP</SM_InspectEmShieldInherent>
+  <SM_InspectEmShieldCoated>电磁遮蔽：已加装涂层（免疫 EMP）</SM_InspectEmShieldCoated>
+  <SM_SupercapInspectActive>⚡ 耀斑应急供电中：剩余 {0}%（约 {1} 小时）</SM_SupercapInspectActive>
+  <SM_SupercapInspectDepleted>应急超级电容已耗尽（0%），待闪焰结束后自动回充</SM_SupercapInspectDepleted>
+  <SM_SupercapInspectStandby>应急超级电容：{0}%（耀斑备用 {1} 小时）</SM_SupercapInspectStandby>
+  <SM_InspectOverloadThrottle>虚空过载热降频中：剩余 {0} 秒（已启动唯一物保护）</SM_InspectOverloadThrottle>
+  <SM_OverloadLetterTitle>虚空过载保护触发</SM_OverloadLetterTitle>
+  <SM_OverloadLetterBody>{0} 发生高负载虚空过载，安全保护机制已自动介入：\n\n• 触发热警告与短暂降频 {1} 秒，未销毁任何物品。\n• 安全泄压吐出可替补普通物资 {2} 件（附带防回吸保护）。\n• 强制跳过并完整保护 {3} 组唯一／任务／装备类物品。</SM_OverloadLetterBody>
 </LanguageData>

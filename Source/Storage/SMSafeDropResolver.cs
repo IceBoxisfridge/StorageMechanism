@@ -13,11 +13,11 @@ namespace StorageMechanism
         private static bool vacuumProbed;
         private static MethodInfo vacuumMethod;
 
-        public static bool TryResolveDropCell(Map map, IntVec3 preferredOrigin, Thing sampleItem, out IntVec3 cell, out string failReasonKey)
+        public static bool TryResolveDropCell(Map map, IntVec3 preferredOrigin, Thing sampleItem, out IntVec3 cell, out string failReasonKey, bool requireCurrentMap = true)
         {
             cell = IntVec3.Invalid;
             failReasonKey = null;
-            if (map == null || Find.CurrentMap != map)
+            if (map == null || (requireCurrentMap && Find.CurrentMap != map))
             {
                 failReasonKey = "SM_DumpErrNotCurrentMap";
                 return false;

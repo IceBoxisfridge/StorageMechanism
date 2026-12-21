@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>SM_VoidOverload</defName>
+    <label>虚空过载告警</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>StorageMechanism.IncidentWorker_SMVoidOverload</workerClass>
+    <baseChance>0.6</baseChance>
+    <minRefireDays>15</minRefireDays>
+    <earliestDay>15</earliestDay>
+  </IncidentDef>
+</Defs>

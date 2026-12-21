@@ -67,76 +67,83 @@ namespace StorageMechanism
             Color? customColor = oldLight != null ? oldLight.CustomColorOverride : (Color?)null;
             bool wasSelected = Find.Selector != null && Find.Selector.IsSelected(oldUnit);
 
-            Building_SMStorageUnit newUnit = ThingMaker.MakeThing(tgt) as Building_SMStorageUnit;
-            if (newUnit == null) { Log.Error("[StorageMechanism] Upgrade failed: '" + tgt.defName + "' is not a Building_SMStorageUnit."); return false; }
-            if (faction != null) newUnit.SetFactionDirect(faction);
-
-            ThingOwner<Thing> oldContainer = oldUnit.InnerContainer;
-            ThingOwner<Thing> newContainer = newUnit.InnerContainer;
-            if (oldContainer == null || newContainer == null) { newUnit.Destroy(DestroyMode.Vanish); return false; }
-
-            // 1) Move every stack with its original Thing identity (no merge, no DTO rebuild).
-            List<Thing> snapshot = new List<Thing>(oldContainer.Count);
-            for (int i = 0; i < oldContainer.Count; i++) if (oldContainer[i] != null) snapshot.Add(oldContainer[i]);
-            int movedStacks; long movedCount;
-            Action<Exception> onErr = ex => Bootstrap.ReportError("SMUpgradeTransfer.rollback", ex);
-            if (!SMUpgradeTransfer.TransferAllPreservingIdentity(snapshot,
-                    item => oldContainer.Remove(item), item => oldContainer.TryAdd(item, false),
-                    item => newContainer.TryAdd(item, false), item => newContainer.Remove(item),
-                    item => item.stackCount, out movedStacks, out movedCount, onErr))
-            {
-                DrainContainerToPoolOrGround(newContainer, map, pos);
-                if (!newUnit.Destroyed) newUnit.Destroy(DestroyMode.Vanish);
-                return false;
-            }
-
-            // 2) Swap the building on the map with exception-safe rollback.
             isCompletingUpgrade = true;
-            oldUnit.SuppressEvacuateOnDespawn = true;
+            Building_SMStorageUnit newUnit = null;
             try
             {
-                oldUnit.DeSpawn(DestroyMode.Vanish);
-                Thing spawned = GenSpawn.Spawn(newUnit, pos, map, rot, WipeMode.Vanish, false);
-                if (spawned == null || !newUnit.Spawned)
+                newUnit = ThingMaker.MakeThing(tgt) as Building_SMStorageUnit;
+                if (newUnit == null) { Log.Error("[StorageMechanism] Upgrade failed: '" + tgt.defName + "' is not a Building_SMStorageUnit."); return false; }
+                if (faction != null) newUnit.SetFactionDirect(faction);
+                // Inherit resilience state (EM coating / supercapacitor / throttle) before spawning
+                // so SpawnSetup callbacks and exception paths never observe default state.
+                newUnit.InheritResilienceFrom(oldUnit);
+
+                ThingOwner<Thing> oldContainer = oldUnit.InnerContainer;
+                ThingOwner<Thing> newContainer = newUnit.InnerContainer;
+                if (oldContainer == null || newContainer == null) { newUnit.Destroy(DestroyMode.Vanish); return false; }
+
+                // 1) Move every stack with its original Thing identity (no merge, no DTO rebuild).
+                List<Thing> snapshot = new List<Thing>(oldContainer.Count);
+                for (int i = 0; i < oldContainer.Count; i++) if (oldContainer[i] != null) snapshot.Add(oldContainer[i]);
+                int movedStacks; long movedCount;
+                Action<Exception> onErr = ex => Bootstrap.ReportError("SMUpgradeTransfer.rollback", ex);
+                if (!SMUpgradeTransfer.TransferAllPreservingIdentity(snapshot,
+                        item => oldContainer.Remove(item), item => oldContainer.TryAdd(item, false),
+                        item => newContainer.TryAdd(item, false), item => newContainer.Remove(item),
+                        item => item.stackCount, out movedStacks, out movedCount, onErr))
                 {
-                    RollbackFailedSwap(oldUnit, newUnit, oldContainer, newContainer, map, pos, rot, tgt.defName, onErr);
+                    DrainContainerToPoolOrGround(newContainer, map, pos);
+                    if (!newUnit.Destroyed) newUnit.Destroy(DestroyMode.Vanish);
                     return false;
                 }
 
-                // 3) Inherit player-visible state.
-                newUnit.SetForbidden(wasForbidden, false);
-                CompFlickable newFlick = newUnit.GetComp<CompFlickable>();
-                if (newFlick != null) newFlick.SwitchIsOn = switchWasOn;
-                CompSMBreathingLight newLight = newUnit.GetComp<CompSMBreathingLight>();
-                if (newLight != null && customColor.HasValue) newLight.CustomColorOverride = customColor;
-                CompPowerTrader newPower = newUnit.GetComp<CompPowerTrader>();
-                if (wasPowered && switchWasOn && newPower != null && newPower.PowerNet != null &&
-                    (newPower.PowerNet.HasActivePowerSource || newPower.PowerNet.CurrentStoredEnergy() > 0f)) newPower.PowerOn = true;
-
-                // 4) Consume delivered materials, clear upgrade state, retire the old building.
-                deliveredMaterials?.ClearAndDestroyContents(DestroyMode.Vanish);
-                upgrading = false; targetDef = null; workDone = 0f;
-                if (!oldUnit.Destroyed) oldUnit.Destroy(DestroyMode.Vanish);
-                MapComponent_StoragePool.Get(map)?.MarkDirty();
-                map.resourceCounter?.UpdateResourceCounts();
-                if (wasSelected) Find.Selector?.Select(newUnit, false, false);
-                Messages.Message("SM_UpgradeComplete".Translate(oldLabel, newUnit.LabelCap), newUnit, MessageTypeDefOf.PositiveEvent, false);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Bootstrap.ReportError("CompSMUpgradeInProgress.CompleteUpgrade", ex);
-                if (newUnit.Spawned)
+                // 2) Swap the building on the map with exception-safe rollback.
+                oldUnit.SuppressEvacuateOnDespawn = true;
+                try
                 {
-                    // New unit is already live on map with all items: finish retiring old unit cleanly.
+                    oldUnit.DeSpawn(DestroyMode.Vanish);
+                    Thing spawned = GenSpawn.Spawn(newUnit, pos, map, rot, WipeMode.Vanish, false);
+                    if (spawned == null || !newUnit.Spawned)
+                    {
+                        RollbackFailedSwap(oldUnit, newUnit, oldContainer, newContainer, map, pos, rot, tgt.defName, onErr);
+                        return false;
+                    }
+
+                    // 3) Inherit player-visible state.
+                    newUnit.SetForbidden(wasForbidden, false);
+                    CompFlickable newFlick = newUnit.GetComp<CompFlickable>();
+                    if (newFlick != null) newFlick.SwitchIsOn = switchWasOn;
+                    CompSMBreathingLight newLight = newUnit.GetComp<CompSMBreathingLight>();
+                    if (newLight != null && customColor.HasValue) newLight.CustomColorOverride = customColor;
+                    CompPowerTrader newPower = newUnit.GetComp<CompPowerTrader>();
+                    if (wasPowered && switchWasOn && newPower != null && newPower.PowerNet != null &&
+                        (newPower.PowerNet.HasActivePowerSource || newPower.PowerNet.CurrentStoredEnergy() > 0f)) newPower.PowerOn = true;
+
+                    // 4) Consume delivered materials, clear upgrade state, retire the old building.
                     deliveredMaterials?.ClearAndDestroyContents(DestroyMode.Vanish);
                     upgrading = false; targetDef = null; workDone = 0f;
                     if (!oldUnit.Destroyed) oldUnit.Destroy(DestroyMode.Vanish);
                     MapComponent_StoragePool.Get(map)?.MarkDirty();
+                    map.resourceCounter?.UpdateResourceCounts();
+                    if (wasSelected) Find.Selector?.Select(newUnit, false, false);
+                    Messages.Message("SM_UpgradeComplete".Translate(oldLabel, newUnit.LabelCap), newUnit, MessageTypeDefOf.PositiveEvent, false);
                     return true;
                 }
-                RollbackFailedSwap(oldUnit, newUnit, oldContainer, newContainer, map, pos, rot, tgt.defName, onErr);
-                return false;
+                catch (Exception ex)
+                {
+                    Bootstrap.ReportError("CompSMUpgradeInProgress.CompleteUpgrade", ex);
+                    if (newUnit.Spawned)
+                    {
+                        // New unit is already live on map with all items: finish retiring old unit cleanly.
+                        deliveredMaterials?.ClearAndDestroyContents(DestroyMode.Vanish);
+                        upgrading = false; targetDef = null; workDone = 0f;
+                        if (!oldUnit.Destroyed) oldUnit.Destroy(DestroyMode.Vanish);
+                        MapComponent_StoragePool.Get(map)?.MarkDirty();
+                        return true;
+                    }
+                    RollbackFailedSwap(oldUnit, newUnit, oldContainer, newContainer, map, pos, rot, tgt.defName, onErr);
+                    return false;
+                }
             }
             finally { oldUnit.SuppressEvacuateOnDespawn = false; isCompletingUpgrade = false; }
         }

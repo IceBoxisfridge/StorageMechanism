@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御 S18–S19（S19 `SM_DecoyCore` 2,200HP 诱饵伪核机关 ＋ 海盗优先攻击诱饵/核心仇恨引导，2026-12-21，tag: `step-S19`）
-- **下一步**：**S20 第五期防御与供弹封版：EMP 离线 ＋ 电磁遮蔽涂层 ＋ 太阳闪焰 8h 应急超级电容 ＋ 虚空过载保护（禁毁唯一/任务物）**（见下方 S20 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ **第五期防御与供弹封版（S18–S20）**（S20 EMP 离线＋阶段 III 电磁遮蔽涂层＋太阳闪焰 8h 应急超级电容＋虚空过载保护，2026-12-21，tag: `step-S20`）
+- **下一步**：**S21 第六期芯片起点：自律维生芯片（成瘾、依赖、仙修果、K、酒、凝胶、茶类）**（见下方 S21 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,13 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S20 任务卡（下一步：EMP 离线 + 遮蔽涂层 + 耀斑 8h 应急超级电容 + 虚空过载保护）
-- 参考：`docs\STEPS.md` S20、`docs\CHARTER.md` 第二节阶段 III 特性与第四节 Batch 3（EMP 离线/遮蔽涂层、耀斑 8h 应急超级电容、虚空过载保护禁毁唯一/任务物）
+## S21 任务卡（下一步：第六期芯片起点 — 自律维生芯片）
+- 参考：`docs\STEPS.md` S21、`docs\CHARTER.md` 第三节与第四节 Batch 4（自律维生芯片：成瘾/依赖、仙修果、K、酒、凝胶、茶类；绝对帧差 `TicksGame` 驱动抗 `Slower Pawn Tick Rate` 降频；每日安全上限）
 - 目标：
-  1. **EMP 短暂离线 ＋ 阶段 III 电磁遮蔽涂层**：储能核心/货柜受到 EMP 伤害时短暂离线（不丢物、不清空 `InnerContainer`，仅暂停存取并释放预留）；阶段 III 及以上建筑或加装电磁遮蔽涂层后免疫 EMP 离线。
-  2. **太阳闪焰 8 小时应急超级电容**：阶段 III+ 核心内置 8 游戏小时（20,000 ticks）应急备用电容，太阳闪焰期间自动接管供电维持虚空存取与供弹，闪焰结束后自动回充，检视面板显示剩余备用电量与时长。
-  3. **虚空过载保护（严禁销毁唯一/任务物）**：当核心超负荷/过载触发时，强制跳过唯一实体（皮质栈、改装武器、任务物品、`QuestLodger` 等）绝不销毁，仅安全触发热警告/短暂降频或安全吐出可替补普通物。
-  4. 完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S20` 打标签 `step-S20`。
+  1. 新增阶段 III 自律维生芯片植入物（`HediffDef` / `ThingDef` / 手术配方与三语 DefInjected/Keyed）。
+  2. 基于 `TicksGame` 绝对帧差定时检测佩戴者的成瘾/基因依赖/日常维持需求（仙修果、K、酒、凝胶、茶类等），满足全局战备门控与每日安全上限时，通过 D0 事务直接从虚空库存池安全取药并服用（不产生幽灵物品、不绕过事务）。
+  3. 完整三语 Keyed/DefInjected、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S21` 打标签 `step-S21`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -62,3 +61,4 @@
 | S17 | 2026-12-21 | `step-S17` | **第四期反重力船封版**：飞船起降守恒软反射监控（`SMGravshipLifecyclePatch.cs`，零硬依赖 Odyssey，双端签名校验与回滚，Prefix＋Postfix 捕获 `GravshipUtility.GenerateGravship` 与 `GravshipPlacementUtility.PlaceGravshipInMap`，`ConditionalWeakTable` 零泄漏追踪，逐 `defName` 数量＋唯一实体 ID＋黑匣子 Pod ID＋全图含容器内殖民者 `AllPawns` 守恒校验与稽核日志）＋ 迫降黑匣子救生舱（`SM_BlackboxPod` / `Building_SMBlackboxPod.cs`，`3,000HP` 零可燃零劣化、`IThingHolder`＋3 参 `Scribe_Deep.Look`、舰载/真空生态/末核损毁自动弹射、一键原子回收回池与加压室内安全卸出、`PreSwapMap`/`PostSwapMap` 随舰迁移与 Fail-Closed 兜底回冷冻层）＋ 3 张 DMS 4× 超采样贴图/琥珀应急信标灯/UI 图标（全套 65 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 2×P0（先生成空舱再转移防异常丢物＋`RollbackFailedPod` 严禁销毁非空舱、`DeSpawn`/`RescueOrphan` Fail-Closed 转存与真空安全落点）、8×P1（Prefix 起飞前快照、按 `defName` 校验防互抵掩盖、限定已起飞 `PodIds`、`AllPawns` 覆盖容器内殖民者、`ConditionalWeakTable` 防泄漏、Harmony 签名预检与半补丁回滚、`generatingGravship` 反射漂移告警、`WipeMode.VanishOrMoveAside` 防毁地物）及 2×P2（合堆精确计件与空舱自动清理）；`TestD0Ledger` + 32 项 S17 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN）全过 |
 | S18 | 2026-12-21 | `step-S18` | **第五期防御与供弹起点**：新增阶段 III `SM_AmmoPylon` 阵地自动供弹桩（`1×1`、1,200HP、60W、半径 12.9 格，拆分为 `SMAmmoPylonCore.cs` + `Building_SMAmmoPylon.cs`），支持原版/DMS/VFE `CompRefuelable` 机枪与 `CompChangeableProjectile` 迫击炮 D0 原子秒补弹、25/50/75/90% 阈值循环、全局战备三态门控（`AllowsAmmoAndCombatMed`）、`Reel's Turret Pipeline` / 弹药管道网礼让（含 15% 应急兜底）与 `SMAuditKind.AmmoSupply` 稽核日志 ＋ 绝对隔离 `Compat_CombatExtended.cs`（严格校验 `ModsConfig.IsActive("CETeam.CombatExtended")`，未加载 CE 零执行）＋ 3 张 DMS 4× 超采样贴图/琥珀呼吸灯/UI 图标（全套 68 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 1×P0（`Refuel`/`LoadShell` 异常前快照并在抛错时原子回滚炮塔状态防复制）、5×P1（`atomicFueling` 跨堆多组暂存、跳过禁用/断电/关机炮塔、`IsActive` 纳入禁用检查、限定弹药管道网 `defName`、CE 强校验启用列表）及 2×P2（每塔礼让仅计一次、反射异常限频告警）；`TestD0Ledger` + 37 项 S18 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN、0 `CE_LEAK`）全过 |
 | S19 | 2026-12-21 | `step-S19` | 新增阶段 II `SM_DecoyCore` 诱饵伪核机关（`Building_SMDecoyCore.cs`：`2×2`、2,200HP、40W、零可燃、零存储槽位、实现 `IAttackTarget` 动态 `ThreatDisabled` 与可开关诱敌广播、28 格吸引圈与深红脉冲呼吸灯）＋ 海盗仇恨引导补丁（`SMRaiderAggroPatch.cs`：3 项 Harmony 补丁 `AttackTargetFinder.GetShootingTargetScore` / `JobGiver_AITrashColonyClose` / `JobGiver_AITrashBuildingsDistant`，活跃诱饵优先级严格高于真核）＋ 3 张 DMS 4× 超采样贴图/深红呼吸灯/UI 图标（全套 71 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 6×P1（仅在原版已产出破坏作业时重定向不抢战、排除无派系/猎人/精神崩溃单位、补全迷雾/`ShouldTrashBuilding`/`Danger.Some` 校验、诱饵 `TargetPriorityFactor=1f` 严格按 28 格距离加分、保留负分防误伤友军、移除不可达真核射击分支）及 3×P2（精简冗余缓存刷新、拒绝 NaN/Inf 距离与分数、新增诱饵专属离线提示 `SM_DecoyInspectOffline`）；`TestD0Ledger` + 26 项 S19 断言 + `check.ps1 -Strict`（35 补丁、0 警告、0 FAIL/WARN）全过 |
+| S20 | 2026-12-21 | `step-S20` | **第五期防御与供弹封版**：新增 `SMResilienceCore.cs` ＋ `SMVoidOverload.cs` ＋ `Defs\IncidentDefs\SM_Incidents.xml`（`SM_VoidOverload`），落地 ① **EMP 短暂离线 ＋ 阶段 III 电磁遮蔽涂层**（受 EMP 仅暂停存取并释预留绝不丢物，阶段 III+ 内建免疫，阶段 I/II 科技解锁后可从虚空池 D0 原子扣料加装涂层且原地升级继承状态）、② **太阳闪焰 8 小时（20,000 ticks）应急超级电容**（阶段 III+ 核心内置，闪焰期同电网 `PowerNet` 自动接管核心/货柜/终端/漏斗/供弹桩供电，闪焰后 2× 速率自动回充，检视面板与琥珀呼吸灯实时反馈）、③ **虚空过载保护**（零销毁不变量，强制跳过唯一实体/皮质栈/装备/任务物/`QuestLodger`/已预留堆叠，仅安全热警告＋降频＋加压安全格少量泄压普通大宗物）＋ Dev 触发动作 ＋ 16 组三语 Keyed 及 `IncidentDef` 三语 DefInjected；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 2×P0（部分预留堆叠整组跳过、任务物/`QuestLodger` 判定 Fail-Closed）、5×P1（应急供电严格限定共享 `PowerNet`、电容耗尽释放全部离线单位预留、涂层扣料 `try/finally` 异常安全退款、原地升级先继承韧性状态再 Spawn 并前置重入锁）及 2×P2（断网禁回充、后台地图过载允许本图安全泄压）；`TestD0Ledger` + 61 项 S20 断言 + `check.ps1 -Strict`（35 补丁、0 警告、0 FAIL/WARN）全过 |

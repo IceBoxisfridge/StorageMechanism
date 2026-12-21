@@ -28,7 +28,13 @@ namespace StorageMechanism
         public float SupplyRadius => SMAmmoPylonLogic.DefaultSupplyRadius;
         public float RefillThreshold => SMAmmoPylonLogic.ClampThreshold(refillThreshold);
         public bool YieldToPipeline => yieldToPipeline;
-        public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
+        private bool IsPoweredByEmergencyBus =>
+            Spawned && !Destroyed && Map != null &&
+            powerComp != null && powerComp.PowerNet != null &&
+            SMResilienceLogic.IsSolarFlareActive(Map) &&
+            (MapComponent_StoragePool.Get(Map)?.HasActiveSupercapBackupOnNet(powerComp.PowerNet) ?? false);
+
+        public bool IsPowered => (powerComp == null || powerComp.PowerOn || IsPoweredByEmergencyBus) && (flickComp == null || flickComp.SwitchIsOn);
         public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this) && !this.IsForbidden(Faction.OfPlayer);
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)

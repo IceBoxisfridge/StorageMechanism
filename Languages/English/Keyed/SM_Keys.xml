@@ -158,4 +158,20 @@
   <SM_DecoyInspectActive>Decoy broadcast active (lure radius {0} tiles, holds zero items)</SM_DecoyInspectActive>
   <SM_DecoyInspectStandby>Decoy broadcast on standby (not drawing aggro)</SM_DecoyInspectStandby>
   <SM_DecoyInspectOffline>Decoy offline (unpowered; not drawing aggro)</SM_DecoyInspectOffline>
+  <SM_EmpResistedMote>EM Shielded</SM_EmpResistedMote>
+  <SM_EmpOfflineMsg>{0} was disrupted by EMP and is offline for {1}s (all stored items remain safely sealed).</SM_EmpOfflineMsg>
+  <SM_EmShieldNeedMaterials>Insufficient materials in void pool: EM shield coating requires Plasteel x{0} and Component x{1}.</SM_EmShieldNeedMaterials>
+  <SM_EmShieldAppliedMsg>EM shield coating applied to {0}; permanently immune to EMP disruption.</SM_EmShieldAppliedMsg>
+  <SM_ApplyEmShieldLabel>Apply EM Shield Coating</SM_ApplyEmShieldLabel>
+  <SM_ApplyEmShieldDesc>Consume Plasteel x{0} and Component x{1} from the void pool to coat this Tier I/II storage unit, granting permanent EMP immunity and reduced overload throttle duration.</SM_ApplyEmShieldDesc>
+  <SM_EmShieldNeedTier3>Requires Tier III research (Shipboard Armor &amp; Life Support) to unlock EM shield coating</SM_EmShieldNeedTier3>
+  <SM_InspectEmpOffline>EMP offline: recovering in {0}s (items safely sealed)</SM_InspectEmpOffline>
+  <SM_InspectEmShieldInherent>EM Shield: built-in Tier III+ EMP immunity</SM_InspectEmShieldInherent>
+  <SM_InspectEmShieldCoated>EM Shield: coated (EMP immune)</SM_InspectEmShieldCoated>
+  <SM_SupercapInspectActive>⚡ Solar flare backup active: {0}% ({1}h remaining)</SM_SupercapInspectActive>
+  <SM_SupercapInspectDepleted>Emergency supercapacitor depleted (0%); recharges after flare ends</SM_SupercapInspectDepleted>
+  <SM_SupercapInspectStandby>Emergency supercapacitor: {0}% ({1}h flare reserve)</SM_SupercapInspectStandby>
+  <SM_InspectOverloadThrottle>Void overload thermal throttle: {0}s remaining (unique items protected)</SM_InspectOverloadThrottle>
+  <SM_OverloadLetterTitle>Void Overload Protection Triggered</SM_OverloadLetterTitle>
+  <SM_OverloadLetterBody>{0} experienced a void overload spike and engaged fail-safe protection:\n\n• Triggered thermal warning and brief {1}s throttle; zero items were destroyed.\n• Safely vented {2} replaceable bulk item(s) onto pressurized ground with reabsorb lease.\n• Strictly skipped and protected {3} unique / quest / gear stack(s).</SM_OverloadLetterBody>
 </LanguageData>

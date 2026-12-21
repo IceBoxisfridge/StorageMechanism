@@ -32,6 +32,7 @@ namespace StorageMechanism
             {
                 FlushRecoveryBatch();
             }
+            TickResilienceMaintenance(tick);
         }
 
         private void FlushRecoveryBatch()
@@ -295,7 +296,7 @@ namespace StorageMechanism
         }
 
         public int TryDumpToSafeGround(Thing stack, int requestedCount, IntVec3 preferredOrigin,
-            out string failReasonKey, int leaseTicks = 1800)
+            out string failReasonKey, int leaseTicks = 1800, bool requireCurrentMap = true)
         {
             failReasonKey = null;
             if (stack == null || stack.Destroyed || requestedCount <= 0)
@@ -308,7 +309,7 @@ namespace StorageMechanism
                 failReasonKey = "SM_DumpErrReserved";
                 return 0;
             }
-            if (!SMSafeDropResolver.TryResolveDropCell(map, preferredOrigin, stack, out IntVec3 safeCell, out failReasonKey))
+            if (!SMSafeDropResolver.TryResolveDropCell(map, preferredOrigin, stack, out IntVec3 safeCell, out failReasonKey, requireCurrentMap))
             {
                 return 0;
             }

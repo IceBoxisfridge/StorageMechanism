@@ -208,7 +208,8 @@ namespace StorageMechanism
                     size = new Vector2(size.y, size.x);
                 }
 
-                bool warning = IsPoolNearFull();
+                bool warning = IsPoolNearFull() ||
+                    (parent is Building_SMStorageUnit su && (su.IsRunningOnSupercapacitor || su.IsOverloadThrottled));
                 float period = warning ? Props.warningPulsePeriod : Props.pulsePeriod;
                 if (period < 0.2f) period = 0.2f;
 

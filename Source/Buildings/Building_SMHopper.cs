@@ -39,7 +39,13 @@ namespace StorageMechanism
             filterConfig != null ? filterConfig.absorbRadius : 0,
             IsRangeAbsorbUnlocked);
 
-        public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
+        private bool IsPoweredByEmergencyBus =>
+            Spawned && !Destroyed && Map != null &&
+            powerComp != null && powerComp.PowerNet != null &&
+            SMResilienceLogic.IsSolarFlareActive(Map) &&
+            (MapComponent_StoragePool.Get(Map)?.HasActiveSupercapBackupOnNet(powerComp.PowerNet) ?? false);
+
+        public bool IsPowered => (powerComp == null || powerComp.PowerOn || IsPoweredByEmergencyBus) && (flickComp == null || flickComp.SwitchIsOn);
 
         public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !this.IsForbidden(Faction.OfPlayer) && !FireUtility.IsBurning(this);
 
@@ -81,6 +87,8 @@ namespace StorageMechanism
             int interval = StorageMechanismMod.Settings != null
                 ? SMCapacityMath.ClampHopperTicks(StorageMechanismMod.Settings.hopperIntervalTicks)
                 : SMCapacityMath.DefaultHopperTicks;
+            MapComponent_StoragePool throttlePool = MapComponent_StoragePool.Get(Map);
+            if (throttlePool != null && throttlePool.IsOverloadThrottled) interval *= 3;
             if (!pendingImmediateAbsorb && !this.IsHashIntervalTick(interval)) return;
             pendingImmediateAbsorb = false;
             AbsorbCellItems();
