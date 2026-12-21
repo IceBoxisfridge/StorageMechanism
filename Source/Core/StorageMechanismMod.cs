@@ -52,6 +52,7 @@ namespace StorageMechanism
         public int hopperIntervalTicks = 30;
         public bool directWorkbenchSupply = false;
         public bool hidePoolWealth = false;
+        public bool orbitalTradeDirectDeposit = true;
 
         public override void ExposeData()
         {
@@ -60,6 +61,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", SMCapacityMath.DefaultHopperTicks);
             Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
             Scribe_Values.Look(ref hidePoolWealth, "hidePoolWealth", false);
+            Scribe_Values.Look(ref orbitalTradeDirectDeposit, "orbitalTradeDirectDeposit", true);
             slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
             hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(hopperIntervalTicks);
         }
@@ -107,6 +109,8 @@ namespace StorageMechanism
             ls.CheckboxLabeled("SM_SettingDirectWorkbench".Translate(), ref Settings.directWorkbenchSupply);
             ls.Gap(8f);
             ls.CheckboxLabeled("SM_SettingHidePoolWealth".Translate(), ref Settings.hidePoolWealth);
+            ls.Gap(8f);
+            ls.CheckboxLabeled("SM_SettingOrbitalTradeDirectDeposit".Translate(), ref Settings.orbitalTradeDirectDeposit);
             ls.End();
         }
 

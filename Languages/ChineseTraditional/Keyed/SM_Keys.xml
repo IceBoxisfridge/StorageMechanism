@@ -133,4 +133,5 @@
   <SM_DevDiagNo>關閉</SM_DevDiagNo>
   <SM_DevDiagClose>關閉</SM_DevDiagClose>
   <SM_InspectTerminalBlocked>取物格受阻（請清除前方或腳下障礙物）</SM_InspectTerminalBlocked>
+  <SM_SettingOrbitalTradeDirectDeposit>電台交易買進直接入庫（虛空池已滿時自動改為空投落地）</SM_SettingOrbitalTradeDirectDeposit>
 </LanguageData>

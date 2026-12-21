@@ -194,12 +194,20 @@ namespace StorageMechanism
                     return 0;
                 }
                 txJournal.Commit(journalHandle);
-                if (stored > 0) RecordAudit(SMAuditKind.Deposit, staged?.def?.defName, stored, sourceTag);
-                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
-                if (stored > 0)
+                // Post-commit housekeeping must never throw into the rollback catch block after items are committed.
+                try
                 {
-                    MarkDirty();
-                    map?.resourceCounter?.UpdateResourceCounts();
+                    if (stored > 0) RecordAudit(SMAuditKind.Deposit, staged?.def?.defName, stored, sourceTag);
+                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                    if (stored > 0)
+                    {
+                        MarkDirty();
+                        map?.resourceCounter?.UpdateResourceCounts();
+                    }
+                }
+                catch (Exception postEx)
+                {
+                    Log.Error("[StorageMechanism] Post-commit deposit refresh failed: " + postEx);
                 }
                 return stored;
             }
