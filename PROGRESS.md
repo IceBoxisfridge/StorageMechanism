@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ **S18 阵地自动供弹桩**（`SM_AmmoPylon` 1,200HP/60W/12.9格半径，原版/DMS/VFE D0 原子秒补弹，礼让 Turret Pipeline，CE 独立文件隔离，2026-12-21，tag: `step-S18`）
-- **下一步**：**S19 第五期防御：海盗优先攻击核心 ＋ `SM_DecoyCore` 诱饵伪核机关（2×2、2,200HP、40W）**（见下方 S19 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御 S18–S19（S19 `SM_DecoyCore` 2,200HP 诱饵伪核机关 ＋ 海盗优先攻击诱饵/核心仇恨引导，2026-12-21，tag: `step-S19`）
+- **下一步**：**S20 第五期防御与供弹封版：EMP 离线 ＋ 电磁遮蔽涂层 ＋ 太阳闪焰 8h 应急超级电容 ＋ 虚空过载保护（禁毁唯一/任务物）**（见下方 S20 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,13 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S19 任务卡（下一步：海盗优先攻击核心 + `SM_DecoyCore` 诱饵伪核机关）
-- 参考：`docs\STEPS.md` S19、`docs\CHARTER.md` 第二节阶段 II 硬件表（`SM_DecoyCore` `2×2`、2,200HP、40W、诱敌装甲伪核）与 Batch 3（海盗 `LordToil` 仇恨引导）
+## S20 任务卡（下一步：EMP 离线 + 遮蔽涂层 + 耀斑 8h 应急超级电容 + 虚空过载保护）
+- 参考：`docs\STEPS.md` S20、`docs\CHARTER.md` 第二节阶段 III 特性与第四节 Batch 3（EMP 离线/遮蔽涂层、耀斑 8h 应急超级电容、虚空过载保护禁毁唯一/任务物）
 - 目标：
-  1. **`SM_DecoyCore`（诱饵伪核机关）**：阶段 II（`SM_Research_Tier2`）解锁，`2×2`、高装甲 `2,200HP`、40W，模拟储能核心的电磁信号特征，吸引来袭海盗/袭击者优先集火（不提供槽位，不存放真实物资，专用于防线诱敌吸火）。
-  2. **海盗仇恨引导补丁**：在袭击目标选择/近战或破坏目标评估中，为通电中的 `SM_DecoyCore`（最高权重）与真实储能核心（次高权重）提供合理的战略仇恨加权，仅对敌对袭击者生效、不破坏原版寻路与不可达校验。
-  3. 配齐 DMS 4× 超采样贴图/呼吸灯/UI 图标、完整三语 DefInjected/Keyed、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S19` 打标签 `step-S19`。
+  1. **EMP 短暂离线 ＋ 阶段 III 电磁遮蔽涂层**：储能核心/货柜受到 EMP 伤害时短暂离线（不丢物、不清空 `InnerContainer`，仅暂停存取并释放预留）；阶段 III 及以上建筑或加装电磁遮蔽涂层后免疫 EMP 离线。
+  2. **太阳闪焰 8 小时应急超级电容**：阶段 III+ 核心内置 8 游戏小时（20,000 ticks）应急备用电容，太阳闪焰期间自动接管供电维持虚空存取与供弹，闪焰结束后自动回充，检视面板显示剩余备用电量与时长。
+  3. **虚空过载保护（严禁销毁唯一/任务物）**：当核心超负荷/过载触发时，强制跳过唯一实体（皮质栈、改装武器、任务物品、`QuestLodger` 等）绝不销毁，仅安全触发热警告/短暂降频或安全吐出可替补普通物。
+  4. 完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S20` 打标签 `step-S20`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -60,3 +61,4 @@
 | S16 | 2026-12-21 | `step-S16` | **第四期反重力船起点**：新增阶段 III 气密舱壁基类 `SM_GravWallBase`（原版 `Wall` 气密契约 `isAirtight=true`/`isWall=true`/`isPlaceOverableWall=true`/`supportsWallAttachments=true`/`replaceTags=Wall`/`holdsRoof=true`/`transmitsPower=true`，兼容暗管与 `Replace Stuff`）＋ `SM_GravWall`（`1×1`、1,800HP、20W、`+1,024` 槽、16 格无缝拼接图集）＋ `SM_GravPort`（`Building_SMGravPort`：`1×1`、1,800HP、35W、`+512` 槽、`isCore=true` 舰载微型主控＋`ISMTerminal` 气密舱壁终端）＋ `ISMTerminal` 接口重构（统一 4 型态终端与 `ActiveCoreCount`/`HasActiveCore`）＋ 6 张 DMS 4× 超采样新贴图/呼吸灯/UI 图标（全套 62 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 2×P0（`PreSwapMap`/`PostSwapMap`＋`GravshipUtility.generatingGravship` 飞船起降保物不遗留、`FlushRecoveryBatch` 改走 `SMSafeDropResolver`＋`Direct` 防真空吐料）、4×P1（`SelectBulkheadDropIndex` 严禁回退真空格、`BulkheadPort` 强制路由至加压舱内 `AccessCell`、`JobDriver_SMFetchForBill` 经 `SMSafeDropResolver` 安全落料、`TryWithdrawAtTerminal` 补全到站禁用与可达复检）及 1×P2（真空反射缺失时真空生态 Fail-Closed）；`TestD0Ledger` + 53 项 S16 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN）全过 |
 | S17 | 2026-12-21 | `step-S17` | **第四期反重力船封版**：飞船起降守恒软反射监控（`SMGravshipLifecyclePatch.cs`，零硬依赖 Odyssey，双端签名校验与回滚，Prefix＋Postfix 捕获 `GravshipUtility.GenerateGravship` 与 `GravshipPlacementUtility.PlaceGravshipInMap`，`ConditionalWeakTable` 零泄漏追踪，逐 `defName` 数量＋唯一实体 ID＋黑匣子 Pod ID＋全图含容器内殖民者 `AllPawns` 守恒校验与稽核日志）＋ 迫降黑匣子救生舱（`SM_BlackboxPod` / `Building_SMBlackboxPod.cs`，`3,000HP` 零可燃零劣化、`IThingHolder`＋3 参 `Scribe_Deep.Look`、舰载/真空生态/末核损毁自动弹射、一键原子回收回池与加压室内安全卸出、`PreSwapMap`/`PostSwapMap` 随舰迁移与 Fail-Closed 兜底回冷冻层）＋ 3 张 DMS 4× 超采样贴图/琥珀应急信标灯/UI 图标（全套 65 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 2×P0（先生成空舱再转移防异常丢物＋`RollbackFailedPod` 严禁销毁非空舱、`DeSpawn`/`RescueOrphan` Fail-Closed 转存与真空安全落点）、8×P1（Prefix 起飞前快照、按 `defName` 校验防互抵掩盖、限定已起飞 `PodIds`、`AllPawns` 覆盖容器内殖民者、`ConditionalWeakTable` 防泄漏、Harmony 签名预检与半补丁回滚、`generatingGravship` 反射漂移告警、`WipeMode.VanishOrMoveAside` 防毁地物）及 2×P2（合堆精确计件与空舱自动清理）；`TestD0Ledger` + 32 项 S17 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN）全过 |
 | S18 | 2026-12-21 | `step-S18` | **第五期防御与供弹起点**：新增阶段 III `SM_AmmoPylon` 阵地自动供弹桩（`1×1`、1,200HP、60W、半径 12.9 格，拆分为 `SMAmmoPylonCore.cs` + `Building_SMAmmoPylon.cs`），支持原版/DMS/VFE `CompRefuelable` 机枪与 `CompChangeableProjectile` 迫击炮 D0 原子秒补弹、25/50/75/90% 阈值循环、全局战备三态门控（`AllowsAmmoAndCombatMed`）、`Reel's Turret Pipeline` / 弹药管道网礼让（含 15% 应急兜底）与 `SMAuditKind.AmmoSupply` 稽核日志 ＋ 绝对隔离 `Compat_CombatExtended.cs`（严格校验 `ModsConfig.IsActive("CETeam.CombatExtended")`，未加载 CE 零执行）＋ 3 张 DMS 4× 超采样贴图/琥珀呼吸灯/UI 图标（全套 68 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 1×P0（`Refuel`/`LoadShell` 异常前快照并在抛错时原子回滚炮塔状态防复制）、5×P1（`atomicFueling` 跨堆多组暂存、跳过禁用/断电/关机炮塔、`IsActive` 纳入禁用检查、限定弹药管道网 `defName`、CE 强校验启用列表）及 2×P2（每塔礼让仅计一次、反射异常限频告警）；`TestD0Ledger` + 37 项 S18 断言 + `check.ps1 -Strict`（32 补丁、0 警告、0 FAIL/WARN、0 `CE_LEAK`）全过 |
+| S19 | 2026-12-21 | `step-S19` | 新增阶段 II `SM_DecoyCore` 诱饵伪核机关（`Building_SMDecoyCore.cs`：`2×2`、2,200HP、40W、零可燃、零存储槽位、实现 `IAttackTarget` 动态 `ThreatDisabled` 与可开关诱敌广播、28 格吸引圈与深红脉冲呼吸灯）＋ 海盗仇恨引导补丁（`SMRaiderAggroPatch.cs`：3 项 Harmony 补丁 `AttackTargetFinder.GetShootingTargetScore` / `JobGiver_AITrashColonyClose` / `JobGiver_AITrashBuildingsDistant`，活跃诱饵优先级严格高于真核）＋ 3 张 DMS 4× 超采样贴图/深红呼吸灯/UI 图标（全套 71 PNG）＋ 完整三语 DefInjected/Keyed；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 6×P1（仅在原版已产出破坏作业时重定向不抢战、排除无派系/猎人/精神崩溃单位、补全迷雾/`ShouldTrashBuilding`/`Danger.Some` 校验、诱饵 `TargetPriorityFactor=1f` 严格按 28 格距离加分、保留负分防误伤友军、移除不可达真核射击分支）及 3×P2（精简冗余缓存刷新、拒绝 NaN/Inf 距离与分数、新增诱饵专属离线提示 `SM_DecoyInspectOffline`）；`TestD0Ledger` + 26 项 S19 断言 + `check.ps1 -Strict`（35 补丁、0 警告、0 FAIL/WARN）全过 |

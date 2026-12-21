@@ -153,4 +153,9 @@
   <SM_AmmoPylonYieldPipeDesc>開啟後，若砲塔已接入有餘量的砲塔供彈管道（如 Reel's Turret Pipeline）且剩餘彈藥 ≥15%，供彈樁將禮讓管道防搶彈；低於 15% 時仍會緊急兜底。</SM_AmmoPylonYieldPipeDesc>
   <SM_AmmoPylonInspect>補彈閾值 {0}% ｜ 累計供彈 {1} 次 ｜ 上輪禮讓管道 {2} 座</SM_AmmoPylonInspect>
   <SM_AmmoPylonPausedSilent>緊急靜默模式：自動供彈已暫停</SM_AmmoPylonPausedSilent>
+  <SM_DecoyBroadcastLabel>偽核誘敵廣播</SM_DecoyBroadcastLabel>
+  <SM_DecoyBroadcastDesc>開啟後發射模擬核心電磁訊號，吸引半徑 28 格內的敵對襲擊者優先攻擊此 2,200HP 裝甲誘餌。</SM_DecoyBroadcastDesc>
+  <SM_DecoyInspectActive>誘敵廣播啟動中（吸引半徑 {0} 格，不含任何實物）</SM_DecoyInspectActive>
+  <SM_DecoyInspectStandby>誘敵廣播已待機（不吸引敵火）</SM_DecoyInspectStandby>
+  <SM_DecoyInspectOffline>誘餌偽核離線（未通電，不吸引敵火）</SM_DecoyInspectOffline>
 </LanguageData>

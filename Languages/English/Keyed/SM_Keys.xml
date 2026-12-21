@@ -153,4 +153,9 @@
   <SM_AmmoPylonYieldPipeDesc>When enabled, yields to turrets fed by active ammo pipelines (e.g. Reel's Turret Pipeline) while above 15% emergency floor; steps in automatically if pipelines run dry.</SM_AmmoPylonYieldPipeDesc>
   <SM_AmmoPylonInspect>Refill threshold: {0}% | Total refills: {1} | Yielded to pipes: {2}</SM_AmmoPylonInspect>
   <SM_AmmoPylonPausedSilent>Emergency Silent Mode: automatic ammo supply paused</SM_AmmoPylonPausedSilent>
+  <SM_DecoyBroadcastLabel>Decoy Signal Broadcast</SM_DecoyBroadcastLabel>
+  <SM_DecoyBroadcastDesc>When enabled, emits a simulated core signature that draws hostile raiders within 28 tiles toward this 2,200 HP armored decoy.</SM_DecoyBroadcastDesc>
+  <SM_DecoyInspectActive>Decoy broadcast active (lure radius {0} tiles, holds zero items)</SM_DecoyInspectActive>
+  <SM_DecoyInspectStandby>Decoy broadcast on standby (not drawing aggro)</SM_DecoyInspectStandby>
+  <SM_DecoyInspectOffline>Decoy offline (unpowered; not drawing aggro)</SM_DecoyInspectOffline>
 </LanguageData>

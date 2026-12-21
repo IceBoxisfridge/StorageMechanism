@@ -532,6 +532,59 @@
     <uiOrder>3111</uiOrder>
   </ThingDef>
 
+  <!-- 阶段 II-3：诱饵伪核机关 (2x2, 2200HP, 40W, 诱敌装甲伪核) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_DecoyCore</defName>
+    <label>诱饵伪核机关</label>
+    <description>阶段 II 战术诱敌装甲伪核（2×2，2,200HP，40W）。不提供存储槽位、不存放任何真实物资，通电广播后模拟高价值储能核心电磁特征，优先吸引半径 28 格内的海盗与敌对袭击者集火，保护真正的虚空核心。</description>
+    <thingClass>StorageMechanism.Building_SMDecoyCore</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <fillPercent>0.85</fillPercent>
+    <specialDisplayRadius>28.0</specialDisplayRadius>
+    <statBases>
+      <MaxHitPoints>2200</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Mass>95</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_DecoyCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+      <shadowData>
+        <volume>(1.85, 1, 1.3)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_DecoyCore</uiIconPath>
+    <costList>
+      <Steel>160</Steel>
+      <Plasteel>35</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier2</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>40</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_DecoyCore</texPath>
+        <directional>false</directional>
+        <drawSize>(2.15,2.15)</drawSize>
+        <pulsePeriod>1.9</pulsePeriod>
+        <normalColor>(0.96, 0.28, 0.42, 1)</normalColor>
+        <warningColor>(1.0, 0.22, 0.22, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>3115</uiOrder>
+  </ThingDef>
+
   <!-- 阶段 III：高密相位矩阵 (2x2, 1600HP, 200W, +8192 槽) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_PhaseMatrix</defName>

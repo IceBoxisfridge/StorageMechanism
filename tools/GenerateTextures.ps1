@@ -1459,6 +1459,77 @@ function Build-AmmoPylon {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_AmmoPylon.png')
 }
 
+function Build-DecoyCore {
+    $S = 2048
+    $base = New-Canvas $S $S; $g = $base.G
+    $lite = New-Canvas $S $S; $gl = $lite.G
+
+    # Heavy bunker shadow
+    $bShad = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $g.FillRectangle($bShad, 140, 190, 1768, 1768)
+    $bShad.Dispose()
+
+    # Thick reactive-armor outer hull (2,200 HP fortress decoy)
+    Fill-ChamferGrad $g 128 128 1792 1792 210 $C_TITAN_DK $C_DARKBAY 38 $C_INK
+    Fill-ChamferGrad $g 220 220 1608 1608 160 $C_STEEL_DK $C_RECESSED 26 $C_INK
+
+    # 4 corner reactive armor blocks
+    foreach ($blk in @(@(240,240), @(1420,240), @(240,1420), @(1420,1420))) {
+        Fill-ChamferGrad $g $blk[0] $blk[1] 388 388 54 $C_STEEL_LT $C_STEEL_DK 22 $C_INK
+        Draw-Rivet $g ($blk[0] + 66) ($blk[1] + 66) 26
+        Draw-Rivet $g ($blk[0] + 322) ($blk[1] + 322) 26
+    }
+
+    # Hazard warning strips on 4 sides
+    Draw-HazardStrip $g 684 214 680 68 42
+    Draw-HazardStrip $g 684 1766 680 68 42
+
+    # Central decoy electromagnetic emitter dish
+    $bDish = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bDish, 524, 524, 1000, 1000)
+    $bDish.Dispose()
+    $pArm = New-Object System.Drawing.Pen($C_PLASTEEL_LT, 36)
+    $g.DrawEllipse($pArm, 524, 524, 1000, 1000)
+    $pArm.Dispose()
+
+    # Unlit crimson beacon rings + crosshair emitter bars
+    $pOff = New-Object System.Drawing.Pen($C_LED_OFF, 44)
+    $g.DrawEllipse($pOff, 634, 634, 780, 780)
+    $g.DrawEllipse($pOff, 784, 784, 480, 480)
+    $pOff.Dispose()
+    $bOff = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillEllipse($bOff, 924, 924, 200, 200)
+    $g.FillRectangle($bOff, 990, 356, 68, 180)
+    $g.FillRectangle($bOff, 990, 1512, 68, 180)
+    $g.FillRectangle($bOff, 356, 990, 180, 68)
+    $g.FillRectangle($bOff, 1512, 990, 180, 68)
+    $bOff.Dispose()
+
+    # Decoy breathing light overlay (outer ring, inner ring, center beacon, 4 directional bars)
+    Draw-GlowRing $gl 1024 1024 390 38 48
+    Draw-GlowRing $gl 1024 1024 240 30 38
+    Draw-GlowRing $gl 1024 1024 100 28 36
+    Draw-GlowRect $gl 996 368 56 156 26
+    Draw-GlowRect $gl 996 1524 56 156 26
+    Draw-GlowRect $gl 368 996 156 56 26
+    Draw-GlowRect $gl 1524 996 156 56 26
+
+    # UI Icon (crimson-magenta decoy signature tint)
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.96; $cm.Matrix11 = 0.28; $cm.Matrix22 = 0.42; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 512 512 (Join-Path $bldDir 'SM_DecoyCore.png')
+    Save-Downsampled $lite.Bmp 512 512 (Join-Path $bldDir 'SM_DecoyCore_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_DecoyCore.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1468,6 +1539,7 @@ foreach ($d in 'north', 'south', 'east', 'west') { Build-WallTerminalVariant $d 
 Build-FloorAnchor
 Build-ArrayCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
+Build-DecoyCore
 Build-PhaseMatrix
 Build-GravWall
 Build-GravPort
