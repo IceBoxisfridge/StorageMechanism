@@ -20,7 +20,7 @@ namespace StorageMechanism
     // S30 Stage IV World-level cross-map void storage grid coordinator.
     // Single source of truth stays in each map's MapComponent_StoragePool (zero cross-map
     // double-counting); transfers run two-phase D0 Withdraw -> Deposit with atomic rollback.
-    public sealed class WorldComponent_SMGlobalGrid : WorldComponent
+    public sealed partial class WorldComponent_SMGlobalGrid : WorldComponent
     {
         private static ResearchProjectDef cachedTier4Def;
         private static bool gravshipTypeProbed;
@@ -107,6 +107,13 @@ namespace StorageMechanism
             Scribe_Values.Look(ref globalGridEnabled, "globalGridEnabled", true);
             Scribe_Values.Look(ref totalCrossMapTransfers, "totalCrossMapTransfers", 0L);
             Scribe_Values.Look(ref totalCrossMapItems, "totalCrossMapItems", 0L);
+            ExposeSupplyCrateLedgerData();
+        }
+
+        public override void WorldComponentTick()
+        {
+            base.WorldComponentTick();
+            TickSupplyCrateOfflineLedger();
         }
 
         public void CollectNodeSnapshots(List<SMGridNodeSnapshot> dest)

@@ -477,6 +477,8 @@ namespace StorageMechanism
             return "SM_GlobalGridRoleNone".Translate();
         }
 
+        public static string FormatOfflineReasonPublic(SMGridOfflineReason reason) => FormatOfflineReason(reason);
+
         private static string FormatOfflineReason(SMGridOfflineReason reason)
         {
             switch (reason)

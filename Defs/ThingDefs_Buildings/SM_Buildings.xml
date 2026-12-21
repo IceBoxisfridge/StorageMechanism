@@ -1040,4 +1040,52 @@
     </modExtensions>
     <uiOrder>3130</uiOrder>
   </ThingDef>
+
+  <!-- 阶段 IV：跨图定时战术补给箱 (1x2, 800HP, 免电, 跨图定时自动补给 + 离线记账防重生成) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_SupplyCrate</defName>
+    <label>跨图战术补给箱</label>
+    <description>阶段 IV 免电远征战术补给箱（1×2，800HP）。接入跨图并网后可设定食物、医药、燃料与耗材目标配额及补给周期，定时从主基地奇点虚空池经 D0 原子扣料补充。支援未加载地图离线记账与进图幂等防重生成。</description>
+    <thingClass>StorageMechanism.Building_SMSupplyCrate</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
+    <size>(1,2)</size>
+    <rotatable>true</rotatable>
+    <statBases>
+      <MaxHitPoints>800</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>35</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_SupplyCrate</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.15,2.15)</drawSize>
+      <shadowData>
+        <volume>(0.9, 0.7, 1.85)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_SupplyCrate</uiIconPath>
+    <costList>
+      <Steel>80</Steel>
+      <Plasteel>40</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier4</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_SupplyCrate</texPath>
+        <directional>true</directional>
+        <drawSize>(1.15,2.15)</drawSize>
+        <pulsePeriod>3.0</pulsePeriod>
+        <normalColor>(0.32, 0.92, 0.58, 1)</normalColor>
+        <warningColor>(0.96, 0.68, 0.18, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>3135</uiOrder>
+  </ThingDef>
 </Defs>

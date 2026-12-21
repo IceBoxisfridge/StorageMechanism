@@ -367,4 +367,34 @@
   <SM_GlobalGridReasonNoCore>Requires an active Singularity Core or GravPort on this map</SM_GlobalGridReasonNoCore>
   <SM_GlobalGridReasonSilent>Isolated while map readiness is Emergency Silent</SM_GlobalGridReasonSilent>
   <SM_GlobalGridReasonUnloaded>Map is not loaded</SM_GlobalGridReasonUnloaded>
+
+  <!-- S31 Cross-Map Tactical Supply Crate -->
+  <SM_SupplyCrateConfigLabel>Supply Quotas</SM_SupplyCrateConfigLabel>
+  <SM_SupplyCrateConfigDesc>Configure target consumable quotas and resupply interval for this cross-map tactical supply crate.</SM_SupplyCrateConfigDesc>
+  <SM_SupplyCrateAutoToggleLabel>Auto Resupply</SM_SupplyCrateAutoToggleLabel>
+  <SM_SupplyCrateAutoToggleDesc>Automatically top up configured quotas from linked Stage IV hubs each cycle (tracks offline cycles while map is unloaded without duplicating on re-entry).</SM_SupplyCrateAutoToggleDesc>
+  <SM_SupplyCrateResupplyNowLabel>Resupply Now</SM_SupplyCrateResupplyNowLabel>
+  <SM_SupplyCrateResupplyNowDesc>Immediately top up this crate's configured quotas from linked Stage IV Singularity hubs via D0 atomic withdrawal.</SM_SupplyCrateResupplyNowDesc>
+  <SM_SupplyCrateUnloadLabel>Unload Supplies</SM_SupplyCrateUnloadLabel>
+  <SM_SupplyCrateUnloadDesc>Safely drop all supplies stored inside this crate onto pressurized nearby cells with a 30s anti-reabsorb lease.</SM_SupplyCrateUnloadDesc>
+  <SM_SupplyCrateNoQuotasMsg>No supply quotas configured yet. Open 'Supply Quotas' first.</SM_SupplyCrateNoQuotasMsg>
+  <SM_SupplyCrateOfflineMsg>Cannot resupply crate: {0}</SM_SupplyCrateOfflineMsg>
+  <SM_SupplyCrateManualDoneMsg>Tactical supply crate topped up with {0} item(s) via D0 cross-map link.</SM_SupplyCrateManualDoneMsg>
+  <SM_SupplyCrateManualNoneMsg>No items transferred (quotas already met, crate full, or hubs out of stock).</SM_SupplyCrateManualNoneMsg>
+  <SM_SupplyCrateAutoDeliveredMsg>{0} received scheduled cross-map resupply: {1} item(s).</SM_SupplyCrateAutoDeliveredMsg>
+  <SM_SupplyCrateUnloadedMsg>Safely unloaded {0} item(s) from tactical supply crate.</SM_SupplyCrateUnloadedMsg>
+  <SM_SupplyCrateInspectStored>Stored: {0}/{1} stacks ({2} items)</SM_SupplyCrateInspectStored>
+  <SM_SupplyCrateInspectSchedule>Resupply every {0}d ({1})  |  Next cycle in {2}h</SM_SupplyCrateInspectSchedule>
+  <SM_SupplyCrateAutoOn>Auto ON</SM_SupplyCrateAutoOn>
+  <SM_SupplyCrateAutoOff>Auto OFF</SM_SupplyCrateAutoOff>
+  <SM_SupplyCrateInspectOnline>Grid Link: Online ({0} quota rules)</SM_SupplyCrateInspectOnline>
+  <SM_SupplyCrateInspectOffline>Grid Link: Offline ({0})</SM_SupplyCrateInspectOffline>
+  <SM_SupplyCrateDialogTitle>Tactical Supply Crate Config — {0}</SM_SupplyCrateDialogTitle>
+  <SM_SupplyCrateIntervalLabel>Resupply Cycle:</SM_SupplyCrateIntervalLabel>
+  <SM_SupplyCrateDaysBtn>{0}d</SM_SupplyCrateDaysBtn>
+  <SM_SupplyCrateQuickAddLabel>Quick Add:</SM_SupplyCrateQuickAddLabel>
+  <SM_SupplyCrateQuotaHeader>Configured Quotas ({0} / {1})</SM_SupplyCrateQuotaHeader>
+  <SM_SupplyCrateQuotaEmpty>No quotas configured. Click Quick Add above or add stackable supplies on the right.</SM_SupplyCrateQuotaEmpty>
+  <SM_SupplyCrateAddHeader>Add Stackable Supply</SM_SupplyCrateAddHeader>
+  <SM_SupplyCrateAddBtn>Add</SM_SupplyCrateAddBtn>
 </LanguageData>

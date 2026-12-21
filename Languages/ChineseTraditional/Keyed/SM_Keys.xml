@@ -367,4 +367,34 @@
   <SM_GlobalGridReasonNoCore>本圖需具備運作中的奇點核心或艦載艙壁配給口</SM_GlobalGridReasonNoCore>
   <SM_GlobalGridReasonSilent>本圖處於緊急靜默戰備狀態，已自動隔離</SM_GlobalGridReasonSilent>
   <SM_GlobalGridReasonUnloaded>目標地圖未載入</SM_GlobalGridReasonUnloaded>
+
+  <!-- S31 跨圖定時戰術補給箱 -->
+  <SM_SupplyCrateConfigLabel>設定補給清單</SM_SupplyCrateConfigLabel>
+  <SM_SupplyCrateConfigDesc>設定此跨圖戰術補給箱的目標物資配額與自動補給週期。</SM_SupplyCrateConfigDesc>
+  <SM_SupplyCrateAutoToggleLabel>定時自動補給</SM_SupplyCrateAutoToggleLabel>
+  <SM_SupplyCrateAutoToggleDesc>每個週期自動從線上階段 IV 奇點主樞紐補足配額（地圖未載入時僅做離線記帳，進圖冪等結算絕不重複刷物）。</SM_SupplyCrateAutoToggleDesc>
+  <SM_SupplyCrateResupplyNowLabel>立即補給</SM_SupplyCrateResupplyNowLabel>
+  <SM_SupplyCrateResupplyNowDesc>立即經由 D0 原子事務從已並網的奇點主樞紐補足本箱目標配額。</SM_SupplyCrateResupplyNowDesc>
+  <SM_SupplyCrateUnloadLabel>卸出補給物資</SM_SupplyCrateUnloadLabel>
+  <SM_SupplyCrateUnloadDesc>將箱內所有物資安全卸出至鄰近加壓格，並附加 30 秒防漏斗回吸租約。</SM_SupplyCrateUnloadDesc>
+  <SM_SupplyCrateNoQuotasMsg>尚未設定任何補給配額，請先點擊「設定補給清單」。</SM_SupplyCrateNoQuotasMsg>
+  <SM_SupplyCrateOfflineMsg>無法執行跨圖補給：{0}</SM_SupplyCrateOfflineMsg>
+  <SM_SupplyCrateManualDoneMsg>跨圖戰術補給完成：已經由 D0 協議補入 {0} 件物資。</SM_SupplyCrateManualDoneMsg>
+  <SM_SupplyCrateManualNoneMsg>本次未補入物資（配額已滿、箱槽已滿或主樞紐無對應庫存）。</SM_SupplyCrateManualNoneMsg>
+  <SM_SupplyCrateAutoDeliveredMsg>{0} 已完成定時跨圖補給：補入 {1} 件物資。</SM_SupplyCrateAutoDeliveredMsg>
+  <SM_SupplyCrateUnloadedMsg>已從戰術補給箱安全卸出 {0} 件物資。</SM_SupplyCrateUnloadedMsg>
+  <SM_SupplyCrateInspectStored>箱內物資：{0}/{1} 組（共 {2} 件）</SM_SupplyCrateInspectStored>
+  <SM_SupplyCrateInspectSchedule>補給週期：每 {0} 日（{1}）｜ 距下次結算 {2} 小時</SM_SupplyCrateInspectSchedule>
+  <SM_SupplyCrateAutoOn>自動開啟</SM_SupplyCrateAutoOn>
+  <SM_SupplyCrateAutoOff>自動關閉</SM_SupplyCrateAutoOff>
+  <SM_SupplyCrateInspectOnline>跨圖連線：線上（{0} 項配額）</SM_SupplyCrateInspectOnline>
+  <SM_SupplyCrateInspectOffline>跨圖連線：離線（{0}）</SM_SupplyCrateInspectOffline>
+  <SM_SupplyCrateDialogTitle>戰術補給箱配額設定 — {0}</SM_SupplyCrateDialogTitle>
+  <SM_SupplyCrateIntervalLabel>補給週期：</SM_SupplyCrateIntervalLabel>
+  <SM_SupplyCrateDaysBtn>{0}日</SM_SupplyCrateDaysBtn>
+  <SM_SupplyCrateQuickAddLabel>快速加入：</SM_SupplyCrateQuickAddLabel>
+  <SM_SupplyCrateQuotaHeader>已設定目標配額（{0} / {1}）</SM_SupplyCrateQuotaHeader>
+  <SM_SupplyCrateQuotaEmpty>尚未設定配額。可點擊上方快速加入，或於右側搜尋可堆疊物資加入。</SM_SupplyCrateQuotaEmpty>
+  <SM_SupplyCrateAddHeader>新增可堆疊補給物資</SM_SupplyCrateAddHeader>
+  <SM_SupplyCrateAddBtn>加入</SM_SupplyCrateAddBtn>
 </LanguageData>

@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ 第八期进展（S29–S30）（S30 阶段 IV 跨地图并网 `WorldComponent_SMGlobalGrid` ＋ 跨图 D0 原子调拨与安全隔离，2026-12-21，tag: `step-S30`）
-- **下一步**：**S31 跨图定时补给箱 `SM_SupplyCrate`**（见下方 S31 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ 第八期进展（S29–S31）（S31 阶段 IV 免电跨图定时战术补给箱 `SM_SupplyCrate` ＋ 离线记账与绝对时间戳防重生成，2026-12-21，tag: `step-S31`）
+- **下一步**：**S32 空投舱／穿梭机自动装填 ＋ `SM_PodLoader` ＋ 旅队瞬发（按 100% 真实重量预校验）**（见下方 S32 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S31 任务卡（下一步：跨图定时补给箱 `SM_SupplyCrate`）
-- 参考：`docs\STEPS.md` S31、`docs\CHARTER.md` 第三节（阶段 IV `1x2` 800HP 免电 `SM_SupplyCrate` 跨图战术补给箱）与第四节 Batch 5（远征定时补给箱：未加载地图离线记账、进图防重生成）
+## S32 任务卡（下一步：空投舱／穿梭机自动装填 ＋ `SM_PodLoader` ＋ 旅队瞬发）
+- 参考：`docs\STEPS.md` S32、`docs\CHARTER.md` 第三节（阶段 III `SM_PodLoader` `1x1` 600HP 60W 战术弹射装填器）与第四节 Batch 5（空投舱秒填／弹射装填器／旅队瞬发：**100% 真实原始质量预校验**，杜绝出库瞬间超重瘫痪）
 - 目标：
-  1. 新增阶段 IV 建筑 `SM_SupplyCrate`（`1x2`、800HP、免电、DMS 4× 超采样贴图/图标及三语 DefInjected），支持配置补给清单（食物/医药/弹药/燃料等目标配额）与补给周期，挂接 S30 跨图并网从主基地虚空池经 D0 原子扣料补充。
-  2. 实现未加载地图离线记账（挂接 `WorldComponent` 记录每箱配额与待结算周期）与进图防重生成（幂等周期编号 + 唯一实体校验，杜绝反复进出图刷物资）。
-  3. 含配置弹窗/Gizmo、完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、离线记账与防重生成单元测试、跨家审码，`commit-step.ps1 -Step S31` 打标签 `step-S31`。
+  1. 新增阶段 III 建筑 `SM_PodLoader`（`1x1`、600HP、60W、DMS 4× 超采样贴图/呼吸灯/图标及三语 DefInjected），自动扫描邻近待装填的空投舱／穿梭机 `CompTransporter`，在严格按 100% 真实原始 `Mass` 预校验载重上限后，经由 D0 原子事务直接从虚空池秒填剩余需求清单。
+  2. 新增旅队瞬发／装填弹窗或 Gizmo 入口，支持从虚空库存池直接按 100% 真实重量预校验装填旅队/空投舱（超重严格拦截、零复制、零丢物）。
+  3. 含完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、质量预校验与装填守恒单元测试、跨家审码，`commit-step.ps1 -Step S32` 打标签 `step-S32`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -72,3 +72,4 @@
 | S28 | 2026-12-21 | `step-S28` | **第七期机兵改装架封版**：新增 `SMMechModSoftBridge.cs` ＋ `SMMechModBayGuardPatch.cs` ＋ 4 组三语 Keyed，落地 ① **三层防崩软反射桥接**（`Capability Detect → Adapter → Biotech Fallback`，零硬依赖探测 DMS `Fortified` / `Exosuit Framework` / `dms.mechstorage`，实作 `SMMechModuleSoftInstaller` 事务性模块安装/快照回滚器，并扩展入架与右键支持机动龙骑兵外骨骼驾驶员）、② **机兵重武器生物编码白名单**（接入 S11 `SMBiocodedWhitelist`，放行玩家机兵编码装备与玩家持有的 DMS/Exosuit 重武模块，对未知编码者或敌对海盗生物编码垃圾枪严格 Fail-Closed 拒收）、③ **驻留禁微缩/禁拆除守卫**（5 项 Harmony 补丁覆盖 `Designator_Uninstall`/`Designator_Deconstruct`/`WorkGiver_Uninstall`/`WorkGiver_Deconstruct`/`MinifyUtility.MakeMinified` ＋ 入架前检查既有拆除/打包标记）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 2×P0（Exosuit 安装前建模块快照＋记录被置换旧模块＋验证式回滚、移除 `holdingOwner != null` 宽松成功判定）、6×P1（严格非泛型/单重载/可读集合签名校验、Exosuit 混合模块优先路由至专用 Installer、未知编码者 Fail-Closed、收紧玩家外骨骼驾驶员豁免范围、`WorkGiver` 执行期封堵既有拆除/打包标记＋入架预检）及 2×P2（统一 Exosuit 满载 FloatMenu 分支、异常时清空反射缓存且禁用名称猜测）；`TestD0Ledger` + 43 项 S26 + 31 项 S27 + 29 项 S28 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
 | S29 | 2026-12-21 | `step-S29` | **第八期物流与扩充起点**：新增定长持久化环形缓冲区与遥测系统（`SMInventoryTelemetryCore.cs` ＋ `SMDepletionForecast.cs` ＋ `SMInventoryTelemetry.cs` ＋ `Dialog_SMTelemetryReport.cs` ＋ 42 组三语 Keyed ＋ 核心/终端 Gizmo 与 Dev 手动采样动作），落地 ① **定长 `RingBuffer` 每日（15日）／每季（4季）自动采样**（每 60,000 ticks 自动记录总槽位/食物/医药/燃料/钢材/零件，经 `Scribe_Deep` 持久化进 `MapComponent_StoragePool`，读档强制单调截断零膨胀）、② **含在途 D0 预留扣除的缺料日预测**（以 `IsStackUsable` 同步过滤活跃未过期 `claims` 扣除净可用量，按 65% 近 3 日 ＋ 35% 近 7 日加权净变化计算预计耗尽天数与告急/预警/安全/稳定状态，并纳入日内实体库存骤降检测与跨时间跳跃窗口校验）、③ **折线报表弹窗**（每日/每季切换、6 项指标曲线、时间比例 X 轴、容量参考线、节点悬浮提示与可点击缺料预测表）；修复 ChatGPT Plus (`codex · reviewer · L2`, PASS) 审码全部 4×P1（Reserved 同步 `IsStackUsable` 防重复扣减、时间跳跃窗口校验防失真、日内库存骤降即时反映防误报 Stable、新增 `TelemetryRevision` 与 60-tick 低频刷新）及 5×P2（排除已过期 claim、O(1) `ShouldSampleAtTick` 前置短接、时间比例 X 轴、Y 轴防 `long` 溢位、Dev 动作校验返回值）；`TestD0Ledger` + 407 项 S29 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
 | S30 | 2026-12-21 | `step-S30` | **阶段 IV 跨地图并网**：新增 `SMGlobalGridCore.cs` ＋ `SMGlobalGridPoolHook.cs` ＋ `WorldComponent_SMGlobalGrid.cs` ＋ `Dialog_SMGlobalGrid.cs` ＋ `SMAuditKind.CrossMapTransfer` ＋ 34 组三语 Keyed ＋ 核心/终端 Gizmo 与 Dev 入口，落地 ① **Fail-Closed 资格与隔离闸门**（强制 `SM_Research_Tier4` 解锁、全域开关、单图开关、至少一座在线 T4 `SM_Singularity` 枢纽核心锚定、支持 `SM_GravPort` 舰载中继、紧急静默自动隔离、反重力船起降与 `PreSwapMap/PostSwapMap` 期间强制锁死、未加载/已销毁地图拒收、各图保持独立 `ResourceCounter` 零重复计数）、② **跨图 D0 两阶段原子调拨**（源图 D0 提货 → 中转容器 → 目标图 `TryStoreFromCrossMapTransit` D0 入库，唯一实体全链禁拆分保引用身份，任意异常/部分入库全路径回滚至源图或经 `TryRescueOrphan`/`CryoVault` 持久化救援零遗失）、③ **联邦并网面板**（已加载殖民地/飞船节点总览、按 `CanStackWith` 相容分组的远端库存与一键 `×1`/`×组`/`全部` D0 调入，本图离线/静默时即刻清空远端视图）；完成 ChatGPT Plus (`codex · reviewer · L2`) 两轮深度审码并修复全部阻断级与建议项（`AddToFreeSlots` 拆分件异常保留 `stagingItems`、`ISMLedgerUniqueCheck`＋`SplitOff` 杜绝唯一实体拆分、Gravship 反射 Fail-Closed＋`activeRelocatingUnitCount` 锁、`TryRescueOrphan` 跨图 `requireCurrentMap:false` 与持久化容器兜底、分离确认入库与源端救援计数、`SafeAbortDeposit` 跨图统一路由回源端救援、UI 隔离前置与 `poolRevHash` 刷新）；`TestD0Ledger` + 34 项 S30 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
+| S31 | 2026-12-21 | `step-S31` | **跨图定时补给箱 `SM_SupplyCrate`**：新增阶段 IV 免电 `1×2` 800HP `SM_SupplyCrate` 建筑（`SMSupplyCrateCore.cs` ＋ `SMSupplyCrateWorldLedger.cs` ＋ `Building_SMSupplyCrate.cs` ＋ `Dialog_SMSupplyCrateConfig.cs` ＋ `SMAuditKind.SupplyCrateResupply` ＋ 9 张 DMS 4× 超采样四向贴图/呼吸灯/UI 图标，全套 83 PNG ＋ 28 组三语 Keyed 与 DefInjected），落地 ① **D0 原子跨图配额补给**（优先从在线 T4 奇点枢纽直接 D0 原子扣料至 `InnerContainer`，排除唯一实体、严守 `def.stackLimit` 与 32 槽上限、3 参 `Scribe_Deep` 挂树持久化与免电保鲜）、② **未加载地图离线记账与绝对时间戳防重生成**（`WorldComponent_SMGlobalGrid` 持久化每箱 `LastDeliveredTick`/`NextDueTick`/`PendingOfflineDueTick`，离线跨多日仅记一次待结算且进图后幂等结清，改周期实时重算防刷物与防锁死）、③ **配额配置弹窗与安全卸出**（快速预设/可堆叠物搜索/周期切换/手动补给/加压安全卸出＋30s 防回吸租约）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 3×P0（手动卸出遇真空保留不乱吐、拆毁/已离图销毁全路径经 `RecoveryContainer`/`CryoVault` 救援防遗失、改用绝对时间戳 `LastDeliveredTick`/`NextDueTick` 修复改周期破坏幂等）、4×P1（补齐 `Faction.OfPlayer` 鉴权、遵守目标图 `GlobalGridMapEnabled` 隔离、`ask` 夹紧 `def.stackLimit`、隔离 `UpdateResourceCounts` 提交后异常）及 2×P2（统一 `IsValidSupplyCrateDef` 校验与 `GetSupplyCrateLinkStatus` 状态显示）；`TestD0Ledger` + 26 项 S31 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |

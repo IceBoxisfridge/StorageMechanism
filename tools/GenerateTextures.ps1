@@ -1618,6 +1618,72 @@ function Build-MechModBay {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_MechModBay.png')
 }
 
+function Build-SupplyCrateVariant([string]$dir) {
+    $horiz = ($dir -eq 'east' -or $dir -eq 'west')
+    $outW = if ($horiz) { 544 } else { 288 }
+    $outH = if ($horiz) { 288 } else { 544 }
+    $W = $outW * 4; $H = $outH * 4
+    $base = New-Canvas $W $H
+    $lite = New-Canvas $W $H
+    $g = $base.G; $gl = $lite.G
+
+    $m = 72
+    $bSh = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $pSh = New-ChamferPath ($m + 18) ($m + 28) ($W - $m * 2) ($H - $m * 2) 64
+    $g.FillPath($bSh, $pSh); $pSh.Dispose(); $bSh.Dispose()
+
+    # Tactical armored expedition supply crate (DMS military olive-slate + reinforced corner bumpers)
+    $cOliveLt = [System.Drawing.Color]::FromArgb(255, 118, 134, 126)
+    $cOliveDk = [System.Drawing.Color]::FromArgb(255, 58, 70, 66)
+    Fill-ChamferGrad $g $m $m ($W - $m * 2) ($H - $m * 2) 64 $cOliveLt $cOliveDk 26 $C_INK
+    Fill-ChamferGrad $g ($m + 54) ($m + 54) ($W - ($m + 54) * 2) ($H - ($m + 54) * 2) 40 $C_STEEL_MD $C_DARKBAY 16 $C_INK_SOFT
+
+    Draw-Rivet $g ($m + 96) ($m + 96) 15
+    Draw-Rivet $g ($W - $m - 96) ($m + 96) 15
+    Draw-Rivet $g ($m + 96) ($H - $m - 96) 15
+    Draw-Rivet $g ($W - $m - 96) ($H - $m - 96) 15
+
+    $bLed = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    if (-not $horiz) {
+        # Twin tactical ammo/ration lids + central quantum beacon transceiver
+        Fill-ChamferGrad $g ($m + 120) ($m + 140) ($W - ($m + 120) * 2) 640 32 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+        Fill-ChamferGrad $g ($m + 120) ($H - $m - 780) ($W - ($m + 120) * 2) 640 32 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+        # Central quantum beacon ring
+        $cx = [int]($W / 2); $cy = [int]($H / 2)
+        Fill-ChamferGrad $g ($cx - 210) ($cy - 140) 420 280 28 $C_DARKBAY $C_ABYSS 14 $C_INK
+        $g.FillEllipse($bLed, $cx - 64, $cy - 64, 128, 128)
+        Draw-GlowRing $gl $cx $cy 64 22 30
+        Draw-GlowRect $gl ($m + 78) ($m + 220) 24 ($H - ($m + 220) * 2) 18
+        Draw-GlowRect $gl ($W - $m - 102) ($m + 220) 24 ($H - ($m + 220) * 2) 18
+    } else {
+        Fill-ChamferGrad $g ($m + 140) ($m + 120) 640 ($H - ($m + 120) * 2) 32 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+        Fill-ChamferGrad $g ($W - $m - 780) ($m + 120) 640 ($H - ($m + 120) * 2) 32 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+        $cx = [int]($W / 2); $cy = [int]($H / 2)
+        Fill-ChamferGrad $g ($cx - 140) ($cy - 210) 280 420 28 $C_DARKBAY $C_ABYSS 14 $C_INK
+        $g.FillEllipse($bLed, $cx - 64, $cy - 64, 128, 128)
+        Draw-GlowRing $gl $cx $cy 64 22 30
+        Draw-GlowRect $gl ($m + 220) ($m + 78) ($W - ($m + 220) * 2) 24 18
+        Draw-GlowRect $gl ($m + 220) ($H - $m - 102) ($W - ($m + 220) * 2) 24 18
+    }
+    $bLed.Dispose()
+    $g.Dispose(); $gl.Dispose()
+
+    if ($dir -eq 'east') {
+        $ui = New-Canvas 512 512
+        $ui.G.DrawImage($base.Bmp, 16, 120, 480, 272)
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        $cm.Matrix00 = 0.28; $cm.Matrix11 = 0.94; $cm.Matrix22 = 0.62; $cm.Matrix33 = 0.96
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes
+        $ia.SetColorMatrix($cm)
+        $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(16, 120, 480, 272)), 0, 0, $W, $H, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $ia.Dispose(); $ui.G.Dispose()
+        Save-Downsampled $ui.Bmp 128 128 (Join-Path $uiDir 'SM_SupplyCrate.png')
+    }
+
+    Save-Downsampled $base.Bmp $outW $outH (Join-Path $bldDir "SM_SupplyCrate_$dir.png")
+    Save-Downsampled $lite.Bmp $outW $outH (Join-Path $bldDir "SM_SupplyCrate_${dir}_light.png")
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1635,6 +1701,7 @@ Build-GravPort
 Build-AmmoPylon
 Build-BlackboxPod
 Build-Singularity
+foreach ($d in 'north', 'south', 'east', 'west') { Build-SupplyCrateVariant $d }
 Build-UIIcons
 
 $count = @(Get-ChildItem (Join-Path $root 'Textures\StorageMechanism') -Recurse -Filter '*.png').Count

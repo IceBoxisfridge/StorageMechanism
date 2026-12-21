@@ -47,4 +47,7 @@
 
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
   <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
+
+  <SM_SupplyCrate.label>cross-map tactical supply crate</SM_SupplyCrate.label>
+  <SM_SupplyCrate.description>Stage IV power-free expedition tactical supply crate (1x2, 800 HP). Links to the Stage IV cross-map grid to periodically top up configured food, medicine, fuel, and consumable quotas from active Singularity hubs via D0 atomic transfers, with unloaded-map offline accounting and anti-re-spawn protection.</SM_SupplyCrate.description>
 </LanguageData>

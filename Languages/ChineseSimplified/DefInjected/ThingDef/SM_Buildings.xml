@@ -47,4 +47,7 @@
 
   <SM_Singularity.label>奇点折叠核心仓</SM_Singularity.label>
   <SM_Singularity.description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</SM_Singularity.description>
+
+  <SM_SupplyCrate.label>跨图战术补给箱</SM_SupplyCrate.label>
+  <SM_SupplyCrate.description>阶段 IV 免电远征战术补给箱（1×2，800HP）。接入跨图并网后可设定食物、医药、燃料与耗材目标配额及补给周期，定时从主基地奇点虚空池经 D0 原子扣料补充。支持未加载地图离线记账与进图幂等防重生成。</SM_SupplyCrate.description>
 </LanguageData>
