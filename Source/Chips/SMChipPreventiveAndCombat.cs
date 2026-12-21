@@ -47,8 +47,8 @@ namespace StorageMechanism
             {
                 NowTick = now,
                 ReadinessMode = ctx.ReadinessMode,
-                PreventiveEnabled = preventiveModeEnabled,
-                CombatFirstAidEnabled = combatFirstAidEnabled,
+                PreventiveEnabled = preventiveModeEnabled && SMChipPolicyHelper.IsFeatureAllowed(pawn, SMChipFeature.Preventive),
+                CombatFirstAidEnabled = combatFirstAidEnabled && SMChipPolicyHelper.IsFeatureAllowed(pawn, SMChipFeature.CombatFirstAid),
                 IsDraftedOrInCombat = pawn.Drafted || recentlyHarmed,
                 CanTakeNonCritical = CanTakeNonCriticalConsumables() && !pawn.Drafted,
                 IsTeetotaler = ctx.IsTeetotaler,

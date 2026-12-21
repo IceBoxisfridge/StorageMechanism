@@ -220,6 +220,7 @@ namespace StorageMechanism
                 if (Map != null)
                 {
                     yield return SMReadinessUI.CreateReadinessGizmo(Map);
+                    yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map);
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
                 if (Map != null && pool != null && pool.HasCryoItems)

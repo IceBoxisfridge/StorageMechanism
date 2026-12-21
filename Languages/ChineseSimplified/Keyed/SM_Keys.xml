@@ -189,4 +189,28 @@
   <SM_NutritionTipLastFood>上次直输：{0}</SM_NutritionTipLastFood>
   <SM_DirectLinkTipCount>累计工序锁料直输：{0} 次</SM_DirectLinkTipCount>
   <SM_DirectLinkTipLast>上次直输目标：{0}</SM_DirectLinkTipLast>
+  <SM_ChipPolicyGizmoLabel>芯片方针</SM_ChipPolicyGizmoLabel>
+  <SM_ChipPolicyGizmoDesc>开启本图芯片方针面板：分别设定殖民者、囚犯与客人的芯片权限，并配置低库存警报与去重自动唤醒补单。</SM_ChipPolicyGizmoDesc>
+  <SM_ChipPolicyTitle>储能机关 — 芯片方针与低库存监控</SM_ChipPolicyTitle>
+  <SM_ChipPolicyGroupSection>分群芯片权限（敌对单位一律禁止）</SM_ChipPolicyGroupSection>
+  <SM_ChipGroupColonists>殖民者</SM_ChipGroupColonists>
+  <SM_ChipGroupPrisoners>囚犯</SM_ChipGroupPrisoners>
+  <SM_ChipGroupGuests>客人／寄宿者</SM_ChipGroupGuests>
+  <SM_ChipFeatAutonomicDrugs>自律维生用药（成瘾／依赖／日常）</SM_ChipFeatAutonomicDrugs>
+  <SM_ChipFeatPreventive>预防模式（感染／疫病／低体温）</SM_ChipFeatPreventive>
+  <SM_ChipFeatCombatAid>战斗急救（止血／止痛／兴奋剂）</SM_ChipFeatCombatAid>
+  <SM_ChipFeatNutrition>营养直输（昏迷／卧床／太空）</SM_ChipFeatNutrition>
+  <SM_ChipFeatDirectLink>工匠／医官工序直连锁料</SM_ChipFeatDirectLink>
+  <SM_ChipPolicyStockSection>危险低库存警报与去重自动唤醒补单</SM_ChipPolicyStockSection>
+  <SM_ChipLowStockEnable>启用维生耗材低库存警报</SM_ChipLowStockEnable>
+  <SM_ChipAutoWakeupEnable>低库存时去重唤醒工作台暂停补单（不重复新建）</SM_ChipAutoWakeupEnable>
+  <SM_ChipStockThresholdRow>{0} 警戒线：{1}（当前库存 {2}）</SM_ChipStockThresholdRow>
+  <SM_StockCatMedicine>医药</SM_StockCatMedicine>
+  <SM_StockCatMeals>餐食</SM_StockCatMeals>
+  <SM_StockCatKeyDrugs>关键维生药物</SM_StockCatKeyDrugs>
+  <SM_LowStockMsg>虚空库存警戒：{0} 仅剩 {1}（低于警戒线 {2}），请及时补充。</SM_LowStockMsg>
+  <SM_AutoBillWakeupMsg>低库存自动唤醒：已在 {1} 恢复暂停工单「{0}」。</SM_AutoBillWakeupMsg>
+  <SM_AlertLowChipStockLabel>芯片维生耗材告急</SM_AlertLowChipStockLabel>
+  <SM_AlertLowChipStockHeader>以下虚空库存维生耗材已低于芯片方针警戒线：</SM_AlertLowChipStockHeader>
+  <SM_AlertLowChipStockLine>• {0}：{1} ／ 警戒线 {2}</SM_AlertLowChipStockLine>
 </LanguageData>

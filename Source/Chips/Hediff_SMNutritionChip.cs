@@ -61,9 +61,7 @@ namespace StorageMechanism
         {
             if (p == null || p.Dead || !p.Spawned || p.Map == null) return false;
             if (!p.RaceProps.Humanlike || !p.RaceProps.EatsFood || p.needs?.food == null) return false;
-            if (p.Faction != Faction.OfPlayer || !p.IsColonist) return false;
-            if (p.IsPrisoner || p.HostileTo(Faction.OfPlayer) || p.IsQuestLodger()) return false;
-            return true;
+            return SMChipPolicyHelper.IsFeatureAllowed(p, SMChipFeature.Nutrition);
         }
 
         private void EvaluateAndFeed(int now)

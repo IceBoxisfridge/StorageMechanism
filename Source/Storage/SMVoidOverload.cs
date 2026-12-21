@@ -341,6 +341,7 @@ namespace StorageMechanism
         internal void ExposeResilienceData()
         {
             Scribe_Values.Look(ref overloadThrottleUntilTick, "overloadThrottleUntilTick", 0);
+            ExposeChipPolicyData();
         }
 
         internal void TickResilienceMaintenance(int tick)
@@ -386,6 +387,7 @@ namespace StorageMechanism
                 MarkDirty();
                 map?.resourceCounter?.UpdateResourceCounts();
             }
+            TickChipPolicyMonitor(tick);
         }
     }
 }

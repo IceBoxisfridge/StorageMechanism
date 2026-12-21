@@ -69,16 +69,10 @@ namespace StorageMechanism
             }
         }
 
-        // Strict authorization: only live, spawned, player-controlled colonists (excludes hostile
-        // pawns, former colonists, prisoners, and guests until S25 policy panel opts them in).
+        // Authorization via S25 map-wide Chip Policy (Colonists / Prisoners / Guests; excludes hostiles).
         private static bool IsPawnAuthorizedForPool(Pawn p)
         {
-            if (p == null || p.Dead || !p.Spawned || p.Map == null) return false;
-            if (!p.RaceProps.Humanlike) return false;
-            if (p.Faction != Faction.OfPlayer || !p.IsColonist) return false;
-            if (p.IsPrisoner || p.HostileTo(Faction.OfPlayer)) return false;
-            if (p.IsQuestLodger()) return false;
-            return true;
+            return SMChipPolicyHelper.ClassifyPawn(p) != SMChipPawnGroup.Unauthorized;
         }
 
         private void EvaluateAndAdminister(int now)
@@ -106,9 +100,10 @@ namespace StorageMechanism
             // 1) Emergency Hemostasis (active fatal bleed-out)
             if (TryRunEmergencyHemostasis(pool, ctx)) return;
 
+            bool allowDrugs = SMChipPolicyHelper.IsFeatureAllowed(pawn, SMChipFeature.AutonomicDrugs);
             List<SMChipDrugCandidate> candidates = new List<SMChipDrugCandidate>(12);
             List<Thing> candidateStacks = new List<Thing>(12);
-            CollectCandidates(pool, ctx, candidates, candidateStacks);
+            if (allowDrugs) CollectCandidates(pool, ctx, candidates, candidateStacks);
 
             // 2) Life-critical S21 dependencies & Luciferium BEFORE non-critical combat stim or preventive mode.
             int chosenIdx = SMAutonomicChipLogic.SelectBestCandidateIndex(ctx, candidates);

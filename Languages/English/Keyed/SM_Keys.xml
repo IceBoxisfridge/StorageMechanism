@@ -189,4 +189,28 @@
   <SM_NutritionTipLastFood>Last infused: {0}</SM_NutritionTipLastFood>
   <SM_DirectLinkTipCount>Total direct-link deliveries: {0}</SM_DirectLinkTipCount>
   <SM_DirectLinkTipLast>Last direct target: {0}</SM_DirectLinkTipLast>
+  <SM_ChipPolicyGizmoLabel>Chip Policy</SM_ChipPolicyGizmoLabel>
+  <SM_ChipPolicyGizmoDesc>Open the map Chip Policy Panel to configure separate chip permissions for colonists, prisoners, and guests, plus low-stock alerts and deduplicated bill wakeup.</SM_ChipPolicyGizmoDesc>
+  <SM_ChipPolicyTitle>StorageMechanism — Chip Policy &amp; Stock Monitor</SM_ChipPolicyTitle>
+  <SM_ChipPolicyGroupSection>Group Chip Permissions (hostiles are always blocked)</SM_ChipPolicyGroupSection>
+  <SM_ChipGroupColonists>Colonists</SM_ChipGroupColonists>
+  <SM_ChipGroupPrisoners>Prisoners</SM_ChipGroupPrisoners>
+  <SM_ChipGroupGuests>Guests / Lodgers</SM_ChipGroupGuests>
+  <SM_ChipFeatAutonomicDrugs>Autonomic Drugs (addiction / dependency / daily)</SM_ChipFeatAutonomicDrugs>
+  <SM_ChipFeatPreventive>Preventive Mode (infection / plague / hypothermia)</SM_ChipFeatPreventive>
+  <SM_ChipFeatCombatAid>Combat First-Aid (hemostasis / pain / stims)</SM_ChipFeatCombatAid>
+  <SM_ChipFeatNutrition>Nutrition Infusion (coma / bedrest / space)</SM_ChipFeatNutrition>
+  <SM_ChipFeatDirectLink>Crafter / Medic Direct-Link Supply</SM_ChipFeatDirectLink>
+  <SM_ChipPolicyStockSection>Low-Stock Alerts &amp; Deduplicated Auto-Bill Wakeup</SM_ChipPolicyStockSection>
+  <SM_ChipLowStockEnable>Enable low-stock alerts for life-support supplies</SM_ChipLowStockEnable>
+  <SM_ChipAutoWakeupEnable>Auto-unsuspend matching paused workbench bills when low (no duplicates)</SM_ChipAutoWakeupEnable>
+  <SM_ChipStockThresholdRow>{0} alert below: {1} (in pool: {2})</SM_ChipStockThresholdRow>
+  <SM_StockCatMedicine>Medicine</SM_StockCatMedicine>
+  <SM_StockCatMeals>Meals</SM_StockCatMeals>
+  <SM_StockCatKeyDrugs>Key Drugs</SM_StockCatKeyDrugs>
+  <SM_LowStockMsg>Void pool low stock: {0} at {1} (below threshold {2}).</SM_LowStockMsg>
+  <SM_AutoBillWakeupMsg>Low-stock auto-wakeup: resumed paused bill '{0}' at {1}.</SM_AutoBillWakeupMsg>
+  <SM_AlertLowChipStockLabel>Low chip supplies</SM_AlertLowChipStockLabel>
+  <SM_AlertLowChipStockHeader>The following void pool life-support supplies are below chip policy thresholds:</SM_AlertLowChipStockHeader>
+  <SM_AlertLowChipStockLine>• {0}: {1} / threshold {2}</SM_AlertLowChipStockLine>
 </LanguageData>

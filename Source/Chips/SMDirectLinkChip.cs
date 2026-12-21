@@ -101,11 +101,7 @@ namespace StorageMechanism
 
         public static Hediff_SMDirectLinkChip GetActiveDirectLinkChip(Pawn pawn)
         {
-            if (pawn == null || pawn.Dead || !pawn.Spawned || pawn.Map == null) return null;
-            if (!pawn.RaceProps.Humanlike) return null;
-            if (pawn.Faction != Faction.OfPlayer || !pawn.IsColonist) return null;
-            if (pawn.IsPrisoner || pawn.HostileTo(Faction.OfPlayer) || pawn.IsQuestLodger()) return null;
-
+            if (!SMChipPolicyHelper.IsFeatureAllowed(pawn, SMChipFeature.DirectLink)) return null;
             if (cachedDirectLinkDef == null)
             {
                 cachedDirectLinkDef = DefDatabase<HediffDef>.GetNamedSilentFail("SM_DirectLinkChip");
