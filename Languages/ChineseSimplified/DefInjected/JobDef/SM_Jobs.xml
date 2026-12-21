@@ -6,4 +6,7 @@
   <SM_TakeFoodAndEat.reportString>正从虚空终端领取食物。</SM_TakeFoodAndEat.reportString>
   <SM_DeliverRefuel.reportString>正从虚空终端领取燃料为 TargetB 加注。</SM_DeliverRefuel.reportString>
   <SM_TakeApparelAndWear.reportString>正在从储能终端取用 TargetB 穿戴。</SM_TakeApparelAndWear.reportString>
+  <SM_DeliverUpgradeMaterial.reportString>正搬运升级材料前往 TargetB。</SM_DeliverUpgradeMaterial.reportString>
+  <SM_DeliverUpgradeFromPool.reportString>正从虚空终端领取升级材料送往 TargetB。</SM_DeliverUpgradeFromPool.reportString>
+  <SM_DoUpgradeWork.reportString>正在原地升级 TargetA。</SM_DoUpgradeWork.reportString>
 </LanguageData>

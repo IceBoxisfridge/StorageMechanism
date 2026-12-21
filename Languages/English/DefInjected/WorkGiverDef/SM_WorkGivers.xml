@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_WorkGiver_UpgradeBuild.label>Upgrade storage mechanism</SM_WorkGiver_UpgradeBuild.label>
+  <SM_WorkGiver_UpgradeBuild.verb>upgrading</SM_WorkGiver_UpgradeBuild.verb>
+  <SM_WorkGiver_UpgradeBuild.gerund>upgrading</SM_WorkGiver_UpgradeBuild.gerund>
+  <SM_WorkGiver_UpgradeDeliverConstruct.label>Deliver storage upgrade materials</SM_WorkGiver_UpgradeDeliverConstruct.label>
+  <SM_WorkGiver_UpgradeDeliverConstruct.verb>delivering materials to</SM_WorkGiver_UpgradeDeliverConstruct.verb>
+  <SM_WorkGiver_UpgradeDeliverConstruct.gerund>delivering materials to</SM_WorkGiver_UpgradeDeliverConstruct.gerund>
+  <SM_WorkGiver_UpgradeDeliverHaul.label>Haul storage upgrade materials</SM_WorkGiver_UpgradeDeliverHaul.label>
+  <SM_WorkGiver_UpgradeDeliverHaul.verb>delivering materials to</SM_WorkGiver_UpgradeDeliverHaul.verb>
+  <SM_WorkGiver_UpgradeDeliverHaul.gerund>delivering materials to</SM_WorkGiver_UpgradeDeliverHaul.gerund>
+</LanguageData>

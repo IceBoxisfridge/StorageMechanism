@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorkGiverDef>
+    <defName>SM_WorkGiver_UpgradeBuild</defName>
+    <label>升级储能机关</label>
+    <giverClass>StorageMechanism.WorkGiver_SMUpgradeBuild</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>85</priorityInType>
+    <verb>升级</verb>
+    <gerund>升级中</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <nonColonistsCanDo>true</nonColonistsCanDo>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>SM_WorkGiver_UpgradeDeliverConstruct</defName>
+    <label>运送储能机关升级材料</label>
+    <giverClass>StorageMechanism.WorkGiver_SMUpgradeDeliver</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>75</priorityInType>
+    <verb>运送材料至</verb>
+    <gerund>运送材料至</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <nonColonistsCanDo>true</nonColonistsCanDo>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>SM_WorkGiver_UpgradeDeliverHaul</defName>
+    <label>搬运储能机关升级材料</label>
+    <giverClass>StorageMechanism.WorkGiver_SMUpgradeDeliver</giverClass>
+    <workType>Hauling</workType>
+    <priorityInType>12</priorityInType>
+    <verb>运送材料至</verb>
+    <gerund>运送材料至</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <nonColonistsCanDo>true</nonColonistsCanDo>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+</Defs>

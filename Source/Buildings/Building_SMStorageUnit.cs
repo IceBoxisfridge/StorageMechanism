@@ -18,6 +18,10 @@ namespace StorageMechanism
 
         public ThingOwner<Thing> InnerContainer => innerContainer;
 
+        // Set while an in-place upgrade swaps this building for its target def so the shared
+        // pool does not evacuate the unit's contents during the atomic replacement.
+        internal bool SuppressEvacuateOnDespawn { get; set; }
+
         public int BaseSlotCapacity => def?.GetModExtension<SMUnitExtension>()?.slotCapacity ?? 64;
 
         public int Tier => def?.GetModExtension<SMUnitExtension>()?.tier ?? 1;
@@ -57,6 +61,18 @@ namespace StorageMechanism
         public void GetChildHolders(List<IThingHolder> outChildren)
         {
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+            if (AllComps == null)
+            {
+                return;
+            }
+            for (int i = 0; i < AllComps.Count; i++)
+            {
+                ThingComp comp = AllComps[i];
+                if (comp is IThingHolder holder)
+                {
+                    outChildren.Add(holder);
+                }
+            }
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -79,7 +95,10 @@ namespace StorageMechanism
             if (pool != null)
             {
                 pool.UnregisterUnit(this);
-                pool.EvacuateUnit(this, prevPos);
+                if (!SuppressEvacuateOnDespawn)
+                {
+                    pool.EvacuateUnit(this, prevPos);
+                }
             }
             base.DeSpawn(mode);
         }

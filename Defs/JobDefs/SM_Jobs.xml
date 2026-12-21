@@ -42,4 +42,25 @@
     <casualInterruptible>true</casualInterruptible>
     <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
+
+  <JobDef>
+    <defName>SM_DeliverUpgradeMaterial</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDeliverUpgradeMaterial</driverClass>
+    <reportString>正搬运升级材料前往 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_DeliverUpgradeFromPool</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDeliverUpgradeFromPool</driverClass>
+    <reportString>正从虚空终端领取升级材料送往 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_DoUpgradeWork</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDoUpgradeWork</driverClass>
+    <reportString>正在原地升级 TargetA。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
 </Defs>

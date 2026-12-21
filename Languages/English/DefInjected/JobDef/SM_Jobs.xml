@@ -6,4 +6,7 @@
   <SM_TakeFoodAndEat.reportString>taking food from the void terminal.</SM_TakeFoodAndEat.reportString>
   <SM_DeliverRefuel.reportString>taking fuel from the void terminal to refuel TargetB.</SM_DeliverRefuel.reportString>
   <SM_TakeApparelAndWear.reportString>taking TargetB from storage terminal to wear.</SM_TakeApparelAndWear.reportString>
+  <SM_DeliverUpgradeMaterial.reportString>hauling upgrade materials to TargetB.</SM_DeliverUpgradeMaterial.reportString>
+  <SM_DeliverUpgradeFromPool.reportString>taking upgrade materials from the void terminal to TargetB.</SM_DeliverUpgradeFromPool.reportString>
+  <SM_DoUpgradeWork.reportString>upgrading TargetA in place.</SM_DoUpgradeWork.reportString>
 </LanguageData>

@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP 全部封版（S0–S6）＋ S7 DMS 贴图与呼吸灯 ＋ S8 三语校验与 Dev 一键科技 ＋ **S9 4 阶科技树与 8 倍指数容量体系（`128 → 1,024 → 8,192 → 65,536` ＋ 设置倍率防溢位与大数字 UI 格式化）**（2026-12-16，tag: `step-S9`）
-- **下一步**：**S10 `CompUpgradeInProgress` 原地不断电保物升级 ＋ 升级到一半存读档测试**（见下方 S10 任务卡）
+- **已完成**：第一期 MVP 全部封版（S0–S6）＋ S7 DMS 贴图与呼吸灯 ＋ S8 三语校验与 Dev 一键科技 ＋ S9 4 阶科技树与 8 倍指数容量体系 ＋ **S10 `CompSMUpgradeInProgress` 原地不断电保物升级与中途存读档持久化**（2026-12-21，tag: `step-S10`）
+- **下一步**：**S11 漏斗 1～5 格范围吸收（品质/耐久/死人衣过滤、跳过异构库出料格）＋ 战备三态总闸门 ＋ 拒收原因提示 ＋ 地面保留 N 个**（见下方 S11 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,17 +31,17 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S10 任务卡（下一步：`CompUpgradeInProgress` 原地保物升级 + 升级到一半存读档测试）
-- 参考：`docs\STEPS.md` S10、`docs\CHARTER.md` 第二节硬件表与第四节 Batch 1 必过门禁
+## S11 任务卡（下一步：漏斗 1～5 格范围吸收 + 战备三态总闸门 + 拒收诊断 + 地面保留 N 个）
+- 参考：`docs\STEPS.md` S11、`docs\CHARTER.md` 第三节第 2/3 点（战备三态总闸门、拒收原因悬浮诊断、地面保留库存、三库并存防乒乓死锁）
 - 目标：
-  1. 新增 `CompProperties_SMUpgradeable` / `CompSMUpgradeInProgress`（挂载于核心升级链 `SM_ProtoCore → SM_ArrayCore → SM_PhaseMatrix → SM_Singularity` 与货柜升级链 `SM_FieldRack → SM_FoldUnit`）：
-     - 解锁对应下一阶科技后，选中建筑出现「升级至 <下一阶名称>」Gizmo（显示所需差额材料与工作量），支持点击开始升级与中途「取消升级」（全额退还已投入材料）。
-     - **不断电原地保物升级**：施工期间原建筑保持在线与全部内部 `ThingOwner` 物资完好可用；升级材料由殖民者搬运投入（或直从虚空池按 D0 事务扣取，若库存不足则提示/搬运）并执行建造读条。
-     - 完成那一帧执行原子替换：将原 `Building_SMStorageUnit.InnerContainer` 内全部原始 `Thing` 无损转移到新阶建筑（保留唯一实体引用，严禁 DTO 重建，严禁 `DeSpawn` 触发 `EvacuateUnit` 吐出或丢物），继承朝向、派系、禁止/通电开关与呼吸灯自定色。
-  2. **升级施工中途存读档门禁（必测）**：
-     - 完整 `ExposeData` 持久化升级状态（`upgrading`、`targetDef`、`workDone`、`deliveredMaterials` 内部 `ThingOwner`）；
-     - 读档后升级进度、已投入材料与原库物资 100% 守恒，可继续完工或取消并全额返还材料；升级中被摧毁时原物资走安全撤离且已投入材料掉落不消失。
-  3. 补齐三语 `Keyed` / `DefInjected`、必要 `JobDef`（如有独立施工 Job）、`build.ps1`、`check.ps1 -Strict`、DeepSeek 审码，`commit-step.ps1 -Step S10` 打标签 `step-S10`。
+  1. **漏斗 `Building_SMHopper` 升级**：
+     - 支持 `0`（仅自身格）或 `1～5` 格范围扫地吸收（Gizmo 调节半径并持久化，选中时显示吸收范围虚线框；阶段 II 科技 `SM_Research_Tier2` 解锁范围吸收，阶段 I 保持接触吞入）。
+     - 过滤规则：支持品质区间、耐久度区间、禁止吸收死人衣物（`Tainted`）与生物编码武器（预留 S28 机兵重武器白名单接口），自动跳过 `Magic Storage` / `VoidVault` 出料格与建筑格防止三库乒乓死锁。
+     - **地面保留 N 个（Keep Stock）**：可按漏斗配置保留阈值，范围内同 `ThingDef` 地面数量不超过 N 时不吸走，保障阵地/工作台应急物资。
+     - **拒收原因诊断**：检视面板/选中漏斗悬浮提示最近或范围内未入库物品的具体原因（如*死人衣物 / 品质不符 / 防回吸租约剩余 Xs / 战备防御冻结 / 地面保留中 / 槽位已满*）。
+  2. **全局「战备三态总闸门」（`MapComponent_StoragePool` + 核心/漏斗快捷 Gizmo）**：
+     - `正常模式`（全自动吞吐与范围吸收）、`战备防御模式`（冻结全图漏斗范围扫地吸收，保留供弹与急救通道）、`紧急静默模式`（暂停一切自动出入库并安全释放预留），完整 `ExposeData` 持久化。
+  3. 补齐三语 `Keyed`、`build.ps1`、`check.ps1 -Strict`、单元测试、DeepSeek 审码，`commit-step.ps1 -Step S11` 打标签 `step-S11`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -56,3 +56,4 @@
 | S7 | 2026-12-15 | `step-S7` | DMS 军工冷钢 4× 超采样矢量贴图（`tools\GenerateTextures.ps1` 生成全套 35 张建筑/UI/`_light.png` 并清除全部旧 VoidVault 占位图）＋ `CompSMBreathingLight` 自发光呼吸灯组件（通电青绿呼吸/≥90%满槽琥珀警示/离线熄灭/预留 S34 改色，零逐帧分配）；DeepSeek 审码 PASS（无 P0/P1）并补齐 5 项 P2 硬化；`build.ps1` + `check.ps1 -Strict` 0 FAIL / 0 WARN |
 | S8 | 2026-12-16 | `step-S8` | 全量三语 Keyed（42 键×3 语）与 DefInjected（21 项×3 语，补齐简中 5 份并清理废弃键）＋ 升级 `check.ps1`（Keyed/DefInjected 校验、占位符集合校验、重键检查、DLL 新鲜度与 Fail-Closed Harmony 验证）＋ 开发者模式一键完成储能科技（`SMDebugActions.cs` 除错菜单双动作 + `SMResearchDevPatch.cs` 研究分页直达按钮）；修复 DeepSeek 审码 2×P1 与多项 P2；`HARMONY_PATCHES=17`、0 FAIL / 0 WARN |
 | S9 | 2026-12-16 | `step-S9` | 4 阶科技树（`SM_Research_Tier1`–`Tier4`：500/1400/2600/4000 点，全挂 `SM_ResearchTab` 自动被 S8 Dev 一键完成覆盖）＋ 阶段 II–IV 四座核心与货柜（`SM_ArrayCore` 1,024 / `SM_FoldUnit` 1,024 / `SM_PhaseMatrix` 8,192 / `SM_Singularity` 65,536，终端归位阶段 II）＋ 18 张新 DMS 4× 超采样贴图/呼吸灯/UI 图标（全套 53 PNG）＋ 完整三语 DefInjected/Keyed ＋ `SMCapacityAndFormat.cs`（`long` 饱和累加、NaN/Inf 夹紧、10x 倍率 655,360 槽验证、千分位/紧凑大数字格式化与设置实时预览）；DeepSeek 审码 PASS（0 P0/P1）并补齐 3 项 P2 硬化；`TestD0Ledger` + 40 项 S9 断言 + `check.ps1 -Strict`（17 补丁、0 FAIL/WARN）全过 |
+| S10 | 2026-12-21 | `step-S10` | `CompProperties_SMUpgradeable` / `CompSMUpgradeInProgress`（`SMUpgradeCore.cs` + `CompSMUpgradeInProgress.cs` + `.Swap.cs` + `SMUpgradeJobs.cs`）落地 4 条原地不断电保物升级链（`ProtoCore→ArrayCore→PhaseMatrix→Singularity`、`FieldRack→FoldUnit`），含差额材料自动计算、殖民者地面/终端运料与一键从虚空池拉料、施工进度条、完成帧唯一实体引用原子替换与状态继承、3 参 `Scribe_Deep.Look` ＋ `IThingHolder` 挂树持久化与完整三语 Keyed/DefInjected；修复 DeepSeek 审码 1×P0（交换段异常回滚防丢物）、2×P1（回滚残余救援与 `PostDeSpawn` 坐标防真空倾倒）及 2×P2；`TestD0Ledger` + 66 项 S10 断言 + `check.ps1 -Strict`（17 补丁、0 警告、0 FAIL/WARN）全过 |

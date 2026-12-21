@@ -43,4 +43,20 @@
   <SM_DebugFinishSingleResearchDone>[DEV] 已完成科技：{0}。</SM_DebugFinishSingleResearchDone>
   <SM_DebugFinishSingleResearchAlreadyDone>[DEV] 科技「{0}」已經完成。</SM_DebugFinishSingleResearchAlreadyDone>
   <SM_DebugDoneTag> [已完成]</SM_DebugDoneTag>
+  <SM_UpgradeGizmoLabel>升級至 {0}</SM_UpgradeGizmoLabel>
+  <SM_UpgradeGizmoDesc>將本機關原地升級為 {0}：升級後槽位 {1}，所需額外材料：{2}，工作量 {3}。升級期間內部全部物資原地保留、不遺失不重建，完成後自動繼承開關與供電狀態。</SM_UpgradeGizmoDesc>
+  <SM_UpgradeCancelLabel>取消升級</SM_UpgradeCancelLabel>
+  <SM_UpgradeCancelDesc>取消本次原地升級，並退回已送達的全部升級材料。</SM_UpgradeCancelDesc>
+  <SM_UpgradePullFromPoolLabel>從虛空池補齊材料</SM_UpgradePullFromPoolLabel>
+  <SM_UpgradePullFromPoolDesc>直接從本圖虛空庫存池領取所缺的升級材料（不消耗殖民者時間）。</SM_UpgradePullFromPoolDesc>
+  <SM_UpgradeDevInstantLabel>DEV：立即完成升級</SM_UpgradeDevInstantLabel>
+  <SM_UpgradeDevInstantDesc>開發者專用：無視缺少的材料立即完成本次原地升級（內部全部物資仍原樣保留）。</SM_UpgradeDevInstantDesc>
+  <SM_UpgradeInspectNeedMats>升級至 {0}：等待材料（{1}）</SM_UpgradeInspectNeedMats>
+  <SM_UpgradeInspectWorking>升級至 {0}：施工中 {1}%</SM_UpgradeInspectWorking>
+  <SM_UpgradeStarted>已開始升級 {0} → {1}（原地進行，內部物資不受影響）</SM_UpgradeStarted>
+  <SM_UpgradeCancelled>已取消 {0} 升級至 {1}，升級材料已退回</SM_UpgradeCancelled>
+  <SM_UpgradeComplete>升級完成：{0} → {1}（內部物資全部保留）</SM_UpgradeComplete>
+  <SM_UpgradePulledMaterials>已從虛空池領取 {0} 件升級材料</SM_UpgradePulledMaterials>
+  <SM_UpgradeNoPoolMaterials>虛空池中沒有可用的升級材料</SM_UpgradeNoPoolMaterials>
+  <SM_UpgradeCostNone>無需額外材料</SM_UpgradeCostNone>
 </LanguageData>

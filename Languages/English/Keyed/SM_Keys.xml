@@ -43,4 +43,20 @@
   <SM_DebugFinishSingleResearchDone>[DEV] Finished research: {0}.</SM_DebugFinishSingleResearchDone>
   <SM_DebugFinishSingleResearchAlreadyDone>[DEV] Research '{0}' is already finished.</SM_DebugFinishSingleResearchAlreadyDone>
   <SM_DebugDoneTag> [Done]</SM_DebugDoneTag>
+  <SM_UpgradeGizmoLabel>Upgrade to {0}</SM_UpgradeGizmoLabel>
+  <SM_UpgradeGizmoDesc>Upgrade this unit in place to {0}: {1} slots, extra materials: {2}, work required: {3}. All stored items stay in place untouched (no loss, no rebuild), and flick/power state is inherited when done.</SM_UpgradeGizmoDesc>
+  <SM_UpgradeCancelLabel>Cancel upgrade</SM_UpgradeCancelLabel>
+  <SM_UpgradeCancelDesc>Cancel this in-place upgrade and refund all delivered upgrade materials.</SM_UpgradeCancelDesc>
+  <SM_UpgradePullFromPoolLabel>Pull materials from pool</SM_UpgradePullFromPoolLabel>
+  <SM_UpgradePullFromPoolDesc>Withdraw the missing upgrade materials directly from this map's void pool (no colonist time needed).</SM_UpgradePullFromPoolDesc>
+  <SM_UpgradeDevInstantLabel>DEV: Complete upgrade instantly</SM_UpgradeDevInstantLabel>
+  <SM_UpgradeDevInstantDesc>Developer only: finish this in-place upgrade immediately, ignoring missing materials (all stored items are still preserved).</SM_UpgradeDevInstantDesc>
+  <SM_UpgradeInspectNeedMats>Upgrading to {0}: awaiting materials ({1})</SM_UpgradeInspectNeedMats>
+  <SM_UpgradeInspectWorking>Upgrading to {0}: {1}% complete</SM_UpgradeInspectWorking>
+  <SM_UpgradeStarted>Started upgrading {0} to {1} in place (stored items are unaffected)</SM_UpgradeStarted>
+  <SM_UpgradeCancelled>Cancelled upgrading {0} to {1}; upgrade materials were refunded</SM_UpgradeCancelled>
+  <SM_UpgradeComplete>Upgrade complete: {0} → {1} (all stored items preserved)</SM_UpgradeComplete>
+  <SM_UpgradePulledMaterials>Pulled {0} upgrade materials from the void pool</SM_UpgradePulledMaterials>
+  <SM_UpgradeNoPoolMaterials>No upgrade materials available in the void pool</SM_UpgradeNoPoolMaterials>
+  <SM_UpgradeCostNone>No extra materials</SM_UpgradeCostNone>
 </LanguageData>

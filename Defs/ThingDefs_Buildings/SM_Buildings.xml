@@ -67,6 +67,10 @@
         <drawSize>(2.15,2.15)</drawSize>
         <pulsePeriod>3.4</pulsePeriod>
       </li>
+      <li Class="StorageMechanism.CompProperties_SMUpgradeable">
+        <targetDef>SM_ArrayCore</targetDef>
+        <upgradeWork>1400</upgradeWork>
+      </li>
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
@@ -119,6 +123,10 @@
         <directional>true</directional>
         <drawSize>(1.125,2.125)</drawSize>
         <pulsePeriod>3.8</pulsePeriod>
+      </li>
+      <li Class="StorageMechanism.CompProperties_SMUpgradeable">
+        <targetDef>SM_FoldUnit</targetDef>
+        <upgradeWork>1000</upgradeWork>
       </li>
     </comps>
     <modExtensions>
@@ -380,6 +388,10 @@
         <pulsePeriod>3.0</pulsePeriod>
         <normalColor>(0.26, 0.90, 0.94, 1)</normalColor>
       </li>
+      <li Class="StorageMechanism.CompProperties_SMUpgradeable">
+        <targetDef>SM_PhaseMatrix</targetDef>
+        <upgradeWork>1600</upgradeWork>
+      </li>
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
@@ -492,6 +504,10 @@
         <drawSize>(2.15,2.15)</drawSize>
         <pulsePeriod>2.8</pulsePeriod>
         <normalColor>(0.34, 0.82, 1.0, 1)</normalColor>
+      </li>
+      <li Class="StorageMechanism.CompProperties_SMUpgradeable">
+        <targetDef>SM_Singularity</targetDef>
+        <upgradeWork>2800</upgradeWork>
       </li>
     </comps>
     <modExtensions>
