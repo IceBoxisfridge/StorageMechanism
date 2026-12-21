@@ -331,4 +331,40 @@
   <SM_TelemetryFooterHint>Auto-sampled every game day (60,000 ticks) into a fixed-length RingBuffer (15 days / 4 quadrums, zero memory bloat). Weighted rate = 65% 3-day + 35% 7-day.</SM_TelemetryFooterHint>
   <SM_TelemetryDebugSampledMsg>[DEV] Telemetry sample recorded (Daily: {0}/15, Seasonal: {1}/4).</SM_TelemetryDebugSampledMsg>
   <SM_TelemetryDebugSampleSkippedMsg>[DEV] Telemetry sample skipped: current game day is earlier than last recorded day (D{0}).</SM_TelemetryDebugSampleSkippedMsg>
+
+  <!-- S30 Stage IV Cross-Map Global Grid -->
+  <SM_GlobalGridGizmoLabel>Cross-Map Grid</SM_GlobalGridGizmoLabel>
+  <SM_GlobalGridGizmoDesc>Open the Stage IV cross-map void storage grid panel to view linked colonies/gravships and atomically pull remote items via D0.</SM_GlobalGridGizmoDesc>
+  <SM_GlobalGridTitle>Stage IV Cross-Map Void Storage Grid</SM_GlobalGridTitle>
+  <SM_GlobalGridStatusOnline>GRID ONLINE</SM_GlobalGridStatusOnline>
+  <SM_GlobalGridStatusOffline>GRID OFFLINE</SM_GlobalGridStatusOffline>
+  <SM_GlobalGridWorldToggle>Enable World Grid</SM_GlobalGridWorldToggle>
+  <SM_GlobalGridMapToggle>Link This Map</SM_GlobalGridMapToggle>
+  <SM_GlobalGridSummary>Linked Maps: {0}  |  Slots: {1} / {2}</SM_GlobalGridSummary>
+  <SM_GlobalGridOfflineBanner>Cross-map link inactive: {0}</SM_GlobalGridOfflineBanner>
+  <SM_GlobalGridNodesHeader>Loaded Colony &amp; Fleet Grid Nodes ({0}) — click a remote node to filter</SM_GlobalGridNodesHeader>
+  <SM_GlobalGridLocalTag>{0} (Local)</SM_GlobalGridLocalTag>
+  <SM_GlobalGridNodeLinked>Linked</SM_GlobalGridNodeLinked>
+  <SM_GlobalGridSearch>Search:</SM_GlobalGridSearch>
+  <SM_GlobalGridAllRemoteBtn>All Remote Maps</SM_GlobalGridAllRemoteBtn>
+  <SM_GlobalGridRefreshBtn>Refresh</SM_GlobalGridRefreshBtn>
+  <SM_GlobalGridNoRemoteItems>No transferable items available on other linked maps.</SM_GlobalGridNoRemoteItems>
+  <SM_GlobalGridPullOneBtn>Pull</SM_GlobalGridPullOneBtn>
+  <SM_GlobalGridPull1Btn>x1</SM_GlobalGridPull1Btn>
+  <SM_GlobalGridPullStackBtn>x{0}</SM_GlobalGridPullStackBtn>
+  <SM_GlobalGridPullAllBtn>All</SM_GlobalGridPullAllBtn>
+  <SM_GlobalGridPullSuccessMsg>Cross-map D0 transfer complete: pulled {0}x {1} from {2}.</SM_GlobalGridPullSuccessMsg>
+  <SM_GlobalGridPullDestFullMsg>Cross-map transfer cancelled: this map's void storage pool has no free capacity.</SM_GlobalGridPullDestFullMsg>
+  <SM_GlobalGridPullFailedMsg>Cross-map transfer aborted safely ({0}).</SM_GlobalGridPullFailedMsg>
+  <SM_GlobalGridRoleHub>Singularity Hub (T4)</SM_GlobalGridRoleHub>
+  <SM_GlobalGridRoleRelay>Ship Relay (GravPort)</SM_GlobalGridRoleRelay>
+  <SM_GlobalGridRoleNone>No Grid Core</SM_GlobalGridRoleNone>
+  <SM_GlobalGridReasonNoTier4>Stage IV research (Singularity Folding) not completed</SM_GlobalGridReasonNoTier4>
+  <SM_GlobalGridReasonGlobalOff>World cross-map grid is disabled</SM_GlobalGridReasonGlobalOff>
+  <SM_GlobalGridReasonNoHub>No active Tier IV Singularity Core hub online</SM_GlobalGridReasonNoHub>
+  <SM_GlobalGridReasonTransit>Locked during gravship launch/landing transit</SM_GlobalGridReasonTransit>
+  <SM_GlobalGridReasonMapOff>This map is isolated (link disabled)</SM_GlobalGridReasonMapOff>
+  <SM_GlobalGridReasonNoCore>Requires an active Singularity Core or GravPort on this map</SM_GlobalGridReasonNoCore>
+  <SM_GlobalGridReasonSilent>Isolated while map readiness is Emergency Silent</SM_GlobalGridReasonSilent>
+  <SM_GlobalGridReasonUnloaded>Map is not loaded</SM_GlobalGridReasonUnloaded>
 </LanguageData>

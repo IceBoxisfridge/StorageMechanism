@@ -118,15 +118,30 @@ namespace StorageMechanism
                 int cap = unitOps.GetCapacity(unit);
                 while (unitOps.GetUsedSlots(unit) < cap)
                 {
-                    if (itemOps.GetCount(incoming) <= 0) return stored;
-                    int take = Math.Min(LimitOf(incoming), itemOps.GetCount(incoming));
+                    int countNow = itemOps.GetCount(incoming);
+                    if (countNow <= 0) return stored;
+                    bool unique = (itemOps is ISMLedgerUniqueCheck<TItem> uniq && uniq.IsUniqueInstance(incoming)) || LimitOf(incoming) <= 1;
+                    int take = unique ? countNow : Math.Min(LimitOf(incoming), countNow);
                     TItem piece = itemOps.SplitOff(incoming, take);
                     if (piece == null) return stored;
-                    if (!unitOps.TryAddItem(unit, piece))
+                    bool isSplit = !ReferenceEquals(piece, incoming);
+                    if (isSplit) stagingItems.Add(piece);
+                    bool added = false;
+                    try
+                    {
+                        added = unitOps.TryAddItem(unit, piece);
+                    }
+                    catch
+                    {
+                        ParkPiece(piece, incoming);
+                        throw;
+                    }
+                    if (!added)
                     {
                         ParkPiece(piece, incoming);
                         return stored;
                     }
+                    if (isSplit) RemoveStaged(piece);
                     stored += take;
                     // Whole-stack placement keeps the original reference: the item is stored.
                     if (ReferenceEquals(piece, incoming)) return stored;
@@ -201,6 +216,7 @@ namespace StorageMechanism
                 if (itemOps.CanStackWith(primary, piece) && itemOps.TryAbsorbStack(primary, piece, out absorbed)
                     && itemOps.GetCount(piece) <= 0)
                 {
+                    RemoveStaged(piece);
                     return;
                 }
             }

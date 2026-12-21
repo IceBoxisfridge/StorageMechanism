@@ -130,7 +130,7 @@ namespace StorageMechanism
             RescueOrphan(item, cell);
         }
 
-        private void ReturnStagedToOwnerOrWorld(Thing item, ThingOwner returnOwner, IntVec3 fallbackCell)
+        private void ReturnStagedToOwnerOrWorld(Thing item, ThingOwner returnOwner, IntVec3 fallbackCell, Action<Thing> fallbackRescue = null)
         {
             if (item == null)
             {
@@ -161,6 +161,11 @@ namespace StorageMechanism
                     return;
                 }
             }
+            if (fallbackRescue != null)
+            {
+                fallbackRescue(item);
+                return;
+            }
             ReturnStagedToWorld(item, fallbackCell);
         }
 
@@ -169,11 +174,11 @@ namespace StorageMechanism
         // Two-phase deposit of a stack that is already rooted inside txStaging.
         // Returns the number of items actually stored into units; any remainder is
         // returned to `returnRemainderOwner` (if provided) or to the world at `fallbackCell`.
-        private int ExecuteStagedDeposit(Thing staged, List<Building_SMStorageUnit> active, string sourceTag, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null)
+        private int ExecuteStagedDeposit(Thing staged, List<Building_SMStorageUnit> active, string sourceTag, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null, Action<Thing> fallbackRescue = null)
         {
             if (staged == null || staged.Destroyed || staged.stackCount <= 0 || active == null || active.Count == 0)
             {
-                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell, fallbackRescue);
                 return 0;
             }
             SMTxHandle journalHandle = txJournal.Begin(SMTxKind.Deposit, NowTick(), staged.thingIDNumber, staged.stackCount, sourceTag, "pool");
@@ -186,14 +191,14 @@ namespace StorageMechanism
                 {
                     // Already held somewhere else: never store the same item twice.
                     txJournal.Rollback(journalHandle);
-                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell, fallbackRescue);
                     return 0;
                 }
                 if (!ledger.CommitDeposit(engineHandle, active, out int stored, out _))
                 {
                     ledger.RollbackDeposit(engineHandle, out _);
                     txJournal.Rollback(journalHandle);
-                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell, fallbackRescue);
                     return 0;
                 }
                 txJournal.Commit(journalHandle);
@@ -201,7 +206,7 @@ namespace StorageMechanism
                 try
                 {
                     if (stored > 0) RecordAudit(SMAuditKind.Deposit, staged?.def?.defName, stored, sourceTag);
-                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                    ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell, fallbackRescue);
                     if (stored > 0)
                     {
                         MarkDirty();
@@ -217,7 +222,7 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Log.Error("[StorageMechanism] Deposit transaction failed: " + ex);
-                SafeAbortDeposit(engineHandle, journalHandle, staged, fallbackCell, returnRemainderOwner);
+                SafeAbortDeposit(engineHandle, journalHandle, staged, fallbackCell, returnRemainderOwner, fallbackRescue);
                 return 0;
             }
             finally
@@ -226,7 +231,7 @@ namespace StorageMechanism
             }
         }
 
-        private void SafeAbortDeposit(SMTxHandle engineHandle, SMTxHandle journalHandle, Thing staged, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null)
+        private void SafeAbortDeposit(SMTxHandle engineHandle, SMTxHandle journalHandle, Thing staged, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null, Action<Thing> fallbackRescue = null)
         {
             try
             {
@@ -252,19 +257,20 @@ namespace StorageMechanism
             }
             try
             {
-                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell);
+                ReturnStagedToOwnerOrWorld(staged, returnRemainderOwner, fallbackCell, fallbackRescue);
                 if (txActiveDepth <= 1 && txStaging != null && txStaging.Count > 0)
                 {
                     for (int i = txStaging.Count - 1; i >= 0; i--)
                     {
                         Thing t = txStaging[i];
-                        ReturnStagedToOwnerOrWorld(t, returnRemainderOwner, fallbackCell);
+                        ReturnStagedToOwnerOrWorld(t, returnRemainderOwner, fallbackCell, fallbackRescue);
                     }
                 }
                 if (staged != null && !staged.Destroyed && staged.stackCount > 0
                     && staged.holdingOwner == null && !staged.Spawned)
                 {
-                    RescueOrphan(staged, fallbackCell);
+                    if (fallbackRescue != null) fallbackRescue(staged);
+                    else RescueOrphan(staged, fallbackCell);
                 }
             }
             catch (Exception inner)

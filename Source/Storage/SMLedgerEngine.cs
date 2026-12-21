@@ -21,6 +21,12 @@ namespace StorageMechanism
         int GetStackLimit(TItem item);
     }
 
+    // Optional capability: lets the ledger reject partial splits of unique instances.
+    public interface ISMLedgerUniqueCheck<TItem> where TItem : class
+    {
+        bool IsUniqueInstance(TItem item);
+    }
+
     public interface ISMLedgerUnitOps<TItem, TUnit> where TItem : class where TUnit : class
     {
         string GetUnitTag(TUnit unit);
@@ -132,6 +138,7 @@ namespace StorageMechanism
             if (sourceUnit == null || stack == null || count <= 0) return default(SMTxHandle);
             if (IsDepositKind(kind)) kind = SMTxKind.WithdrawToContainer;
             if (itemOps.GetCount(stack) < count) return default(SMTxHandle);
+            if (((itemOps is ISMLedgerUniqueCheck<TItem> uniq && uniq.IsUniqueInstance(stack)) || LimitOf(stack) <= 1) && count != itemOps.GetCount(stack)) return default(SMTxHandle);
             if (!unitOps.ContainsItem(sourceUnit, stack) || FindStaged(stack) >= 0) return default(SMTxHandle);
             TItem piece = itemOps.SplitOff(stack, count);
             if (piece == null) return default(SMTxHandle);

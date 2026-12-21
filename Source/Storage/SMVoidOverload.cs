@@ -343,6 +343,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref overloadThrottleUntilTick, "overloadThrottleUntilTick", 0);
             ExposeChipPolicyData();
             ExposeTelemetryData();
+            ExposeGlobalGridData();
         }
 
         internal void TickResilienceMaintenance(int tick)

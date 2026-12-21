@@ -3,7 +3,7 @@ using Verse;
 
 namespace StorageMechanism
 {
-    public enum SMAuditKind { Deposit = 0, Withdraw, Dump, FreezeCryo, ThawCryo, SelfHeal, ReadinessChange, UpgradeSwap, Migration, GravshipTransit, BlackboxPod, AmmoSupply, EmpOffline, EmShieldCoated, SupercapActive, VoidOverload, ChipDose, ChipCombatAid, ChipPreventive, ChipNutrition, ChipDirectLink, AutoBillWakeup, MechModBay }
+    public enum SMAuditKind { Deposit = 0, Withdraw, Dump, FreezeCryo, ThawCryo, SelfHeal, ReadinessChange, UpgradeSwap, Migration, GravshipTransit, BlackboxPod, AmmoSupply, EmpOffline, EmShieldCoated, SupercapActive, VoidOverload, ChipDose, ChipCombatAid, ChipPreventive, ChipNutrition, ChipDirectLink, AutoBillWakeup, MechModBay, CrossMapTransfer }
 
     public sealed class SMAuditEntry : IExposable
     {

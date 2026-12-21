@@ -331,4 +331,40 @@
   <SM_TelemetryFooterHint>每遊戲日（60,000 ticks）自動寫入定長 RingBuffer（近 15 日／近 4 季，記憶體零膨脹）。加權速率 = 65% 近 3 日 + 35% 近 7 日。</SM_TelemetryFooterHint>
   <SM_TelemetryDebugSampledMsg>[DEV] 已手動紀錄倉儲遙測樣本（每日：{0}/15，每季：{1}/4）。</SM_TelemetryDebugSampledMsg>
   <SM_TelemetryDebugSampleSkippedMsg>[DEV] 已略過遙測採樣：目前遊戲日早於上次紀錄日（第 {0} 日）。</SM_TelemetryDebugSampleSkippedMsg>
+
+  <!-- S30 階段 IV 跨地圖並網 -->
+  <SM_GlobalGridGizmoLabel>跨圖並網</SM_GlobalGridGizmoLabel>
+  <SM_GlobalGridGizmoDesc>開啟階段 IV 跨地圖虛空倉儲並網面板，檢視各殖民地與飛船節點並經由 D0 原子協議跨圖調撥物資。</SM_GlobalGridGizmoDesc>
+  <SM_GlobalGridTitle>階段 IV 跨地圖虛空倉儲並網</SM_GlobalGridTitle>
+  <SM_GlobalGridStatusOnline>並網線上</SM_GlobalGridStatusOnline>
+  <SM_GlobalGridStatusOffline>並網離線</SM_GlobalGridStatusOffline>
+  <SM_GlobalGridWorldToggle>啟用全域跨圖並網</SM_GlobalGridWorldToggle>
+  <SM_GlobalGridMapToggle>本圖接入並網</SM_GlobalGridMapToggle>
+  <SM_GlobalGridSummary>已並網地圖：{0}  ｜  總槽位：{1} / {2}</SM_GlobalGridSummary>
+  <SM_GlobalGridOfflineBanner>目前無法跨圖連線：{0}</SM_GlobalGridOfflineBanner>
+  <SM_GlobalGridNodesHeader>已載入殖民地與飛船節點（{0}）— 點擊遠端節點可篩選物資</SM_GlobalGridNodesHeader>
+  <SM_GlobalGridLocalTag>{0}（本圖）</SM_GlobalGridLocalTag>
+  <SM_GlobalGridNodeLinked>已並網</SM_GlobalGridNodeLinked>
+  <SM_GlobalGridSearch>搜尋：</SM_GlobalGridSearch>
+  <SM_GlobalGridAllRemoteBtn>全部遠端地圖</SM_GlobalGridAllRemoteBtn>
+  <SM_GlobalGridRefreshBtn>重新整理</SM_GlobalGridRefreshBtn>
+  <SM_GlobalGridNoRemoteItems>其他已並網地圖目前無可調撥的物資。</SM_GlobalGridNoRemoteItems>
+  <SM_GlobalGridPullOneBtn>調入</SM_GlobalGridPullOneBtn>
+  <SM_GlobalGridPull1Btn>×1</SM_GlobalGridPull1Btn>
+  <SM_GlobalGridPullStackBtn>×{0}</SM_GlobalGridPullStackBtn>
+  <SM_GlobalGridPullAllBtn>全部</SM_GlobalGridPullAllBtn>
+  <SM_GlobalGridPullSuccessMsg>跨圖 D0 原子調撥完成：已從 {2} 調入 {0} 件 {1}。</SM_GlobalGridPullSuccessMsg>
+  <SM_GlobalGridPullDestFullMsg>跨圖調撥已取消：本圖虛空倉庫無可用剩餘槽位。</SM_GlobalGridPullDestFullMsg>
+  <SM_GlobalGridPullFailedMsg>跨圖調撥已安全中止（{0}）。</SM_GlobalGridPullFailedMsg>
+  <SM_GlobalGridRoleHub>奇點主樞紐（T4）</SM_GlobalGridRoleHub>
+  <SM_GlobalGridRoleRelay>艦載中繼（配給口）</SM_GlobalGridRoleRelay>
+  <SM_GlobalGridRoleNone>無並網核心</SM_GlobalGridRoleNone>
+  <SM_GlobalGridReasonNoTier4>尚未完成階段 IV「奇點折疊終章」研究</SM_GlobalGridReasonNoTier4>
+  <SM_GlobalGridReasonGlobalOff>全域跨圖並網總開關已關閉</SM_GlobalGridReasonGlobalOff>
+  <SM_GlobalGridReasonNoHub>目前沒有任何線上運作中的 T4 奇點折疊核心樞紐</SM_GlobalGridReasonNoHub>
+  <SM_GlobalGridReasonTransit>反重力船起降轉移期間暫時鎖定跨圖調撥</SM_GlobalGridReasonTransit>
+  <SM_GlobalGridReasonMapOff>本圖已手動隔離（關閉接入）</SM_GlobalGridReasonMapOff>
+  <SM_GlobalGridReasonNoCore>本圖需具備運作中的奇點核心或艦載艙壁配給口</SM_GlobalGridReasonNoCore>
+  <SM_GlobalGridReasonSilent>本圖處於緊急靜默戰備狀態，已自動隔離</SM_GlobalGridReasonSilent>
+  <SM_GlobalGridReasonUnloaded>目標地圖未載入</SM_GlobalGridReasonUnloaded>
 </LanguageData>

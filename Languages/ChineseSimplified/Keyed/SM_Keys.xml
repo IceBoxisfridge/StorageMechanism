@@ -331,4 +331,40 @@
   <SM_TelemetryFooterHint>每游戏日（60,000 ticks）自动写入定长 RingBuffer（近 15 日/近 4 季，内存零膨胀）。加权速率 = 65% 近 3 日 + 35% 近 7 日。</SM_TelemetryFooterHint>
   <SM_TelemetryDebugSampledMsg>[DEV] 已手动记录仓储遥测样本（每日：{0}/15，每季：{1}/4）。</SM_TelemetryDebugSampledMsg>
   <SM_TelemetryDebugSampleSkippedMsg>[DEV] 已跳过遥测采样：当前游戏日早于上次记录日（第 {0} 日）。</SM_TelemetryDebugSampleSkippedMsg>
+
+  <!-- S30 阶段 IV 跨地图并网 -->
+  <SM_GlobalGridGizmoLabel>跨图并网</SM_GlobalGridGizmoLabel>
+  <SM_GlobalGridGizmoDesc>打开阶段 IV 跨地图虚空仓储并网面板，查看各殖民地与飞船节点并经由 D0 原子协议跨图调拨物资。</SM_GlobalGridGizmoDesc>
+  <SM_GlobalGridTitle>阶段 IV 跨地图虚空仓储并网</SM_GlobalGridTitle>
+  <SM_GlobalGridStatusOnline>并网在线</SM_GlobalGridStatusOnline>
+  <SM_GlobalGridStatusOffline>并网离线</SM_GlobalGridStatusOffline>
+  <SM_GlobalGridWorldToggle>启用全局跨图并网</SM_GlobalGridWorldToggle>
+  <SM_GlobalGridMapToggle>本图接入并网</SM_GlobalGridMapToggle>
+  <SM_GlobalGridSummary>已并网地图：{0}  ｜  总槽位：{1} / {2}</SM_GlobalGridSummary>
+  <SM_GlobalGridOfflineBanner>当前无法跨图连线：{0}</SM_GlobalGridOfflineBanner>
+  <SM_GlobalGridNodesHeader>已加载殖民地与飞船节点（{0}）— 点击远程节点可筛选物资</SM_GlobalGridNodesHeader>
+  <SM_GlobalGridLocalTag>{0}（本图）</SM_GlobalGridLocalTag>
+  <SM_GlobalGridNodeLinked>已并网</SM_GlobalGridNodeLinked>
+  <SM_GlobalGridSearch>搜索：</SM_GlobalGridSearch>
+  <SM_GlobalGridAllRemoteBtn>全部远程地图</SM_GlobalGridAllRemoteBtn>
+  <SM_GlobalGridRefreshBtn>刷新</SM_GlobalGridRefreshBtn>
+  <SM_GlobalGridNoRemoteItems>其他已并网地图当前无可调拨的物资。</SM_GlobalGridNoRemoteItems>
+  <SM_GlobalGridPullOneBtn>调入</SM_GlobalGridPullOneBtn>
+  <SM_GlobalGridPull1Btn>×1</SM_GlobalGridPull1Btn>
+  <SM_GlobalGridPullStackBtn>×{0}</SM_GlobalGridPullStackBtn>
+  <SM_GlobalGridPullAllBtn>全部</SM_GlobalGridPullAllBtn>
+  <SM_GlobalGridPullSuccessMsg>跨图 D0 原子调拨完成：已从 {2} 调入 {0} 件 {1}。</SM_GlobalGridPullSuccessMsg>
+  <SM_GlobalGridPullDestFullMsg>跨图调拨已取消：本图虚空仓库无可用剩余槽位。</SM_GlobalGridPullDestFullMsg>
+  <SM_GlobalGridPullFailedMsg>跨图调拨已安全中止（{0}）。</SM_GlobalGridPullFailedMsg>
+  <SM_GlobalGridRoleHub>奇点主枢纽（T4）</SM_GlobalGridRoleHub>
+  <SM_GlobalGridRoleRelay>舰载中继（配给口）</SM_GlobalGridRoleRelay>
+  <SM_GlobalGridRoleNone>无并网核心</SM_GlobalGridRoleNone>
+  <SM_GlobalGridReasonNoTier4>尚未完成阶段 IV“奇点折叠终章”研究</SM_GlobalGridReasonNoTier4>
+  <SM_GlobalGridReasonGlobalOff>全局跨图并网总开关已关闭</SM_GlobalGridReasonGlobalOff>
+  <SM_GlobalGridReasonNoHub>当前没有任何在线运行中的 T4 奇点折叠核心枢纽</SM_GlobalGridReasonNoHub>
+  <SM_GlobalGridReasonTransit>反重力船起降转移期间暂时锁定跨图调拨</SM_GlobalGridReasonTransit>
+  <SM_GlobalGridReasonMapOff>本图已手动隔离（关闭接入）</SM_GlobalGridReasonMapOff>
+  <SM_GlobalGridReasonNoCore>本图需具备运行中的奇点核心或舰载舱壁配给口</SM_GlobalGridReasonNoCore>
+  <SM_GlobalGridReasonSilent>本图处于紧急静默战备状态，已自动隔离</SM_GlobalGridReasonSilent>
+  <SM_GlobalGridReasonUnloaded>目标地图未加载</SM_GlobalGridReasonUnloaded>
 </LanguageData>

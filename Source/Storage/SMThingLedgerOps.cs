@@ -7,8 +7,9 @@ namespace StorageMechanism
     // Binds the engine-agnostic ledger to real RimWorld Thing instances. Every item
     // stays the original Thing object (cortical-stack pawns, modified gear, gene packs
     // and custom comps are never rebuilt from a DTO).
-    public sealed class SMThingLedgerItemOps : ISMLedgerItemOps<Thing>, ISMLedgerStackLimits<Thing>
+    public sealed class SMThingLedgerItemOps : ISMLedgerItemOps<Thing>, ISMLedgerStackLimits<Thing>, ISMLedgerUniqueCheck<Thing>
     {
+        bool ISMLedgerUniqueCheck<Thing>.IsUniqueInstance(Thing item) => IsUniqueInstance(item);
         public int GetId(Thing item)
         {
             return item != null ? item.thingIDNumber : 0;
@@ -132,6 +133,10 @@ namespace StorageMechanism
             if (count >= item.stackCount)
             {
                 return item; // whole stack: exact same Thing reference
+            }
+            if (IsUniqueInstance(item))
+            {
+                return null; // unique instances must never be partially split
             }
             return item.SplitOff(count);
         }

@@ -194,5 +194,12 @@ namespace StorageMechanism
                 Messages.Message("SM_TelemetryDebugSampleSkippedMsg".Translate(st.LastSampledDay + 1), MessageTypeDefOf.RejectInput, false);
             }
         }
+
+        [DebugAction("StorageMechanism", "Open Global Grid Panel", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void OpenGlobalGridPanel()
+        {
+            if (!Prefs.DevMode || Find.CurrentMap == null) return;
+            Find.WindowStack.Add(new Dialog_SMGlobalGrid(Find.CurrentMap));
+        }
     }
 }

@@ -19,6 +19,8 @@ namespace StorageMechanism
         private ThingOwner<Thing> innerContainer;
         private CompPowerTrader powerComp;
         private CompFlickable flickComp;
+        private static int activeRelocatingUnitCount;
+        internal static bool HasRelocatingUnits => activeRelocatingUnitCount > 0;
         private bool relocatingAcrossMaps;
         private bool emShieldCoated;
         private int empOfflineUntilTick;
@@ -126,17 +128,8 @@ namespace StorageMechanism
             }
         }
 
-        public override void PreSwapMap()
-        {
-            relocatingAcrossMaps = true;
-            base.PreSwapMap();
-        }
-
-        public override void PostSwapMap()
-        {
-            base.PostSwapMap();
-            relocatingAcrossMaps = false;
-        }
+        public override void PreSwapMap() { if (!relocatingAcrossMaps) { relocatingAcrossMaps = true; activeRelocatingUnitCount++; } base.PreSwapMap(); }
+        public override void PostSwapMap() { base.PostSwapMap(); if (relocatingAcrossMaps) { relocatingAcrossMaps = false; if (activeRelocatingUnitCount > 0) activeRelocatingUnitCount--; } }
 
         internal static bool IsGeneratingGravship()
         {
@@ -179,7 +172,7 @@ namespace StorageMechanism
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
-            relocatingAcrossMaps = false;
+            if (relocatingAcrossMaps) { relocatingAcrossMaps = false; if (activeRelocatingUnitCount > 0) activeRelocatingUnitCount--; }
             base.SpawnSetup(map, respawningAfterLoad);
             powerComp = GetComp<CompPowerTrader>();
             flickComp = GetComp<CompFlickable>();
@@ -431,7 +424,7 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, VaultDropCell);
-                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); }
+                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map); }
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                 {
                     yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
