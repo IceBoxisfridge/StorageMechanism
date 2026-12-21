@@ -187,4 +187,6 @@
   <SM_NutritionFedMote>Nutrition infused: {0}</SM_NutritionFedMote>
   <SM_NutritionTipDaily>Infusions today: {0} / {1} (total: {2})</SM_NutritionTipDaily>
   <SM_NutritionTipLastFood>Last infused: {0}</SM_NutritionTipLastFood>
+  <SM_DirectLinkTipCount>Total direct-link deliveries: {0}</SM_DirectLinkTipCount>
+  <SM_DirectLinkTipLast>Last direct target: {0}</SM_DirectLinkTipLast>
 </LanguageData>

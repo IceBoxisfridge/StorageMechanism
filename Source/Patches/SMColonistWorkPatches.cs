@@ -116,6 +116,20 @@ namespace StorageMechanism
                     return;
                 }
                 int needed = Math.Max(1, Medicine.GetMedicineCountToFullyHeal(patient));
+                bool hasDirectChip = SMDirectLinkHelper.HasActiveDirectLinkChip(pawn);
+                if (SMDirectLinkLogic.CanUseDirectTendMedicine(hasDirectChip, pool.ActiveUnitCount > 0, pool.AllowsAutoWithdraw, needed))
+                {
+                    Thing directMed = FindBestPoolMedicineNoTerminal(pool, pawn, care, out int directAvail);
+                    int directTake = directMed != null
+                        ? SMDirectLinkLogic.ComputeDirectMedTakeCount(needed, directAvail, directMed.def.stackLimit)
+                        : 0;
+                    if (directTake > 0)
+                    {
+                        __result.targetB = directMed;
+                        __result.count = directTake;
+                        return;
+                    }
+                }
                 if (pool.TryFindBestStack(
                     pawn,
                     def => def.IsMedicine && care.AllowsMedicine(def),
@@ -136,6 +150,127 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Bootstrap.ReportError("TendFromVault", ex);
+            }
+        }
+
+        private static Thing FindBestPoolMedicineNoTerminal(MapComponent_StoragePool pool, Pawn doctor, MedicalCareCategory care, out int bestAvail)
+        {
+            bestAvail = 0;
+            IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
+            if (indexed == null) return null;
+            Thing best = null;
+            float bestPot = -1f;
+            foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
+            {
+                ThingDef d = kv.Key;
+                if (d == null || !d.IsMedicine || !care.AllowsMedicine(d)) continue;
+                List<Thing> bucket = kv.Value;
+                if (bucket == null) continue;
+                for (int i = 0; i < bucket.Count; i++)
+                {
+                    Thing s = bucket[i];
+                    if (s == null || s.Destroyed || !pool.IsStackUsable(s, doctor)) continue;
+                    int av = pool.AvailableToWithdraw(s, null);
+                    if (av <= 0) continue;
+                    float pot = Mathf.Max(0.01f, s.GetStatValue(StatDefOf.MedicalPotency));
+                    if (pot > bestPot)
+                    {
+                        bestPot = pot;
+                        best = s;
+                        bestAvail = av;
+                    }
+                }
+            }
+            return best;
+        }
+    }
+
+    [HarmonyPatch(typeof(JobDriver_TendPatient), "TryMakePreToilReservations")]
+    internal static class Patch_DirectLinkTendPreToil
+    {
+        private sealed class DirectTendState
+        {
+            public MapComponent_StoragePool Pool;
+            public Hediff_SMDirectLinkChip Chip;
+            public Pawn Doctor;
+            public Thing OriginalMed;
+            public Thing ReceivedMed;
+            public int MovedCount;
+        }
+
+        private static bool Prefix(JobDriver_TendPatient __instance, bool errorOnFailed, ref bool __result, out DirectTendState __state)
+        {
+            __state = null;
+            Job job = __instance?.job;
+            Pawn pawn = __instance?.pawn;
+            if (job == null || pawn == null || !job.targetB.IsValid) return true;
+            Thing medStack = job.targetB.Thing;
+            if (!SMDoBillPatches.IsVaultStoredThing(medStack)) return true;
+
+            try
+            {
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+                Hediff_SMDirectLinkChip chip = SMDirectLinkHelper.GetActiveDirectLinkChip(pawn);
+                Pawn patient = job.targetA.Thing as Pawn;
+                if (pool == null || chip == null || !pool.AllowsAutoWithdraw || pawn.inventory == null || patient == null || patient.Dead)
+                {
+                    __result = false;
+                    return false;
+                }
+                MedicalCareCategory care = patient.playerSettings != null ? patient.playerSettings.medCare : MedicalCareCategory.Best;
+                if (medStack.def == null || !medStack.def.IsMedicine || !care.AllowsMedicine(medStack.def) || !pool.IsStackUsable(medStack, pawn))
+                {
+                    __result = false;
+                    return false;
+                }
+                int want = job.count > 0 ? job.count : 1;
+                int moved = pool.TryWithdrawToContainer(__instance, medStack, want, pawn.inventory.innerContainer, out Thing received);
+                if (moved <= 0 || received == null || received.Destroyed)
+                {
+                    __result = false;
+                    return false;
+                }
+                job.targetB = received;
+                job.count = moved;
+                // Defer delivery accounting until vanilla patient reservation succeeds.
+                __state = new DirectTendState
+                {
+                    Pool = pool,
+                    Chip = chip,
+                    Doctor = pawn,
+                    OriginalMed = medStack,
+                    ReceivedMed = received,
+                    MovedCount = moved
+                };
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("DirectLinkTendPreToil", ex);
+                __result = false;
+                return false;
+            }
+        }
+
+        private static void Postfix(JobDriver_TendPatient __instance, bool __result, DirectTendState __state)
+        {
+            if (__state == null) return;
+            if (__result)
+            {
+                __state.Chip?.RecordDirectDelivery(__state.ReceivedMed?.LabelShortCap);
+                __state.Pool?.RecordAudit(SMAuditKind.ChipDirectLink, __state.ReceivedMed?.def?.defName, __state.MovedCount,
+                    (__state.Doctor != null ? __state.Doctor.LabelShort : "doctor") + ":tend");
+                return;
+            }
+            // Patient reservation failed: roll back withdrawn medicine from doctor inventory to pool.
+            if (__state.Doctor?.inventory?.innerContainer != null && __state.ReceivedMed != null &&
+                !__state.ReceivedMed.Destroyed && __state.Doctor.inventory.innerContainer.Contains(__state.ReceivedMed))
+            {
+                __state.Pool?.TryStoreFromOwner(__state.Doctor.inventory.innerContainer, __state.ReceivedMed, __state.ReceivedMed.stackCount);
+            }
+            if (__instance?.job != null)
+            {
+                __instance.job.targetB = __state.OriginalMed;
             }
         }
     }

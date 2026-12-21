@@ -4,4 +4,6 @@
   <SM_AutonomicLifeChip_Item.description>階段 III 軀幹微輸植入晶片，可接入本圖虛空庫存池。植入後自動監測成癮、基因依賴、魔鬼素及日常維持類物品（仙修果、茶類、酒、凝膠、興奮劑等），內建每日安全劑量上限與防過量熔斷，並尊重戒斷方針。</SM_AutonomicLifeChip_Item.description>
   <SM_NutritionChip_Item.label>營養維生晶片</SM_NutritionChip_Item.label>
   <SM_NutritionChip_Item.description>階段 III 軀幹營養微輸植入晶片，接入本圖虛空庫存池。昏迷、臥床、太空作業或高飢餓時自動按飲食政策與可消化性直接微輸新鮮餐食，免去人工餵食與脫盔風險。</SM_NutritionChip_Item.description>
+  <SM_DirectLinkChip_Item.label>工匠／醫官直連晶片</SM_DirectLinkChip_Item.label>
+  <SM_DirectLinkChip_Item.description>階段 IV 軀幹奇點直連植入晶片。植入後工匠製作、醫生手術與戰地救治可在工序啟動瞬間將所需原料與醫藥從虛空庫存池直接鎖定傳輸到工位或背包，免走路且零吞料。</SM_DirectLinkChip_Item.description>
 </LanguageData>

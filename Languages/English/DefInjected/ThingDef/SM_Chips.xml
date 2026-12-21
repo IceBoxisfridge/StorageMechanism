@@ -4,4 +4,6 @@
   <SM_AutonomicLifeChip_Item.description>Stage III torso micro-infusion implant linked to the local void storage pool. Automatically manages addictions, genetic dependencies, Luciferium, and scheduled maintenance consumables with daily dose caps, overdose cutoffs, and rehab policy respect.</SM_AutonomicLifeChip_Item.description>
   <SM_NutritionChip_Item.label>nutrition life-support chip</SM_NutritionChip_Item.label>
   <SM_NutritionChip_Item.description>Stage III torso nutrition micro-infusion implant linked to the local void storage pool. Feeds comatose, bedridden, space-working, or starving colonists directly while respecting digestibility, food policies, and dietary restrictions.</SM_NutritionChip_Item.description>
+  <SM_DirectLinkChip_Item.label>crafter/medic direct-link chip</SM_DirectLinkChip_Item.label>
+  <SM_DirectLinkChip_Item.description>Stage IV singularity direct-link implant. Transfers locked bill ingredients and tending medicine straight from the void pool to the workstation or inventory at job start with zero terminal walking.</SM_DirectLinkChip_Item.description>
 </LanguageData>

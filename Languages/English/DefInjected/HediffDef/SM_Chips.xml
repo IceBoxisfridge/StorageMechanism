@@ -6,4 +6,7 @@
   <SM_NutritionChip.label>nutrition life-support chip</SM_NutritionChip.label>
   <SM_NutritionChip.labelNoun>a nutrition life-support chip</SM_NutritionChip.labelNoun>
   <SM_NutritionChip.description>Stage III void-linked nutrition micro-infusion implant. Automatically infuses fresh, digestible, policy-compliant meals via D0 atomic pool transactions when the wearer is comatose, bedridden, working in space/vacuum, or nearing starvation.</SM_NutritionChip.description>
+  <SM_DirectLinkChip.label>crafter/medic direct-link chip</SM_DirectLinkChip.label>
+  <SM_DirectLinkChip.labelNoun>a crafter/medic direct-link chip</SM_DirectLinkChip.labelNoun>
+  <SM_DirectLinkChip.description>Stage IV singularity neural direct-link implant. Atomically locks and transfers bill ingredients or tending medicine directly from the void pool to the workbench or inventory at job start (zero terminal walking while preserving normal work/surgery progress, quality, and skill XP; compatible with Common Sense).</SM_DirectLinkChip.description>
 </LanguageData>

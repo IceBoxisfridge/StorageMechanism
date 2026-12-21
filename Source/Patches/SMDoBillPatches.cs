@@ -10,7 +10,7 @@ using Verse.AI;
 namespace StorageMechanism
 {
     // 2. Workbench DoBill & Surgeries & Mech Gestators
-    internal static class SMDoBillPatches
+    internal static partial class SMDoBillPatches
     {
         private delegate bool SelectIngredientsDel(
             List<Thing> available,
@@ -70,7 +70,8 @@ namespace StorageMechanism
 
             harmony.Patch(
                 preToilMethod,
-                prefix: new HarmonyMethod(typeof(SMDoBillPatches), nameof(WirelessDoBillPreToil)));
+                prefix: new HarmonyMethod(typeof(SMDoBillPatches), nameof(WirelessDoBillPreToil)),
+                postfix: new HarmonyMethod(typeof(SMDoBillPatches), nameof(WirelessDoBillPreToilPost)));
         }
 
         private static bool SupportsBill(Bill bill, Pawn pawn, Thing giver)
@@ -187,7 +188,12 @@ namespace StorageMechanism
             try
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(billGiver.Map);
-                if (pool == null || !pool.AllowsAutoWithdraw || pool.FindNearestTerminal(pawn) == null)
+                bool hasDirectChip = SMDirectLinkHelper.HasActiveDirectLinkChip(pawn);
+                if (pool == null || !pool.AllowsAutoWithdraw || pool.ActiveUnitCount <= 0)
+                {
+                    return;
+                }
+                if (!hasDirectChip && pool.FindNearestTerminal(pawn) == null)
                 {
                     return;
                 }
@@ -298,7 +304,11 @@ namespace StorageMechanism
             }
 
             // Default mode: colonist walks to nearest Terminal to pick up ingredients first!
-            if (StorageMechanismMod.Settings == null || !StorageMechanismMod.Settings.directWorkbenchSupply)
+            // Stage IV SM_DirectLinkChip (or directWorkbenchSupply setting) skips terminal walk and
+            // atomically locks & withdraws all bill ingredients at DoBill job start.
+            bool directSetting = StorageMechanismMod.Settings != null && StorageMechanismMod.Settings.directWorkbenchSupply;
+            bool hasDirectChip = SMDirectLinkHelper.HasActiveDirectLinkChip(pawn);
+            if (!SMDirectLinkLogic.ShouldSkipTerminalWalkForBill(hasDirectChip, directSetting))
             {
                 if (SMJobDefOf.SM_FetchDoBillIngredients == null)
                 {
@@ -321,77 +331,6 @@ namespace StorageMechanism
                 fetchJob.countQueue = new List<int>(__result.countQueue);
                 __result = fetchJob;
             }
-        }
-
-        // Optional setting: wireless direct workbench supply (when directWorkbenchSupply == true).
-        private static bool WirelessDoBillPreToil(JobDriver_DoBill __instance, bool errorOnFailed, ref bool __result)
-        {
-            Job job = __instance?.job;
-            Pawn pawn = __instance?.pawn;
-            if (job == null || pawn == null || job.targetQueueB == null || job.countQueue == null)
-            {
-                return true;
-            }
-            bool hasVaultItem = false;
-            for (int i = 0; i < job.targetQueueB.Count; i++)
-            {
-                if (IsVaultStoredThing(job.targetQueueB[i].Thing))
-                {
-                    hasVaultItem = true;
-                    break;
-                }
-            }
-            if (!hasVaultItem)
-            {
-                return true;
-            }
-
-            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-            Thing giver = job.targetA.Thing;
-            if (pool == null || !pool.AllowsAutoWithdraw || giver == null || !pool.HasAnyActiveTerminal)
-            {
-                __result = false;
-                return false;
-            }
-
-            IntVec3 placeCell = giver.InteractionCell.InBounds(pawn.Map) ? giver.InteractionCell : giver.Position;
-            if (ingredientPlaceCellsDel != null)
-            {
-                foreach (IntVec3 c in ingredientPlaceCellsDel(giver))
-                {
-                    if (c.InBounds(pawn.Map))
-                    {
-                        placeCell = c;
-                        break;
-                    }
-                }
-            }
-
-            List<Thing> spawnedThisBatch = new List<Thing>(job.targetQueueB.Count);
-            for (int i = 0; i < job.targetQueueB.Count; i++)
-            {
-                Thing t = job.targetQueueB[i].Thing;
-                if (!IsVaultStoredThing(t))
-                {
-                    continue;
-                }
-                int count = i < job.countQueue.Count ? job.countQueue[i] : t.stackCount;
-                if (!pool.TryWithdrawToGround(t, count, placeCell, out Thing dropped) || dropped == null)
-                {
-                    for (int r = 0; r < spawnedThisBatch.Count; r++)
-                    {
-                        if (spawnedThisBatch[r] != null && spawnedThisBatch[r].Spawned)
-                        {
-                            pool.TryStoreSpawned(spawnedThisBatch[r]);
-                        }
-                    }
-                    __result = false;
-                    return false;
-                }
-                spawnedThisBatch.Add(dropped);
-                job.targetQueueB[i] = dropped;
-            }
-            return true;
         }
     }
 }

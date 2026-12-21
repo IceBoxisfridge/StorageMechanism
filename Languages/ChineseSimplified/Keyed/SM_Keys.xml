@@ -187,4 +187,6 @@
   <SM_NutritionFedMote>营养直输：{0}</SM_NutritionFedMote>
   <SM_NutritionTipDaily>今日直输：{0} / {1} 次（累计 {2} 次）</SM_NutritionTipDaily>
   <SM_NutritionTipLastFood>上次直输：{0}</SM_NutritionTipLastFood>
+  <SM_DirectLinkTipCount>累计工序锁料直输：{0} 次</SM_DirectLinkTipCount>
+  <SM_DirectLinkTipLast>上次直输目标：{0}</SM_DirectLinkTipLast>
 </LanguageData>

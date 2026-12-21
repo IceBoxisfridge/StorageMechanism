@@ -12,4 +12,10 @@
   <SM_RemoveNutritionChip.label>remove nutrition life-support chip</SM_RemoveNutritionChip.label>
   <SM_RemoveNutritionChip.description>Safely remove the nutrition life-support chip from the torso.</SM_RemoveNutritionChip.description>
   <SM_RemoveNutritionChip.jobString>Removing nutrition life-support chip.</SM_RemoveNutritionChip.jobString>
+  <SM_InstallDirectLinkChip.label>install crafter/medic direct-link chip</SM_InstallDirectLinkChip.label>
+  <SM_InstallDirectLinkChip.description>Install a Stage IV crafter/medic direct-link chip into the torso to unlock zero-walk job-start ingredient and medicine delivery.</SM_InstallDirectLinkChip.description>
+  <SM_InstallDirectLinkChip.jobString>Installing crafter/medic direct-link chip.</SM_InstallDirectLinkChip.jobString>
+  <SM_RemoveDirectLinkChip.label>remove crafter/medic direct-link chip</SM_RemoveDirectLinkChip.label>
+  <SM_RemoveDirectLinkChip.description>Safely remove the crafter/medic direct-link chip from the torso.</SM_RemoveDirectLinkChip.description>
+  <SM_RemoveDirectLinkChip.jobString>Removing crafter/medic direct-link chip.</SM_RemoveDirectLinkChip.jobString>
 </LanguageData>

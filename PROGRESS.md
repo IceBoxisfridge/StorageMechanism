@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片 S21–S23（S23 `SM_NutritionChip` 营养维生芯片：昏迷/卧床/太空作业/饥饿直输喂食，2026-12-21，tag: `step-S23`）
-- **下一步**：**S24 工匠／医官直连芯片（工序启动时锁料直输工位/背包，保留读条与技能结算，兼容 Common Sense）**（见下方 S24 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片 S21–S24（S24 阶段 IV `SM_DirectLinkChip` 工匠/医官直连芯片：工序启动锁料直输，2026-12-21，tag: `step-S24`）
+- **下一步**：**S25 第六期芯片封版：芯片方针面板（殖民者、囚犯、客人分开设定）＋ 低库存警报 ＋ 去重自动唤醒补单**（见下方 S25 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,12 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S24 任务卡（下一步：工匠／医官直连芯片 — 工序启动锁料直输，兼容 Common Sense）
-- 参考：`docs\STEPS.md` S24、`docs\CHARTER.md` 第三节与第四节 Batch 4（阶段 IV 工匠/医官直连芯片：工序启动时将锁定原料直接取入工位/背包，保留正常制作/手术读条与技能结算，防中途 EMP 断供吞料，不与 `Common Sense` 清扫预搬运死循环）
+## S25 任务卡（下一步：第六期芯片封版 — 芯片方针面板 + 低库存警报 + 自动补单）
+- 参考：`docs\STEPS.md` S25、`docs\CHARTER.md` 第四节 Batch 4（芯片方针面板：殖民者、囚犯、客人分开设定 ＋ 危险低库存预警 ＋ 去重自动唤醒工作台补单）
 - 目标：
-  1. 新增阶段 IV `SM_DirectLinkChip` 工匠／医官直连芯片植入物（`HediffDef` / `ThingDef` / 植入与取出 `RecipeDef` 及三语 DefInjected/Keyed，前置 `SM_Research_Tier4`）。
-  2. 扩展工作台工单（`SMDoBillPatches`）与医官救治/手术（`SMColonistWorkPatches`）：当执行者佩戴 `SM_DirectLinkChip` 且本图存在活跃虚空池时，免走路去终端，工序启动瞬间通过 D0 原子事务将整单原料直输至工位/背包（保留正常读条、质量与技能结算；中断/取消时安全回池或落安全格不吞料），避免与 `Common Sense` 预搬运冲突。
-  3. 完整三语 Keyed/DefInjected、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S24` 打标签 `step-S24`。
+  1. 新增地图级持久化 `SMChipPolicyConfig` 与 UI 弹窗 `Dialog_SMChipPolicy`（从核心/终端 Gizmo 与库存弹窗入口打开）：支持按群体（殖民者 / 囚犯 / 客人）分别开关自律维生、预防模式、战斗急救、营养直输与直连权限，并接入 S21–S24 芯片运行时授权校验。
+  2. 新增危险低库存监测与预警（医药、餐食、关键药物低于阈值时触发去重提示/Alert）＋ 去重自动唤醒匹配工作台的暂停补单（不重复创建、不无限累加）。
+  3. 完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S25` 打标签 `step-S25`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -65,3 +65,4 @@
 | S21 | 2026-12-21 | `step-S21` | **第六期芯片起点**：新增阶段 III `SM_AutonomicLifeChip` 自律维生芯片（`SMAutonomicChipCore.cs` ＋ `Hediff_SMAutonomicChip.cs` ＋ `Defs\HediffDefs\SM_Chips.xml` 植入体/制作/植入与取出手术配方 ＋ 三语 DefInjected/Keyed ＋ `SMAuditKind.ChipDose` 与 Dev 植入动作），按绝对 `TicksGame` 帧差驱动（抗 `Slower Pawn Tick Rate` 降频），支持 Biotech 基因依赖、魔鬼素、成瘾（尊重戒断方针）与日常维持（仙修果/茶类/啤酒/虫胶/提神剂等），全部经由 D0 原子事务 `TryWithdrawToContainer` 微输服药并内置每日上限与防过量熔断；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 3×P0（建立不可逆服药边界防异常退款刷药、按药物最坏 `overdoseSeverityOffset.max`/`largeOverdoseChance` 预估过量防致死、严格限定玩家殖民者权限排除敌对/囚犯/客人）、4×P1（缺失用药策略 Fail-Closed 尊重戒断、枚举同类化学物全部药物并优先低过量风险如茶优于片、补齐婴儿/倒地/意识/文化理念检查、预检 `IngestibleNow` 并核验实际消耗再记账）及 1×P2（离线时亦刷新每日窗口防旧计数残留）；`TestD0Ledger` + 38 项 S21 断言 + `check.ps1 -Strict`（35 补丁、0 警告、0 FAIL/WARN）全过 |
 | S22 | 2026-12-21 | `step-S22` | 扩展 `SM_AutonomicLifeChip` 落地 **预防模式 ＋ 战斗急救模式**（拆分为 `SMChipAidLogic.cs` ＋ `SMChipPreventiveAndCombat.cs`，严格 ≤500 行，新增 `SMAuditKind.ChipCombatAid`/`ChipPreventive` 及 6 组三语 Keyed）：① 战斗急救（正常与战备防御均生效、紧急静默暂停）：按流血速率阈值 D0 取药战地止血（≥60%/天危急流血突破日上限，严守 `medCare`）、按疼痛阈值与防过量安全上限自动微输战斗兴奋剂；② 预防模式（仅正常模式）：未包扎感染/疫病/免疫类疾病自动微疗、严重低体温维稳、`Penoxycyline` 疾病预防；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 5×P1（引入 `SMDoseAttemptResult` 不可逆消费边界防异常后连打第二剂兴奋剂、战斗兴奋剂共享 S21 `lastDoseTickByDef` 冷却、无库存可逆失败顺延低优先级动作、`EvaluateAndAdminister` 确立「危急止血 ＞ 生命危急依赖/魔鬼素 ＞ 战斗兴奋剂/预防 ＞ 日常维持」临床优先级、`Penoxycyline` 补齐预估过量校验）及 2×P2（集中不可逆耗药日计数记账、战斗兴奋剂补齐婴儿/意识/倒地资格检查）；`TestD0Ledger` + 38 项 S21 + 25 项 S22 断言 + `check.ps1 -Strict`（35 补丁、0 警告、0 FAIL/WARN）全过 |
 | S23 | 2026-12-21 | `step-S23` | 新增阶段 III `SM_NutritionChip` 营养维生芯片（`SMNutritionChipCore.cs` ＋ `Hediff_SMNutritionChip.cs` ＋ `Defs\HediffDefs\SM_Chips.xml` 植入体/制作/植入与取出配方 ＋ 三语 DefInjected/Keyed ＋ `SMAuditKind.ChipNutrition` 与 Dev 植入动作），按绝对 `TicksGame` 帧差监测饱食度，支持昏迷/无意识、卧床休养、太空/真空作业（复用 `SMSafeDropResolver.IsCellInVacuum`）与紧急饥饿（≤10% 突破日上限）直输喂食，严格校验可消化性、新鲜度、`FoodPolicy`、婴儿食物、血族 `Gene_Hemogen` 隔离与文化理念饮食规范，经由 D0 原子事务直输并自动加回 `needs.food.CurLevel` 且未消耗余量安全回池；修复 ChatGPT Plus (`codex · reviewer`) 审码全部 3×P1（隔离进食与记账/飘字异常防销毁未消耗余量、独立强制校验 `CurrentFoodPolicy` 防精神崩溃绕过、禁止非血族殖民者误食 `HemogenPack`）及 2×P2（补齐 `AteHumanMeat`/`AteMeat`/`AteNonMeat`/`AteInsectMeatDirect` 文化理念校验、以 `Consciousness` 能力替代 `!Awake()` 区分正常睡眠与昏迷）；`TestD0Ledger` + 27 项 S23 断言 + `check.ps1 -Strict`（35 补丁、0 警告、0 FAIL/WARN）全过 |
+| S24 | 2026-12-21 | `step-S24` | 新增阶段 IV `SM_DirectLinkChip` 工匠／医官直连芯片（`SMDirectLinkChip.cs` ＋ `Defs\HediffDefs\SM_Chips.xml` 植入体/制作/植入与取出配方 ＋ 三语 DefInjected/Keyed ＋ `SMAuditKind.ChipDirectLink` 与 Dev 植入动作），扩展 `SMDoBillPatches` 与 `SMColonistWorkPatches`（新增 `Patch_DirectLinkTendPreToil`）：佩戴者在工作台制作、手术与医疗救治时免走路去终端，工序启动瞬间经由 D0 原子事务将整单原料/医药直输至加压安全工位（附 60s 防回吸租约兼容 `Common Sense` 与防漏斗乒乓）或医官背包，完整保留原版读条/质量/技能结算；采纳 Copilot (`copilot · reviewer`，0×P0/0×P1) 全部 2×P2 硬化（`WirelessDoBillPreToilPost` 与 `Patch_DirectLinkTendPreToil.Postfix` 延后至原版预留成功才提交记账，若原版预留失败自动将已落地原料/背包医药原子回池并还原 `job.targetQueueB`/`job.targetB`）；`TestD0Ledger` + 19 项 S24 断言 + `check.ps1 -Strict`（36 补丁、0 警告、0 FAIL/WARN）全过 |

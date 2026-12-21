@@ -39,6 +39,12 @@ namespace StorageMechanism
             InstallChipOnSelected("SM_NutritionChip");
         }
 
+        [DebugAction("StorageMechanism", "Install SM Direct-Link Chip (Selected)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void InstallDirectLinkChipSelected()
+        {
+            InstallChipOnSelected("SM_DirectLinkChip");
+        }
+
         private static void InstallChipOnSelected(string hediffDefName)
         {
             HediffDef chipDef = DefDatabase<HediffDef>.GetNamedSilentFail(hediffDefName);

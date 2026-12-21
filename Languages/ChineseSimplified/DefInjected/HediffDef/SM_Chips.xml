@@ -6,4 +6,7 @@
   <SM_NutritionChip.label>营养维生芯片</SM_NutritionChip.label>
   <SM_NutritionChip.labelNoun>一枚营养维生芯片</SM_NutritionChip.labelNoun>
   <SM_NutritionChip.description>阶段 III 虚空直连营养微输芯片。在佩戴者昏迷、卧床休养、处于太空／真空环境作业或濒临饥饿时，严格校验可消化性、饮食政策、婴儿食物及文化基因限制，经由 D0 原子事务直接从本图虚空库存池安全直输营养。</SM_NutritionChip.description>
+  <SM_DirectLinkChip.label>工匠／医官直连芯片</SM_DirectLinkChip.label>
+  <SM_DirectLinkChip.labelNoun>一枚工匠／医官直连芯片</SM_DirectLinkChip.labelNoun>
+  <SM_DirectLinkChip.description>阶段 IV 奇点级神经直连芯片。佩戴者启动工作台制作、手术或医疗救治工序时，无需前往终端，在工序启动瞬间通过 D0 原子事务将锁定原料或医药直输至工位／背包（完整保留制作与手术读条、质量与技能结算，且防中途 EMP 断供吞料，兼容 Common Sense）。</SM_DirectLinkChip.description>
 </LanguageData>

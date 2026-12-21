@@ -6,4 +6,7 @@
   <SM_NutritionChip.label>營養維生晶片</SM_NutritionChip.label>
   <SM_NutritionChip.labelNoun>一枚營養維生晶片</SM_NutritionChip.labelNoun>
   <SM_NutritionChip.description>階段 III 虛空直連營養微輸晶片。在配戴者昏迷、臥床休養、處於太空／真空環境作業或瀕臨飢餓時，嚴格校驗可消化性、飲食政策、嬰兒食物及文化基因限制，經由 D0 原子事務直接從本圖虛空庫存池安全直輸營養。</SM_NutritionChip.description>
+  <SM_DirectLinkChip.label>工匠／醫官直連晶片</SM_DirectLinkChip.label>
+  <SM_DirectLinkChip.labelNoun>一枚工匠／醫官直連晶片</SM_DirectLinkChip.labelNoun>
+  <SM_DirectLinkChip.description>階段 IV 奇點級神經直連晶片。配戴者啟動工作台製作、手術或醫療救治工序時，無需前往終端，在工序啟動瞬間透過 D0 原子事務將鎖定原料或醫藥直輸至工位／背包（完整保留製作與手術讀條、品質與技能結算，且防中途 EMP 斷供吞料，相容 Common Sense）。</SM_DirectLinkChip.description>
 </LanguageData>

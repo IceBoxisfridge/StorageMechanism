@@ -12,4 +12,10 @@
   <SM_RemoveNutritionChip.label>取出营养维生芯片</SM_RemoveNutritionChip.label>
   <SM_RemoveNutritionChip.description>从躯干中安全取出营养维生芯片。</SM_RemoveNutritionChip.description>
   <SM_RemoveNutritionChip.jobString>正在取出营养维生芯片。</SM_RemoveNutritionChip.jobString>
+  <SM_InstallDirectLinkChip.label>植入工匠／医官直连芯片</SM_InstallDirectLinkChip.label>
+  <SM_InstallDirectLinkChip.description>将阶段 IV 工匠／医官直连芯片植入躯干神经枢纽，解锁工作台、手术与医疗救治的工序启动锁料直输能力。</SM_InstallDirectLinkChip.description>
+  <SM_InstallDirectLinkChip.jobString>正在植入工匠／医官直连芯片。</SM_InstallDirectLinkChip.jobString>
+  <SM_RemoveDirectLinkChip.label>取出工匠／医官直连芯片</SM_RemoveDirectLinkChip.label>
+  <SM_RemoveDirectLinkChip.description>从躯干中安全取出工匠／医官直连芯片。</SM_RemoveDirectLinkChip.description>
+  <SM_RemoveDirectLinkChip.jobString>正在取出工匠／医官直连芯片。</SM_RemoveDirectLinkChip.jobString>
 </LanguageData>

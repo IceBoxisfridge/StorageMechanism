@@ -169,4 +169,88 @@
     <jobString>正在取出营养维生芯片。</jobString>
     <removesHediff>SM_NutritionChip</removesHediff>
   </RecipeDef>
+
+  <HediffDef ParentName="ImplantHediffBase">
+    <defName>SM_DirectLinkChip</defName>
+    <label>工匠／医官直连芯片</label>
+    <labelNoun>一枚工匠／医官直连芯片</labelNoun>
+    <description>阶段 IV 奇点级神经直连芯片。佩戴者启动工作台制作、手术或医疗救治工序时，无需前往终端，在工序启动瞬间通过 D0 原子事务将锁定原料或医药直输至工位／背包（完整保留制作与手术读条、质量与技能结算，且防中途 EMP 断供吞料，兼容 Common Sense）。</description>
+    <hediffClass>StorageMechanism.Hediff_SMDirectLinkChip</hediffClass>
+    <defaultLabelColor>(0.58, 0.78, 1.0)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>SM_DirectLinkChip_Item</spawnThingOnRemoved>
+    <countsAsAddedPartOrImplant>true</countsAsAddedPartOrImplant>
+    <priceImpact>true</priceImpact>
+  </HediffDef>
+
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>SM_DirectLinkChip_Item</defName>
+    <label>工匠／医官直连芯片</label>
+    <description>阶段 IV 躯干奇点直连植入芯片。植入后工匠制作、医生手术与战地救治可在工序启动瞬间将所需原料与医药从虚空库存池直接锁定传输到工位或背包，免走路且零吞料。</description>
+    <techLevel>Spacer</techLevel>
+    <costList>
+      <Plasteel>25</Plasteel>
+      <Gold>6</Gold>
+      <ComponentSpacer>3</ComponentSpacer>
+    </costList>
+    <statBases>
+      <WorkToMake>24000</WorkToMake>
+      <Mass>0.3</Mass>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>SM_Research_Tier4</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>10</Crafting>
+      </skillRequirements>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+  </ThingDef>
+
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>SM_InstallDirectLinkChip</defName>
+    <label>植入工匠／医官直连芯片</label>
+    <description>将阶段 IV 工匠／医官直连芯片植入躯干神经枢纽，解锁工作台、手术与医疗救治的工序启动锁料直输能力。</description>
+    <descriptionHyperlinks>
+      <ThingDef>SM_DirectLinkChip_Item</ThingDef>
+      <HediffDef>SM_DirectLinkChip</HediffDef>
+    </descriptionHyperlinks>
+    <jobString>正在植入工匠／医官直连芯片。</jobString>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>SM_DirectLinkChip_Item</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>SM_DirectLinkChip_Item</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <appliedOnFixedBodyParts>
+      <li>Torso</li>
+    </appliedOnFixedBodyParts>
+    <addsHediff>SM_DirectLinkChip</addsHediff>
+    <researchPrerequisite>SM_Research_Tier4</researchPrerequisite>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>SM_RemoveDirectLinkChip</defName>
+    <label>取出工匠／医官直连芯片</label>
+    <description>从躯干中安全取出工匠／医官直连芯片。</description>
+    <descriptionHyperlinks>
+      <ThingDef>SM_DirectLinkChip_Item</ThingDef>
+      <HediffDef>SM_DirectLinkChip</HediffDef>
+    </descriptionHyperlinks>
+    <jobString>正在取出工匠／医官直连芯片。</jobString>
+    <removesHediff>SM_DirectLinkChip</removesHediff>
+  </RecipeDef>
 </Defs>

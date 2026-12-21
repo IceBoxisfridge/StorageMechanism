@@ -12,4 +12,10 @@
   <SM_RemoveNutritionChip.label>取出營養維生晶片</SM_RemoveNutritionChip.label>
   <SM_RemoveNutritionChip.description>從軀幹中安全取出營養維生晶片。</SM_RemoveNutritionChip.description>
   <SM_RemoveNutritionChip.jobString>正在取出營養維生晶片。</SM_RemoveNutritionChip.jobString>
+  <SM_InstallDirectLinkChip.label>植入工匠／醫官直連晶片</SM_InstallDirectLinkChip.label>
+  <SM_InstallDirectLinkChip.description>將階段 IV 工匠／醫官直連晶片植入軀幹神經樞紐，解鎖工作台、手術與醫療救治的工序啟動鎖料直輸能力。</SM_InstallDirectLinkChip.description>
+  <SM_InstallDirectLinkChip.jobString>正在植入工匠／醫官直連晶片。</SM_InstallDirectLinkChip.jobString>
+  <SM_RemoveDirectLinkChip.label>取出工匠／醫官直連晶片</SM_RemoveDirectLinkChip.label>
+  <SM_RemoveDirectLinkChip.description>從軀幹中安全取出工匠／醫官直連晶片。</SM_RemoveDirectLinkChip.description>
+  <SM_RemoveDirectLinkChip.jobString>正在取出工匠／醫官直連晶片。</SM_RemoveDirectLinkChip.jobString>
 </LanguageData>
