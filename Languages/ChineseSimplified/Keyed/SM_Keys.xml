@@ -174,4 +174,8 @@
   <SM_InspectOverloadThrottle>虚空过载热降频中：剩余 {0} 秒（已启动唯一物保护）</SM_InspectOverloadThrottle>
   <SM_OverloadLetterTitle>虚空过载保护触发</SM_OverloadLetterTitle>
   <SM_OverloadLetterBody>{0} 发生高负载虚空过载，安全保护机制已自动介入：\n\n• 触发热警告与短暂降频 {1} 秒，未销毁任何物品。\n• 安全泄压吐出可替补普通物资 {2} 件（附带防回吸保护）。\n• 强制跳过并完整保护 {3} 组唯一／任务／装备类物品。</SM_OverloadLetterBody>
+  <SM_ChipDosedMote>芯片微输：{0}</SM_ChipDosedMote>
+  <SM_ChipTipDailyDoses>今日微输：{0} / {1} 次（累计 {2} 次）</SM_ChipTipDailyDoses>
+  <SM_ChipTipLastDose>上次微输：{0}</SM_ChipTipLastDose>
+  <SM_ChipTipPausedSilent>紧急静默模式：芯片自动微输已暂停</SM_ChipTipPausedSilent>
 </LanguageData>

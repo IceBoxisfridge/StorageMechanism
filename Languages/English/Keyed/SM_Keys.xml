@@ -174,4 +174,8 @@
   <SM_InspectOverloadThrottle>Void overload thermal throttle: {0}s remaining (unique items protected)</SM_InspectOverloadThrottle>
   <SM_OverloadLetterTitle>Void Overload Protection Triggered</SM_OverloadLetterTitle>
   <SM_OverloadLetterBody>{0} experienced a void overload spike and engaged fail-safe protection:\n\n• Triggered thermal warning and brief {1}s throttle; zero items were destroyed.\n• Safely vented {2} replaceable bulk item(s) onto pressurized ground with reabsorb lease.\n• Strictly skipped and protected {3} unique / quest / gear stack(s).</SM_OverloadLetterBody>
+  <SM_ChipDosedMote>Chip micro-dosed: {0}</SM_ChipDosedMote>
+  <SM_ChipTipDailyDoses>Doses today: {0} / {1} (total: {2})</SM_ChipTipDailyDoses>
+  <SM_ChipTipLastDose>Last dose: {0}</SM_ChipTipLastDose>
+  <SM_ChipTipPausedSilent>Emergency Silent Mode: automatic chip dosing paused</SM_ChipTipPausedSilent>
 </LanguageData>

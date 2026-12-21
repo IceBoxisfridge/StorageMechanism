@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_InstallAutonomicLifeChip.label>install autonomic life-support chip</SM_InstallAutonomicLifeChip.label>
+  <SM_InstallAutonomicLifeChip.description>Install an autonomic life-support chip into the torso to enable automatic micro-dosing from the void storage pool.</SM_InstallAutonomicLifeChip.description>
+  <SM_InstallAutonomicLifeChip.jobString>Installing autonomic life-support chip.</SM_InstallAutonomicLifeChip.jobString>
+  <SM_RemoveAutonomicLifeChip.label>remove autonomic life-support chip</SM_RemoveAutonomicLifeChip.label>
+  <SM_RemoveAutonomicLifeChip.description>Safely remove the autonomic life-support chip from the torso.</SM_RemoveAutonomicLifeChip.description>
+  <SM_RemoveAutonomicLifeChip.jobString>Removing autonomic life-support chip.</SM_RemoveAutonomicLifeChip.jobString>
+</LanguageData>

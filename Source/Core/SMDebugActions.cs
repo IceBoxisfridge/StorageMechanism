@@ -27,6 +27,20 @@ namespace StorageMechanism
             if (Find.CurrentMap != null) SMVoidOverloadController.TriggerOverload(Find.CurrentMap);
         }
 
+        [DebugAction("StorageMechanism", "Install SM Autonomic Chip (Selected)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void InstallAutonomicChipSelected()
+        {
+            HediffDef chipDef = DefDatabase<HediffDef>.GetNamedSilentFail("SM_AutonomicLifeChip");
+            if (chipDef == null || Find.Selector == null) return;
+            foreach (object obj in Find.Selector.SelectedObjects)
+            {
+                if (!(obj is Pawn p) || p.Dead || !p.RaceProps.Humanlike) continue;
+                if (p.health.hediffSet.HasHediff(chipDef)) continue;
+                BodyPartRecord torso = p.RaceProps.body.corePart;
+                p.health.AddHediff(chipDef, torso);
+            }
+        }
+
         public const string ResearchTabDefName = "SM_ResearchTab";
 
         public static bool IsSMResearch(ResearchProjectDef proj)

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef ParentName="ImplantHediffBase">
+    <defName>SM_AutonomicLifeChip</defName>
+    <label>自律维生芯片</label>
+    <labelNoun>一枚自律维生芯片</labelNoun>
+    <description>阶段 III 虚空直连自律维生芯片。以绝对游戏帧差定时监测佩戴者的成瘾、基因依赖、魔鬼素以及日常维持类成瘾品（仙修果、精神茶、啤酒、虫胶、提神剂等），在满足每日安全上限、防过量阈值与戒断方针的前提下，通过 D0 事务直接从本图虚空库存池安全微输服药。</description>
+    <hediffClass>StorageMechanism.Hediff_SMAutonomicChip</hediffClass>
+    <defaultLabelColor>(0.32, 0.90, 0.86)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>SM_AutonomicLifeChip_Item</spawnThingOnRemoved>
+    <countsAsAddedPartOrImplant>true</countsAsAddedPartOrImplant>
+    <priceImpact>true</priceImpact>
+  </HediffDef>
+
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>SM_AutonomicLifeChip_Item</defName>
+    <label>自律维生芯片</label>
+    <description>阶段 III 躯干微输植入芯片，可接入本图虚空库存池。植入后自动监测成瘾、基因依赖、魔鬼素及日常维持类物品（仙修果、茶类、酒、凝胶、兴奋剂等），内置每日安全剂量上限与防过量熔断，并尊重戒断方针。</description>
+    <techLevel>Spacer</techLevel>
+    <costList>
+      <Plasteel>15</Plasteel>
+      <Gold>2</Gold>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <statBases>
+      <WorkToMake>18000</WorkToMake>
+      <Mass>0.3</Mass>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>SM_Research_Tier3</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+  </ThingDef>
+
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>SM_InstallAutonomicLifeChip</defName>
+    <label>植入自律维生芯片</label>
+    <description>将自律维生芯片植入躯干血管与神经枢纽，使其能按需从虚空库存池安全微输维生与维持药物。</description>
+    <descriptionHyperlinks>
+      <ThingDef>SM_AutonomicLifeChip_Item</ThingDef>
+      <HediffDef>SM_AutonomicLifeChip</HediffDef>
+    </descriptionHyperlinks>
+    <jobString>正在植入自律维生芯片。</jobString>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>SM_AutonomicLifeChip_Item</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>SM_AutonomicLifeChip_Item</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <appliedOnFixedBodyParts>
+      <li>Torso</li>
+    </appliedOnFixedBodyParts>
+    <addsHediff>SM_AutonomicLifeChip</addsHediff>
+    <researchPrerequisite>SM_Research_Tier3</researchPrerequisite>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>SM_RemoveAutonomicLifeChip</defName>
+    <label>取出自律维生芯片</label>
+    <description>从躯干中安全取出自律维生芯片。</description>
+    <descriptionHyperlinks>
+      <ThingDef>SM_AutonomicLifeChip_Item</ThingDef>
+      <HediffDef>SM_AutonomicLifeChip</HediffDef>
+    </descriptionHyperlinks>
+    <jobString>正在取出自律维生芯片。</jobString>
+    <removesHediff>SM_AutonomicLifeChip</removesHediff>
+  </RecipeDef>
+</Defs>

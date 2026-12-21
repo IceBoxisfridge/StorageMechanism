@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_AutonomicLifeChip.label>autonomic life-support chip</SM_AutonomicLifeChip.label>
+  <SM_AutonomicLifeChip.labelNoun>an autonomic life-support chip</SM_AutonomicLifeChip.labelNoun>
+  <SM_AutonomicLifeChip.description>Stage III void-linked autonomic life-support implant. Monitors chemical addictions, Biotech genetic dependencies, Luciferium, and scheduled maintenance consumables (ambrosia, psychite tea, beer, insect jelly, stimulants, etc.) using absolute TicksGame intervals, safely micro-dosing via D0 atomic pool transactions while enforcing daily caps, overdose safety guards, and drug rehab policies.</SM_AutonomicLifeChip.description>
+</LanguageData>

@@ -174,4 +174,8 @@
   <SM_InspectOverloadThrottle>虛空過載熱降頻中：剩餘 {0} 秒（已啟動唯一物保護）</SM_InspectOverloadThrottle>
   <SM_OverloadLetterTitle>虛空過載保護觸發</SM_OverloadLetterTitle>
   <SM_OverloadLetterBody>{0} 發生高負載虛空過載，安全保護機制已自動介入：\n\n• 觸發熱警告與短暫降頻 {1} 秒，未銷毀任何物品。\n• 安全洩壓吐出可替補普通物資 {2} 件（附帶防回吸保護）。\n• 強制跳過並完整保護 {3} 組唯一／任務／裝備類物品。</SM_OverloadLetterBody>
+  <SM_ChipDosedMote>晶片微輸：{0}</SM_ChipDosedMote>
+  <SM_ChipTipDailyDoses>今日微輸：{0} / {1} 次（累計 {2} 次）</SM_ChipTipDailyDoses>
+  <SM_ChipTipLastDose>上次微輸：{0}</SM_ChipTipLastDose>
+  <SM_ChipTipPausedSilent>緊急靜默模式：晶片自動微輸已暫停</SM_ChipTipPausedSilent>
 </LanguageData>

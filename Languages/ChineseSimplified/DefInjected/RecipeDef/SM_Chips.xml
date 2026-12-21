@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_InstallAutonomicLifeChip.label>植入自律维生芯片</SM_InstallAutonomicLifeChip.label>
+  <SM_InstallAutonomicLifeChip.description>将自律维生芯片植入躯干血管与神经枢纽，使其能按需从虚空库存池安全微输维生与维持药物。</SM_InstallAutonomicLifeChip.description>
+  <SM_InstallAutonomicLifeChip.jobString>正在植入自律维生芯片。</SM_InstallAutonomicLifeChip.jobString>
+  <SM_RemoveAutonomicLifeChip.label>取出自律维生芯片</SM_RemoveAutonomicLifeChip.label>
+  <SM_RemoveAutonomicLifeChip.description>从躯干中安全取出自律维生芯片。</SM_RemoveAutonomicLifeChip.description>
+  <SM_RemoveAutonomicLifeChip.jobString>正在取出自律维生芯片。</SM_RemoveAutonomicLifeChip.jobString>
+</LanguageData>
