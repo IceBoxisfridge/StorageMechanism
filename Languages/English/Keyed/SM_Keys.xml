@@ -147,4 +147,10 @@
   <SM_BlackboxUnloadDone>Safely unloaded {0} stack(s) ({1} items) from the blackbox escape pod.</SM_BlackboxUnloadDone>
   <SM_BlackboxInspectOrigin>Sealed from: {0}</SM_BlackboxInspectOrigin>
   <SM_BlackboxInspectContents>Blackbox cargo: {0} stack(s) ({1} items, preserved / vacuum-proof)</SM_BlackboxInspectContents>
+  <SM_AmmoPylonThresholdLabel>Refill at {0}%</SM_AmmoPylonThresholdLabel>
+  <SM_AmmoPylonThresholdDesc>Cycle turret resupply threshold (25% / 50% / 75% / 90%). Turrets in range below {0}% are automatically refilled from the void pool.</SM_AmmoPylonThresholdDesc>
+  <SM_AmmoPylonYieldPipeLabel>Yield to Pipelines</SM_AmmoPylonYieldPipeLabel>
+  <SM_AmmoPylonYieldPipeDesc>When enabled, yields to turrets fed by active ammo pipelines (e.g. Reel's Turret Pipeline) while above 15% emergency floor; steps in automatically if pipelines run dry.</SM_AmmoPylonYieldPipeDesc>
+  <SM_AmmoPylonInspect>Refill threshold: {0}% | Total refills: {1} | Yielded to pipes: {2}</SM_AmmoPylonInspect>
+  <SM_AmmoPylonPausedSilent>Emergency Silent Mode: automatic ammo supply paused</SM_AmmoPylonPausedSilent>
 </LanguageData>

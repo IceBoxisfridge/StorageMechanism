@@ -1390,6 +1390,75 @@ function Build-BlackboxPod {
     Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_BlackboxPod.png')
 }
 
+function Build-AmmoPylon {
+    $S = 1024
+    $base = New-Canvas $S $S; $g = $base.G
+    $lite = New-Canvas $S $S; $gl = $lite.G
+
+    # Drop shadow
+    $bShad = New-Object System.Drawing.SolidBrush($C_SHAD)
+    $g.FillEllipse($bShad, 114, 148, 796, 796)
+    $bShad.Dispose()
+
+    # Heavy military-olive & gunmetal armored turret-support plinth
+    Fill-ChamferGrad $g 98 98 828 828 140 $C_OLIVE_LT $C_OLIVE_DK 24 $C_INK
+    Fill-ChamferGrad $g 164 164 696 696 108 $C_STEEL_MD $C_DARKBAY 18 $C_INK
+
+    # 4 directional ammo-feed radiator fins (N/E/S/W)
+    Fill-ChamferGrad $g 442 74 140 160 22 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+    Fill-ChamferGrad $g 442 790 140 160 22 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+    Fill-ChamferGrad $g 74 442 160 140 22 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+    Fill-ChamferGrad $g 790 442 160 140 22 $C_STEEL_LT $C_STEEL_DK 14 $C_INK
+
+    # Corner armor rivets
+    foreach ($pt in @(@(216,216), @(808,216), @(216,808), @(808,808))) {
+        Draw-Rivet $g $pt[0] $pt[1] 28
+    }
+
+    # Central brass/amber munitions coil housing
+    $pGold = New-Object System.Drawing.Pen($C_AMBER, 26)
+    $g.DrawEllipse($pGold, 260, 260, 504, 504)
+    $pGold.Dispose()
+    $bCore = New-Object System.Drawing.SolidBrush($C_ABYSS)
+    $g.FillEllipse($bCore, 286, 286, 452, 452)
+    $bCore.Dispose()
+
+    # Dark LED emitter ring + 4 radial feed vents + center core
+    $pOff = New-Object System.Drawing.Pen($C_LED_OFF, 30)
+    $g.DrawEllipse($pOff, 336, 336, 352, 352)
+    $pOff.Dispose()
+    $bOff = New-Object System.Drawing.SolidBrush($C_LED_OFF)
+    $g.FillEllipse($bOff, 444, 444, 136, 136)
+    $g.FillRectangle($bOff, 488, 120, 48, 80)
+    $g.FillRectangle($bOff, 488, 824, 48, 80)
+    $g.FillRectangle($bOff, 120, 488, 80, 48)
+    $g.FillRectangle($bOff, 824, 488, 80, 48)
+    $bOff.Dispose()
+
+    # Breathing light overlay: munitions ring + center emitter + 4 fin strips
+    Draw-GlowRing $gl 512 512 176 26 30
+    Draw-GlowRing $gl 512 512 68 20 24
+    Draw-GlowRect $gl 494 128 36 64 16
+    Draw-GlowRect $gl 494 832 36 64 16
+    Draw-GlowRect $gl 128 494 64 36 16
+    Draw-GlowRect $gl 832 494 64 36 16
+
+    # UI Icon (tactical amber-gold tint)
+    $ui = New-Canvas $S $S
+    $ui.G.DrawImage($base.Bmp, 0, 0)
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.96; $cm.Matrix11 = 0.72; $cm.Matrix22 = 0.22; $cm.Matrix33 = 0.96
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $ui.G.DrawImage($lite.Bmp, (New-Object System.Drawing.Rectangle(0, 0, $S, $S)), 0, 0, $S, $S, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $ui.G.Dispose()
+
+    $g.Dispose(); $gl.Dispose()
+    Save-Downsampled $base.Bmp 256 256 (Join-Path $bldDir 'SM_AmmoPylon.png')
+    Save-Downsampled $lite.Bmp 256 256 (Join-Path $bldDir 'SM_AmmoPylon_light.png')
+    Save-Downsampled $ui.Bmp   128 128 (Join-Path $uiDir  'SM_AmmoPylon.png')
+}
+
 Write-Host 'Generating DMS 4x supersampled vector textures...'
 Build-ProtoCore
 foreach ($d in 'north', 'south', 'east', 'west') { Build-FieldRackVariant $d }
@@ -1402,6 +1471,7 @@ foreach ($d in 'north', 'south', 'east', 'west') { Build-FoldUnitVariant $d }
 Build-PhaseMatrix
 Build-GravWall
 Build-GravPort
+Build-AmmoPylon
 Build-BlackboxPod
 Build-Singularity
 Build-UIIcons

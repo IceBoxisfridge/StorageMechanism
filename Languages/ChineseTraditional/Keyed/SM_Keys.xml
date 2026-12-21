@@ -147,4 +147,10 @@
   <SM_BlackboxUnloadDone>黑匣子已安全卸出 {0} 組（共 {1} 件）物資。</SM_BlackboxUnloadDone>
   <SM_BlackboxInspectOrigin>封存來源：{0}</SM_BlackboxInspectOrigin>
   <SM_BlackboxInspectContents>黑匣子封存：{0} 組（共 {1} 件，永久保鮮／耐真空）</SM_BlackboxInspectContents>
+  <SM_AmmoPylonThresholdLabel>補彈閾值：{0}%</SM_AmmoPylonThresholdLabel>
+  <SM_AmmoPylonThresholdDesc>點擊循環切換補彈觸發閾值（25%／50%／75%／90%）。當範圍內砲塔彈藥低於 {0}% 時自動從虛空池補彈。</SM_AmmoPylonThresholdDesc>
+  <SM_AmmoPylonYieldPipeLabel>禮讓砲塔管道</SM_AmmoPylonYieldPipeLabel>
+  <SM_AmmoPylonYieldPipeDesc>開啟後，若砲塔已接入有餘量的砲塔供彈管道（如 Reel's Turret Pipeline）且剩餘彈藥 ≥15%，供彈樁將禮讓管道防搶彈；低於 15% 時仍會緊急兜底。</SM_AmmoPylonYieldPipeDesc>
+  <SM_AmmoPylonInspect>補彈閾值 {0}% ｜ 累計供彈 {1} 次 ｜ 上輪禮讓管道 {2} 座</SM_AmmoPylonInspect>
+  <SM_AmmoPylonPausedSilent>緊急靜默模式：自動供彈已暫停</SM_AmmoPylonPausedSilent>
 </LanguageData>

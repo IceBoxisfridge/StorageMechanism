@@ -36,6 +36,9 @@
   <SM_BlackboxPod.label>迫降黑匣子救生舱</SM_BlackboxPod.label>
   <SM_BlackboxPod.description>舰载储能舱壁或最后一座储能核心在战斗、真空事故或迫降中损毁时自动弹射的高耐久黑匣子救生舱（3,000HP，完全耐火、耐真空、内部物资永久保鲜）。选中后可一键回收至虚空库存池或在加压室内安全卸出。</SM_BlackboxPod.description>
 
+  <SM_AmmoPylon.label>阵地自动供弹桩</SM_AmmoPylon.label>
+  <SM_AmmoPylon.description>阶段 III 战术防线供弹节点（1×1，1,200HP，60W）。通电后自动以 D0 原子事务从虚空库存池为半径 12.9 格内的友军炮塔（原版机枪／迫击炮及 DMS／VFE 炮塔）秒补弹药；支持礼让炮塔管道网与全局战备防御模式。</SM_AmmoPylon.description>
+
   <SM_Singularity.label>奇点折叠核心仓</SM_Singularity.label>
   <SM_Singularity.description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</SM_Singularity.description>
 </LanguageData>

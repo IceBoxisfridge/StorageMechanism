@@ -36,6 +36,9 @@
   <SM_BlackboxPod.label>crash-landing blackbox escape pod</SM_BlackboxPod.label>
   <SM_BlackboxPod.description>Armored 3,000 HP fireproof and vacuum-proof blackbox escape pod automatically ejected when a shipboard storage unit or the last storage core on a map is destroyed. Preserves original items indefinitely; select to recover directly into the void pool or safely unload indoors.</SM_BlackboxPod.description>
 
+  <SM_AmmoPylon.label>tactical ammo resupply pylon</SM_AmmoPylon.label>
+  <SM_AmmoPylon.description>Stage III armored defense resupply pylon (1x1, 1,200 HP, 60W). Automatically re-arms friendly turrets and mortars (vanilla, DMS, VFE) within a 12.9-tile radius directly from the void pool via D0 atomic transactions. Yields to active turret pipelines and obeys the global Readiness Gate.</SM_AmmoPylon.description>
+
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
   <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
 </LanguageData>

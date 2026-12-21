@@ -36,6 +36,9 @@
   <SM_BlackboxPod.label>迫降黑匣子救生艙</SM_BlackboxPod.label>
   <SM_BlackboxPod.description>艦載儲能艙壁或最後一座儲能核心在戰鬥、真空事故或迫降中損毀時自動彈射的高耐久黑匣子救生艙（3,000HP，完全耐火、耐真空、內部物資永久保鮮）。選中後可一鍵回收至虛空庫存池或在加壓室內安全卸出。</SM_BlackboxPod.description>
 
+  <SM_AmmoPylon.label>陣地自動供彈樁</SM_AmmoPylon.label>
+  <SM_AmmoPylon.description>階段 III 戰術防線供彈節點（1×1，1,200HP，60W）。通電後自動以 D0 原子事務從虛空庫存池為半徑 12.9 格內的友軍砲塔（原版機槍／迫擊砲及 DMS／VFE 砲塔）秒補彈藥；支援禮讓砲塔管道網與全域戰備防禦模式。</SM_AmmoPylon.description>
+
   <SM_Singularity.label>奇點折疊核心倉</SM_Singularity.label>
   <SM_Singularity.description>階段 IV 終極儲能核心，在 2×2 電磁約束腔內維持受控折疊奇點。通電後單台即可提供 65,536 個堆疊槽位（在設定 10 倍倍率下高達 655,360 槽），並擁有堡壘級裝甲。</SM_Singularity.description>
 </LanguageData>

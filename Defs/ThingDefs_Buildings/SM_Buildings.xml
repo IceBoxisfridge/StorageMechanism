@@ -770,6 +770,61 @@
     <uiOrder>3122</uiOrder>
   </ThingDef>
 
+  <!-- 阶段 III-4：阵地自动供弹桩 (1x1, 1200HP, 60W, 半径 12.9 格自动补弹) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_AmmoPylon</defName>
+    <label>阵地自动供弹桩</label>
+    <description>阶段 III 战术防线供弹节点（1×1，1,200HP，60W）。通电后自动以 D0 原子事务从虚空库存池为半径 12.9 格内的友军炮塔（原版机枪/迫击炮及 DMS/VFE 炮塔）秒补弹药；支持礼让炮塔管道网与全局战备防御模式。</description>
+    <thingClass>StorageMechanism.Building_SMAmmoPylon</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <fillPercent>0.75</fillPercent>
+    <specialDisplayRadius>12.9</specialDisplayRadius>
+    <statBases>
+      <MaxHitPoints>1200</MaxHitPoints>
+      <WorkToBuild>2400</WorkToBuild>
+      <Flammability>0.1</Flammability>
+      <Mass>35</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_AmmoPylon</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.15,1.15)</drawSize>
+      <shadowData>
+        <volume>(0.85, 0.9, 0.85)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_AmmoPylon</uiIconPath>
+    <costList>
+      <Steel>90</Steel>
+      <Plasteel>40</Plasteel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier3</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>60</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_AmmoPylon</texPath>
+        <directional>false</directional>
+        <drawSize>(1.15,1.15)</drawSize>
+        <pulsePeriod>2.4</pulsePeriod>
+        <normalColor>(0.96, 0.72, 0.22, 1)</normalColor>
+        <warningColor>(1.0, 0.36, 0.16, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>3123</uiOrder>
+  </ThingDef>
+
   <!-- 阶段 III 迫降黑匣子救生舱 (非建造生成, 1x1, 3000HP, 耐火耐真空) -->
   <ThingDef ParentName="BuildingBase">
     <defName>SM_BlackboxPod</defName>

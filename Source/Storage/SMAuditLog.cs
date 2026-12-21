@@ -3,7 +3,7 @@ using Verse;
 
 namespace StorageMechanism
 {
-    public enum SMAuditKind { Deposit = 0, Withdraw, Dump, FreezeCryo, ThawCryo, SelfHeal, ReadinessChange, UpgradeSwap, Migration, GravshipTransit, BlackboxPod }
+    public enum SMAuditKind { Deposit = 0, Withdraw, Dump, FreezeCryo, ThawCryo, SelfHeal, ReadinessChange, UpgradeSwap, Migration, GravshipTransit, BlackboxPod, AmmoSupply }
 
     public sealed class SMAuditEntry : IExposable
     {
