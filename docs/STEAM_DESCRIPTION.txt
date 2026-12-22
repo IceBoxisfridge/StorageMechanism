@@ -1,71 +1,73 @@
 [h1]儲能機關 The Storage Mechanism（RimWorld 1.7）[/h1]
-[quote][b]上半部：繁體中文完整介紹 ｜ Scroll down for the full English Guide below.[/b][/quote]
+[quote][b]上半部：繁體中文完整介紹 ｜ Scroll down for the English Guide below.[/b][/quote]
+
+[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/01_CoreProgression.png[/img]
 
 [h1]【繁體中文完整指南】[/h1]
-專為 [b]RimWorld 1.7[/b] 打造的 [b]失能機關（DMS）風格[/b] 虛空儲存、戰備物流、自律晶片與機兵整備模組。內含 [b]92 張原創 DMS 軍工貼圖[/b]、[b]D0 原子帳本[/b]（零丟物／零複製），支援 [b]繁中／簡中／English[/b]。
+[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、戰備物流、自律晶片與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製）、[b]92 張 DMS 貼圖[/b]；未啟用之 DLC／模組功能[b]自動封存隔離[/b]，支援[b]繁中／簡中／EN[/b]。
 
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
-建造選單僅留一座 [b]Stage I 初代分揀中樞[/b]，原地不斷電保物升級並支援一鍵拉料：
+[strike]獨立儲存櫃／野戰料架[/strike]（已移除），僅留 [b]Stage I 初代分揀中樞[/b]，原地保物升級並一鍵拉料：
 [table]
-[tr][th]階級[/th][th]核心[/th][th]容量[/th][th]耗電/HP[/th][th]主要解鎖[/th][/tr]
-[tr][td][b]I[/b][/td][td]初代分揀中樞[/td][td][b]512[/b][/td][td]150W/600[/td][td]無線虛空庫、永久保鮮、吞吐漏斗[/td][/tr]
-[tr][td][b]II[/b][/td][td]陣列主控機關[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]三型態終端、範圍漏斗、機兵架、誘餌、黑市[/td][/tr]
-[tr][td][b]III[/b][/td][td]高密相位矩陣[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]EMP免疫、8h超容、供彈樁、反重力船、晶片、空投[/td][/tr]
-[tr][td][b]IV[/b][/td][td]奇點折疊核心[/td][td][b]60,000[/b][/td][td]1,400W/3,600[/td][td]跨圖並網樞紐、免電補給箱、直連晶片[/td][/tr]
-[tr][td][b]V[/b][/td][td]視界坍縮核心[/td][td][b]250,000[/b][/td][td]2,500W/6,000[/td][td]免疫虛空過載事件與 EMP[/td][/tr]
-[tr][td][b]VI[/b][/td][td]永恆虛空核心[/td][td][b]∞無限[/b][/td][td]4,000W/10,000[/td][td]無限容量、10,000HP 裝甲、零滿槽警示[/td][/tr]
+[tr][th]階[/th][th]核心[/th][th]容量[/th][th]耗電/HP[/th][th]解鎖（*未裝DLC/模組自動封存）[/th][/tr]
+[tr][td][b]I[/b][/td][td]初代分揀中樞[/td][td][b]512[/b][/td][td]150W/600[/td][td]虛空庫、永久保鮮、漏斗[/td][/tr]
+[tr][td][b]II[/b][/td][td]陣列主控機關[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]三終端、範圍漏斗、機兵架*、誘餌、黑市[/td][/tr]
+[tr][td][b]III[/b][/td][td]高密相位矩陣[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]EMP免疫、8h超容、供彈樁、反重力船*、晶片、空投[/td][/tr]
+[tr][td][b]IV[/b][/td][td]奇點折疊核心[/td][td][b]60,000[/b][/td][td]1,400W/3,600[/td][td]跨圖並網、免電補給箱、直連晶片[/td][/tr]
+[tr][td][b]V[/b][/td][td]視界坍縮核心[/td][td][b]250,000[/b][/td][td]2,500W/6,000[/td][td]免疫虛空過載與 EMP[/td][/tr]
+[tr][td][b]VI[/b][/td][td]永恆虛空核心[/td][td][b]∞無限[/b][/td][td]4,000W/10,000[/td][td]無限容量、10,000HP、零滿槽警示[/td][/tr]
 [/table]
 
-[h2]二、完整支援功能[/h2]
-[list]
-[*][b]D0 原子帳本[/b]：保留原始物品（基因包／皮質棧／改裝武器不降級）；被毀轉入[b]局部安全冷凍層[/b]一鍵解凍、讀檔四級幽靈自癒、500 筆稽核日誌。
-[*][b]10 大全自動取料[/b]：立式／嵌牆／10W 地坪終端自動支援建造、製作、醫療、手術、進食、換衣、補燃料、修機器、餵病患與嬰兒、免信標軌道交易（[b]V[/b] 鍵速開全庫）。
-[*][b]智慧漏斗與收納預設[/b]：接觸／1–5 格範圍吸取、品質／耐久／死人衣／生物編碼（機兵白名單）過濾、地面保留與拒收診斷；全圖篩選可一鍵「載入／存為預設」，預設排除腐爛、屍體、死人衣與生物編碼武器。
-[*][b]反重力船與戰備防禦[/b]：Odyssey 氣密艙壁（1,800HP）、艦載配給口、迫降黑匣子（起降守恆）；供彈樁秒補砲塔／迫擊砲；28 格誘餌偽核；三態閘門、EMP 塗層、8h 超級電容、零銷毀過載保護。
-[*][b]三大自律晶片與機兵架[/b]：維生晶片（成癮／基因／預防／戰地急救）、營養晶片（昏迷／太空直輸）、工匠／醫官直連晶片與方針面板；機兵改裝架單幀換裝，支援 DMS／Exosuit。
-[*][b]遙測・跨圖・黑市・外觀[/b]：每日／每季缺料折線、跨圖並網與免電補給箱、100% 真實重量空投／穿梭機秒填與旅隊瞬發、黑市電台、8 項里程碑、8 套換膚、RGB 呼吸燈、安全退庫、可選財富隱匿。
-[*][b]開發者 API[/b]：穩定版 [b]StorageMechanismAPI v1.0.0[/b] ＋ 一行 XML（[i]CompProperties_SMStorageEndpoint[/i]）。
-[/list]
+[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/02_SystemArchitecture.png[/img]
 
-[h2]三、相容模組（零硬依賴）[/h2]
+[h2]二、支援功能與相容模組[/h2]
 [list]
-[*][b]必需前置[/b]：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
-[*][b]原生軟相容[/b]：Biotech 基因組裝台、Vanilla Vehicles Expanded / Vehicle Framework、VFE Factories（ItemProcessor / PipeSystem）、CeleTech、Pick Up And Haul、DMS / Exosuit、VoidVault（一鍵遷移）、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline、Combat Extended（隔離）。
-[*][b]GitHub[/b]：[url=https://github.com/IceBoxisfridge/StorageMechanism]https://github.com/IceBoxisfridge/StorageMechanism[/url]
+[*][b]D0 原子帳本[/b]：保留原始物品（基因包／皮質棧／改裝武器）；被毀轉[b]安全冷凍層[/b]一鍵解凍、幽靈自癒、500 筆稽核。
+[*][b]10 大自動取料[/b]：立式／嵌牆／地坪終端支援建造、製作、醫療、手術、進食、換衣、補燃料、修機器、餵病患／嬰兒*、免信標交易（[b]V[/b] 鍵）。
+[*][b]智慧漏斗與預設[/b]：接觸／1–5 格吸取、品質／耐久／死人衣／生物編碼過濾、地面保留；全圖篩選一鍵「載入／存為預設」。
+[*][b]反重力船*與防禦[/b]：Odyssey 氣密艙壁／配給口／黑匣子；供彈樁、誘餌偽核、三態閘門、EMP 塗層、8h 超容、零銷毀過載保護。
+[*][b]晶片與機兵架*[/b]：維生／營養／直連晶片與方針面板；機兵改裝架單幀換裝（Biotech/DMS/Exosuit）。
+[*][b]遙測・跨圖・黑市・外觀[/b]：缺料折線、跨圖並網、補給箱、空投／穿梭機／旅隊秒填、夜間黑市、8 里程碑、8 換膚、RGB 呼吸燈、安全退庫、財富隱匿。
+[*][b]API 與相容（零硬依賴）[/b]：[b]StorageMechanismAPI v1.0.0[/b]＋一行 XML；前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容 Odyssey、Biotech、Royalty、Ideology、VVE、VFE Factories、CeleTech、PUAH、DMS/Exosuit、VoidVault、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline、CE。
 [/list]
 
 [hr][/hr]
 [hr][/hr]
 
 [h1]【ENGLISH COMPLETE GUIDE】[/h1]
-A [b]Dead Man's Switch (DMS) styled[/b] void storage, tactical logistics, autonomic chip & mech bay mod for [b]RimWorld 1.7[/b]. Built on a [b]D0 atomic ledger[/b] (zero-loss, zero-duplication) with [b]92 DMS textures[/b], in [b]EN / zh-TW / zh-CN[/b].
+[b]DMS-styled[/b] void storage, logistics, autonomic chips & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]92 DMS textures[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN[/b]).
 
-[h2]1. 6-Tier Single-Core In-Place Upgrade (512 → ∞)[/h2]
-Only [b]Stage I Prototype Core[/b] appears in the build menu. Upgrade in-place with zero downtime & 1-click pool pull:
+[h2]1. 6-Tier Single-Core Upgrade (512 → ∞)[/h2]
+[strike]Standalone storage racks[/strike] (removed). Only [b]Stage I Core[/b] is buildable — upgrade in-place with 1-click pool pull:
 [table]
-[tr][th]Stage[/th][th]Core[/th][th]Slots[/th][th]Power/HP[/th][th]Key Unlocks[/th][/tr]
-[tr][td][b]I[/b][/td][td]Prototype Core[/td][td][b]512[/b][/td][td]150W/600[/td][td]Wireless void pool, permanent freshness, Hopper[/td][/tr]
-[tr][td][b]II[/b][/td][td]Array Master[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]3 terminal types, ranged hopper, Mech Bay, Decoy, Black Market[/td][/tr]
-[tr][td][b]III[/b][/td][td]Phase Matrix[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]EMP immune, 8h cap, Ammo Pylon, Gravship, Chips, Pod Loader[/td][/tr]
-[tr][td][b]IV[/b][/td][td]Singularity Core[/td][td][b]60,000[/b][/td][td]1,400W/3,600[/td][td]Cross-Map Grid hub, Supply Crates, Direct-Link chip[/td][/tr]
-[tr][td][b]V[/b][/td][td]Horizon Core[/td][td][b]250,000[/b][/td][td]2,500W/6,000[/td][td]Immune to Void Overload & EMP[/td][/tr]
-[tr][td][b]VI[/b][/td][td]Eternal Void[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]True infinite capacity, 10,000 HP armor, no full alerts[/td][/tr]
+[tr][th]Tier[/th][th]Core[/th][th]Slots[/th][th]Power/HP[/th][th]Unlocks (*auto-sealed if absent)[/th][/tr]
+[tr][td][b]I[/b][/td][td]Prototype[/td][td][b]512[/b][/td][td]150W/600[/td][td]Void pool, permanent freshness, Hopper[/td][/tr]
+[tr][td][b]II[/b][/td][td]Array Master[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]3 terminals, ranged hopper, Mech Bay*, Decoy, Black Market[/td][/tr]
+[tr][td][b]III[/b][/td][td]Phase Matrix[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]EMP immune, 8h cap, Ammo Pylon, Gravship*, Chips, Pod Loader[/td][/tr]
+[tr][td][b]IV[/b][/td][td]Singularity[/td][td][b]60,000[/b][/td][td]1,400W/3,600[/td][td]Cross-Map Grid, Supply Crates, Direct-Link chip[/td][/tr]
+[tr][td][b]V[/b][/td][td]Horizon[/td][td][b]250,000[/b][/td][td]2,500W/6,000[/td][td]Immune to Void Overload & EMP[/td][/tr]
+[tr][td][b]VI[/b][/td][td]Eternal Void[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]Infinite capacity, 10,000 HP, no full alerts[/td][/tr]
 [/table]
 
-[h2]2. Complete Supported Features[/h2]
-[list]
-[*][b]D0 Atomic Ledger[/b]: Preserves exact Thing identity (genepacks, cortical stacks, upgraded gear); destroyed cores seal into a [b]Localized Cryo Vault[/b] (1-click thaw), 4-stage Ghost Self-Healing & 500-entry Audit Log.
-[*][b]10 Auto-Withdrawal Workflows[/b]: Standing, Wall & 10W Floor Anchors supply construction, bills, tending, surgery, meals, apparel, refueling, breakdown repair, patient/baby feeding & zero-beacon orbital trade ([b]V[/b] hotkey).
-[*][b]Smart Hopper & Presets[/b]: Contact or 1–5 tile ranged intake; quality, HP, tainted, biocoded (mech whitelist), Keep-Stock & rejection diagnostics; Map-Wide Filter with 1-click Save/Load Preset (default excludes rotten, corpses, tainted & biocoded weapons).
-[*][b]Gravship & Defense[/b]: Odyssey Airtight Bulkheads (1,800 HP), Shipboard Ports, Blackbox Pods (launch/landing conservation); Ammo Pylons; 28-tile Decoy Core; 3-State Gate, EMP Coating, 8h Supercapacitor & zero-loss Overload shield.
-[*][b]3 Autonomic Chips & Mech Bay[/b]: Life Chip (addictions/genes/preventive/combat), Nutrition Chip (unconscious/vacuum), Direct-Link Chip & Policy Panel; atomic Mech Mod Bay with DMS/Exosuit support.
-[*][b]Telemetry, Cross-Map, Black Market & Skins[/b]: Daily/quarterly depletion charts, Cross-Map Grid & Supply Crates, 100% real-mass Pod/Shuttle Loader & Caravan Dispatch, Night Black Market, 8 milestones, 8 skins, RGB glow, safe batch-eject & wealth hiding.
-[*][b]Developer API[/b]: Frozen [b]StorageMechanismAPI v1.0.0[/b] + one-line XML ([i]CompProperties_SMStorageEndpoint[/i]).
-[/list]
+[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/03_TextureGallery.png[/img]
 
-[h2]3. Mod Compatibility (Zero Hard Dependencies)[/h2]
+[h2]2. Features & Compatibility[/h2]
 [list]
-[*][b]Required[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
-[*][b]Soft-Compatible[/b]: Biotech Gene Assembler, Vanilla Vehicles Expanded / Vehicle Framework, VFE Factories (ItemProcessor / PipeSystem), CeleTech, Pick Up And Haul, DMS / Exosuit, VoidVault (1-click migration), Common Sense, Replace Stuff, TradeHelper, Reel's Turret Pipeline, Combat Extended (isolated).
+[*][b]D0 Ledger[/b]: Exact Thing identity; destroyed cores seal into [b]Cryo Vault[/b] (1-click thaw), Ghost Self-Healing & 500-entry Audit Log.
+[*][b]10 Auto-Withdrawals[/b]: Standing/Wall/Floor terminals supply construction, bills, tending, surgery, meals, apparel, fuel, repair, patient/baby* feeding & orbital trade ([b]V[/b]).
+[*][b]Hopper & Presets[/b]: Contact/1–5 tile intake, quality/HP/tainted/biocoded/Keep-Stock filters; Map-Wide Save/Load Preset.
+[*][b]Gravship* & Defense[/b]: Odyssey Bulkheads/Ports/Blackbox; Ammo Pylons, Decoy, 3-State Gate, EMP Coating, 8h Cap & zero-loss Overload shield.
+[*][b]Chips & Mech Bay*[/b]: Life/Nutrition/Direct-Link chips & Policy Panel; atomic Mech Bay (Biotech/DMS/Exosuit).
+[*][b]Late-Game & Skins[/b]: Depletion charts, Cross-Map Grid, Supply Crates, Pod/Shuttle/Caravan Loader, Night Black Market, 8 milestones, 8 skins, RGB glow, batch-eject & wealth hiding.
+[*][b]API & Compat[/b]: [b]StorageMechanismAPI v1.0.0[/b] + 1-line XML. Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat: Odyssey, Biotech, Royalty, Ideology, VVE, VFE Factories, CeleTech, PUAH, DMS/Exosuit, VoidVault, Common Sense, Replace Stuff, TradeHelper, Reel's Turret Pipeline, CE.
 [*][b]GitHub[/b]: [url=https://github.com/IceBoxisfridge/StorageMechanism]https://github.com/IceBoxisfridge/StorageMechanism[/url]
 [/list]
+
+[hr][/hr]
+[quote][b]💬 意見與點子徵集 / Feedback & Ideas[/b]
+• 繁體中文：如果有任何想法歡迎在下方留言！模組仍在開發中，點子很棒我會採納。
+• 简体中文：有任何想法欢迎在下方留言！模组仍在开发中，点子很好我会采用。
+• English: Got ideas? Leave a comment below! This mod is in active development — great ideas will be adopted!
+• 日本語：アイデアがあれば下のコメント欄へ！開発中のため良い案は採用します。
+• 한국어：아이디어가 있으면 아래에 댓글 남겨주세요! 개발 중이며 좋은 아이디어는 채택합니다.
+• Русский: Есть идеи? Пишите в комментариях! Мод в разработке — лучшие идеи добавлю.[/quote]
