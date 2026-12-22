@@ -233,5 +233,22 @@ namespace StorageMechanism
             pool.BlackMarket.AddHeat(now, 30f);
             Messages.Message("SM_BlackMarketDebugHeatMsg".Translate(Math.Round(pool.BlackMarket.Heat).ToString("0")), MessageTypeDefOf.NeutralEvent, false);
         }
+
+        [DebugAction("StorageMechanism", "Open SM Milestones, Skins & Batch Eject", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void OpenMilestonesAndTools()
+        {
+            if (!Prefs.DevMode || Find.CurrentMap == null) return;
+            Find.WindowStack.Add(new Dialog_SMMilestonesAndTools(Find.CurrentMap, Find.CurrentMap.Center));
+        }
+
+        [DebugAction("StorageMechanism", "Unlock All SM Milestones & Themes", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void UnlockAllMilestones()
+        {
+            if (!Prefs.DevMode) return;
+            SMMilestoneProgressState st = SMVisualThemeService.GetState();
+            if (st == null) return;
+            st.DebugUnlockAll();
+            Messages.Message("SM_S34DebugUnlockAllMsg".Translate(), MessageTypeDefOf.TaskCompletion, false);
+        }
     }
 }

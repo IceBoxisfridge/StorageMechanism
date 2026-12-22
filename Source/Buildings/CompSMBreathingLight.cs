@@ -221,8 +221,12 @@ namespace StorageMechanism
 
                 Color baseColor = warning
                     ? Props.warningColor
-                    : (hasCustomColor ? customColor : Props.normalColor);
-                Color finalColor = new Color(baseColor.r, baseColor.g, baseColor.b, qAlpha);
+                    : (hasCustomColor ? customColor : SMVisualThemeService.ResolveActiveLedColor(Props.normalColor));
+                // Quantize RGB channels to keep MaterialPool variants strictly bounded across custom LED changes.
+                float qr = Mathf.Clamp01(Mathf.Round(baseColor.r * 8f) / 8f);
+                float qg = Mathf.Clamp01(Mathf.Round(baseColor.g * 8f) / 8f);
+                float qb = Mathf.Clamp01(Mathf.Round(baseColor.b * 8f) / 8f);
+                Color finalColor = new Color(qr, qg, qb, qAlpha);
 
                 Material mat = MaterialPool.MatFrom(path, ShaderDatabase.MoteGlow, finalColor);
                 if (mat == null)

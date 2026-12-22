@@ -104,6 +104,7 @@ namespace StorageMechanism
         private CompPowerTrader powerComp;
         private CompFlickable flickComp;
 
+        public override Color DrawColor => SMVisualThemeService.ResolveBuildingTint(this, base.DrawColor);
         public Building AsBuilding => this;
 
         public SMTerminalKind TerminalKind => def?.GetModExtension<SMTerminalExtension>()?.terminalKind ?? SMTerminalKind.Standing;
@@ -224,6 +225,7 @@ namespace StorageMechanism
                     yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map);
                     yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map);
                     yield return Dialog_SMBlackMarket.CreateOpenBlackMarketGizmo(Map);
+                    yield return Dialog_SMMilestonesAndTools.CreateOpenS34Gizmo(Map, DropCell);
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
                 if (Map != null && pool != null && pool.HasCryoItems)

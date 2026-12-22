@@ -108,6 +108,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref totalCrossMapTransfers, "totalCrossMapTransfers", 0L);
             Scribe_Values.Look(ref totalCrossMapItems, "totalCrossMapItems", 0L);
             ExposeSupplyCrateLedgerData();
+            ExposeMilestoneData();
         }
 
         public override void WorldComponentTick()

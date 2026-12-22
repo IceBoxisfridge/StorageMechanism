@@ -183,7 +183,7 @@ namespace StorageMechanism
 
         public void RecordAudit(SMAuditKind kind, string defName, int count, string detail)
         {
-            try { if (auditLog == null) auditLog = new SMAuditLog(); auditLog.Record(NowTick(), kind, defName, count, detail); }
+            try { if (auditLog == null) auditLog = new SMAuditLog(); auditLog.Record(NowTick(), kind, defName, count, detail); SMVisualThemeService.NotifyAuditProgress(map, kind, count, detail); }
             catch (Exception ex) { Bootstrap.ReportError("RecordAudit", ex); }
         }
 
@@ -258,7 +258,7 @@ namespace StorageMechanism
             {
                 units.Add(unit);
                 units.Sort((a, b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
-                MarkDirty();
+                MarkDirty(); SMVisualThemeService.SyncMapPeakCapacity(map);
             }
         }
 

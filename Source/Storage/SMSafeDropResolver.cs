@@ -11,6 +11,7 @@ namespace StorageMechanism
         private const float SearchRadius = 12f;
         private const float VacuumThreshold = 0.05f;
         private static bool vacuumProbed;
+        private static bool vacuumProbeFaulted;
         private static MethodInfo vacuumMethod;
 
         public static bool TryResolveDropCell(Map map, IntVec3 preferredOrigin, Thing sampleItem, out IntVec3 cell, out string failReasonKey, bool requireCurrentMap = true)
@@ -122,6 +123,10 @@ namespace StorageMechanism
         internal static bool IsCellInVacuum(Map map, IntVec3 c)
         {
             EnsureVacuumProbe();
+            if (vacuumProbeFaulted)
+            {
+                return true; // Fail-closed whenever vacuum detection is unreliable.
+            }
             if (vacuumMethod != null)
             {
                 try
@@ -129,14 +134,16 @@ namespace StorageMechanism
                     object result = vacuumMethod.Invoke(null, new object[] { c, map });
                     if (result is bool b) return b;
                     if (result != null) return Convert.ToSingle(result) > VacuumThreshold;
+                    return true; // Fail-closed on unexpected null return.
                 }
                 catch (Exception ex)
                 {
-                    Log.WarningOnce("[StorageMechanism] Vacuum probe failed; falling back to conservative biome check: " + ex.Message, 8821041);
+                    Log.WarningOnce("[StorageMechanism] Vacuum probe failed; failing closed for safe drops: " + ex.Message, 8821041);
+                    vacuumProbeFaulted = true;
                     vacuumMethod = null;
+                    return true;
                 }
             }
-            // Fail-closed on vacuum biomes if reflection is unavailable: never assume pressurized.
             if (map != null && map.Biome != null && map.Biome.inVacuum)
             {
                 return true;
@@ -160,6 +167,7 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Log.WarningOnce("[StorageMechanism] Failed to reflect GridsUtility.GetVacuum: " + ex.Message, 8821042);
+                vacuumProbeFaulted = true;
                 vacuumMethod = null;
             }
         }

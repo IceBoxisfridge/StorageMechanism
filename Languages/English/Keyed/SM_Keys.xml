@@ -476,4 +476,68 @@
   <SM_BlackMarketTraceBodyLockout>Hostile monitors triangulated your encrypted black market transmissions at {0}% trace heat! Your transceiver executed an emergency frequency dump and entered a 24h radio blackout.</SM_BlackMarketTraceBodyLockout>
   <SM_BlackMarketDebugResetMsg>[DEV] Reset black market trace heat and radio cooldown.</SM_BlackMarketDebugResetMsg>
   <SM_BlackMarketDebugHeatMsg>[DEV] Black market trace heat increased to {0}%.</SM_BlackMarketDebugHeatMsg>
+  <SM_S34GizmoLabel>Milestones &amp; skins</SM_S34GizmoLabel>
+  <SM_S34GizmoDesc>View colony storage milestones ({0}/{1} unlocked), customize building skins and breathing-light LED colors, or run safe batch eject.</SM_S34GizmoDesc>
+  <SM_S34DialogTitle>Milestones, Skins &amp; Safe Batch Eject</SM_S34DialogTitle>
+  <SM_S34MilestoneSummary>Milestones unlocked: {0} / {1}</SM_S34MilestoneSummary>
+  <SM_S34TabMilestones>Milestones</SM_S34TabMilestones>
+  <SM_S34TabAppearance>Skin &amp; LED Color</SM_S34TabAppearance>
+  <SM_S34TabBatchEject>Safe Batch Eject</SM_S34TabBatchEject>
+  <SM_S34UnlockedTag>Unlocked</SM_S34UnlockedTag>
+  <SM_S34LockedTag>Locked</SM_S34LockedTag>
+  <SM_S34RewardLabel>Reward: {0}</SM_S34RewardLabel>
+  <SM_MilestoneUnlockedMsg>Storage Mechanism milestone unlocked: {0}! Theme "{1}" is now available.</SM_MilestoneUnlockedMsg>
+  <SM_MsFirstVaultTitle>First Vault</SM_MsFirstVaultTitle>
+  <SM_MsFirstVaultDesc>Process 500 cumulative items through the void storage ledger.</SM_MsFirstVaultDesc>
+  <SM_MsLogisticsTitle>Industrial Logistics</SM_MsLogisticsTitle>
+  <SM_MsLogisticsDesc>Process 10,000 cumulative items through the void storage ledger.</SM_MsLogisticsDesc>
+  <SM_MsMegaCapTitle>Folded Megastructure</SM_MsMegaCapTitle>
+  <SM_MsMegaCapDesc>Reach 4,096 total storage slots on a single map.</SM_MsMegaCapDesc>
+  <SM_MsChipTitle>Autonomic Guardian</SM_MsChipTitle>
+  <SM_MsChipDesc>Perform 10 autonomic, combat-aid, nutrition, or direct-link chip interventions.</SM_MsChipDesc>
+  <SM_MsMechTitle>Mech Artificer</SM_MsMechTitle>
+  <SM_MsMechDesc>Complete 3 atomic mech modification bay swaps.</SM_MsMechDesc>
+  <SM_MsGridTitle>Federal Grid</SM_MsGridTitle>
+  <SM_MsGridDesc>Complete 5 cross-map global grid transfers.</SM_MsGridDesc>
+  <SM_MsBlackMarketTitle>Shadow Broker</SM_MsBlackMarketTitle>
+  <SM_MsBlackMarketDesc>Complete 5 nighttime black market radio trades.</SM_MsBlackMarketDesc>
+  <SM_MsSingularityTitle>Singularity Master</SM_MsSingularityTitle>
+  <SM_MsSingularityDesc>Reach 65,536 total storage slots on a single map.</SM_MsSingularityDesc>
+  <SM_ThemeDefaultCyan>DMS Cold Steel (Cyan)</SM_ThemeDefaultCyan>
+  <SM_ThemeEmeraldMatrix>Emerald Matrix</SM_ThemeEmeraldMatrix>
+  <SM_ThemeAmberGold>Amber Industrial Gold</SM_ThemeAmberGold>
+  <SM_ThemeCobaltIce>Cobalt Arctic Steel</SM_ThemeCobaltIce>
+  <SM_ThemeForgeCrimson>Forge Crimson Armor</SM_ThemeForgeCrimson>
+  <SM_ThemeQuantumViolet>Quantum Violet Phase</SM_ThemeQuantumViolet>
+  <SM_ThemeObsidianNeon>Obsidian Shadow Neon</SM_ThemeObsidianNeon>
+  <SM_ThemeSolarPlatinum>Solar Singularity Platinum</SM_ThemeSolarPlatinum>
+  <SM_S34ThemeHeader>Building Skin &amp; LED Presets</SM_S34ThemeHeader>
+  <SM_S34ThemeDefaultHint>Always available</SM_S34ThemeDefaultHint>
+  <SM_S34NeedMilestone>Requires milestone: {0}</SM_S34NeedMilestone>
+  <SM_S34ApplyBtn>Apply</SM_S34ApplyBtn>
+  <SM_S34ActiveBtn>Active</SM_S34ActiveBtn>
+  <SM_S34ThemeAppliedMsg>Applied visual theme "{0}" and refreshed {1} storage buildings.</SM_S34ThemeAppliedMsg>
+  <SM_S34CustomLedHeader>Custom Breathing-Light LED Color</SM_S34CustomLedHeader>
+  <SM_S34ApplyCustomLedBtn>Apply Custom LED Color</SM_S34ApplyCustomLedBtn>
+  <SM_S34ResetLedBtn>Use Theme Default LED</SM_S34ResetLedBtn>
+  <SM_S34CustomLedAppliedMsg>Custom breathing-light LED color applied to all Storage Mechanism buildings.</SM_S34CustomLedAppliedMsg>
+  <SM_S34CustomLedResetMsg>Breathing-light LED color restored to the active theme default.</SM_S34CustomLedResetMsg>
+  <SM_S34AppearanceNote>Themes tint all player cores, racks, and terminals and persist across saves. Warning amber/emergency pulses still override LED color when capacity is >= 90% or on supercapacitor backup.</SM_S34AppearanceNote>
+  <SM_S34CatAll>All</SM_S34CatAll>
+  <SM_S34CatResources>Res</SM_S34CatResources>
+  <SM_S34CatFood>Food</SM_S34CatFood>
+  <SM_S34CatMedicine>Med</SM_S34CatMedicine>
+  <SM_S34CatWeapons>Wpn</SM_S34CatWeapons>
+  <SM_S34CatApparel>App</SM_S34CatApparel>
+  <SM_S34CatDrugs>Drug</SM_S34CatDrugs>
+  <SM_S34CatOther>Other</SM_S34CatOther>
+  <SM_S34BatchLimitLabel>Batch stacks: {0}</SM_S34BatchLimitLabel>
+  <SM_S34LeaseLabel>Lease: {0}s</SM_S34LeaseLabel>
+  <SM_S34SkipProtectedLabel>Skip unique &amp; quest items</SM_S34SkipProtectedLabel>
+  <SM_S34EjectPreviewSummary>Matched {0} unreserved stack(s) ({1} items)  |  Next batch: up to {2} stack(s)</SM_S34EjectPreviewSummary>
+  <SM_S34ExecuteEjectBtn>Safe Batch Eject ({0})</SM_S34ExecuteEjectBtn>
+  <SM_S34EjectDoneMsg>Safely ejected {0} stack(s) ({1} items) to pressurized floor with {2}s reabsorb protection.</SM_S34EjectDoneMsg>
+  <SM_S34EjectPartialMsg>Safely ejected {0} stack(s) ({1} items); stopped early because no more pressurized safe floor cells were available.</SM_S34EjectPartialMsg>
+  <SM_S34EjectEmpty>No matching unreserved stacks in the void pool.</SM_S34EjectEmpty>
+  <SM_S34DebugUnlockAllMsg>[DEV] Unlocked all Storage Mechanism milestones and visual themes.</SM_S34DebugUnlockAllMsg>
 </LanguageData>

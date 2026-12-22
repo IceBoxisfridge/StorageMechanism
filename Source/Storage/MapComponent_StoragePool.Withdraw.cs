@@ -341,7 +341,7 @@ namespace StorageMechanism
                     ledger.CommitWithdraw(engineHandle, out _);
                     txJournal.Commit(journalHandle);
                     ReleaseOwnedClaim(owner, stack);
-                    RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, dropped.stackCount, "ground");
+                    RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, take, "ground");
                     MarkDirty();
                     map?.resourceCounter?.UpdateResourceCounts();
                     return true;

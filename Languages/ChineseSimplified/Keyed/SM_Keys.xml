@@ -476,4 +476,68 @@
   <SM_BlackMarketTraceBodyLockout>敌对监听网在 {0}% 追查热度下锁定了你的加密频段！收发器已自动执行紧急跳频静默，电台将锁定 24 小时。</SM_BlackMarketTraceBodyLockout>
   <SM_BlackMarketDebugResetMsg>[DEV] 已重置黑市追查热度与电台冷却。</SM_BlackMarketDebugResetMsg>
   <SM_BlackMarketDebugHeatMsg>[DEV] 黑市追查热度已提升至 {0}%。</SM_BlackMarketDebugHeatMsg>
+  <SM_S34GizmoLabel>里程碑与换肤</SM_S34GizmoLabel>
+  <SM_S34GizmoDesc>查看殖民地储能里程碑成就（已解锁 {0}/{1}）、切换建筑外观换肤与呼吸灯改色，或执行分批安全退库。</SM_S34GizmoDesc>
+  <SM_S34DialogTitle>里程碑成就 · 换肤改色 · 分批安全退库</SM_S34DialogTitle>
+  <SM_S34MilestoneSummary>已解锁里程碑：{0} / {1}</SM_S34MilestoneSummary>
+  <SM_S34TabMilestones>里程碑成就</SM_S34TabMilestones>
+  <SM_S34TabAppearance>换肤与呼吸灯</SM_S34TabAppearance>
+  <SM_S34TabBatchEject>分批安全退库</SM_S34TabBatchEject>
+  <SM_S34UnlockedTag>已解锁</SM_S34UnlockedTag>
+  <SM_S34LockedTag>未解锁</SM_S34LockedTag>
+  <SM_S34RewardLabel>解锁主题：{0}</SM_S34RewardLabel>
+  <SM_MilestoneUnlockedMsg>达成《储能机关》里程碑：{0}！已解锁外观主题「{1}」。</SM_MilestoneUnlockedMsg>
+  <SM_MsFirstVaultTitle>初启虚空库</SM_MsFirstVaultTitle>
+  <SM_MsFirstVaultDesc>虚空账本累计吞吐物资达到 500 件。</SM_MsFirstVaultDesc>
+  <SM_MsLogisticsTitle>工业物流中枢</SM_MsLogisticsTitle>
+  <SM_MsLogisticsDesc>虚空账本累计吞吐物资达到 10,000 件。</SM_MsLogisticsDesc>
+  <SM_MsMegaCapTitle>折叠巨构</SM_MsMegaCapTitle>
+  <SM_MsMegaCapDesc>单图储能总容量达到 4,096 槽。</SM_MsMegaCapDesc>
+  <SM_MsChipTitle>自律维生守护</SM_MsChipTitle>
+  <SM_MsChipDesc>累计触发 10 次芯片给药、急救、营养或直连服务。</SM_MsChipDesc>
+  <SM_MsMechTitle>机兵整备巧匠</SM_MsMechTitle>
+  <SM_MsMechDesc>在机兵改装架完成 3 次原子换装施工。</SM_MsMechDesc>
+  <SM_MsGridTitle>联邦并网枢纽</SM_MsGridTitle>
+  <SM_MsGridDesc>完成 5 次跨地图全局并网调拨。</SM_MsGridDesc>
+  <SM_MsBlackMarketTitle>暗夜掮客</SM_MsBlackMarketTitle>
+  <SM_MsBlackMarketDesc>完成 5 笔夜间黑市电台交易。</SM_MsBlackMarketDesc>
+  <SM_MsSingularityTitle>奇点折叠大师</SM_MsSingularityTitle>
+  <SM_MsSingularityDesc>单图储能总容量达到 65,536 槽。</SM_MsSingularityDesc>
+  <SM_ThemeDefaultCyan>DMS 冷钢青（默认）</SM_ThemeDefaultCyan>
+  <SM_ThemeEmeraldMatrix>翡翠矩阵</SM_ThemeEmeraldMatrix>
+  <SM_ThemeAmberGold>琥珀工业金</SM_ThemeAmberGold>
+  <SM_ThemeCobaltIce>钴蓝极地钢</SM_ThemeCobaltIce>
+  <SM_ThemeForgeCrimson>熔炉绯红装</SM_ThemeForgeCrimson>
+  <SM_ThemeQuantumViolet>量子相位紫</SM_ThemeQuantumViolet>
+  <SM_ThemeObsidianNeon>黑曜暗夜霓虹</SM_ThemeObsidianNeon>
+  <SM_ThemeSolarPlatinum>奇点铂金辉</SM_ThemeSolarPlatinum>
+  <SM_S34ThemeHeader>建筑外观换肤与预设灯色</SM_S34ThemeHeader>
+  <SM_S34ThemeDefaultHint>默认可用</SM_S34ThemeDefaultHint>
+  <SM_S34NeedMilestone>需达成里程碑：{0}</SM_S34NeedMilestone>
+  <SM_S34ApplyBtn>应用</SM_S34ApplyBtn>
+  <SM_S34ActiveBtn>使用中</SM_S34ActiveBtn>
+  <SM_S34ThemeAppliedMsg>已应用外观主题「{0}」，即时刷新了 {1} 座储能建筑。</SM_S34ThemeAppliedMsg>
+  <SM_S34CustomLedHeader>自定义呼吸灯 RGB 颜色</SM_S34CustomLedHeader>
+  <SM_S34ApplyCustomLedBtn>应用自定义呼吸灯色</SM_S34ApplyCustomLedBtn>
+  <SM_S34ResetLedBtn>恢复主题默认灯色</SM_S34ResetLedBtn>
+  <SM_S34CustomLedAppliedMsg>已将自定义呼吸灯颜色应用至全部储能机关建筑。</SM_S34CustomLedAppliedMsg>
+  <SM_S34CustomLedResetMsg>呼吸灯颜色已恢复为当前主题默认色。</SM_S34CustomLedResetMsg>
+  <SM_S34AppearanceNote>换肤与自定义灯色会作用于全部己方核心、货柜与终端并随存档持久化。槽位 ≥90% 或超级电容应急供电时仍会优先显示琥珀警示呼吸。</SM_S34AppearanceNote>
+  <SM_S34CatAll>全部</SM_S34CatAll>
+  <SM_S34CatResources>资源</SM_S34CatResources>
+  <SM_S34CatFood>食物</SM_S34CatFood>
+  <SM_S34CatMedicine>医药</SM_S34CatMedicine>
+  <SM_S34CatWeapons>武器</SM_S34CatWeapons>
+  <SM_S34CatApparel>服装</SM_S34CatApparel>
+  <SM_S34CatDrugs>药物</SM_S34CatDrugs>
+  <SM_S34CatOther>其他</SM_S34CatOther>
+  <SM_S34BatchLimitLabel>每批组数：{0}</SM_S34BatchLimitLabel>
+  <SM_S34LeaseLabel>防回吸：{0}秒</SM_S34LeaseLabel>
+  <SM_S34SkipProtectedLabel>跳过唯一与任务物品</SM_S34SkipProtectedLabel>
+  <SM_S34EjectPreviewSummary>匹配 {0} 组未预留物资（共 {1} 件）  |  本次最多退库 {2} 组</SM_S34EjectPreviewSummary>
+  <SM_S34ExecuteEjectBtn>执行分批安全退库（{0} 组）</SM_S34ExecuteEjectBtn>
+  <SM_S34EjectDoneMsg>已安全退库 {0} 组（共 {1} 件）至加压安全地面，附带 {2} 秒防回吸保护。</SM_S34EjectDoneMsg>
+  <SM_S34EjectPartialMsg>已安全退库 {0} 组（共 {1} 件）；因周边已无可用加压安全格已自动停止，剩余物资安全留在池内。</SM_S34EjectPartialMsg>
+  <SM_S34EjectEmpty>虚空库存池内暂无符合筛选条件的未预留物资。</SM_S34EjectEmpty>
+  <SM_S34DebugUnlockAllMsg>[DEV] 已解锁全部《储能机关》里程碑成就与外观主题。</SM_S34DebugUnlockAllMsg>
 </LanguageData>
