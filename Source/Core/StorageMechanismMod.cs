@@ -73,7 +73,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "0.1.0";
+        public const string Version = "1.0.0";
 
         public static StorageMechanismSettings Settings { get; private set; }
 
@@ -152,6 +152,7 @@ namespace StorageMechanism
                 SMGravshipLifecyclePatch.TryApply(harmony);
                 CeleTechSoftBridge.TryApply(harmony);
                 SMMechModSoftBridge.Initialize();
+                SMVehicleAndFactoryBridge.Initialize();
 
                 int count = 0;
                 foreach (MethodBase m in harmony.GetPatchedMethods())

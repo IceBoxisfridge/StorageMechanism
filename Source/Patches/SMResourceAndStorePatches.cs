@@ -163,13 +163,8 @@ namespace StorageMechanism
             {
                 if (things[i] is Building_SMHopper hopper)
                 {
-                    if (!hopper.IsActive)
-                    {
-                        __result = false;
-                        return;
-                    }
                     MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-                    if (pool == null || !pool.AllowsHopperContactAbsorb || !pool.CanAcceptAnyOf(t))
+                    if (!hopper.AllowsHaulItem(t, pool))
                     {
                         __result = false;
                         return;

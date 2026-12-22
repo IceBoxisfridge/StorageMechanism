@@ -49,6 +49,10 @@ namespace StorageMechanism
 
         public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !this.IsForbidden(Faction.OfPlayer) && !FireUtility.IsBurning(this);
 
+        // Used by StoreUtility.IsGoodStoreCell (vanilla & Pick Up And Haul) so haulers never dump filtered or leased items onto a hopper.
+        public bool AllowsHaulItem(Thing item, MapComponent_StoragePool pool)
+            => SMHopperHaulGuard.AllowsHaulItem(this, filterConfig, item, pool);
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);

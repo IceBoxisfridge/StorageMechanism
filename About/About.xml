@@ -3,17 +3,18 @@
   <name>储能机关 The Storage Mechanism</name>
   <author>local custom</author>
   <packageId>local.storagemechanism</packageId>
-  <modVersion>0.1.0</modVersion>
+  <modVersion>1.0.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>《储能机关》—— 失能机关风格的虚空存储与物流机关。
-储存单元通电即可虚空收纳物资；殖民者建造、制作、医疗、进食时自动从库存取用，无需额外设施。
+  <description>《储能机关》—— 失能机关（DMS）风格的虚空存储、战备物流、维生芯片与机兵整备机关（v1.0.0 完整版）。
+• D0 两阶段原子账本（零丢物、零复制、局部安全冷冻层与幽灵物品自愈）
+• 四阶科技与原地无损升级（128 → 65,536 槽），支持立式/嵌墙/地坪终端与反重力船气密舱壁/黑匣子救生舱
+• 全自动建造/制作/医疗/进食/换衣/免信标轨道交易、阵地供弹桩、诱饵伪核、EMP 涂层与太阳闪焰超级电容
+• 自律维生/营养/直连芯片与分群方针面板、机兵整备改装架、每日/每季折线预测、阶段 IV 跨图并网与定时补给箱、空投舱/旅队瞬发、夜间黑市电台、里程碑换肤
+• 稳定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端点组件，全面兼容 VE 载具/工厂、CeleTech、Pick Up And Haul 与 Biotech 基因组装台
 
-The Storage Mechanism — a Dead Man's Switch styled void storage and logistics system.
-Powered storage units hold items in a void pool; colonists automatically draw from it for construction, crafting, medicine and meals.
-
-(开发中 / Work in progress: S1 core ported)</description>
+The Storage Mechanism (v1.0.0) — a Dead Man's Switch styled void storage, tactical logistics, autonomic chip, and mech modification system built on a D0 two-phase atomic ledger.</description>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>

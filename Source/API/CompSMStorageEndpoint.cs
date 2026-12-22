@@ -218,8 +218,17 @@ namespace StorageMechanism
 
         private void TryAutoRefuel(MapComponent_StoragePool pool)
         {
-            if (refuelComp == null || refuelComp.Props?.fuelFilter == null) return;
             if (parent.IsForbidden(Faction.OfPlayer)) return;
+            if (refuelComp == null)
+            {
+                if (!Props.respectReadinessMode || pool.AllowsAutoWithdraw)
+                {
+                    int vehConsumed = SMVehicleAndFactoryBridge.TryRefuelNearbyVehicles(pool, parent.Position, 6.9f, this, Props.refuelThreshold);
+                    if (vehConsumed > 0) totalRefueledItems += vehConsumed;
+                }
+                return;
+            }
+            if (refuelComp.Props?.fuelFilter == null) return;
             if (!SMStorageApiLogic.ShouldEndpointAutoRefuel(
                     Props.enableAutoRefuel,
                     IsActive,

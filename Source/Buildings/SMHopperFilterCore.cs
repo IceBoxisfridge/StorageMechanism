@@ -327,7 +327,7 @@ namespace StorageMechanism
         }
     }
 
-    public static class SMForeignStorageDetector
+    public static partial class SMForeignStorageDetector
     {
         public static bool IsForeignStorageName(string typeOrDefName)
         {
@@ -338,7 +338,8 @@ namespace StorageMechanism
             return typeOrDefName.IndexOf("MagicStorage", StringComparison.OrdinalIgnoreCase) >= 0
                 || typeOrDefName.IndexOf("VoidVault", StringComparison.OrdinalIgnoreCase) >= 0
                 || typeOrDefName.StartsWith("MS_", StringComparison.OrdinalIgnoreCase)
-                || typeOrDefName.StartsWith("VV_", StringComparison.OrdinalIgnoreCase);
+                || typeOrDefName.StartsWith("VV_", StringComparison.OrdinalIgnoreCase)
+                || SMExternalCompatLogic.IsVfeFactoryOrPipeTypeName(typeOrDefName);
         }
 
         public static bool IsForeignStorageBuilding(Building b)
@@ -351,9 +352,52 @@ namespace StorageMechanism
             {
                 return true;
             }
-            return IsForeignStorageName(b.def != null ? b.def.defName : null)
-                || IsForeignStorageName(b.GetType().FullName);
+            if (IsForeignStorageName(b.def != null ? b.def.defName : null)
+                || IsForeignStorageName(b.GetType().FullName))
+            {
+                return true;
+            }
+            List<ThingComp> comps = b.AllComps;
+            if (comps != null)
+            {
+                for (int i = 0; i < comps.Count; i++)
+                {
+                    if (comps[i] != null && SMExternalCompatLogic.IsVfeFactoryOrPipeTypeName(comps[i].GetType().FullName))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
+    }
+
+    internal static class SMHopperHaulGuard
+    {
+        public static bool AllowsHaulItem(Building_SMHopper hopper, SMHopperFilterConfig cfg, Thing item, MapComponent_StoragePool pool)
+        {
+            if (hopper == null || !hopper.IsActive || cfg == null || item == null || item.Destroyed || item.stackCount <= 0 || pool == null || !pool.AllowsHopperContactAbsorb) return false;
+            if (pool.IsProtectedFromReabsorb(item)) return false;
+            StorageSettings ss = hopper.GetStoreSettings();
+            bool hasQ = item.TryGetQuality(out QualityCategory q);
+            bool usesHp = item.def != null && item.def.useHitPoints && item.MaxHitPoints > 0;
+            bool bio = CompBiocodable.IsBiocoded(item);
+            int projectedGround = item.stackCount;
+            if (cfg.keepStockCount > 0 && hopper.Map != null && item.def != null)
+            {
+                foreach (IntVec3 c in hopper.AllSlotCells())
+                {
+                    List<Thing> tl = c.GetThingList(hopper.Map);
+                    for (int i = 0; i < tl.Count; i++) if (tl[i] != item && tl[i].def == item.def && !tl[i].Destroyed) projectedGround += tl[i].stackCount;
+                }
+            }
+            SMHopperItemFacts f = new SMHopperItemFacts { IsTaintedApparel = item is Apparel ap && ap.WornByCorpse, IsBiocoded = bio, IsBiocodedWhitelisted = bio && SMBiocodedWhitelist.IsWhitelisted(item), HasQuality = hasQ, Quality = q, UsesHitPoints = usesHp, HitPointsPct = usesHp ? (float)item.HitPoints / item.MaxHitPoints : 1f, AllowedByStorageFilter = ss == null || ss.AllowedToAccept(item), StackCount = item.stackCount, GroundDefTotal = projectedGround, PoolAcceptableCount = pool.ComputeAcceptableCount(item) };
+            return SMHopperFilterEvaluator.Evaluate(cfg, pool.ReadinessMode, f).Accepted;
+        }
+    }
+
+    public static partial class SMForeignStorageDetector
+    {
 
         public static void ClassifyRangeCell(
             Map map,

@@ -90,7 +90,7 @@ namespace StorageMechanism
             try
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(__instance.Map);
-                if (pool == null || !pool.HasAnyActiveTerminal)
+                if (pool == null || !pool.AllowsAutoWithdraw || !pool.HasAnyActiveTerminal)
                 {
                     return;
                 }
@@ -251,7 +251,7 @@ namespace StorageMechanism
             try
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(__instance.Map);
-                if (pool == null || !pool.HasAnyActiveTerminal)
+                if (pool == null || !pool.AllowsAutoWithdraw || !pool.HasAnyActiveTerminal)
                 {
                     return;
                 }
@@ -275,7 +275,7 @@ namespace StorageMechanism
                 return true;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(__instance.Map);
-            if (pool == null || !pool.HasAnyActiveTerminal)
+            if (pool == null || !pool.AllowsAutoWithdraw || !pool.HasAnyActiveTerminal)
             {
                 return true;
             }
@@ -290,6 +290,14 @@ namespace StorageMechanism
                 if (!TryPlanHub(__instance, bill, pool, plan, out bool usesPool, out int groundTakes))
                 {
                     return false; // Skip original: wait for materials.
+                }
+                for (int i = 0; i < plan.Count; i++)
+                {
+                    PlannedStep step = plan[i];
+                    if (step.Thing != null && SMThingLedgerItemOps.IsUniqueInstance(step.Thing) && step.Count != step.Thing.stackCount)
+                    {
+                        return false;
+                    }
                 }
                 if (!usesPool && groundTakes == 0)
                 {
@@ -306,7 +314,11 @@ namespace StorageMechanism
                     }
                     if (step.Source == StepSource.Vault)
                     {
-                        int got = pool.TryWithdrawToContainer(null, step.Thing, step.Count, staging, out Thing recv);
+                        if (SMThingLedgerItemOps.IsUniqueInstance(step.Thing) && step.Count != step.Thing.stackCount)
+                        {
+                            return false;
+                        }
+                        int got = pool.TryWithdrawToContainer(__instance, step.Thing, step.Count, staging, out Thing recv);
                         if (recv != null)
                         {
                             staged.Add(new StagedEntry { Thing = recv, Source = StepSource.Vault, OriginCell = IntVec3.Invalid });
@@ -319,6 +331,10 @@ namespace StorageMechanism
                     else
                     {
                         if (step.Thing.stackCount < step.Count)
+                        {
+                            return false;
+                        }
+                        if (SMThingLedgerItemOps.IsUniqueInstance(step.Thing) && step.Count != step.Thing.stackCount)
                         {
                             return false;
                         }
@@ -384,7 +400,9 @@ namespace StorageMechanism
                             else
                             {
                                 IntVec3 c = e.OriginCell.IsValid ? e.OriginCell : hubCell;
-                                if (__instance.Map == null || !GenPlace.TryPlaceThing(e.Thing, c, __instance.Map, ThingPlaceMode.Near))
+                                if (__instance.Map == null
+                                    || !SMSafeDropResolver.TryResolveDropCell(__instance.Map, c, e.Thing, out IntVec3 safeCell, out _, requireCurrentMap: false)
+                                    || !GenPlace.TryPlaceThing(e.Thing, safeCell, __instance.Map, ThingPlaceMode.Direct))
                                 {
                                     pool.RescueOrphan(e.Thing, c);
                                 }
