@@ -23,11 +23,11 @@ namespace StorageMechanism
             return count;
         }
 
-        public bool HasActiveReservation(object owner, Thing stack, int minCount = 1)
+        public int GetReservedCount(object owner, Thing stack)
         {
-            if (owner == null || stack == null || stack.Destroyed || minCount <= 0 || claims.Count == 0)
+            if (owner == null || stack == null || stack.Destroyed || claims.Count == 0)
             {
-                return false;
+                return 0;
             }
             int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
             int total = 0;
@@ -37,13 +37,14 @@ namespace StorageMechanism
                 if (ReferenceEquals(c.Owner, owner) && c.Stack == stack && now < c.ExpiryTick)
                 {
                     total += c.Count;
-                    if (total >= minCount)
-                    {
-                        return true;
-                    }
                 }
             }
-            return false;
+            return total;
+        }
+
+        public bool HasActiveReservation(object owner, Thing stack, int minCount = 1)
+        {
+            return minCount > 0 && GetReservedCount(owner, stack) >= minCount;
         }
         public override void MapComponentTick()
         {

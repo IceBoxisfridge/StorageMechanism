@@ -67,7 +67,7 @@ namespace StorageMechanism
                 return false;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-            ISMTerminal term = job.targetB.Thing as ISMTerminal;
+            ISMTerminal term = SMTerminalResolver.Resolve(job.targetB.Thing);
             if (pool == null || term == null || !term.IsActive)
             {
                 return false;
@@ -108,7 +108,7 @@ namespace StorageMechanism
             this.FailOnDestroyedNullOrForbidden(TargetIndex.A);
             this.FailOnDestroyedNullOrForbidden(TargetIndex.B);
 
-            ISMTerminal termInit = job.targetB.Thing as ISMTerminal;
+            ISMTerminal termInit = SMTerminalResolver.Resolve(job.targetB.Thing);
             Toil gotoTerm = (termInit != null && termInit.TerminalKind == SMTerminalKind.BulkheadPort && termInit.AccessCell.IsValid)
                 ? Toils_Goto.GotoCell(termInit.AccessCell, PathEndMode.OnCell)
                 : Toils_Goto.GotoThing(TargetIndex.B, termInit != null ? termInit.AccessPathMode : PathEndMode.Touch);
@@ -116,7 +116,7 @@ namespace StorageMechanism
             yield return gotoTerm
                 .FailOn(() =>
                 {
-                    ISMTerminal cur = job.targetB.Thing as ISMTerminal;
+                    ISMTerminal cur = SMTerminalResolver.Resolve(job.targetB.Thing);
                     return cur == null || cur.AsBuilding == null || !cur.IsActive || !cur.IsAccessUsable || cur.AsBuilding.IsForbidden(pawn) || job.bill == null || job.bill.DeletedOrDereferenced;
                 });
 
@@ -124,7 +124,7 @@ namespace StorageMechanism
             dispense.initAction = delegate
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                ISMTerminal term = job.targetB.Thing as ISMTerminal;
+                ISMTerminal term = SMTerminalResolver.Resolve(job.targetB.Thing);
                 if (pool == null || !pool.AllowsAutoWithdraw || term == null || term.AsBuilding == null || !term.IsActive || !term.IsAccessUsable || term.AsBuilding.IsForbidden(pawn) || job.bill == null || job.bill.DeletedOrDereferenced)
                 {
                     EndJobWith(JobCondition.Incompletable);

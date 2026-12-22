@@ -9,6 +9,33 @@ namespace StorageMechanism
     // deposit pipeline, withdraw staging/abort helpers and crash recovery flush.
     public sealed partial class MapComponent_StoragePool
     {
+        private readonly List<SMAuditEntry> deferredAuditEvents = new List<SMAuditEntry>(8);
+
+        internal void DispatchOrDeferAuditEvent(int tick, SMAuditKind kind, string defName, int count, string detail)
+        {
+            if (txActiveDepth > 0)
+            {
+                if (deferredAuditEvents.Count < 64)
+                {
+                    deferredAuditEvents.Add(new SMAuditEntry { tick = tick, kind = kind, itemDefName = defName, count = count, detail = detail });
+                }
+                return;
+            }
+            StorageMechanismAPI.NotifyAuditRecorded(map, tick, kind, defName, count, detail);
+        }
+
+        private void FlushDeferredAuditEvents()
+        {
+            if (txActiveDepth > 0 || deferredAuditEvents.Count == 0) return;
+            List<SMAuditEntry> batch = new List<SMAuditEntry>(deferredAuditEvents);
+            deferredAuditEvents.Clear();
+            for (int i = 0; i < batch.Count; i++)
+            {
+                SMAuditEntry e = batch[i];
+                StorageMechanismAPI.NotifyAuditRecorded(map, e.tick, e.kind, e.itemDefName, e.count, e.detail);
+            }
+        }
+
         private void BeginTxScope()
         {
             txActiveDepth++;
@@ -25,6 +52,7 @@ namespace StorageMechanism
             if (txActiveDepth == 0)
             {
                 FlushStagingIfIdle();
+                FlushDeferredAuditEvents();
             }
         }
 

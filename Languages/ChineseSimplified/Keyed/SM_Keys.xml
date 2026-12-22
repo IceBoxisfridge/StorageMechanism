@@ -540,4 +540,6 @@
   <SM_S34EjectPartialMsg>已安全退库 {0} 组（共 {1} 件）；因周边已无可用加压安全格已自动停止，剩余物资安全留在池内。</SM_S34EjectPartialMsg>
   <SM_S34EjectEmpty>虚空库存池内暂无符合筛选条件的未预留物资。</SM_S34EjectEmpty>
   <SM_S34DebugUnlockAllMsg>[DEV] 已解锁全部《储能机关》里程碑成就与外观主题。</SM_S34DebugUnlockAllMsg>
+  <SM_EndpointInspectLinked>虚空存储端点已接入（{0} / {1} 槽）</SM_EndpointInspectLinked>
+  <SM_EndpointInspectOffline>虚空存储端点离线</SM_EndpointInspectOffline>
 </LanguageData>

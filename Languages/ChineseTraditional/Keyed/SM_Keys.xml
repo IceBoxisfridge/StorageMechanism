@@ -540,4 +540,6 @@
   <SM_S34EjectPartialMsg>已安全退庫 {0} 組（共 {1} 件）；因周邊已無可用加壓安全格已自動停止，剩餘物資安全留在池內。</SM_S34EjectPartialMsg>
   <SM_S34EjectEmpty>虛空庫存池內暫無符合篩選條件的未預留物資。</SM_S34EjectEmpty>
   <SM_S34DebugUnlockAllMsg>[DEV] 已解鎖全部《儲能機關》里程碑成就與外觀主題。</SM_S34DebugUnlockAllMsg>
+  <SM_EndpointInspectLinked>虛空儲存端點已接入（{0} / {1} 槽）</SM_EndpointInspectLinked>
+  <SM_EndpointInspectOffline>虛空儲存端點離線</SM_EndpointInspectOffline>
 </LanguageData>

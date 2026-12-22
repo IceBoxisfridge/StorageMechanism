@@ -32,6 +32,21 @@ namespace StorageMechanism
         public SMTerminalKind terminalKind = SMTerminalKind.Standing;
     }
 
+    public static class SMTerminalResolver
+    {
+        public static ISMTerminal Resolve(Thing thing)
+        {
+            if (thing == null) return null;
+            if (thing is ISMTerminal direct) return direct;
+            if (thing is ThingWithComps twc)
+            {
+                CompSMStorageEndpoint ep = twc.GetComp<CompSMStorageEndpoint>();
+                if (ep != null && ep.IsTerminalEnabled) return ep;
+            }
+            return null;
+        }
+    }
+
     // Pure routing helpers for headless unit testing of Standing / Wall / FloorAnchor terminals.
     public static class SMTerminalRoutingLogic
     {

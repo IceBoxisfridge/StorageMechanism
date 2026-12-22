@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Example 1 (One-Line XML Terminal Endpoint):
+    Connects vanilla Electric Machining Table (TableMachining) to the map's void storage pool
+    with a single line of XML. Colonists can withdraw ingredients directly at the bench and
+    players get the Open Void Vault gizmo + inspect status.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TableMachining"]/comps</xpath>
+    <value>
+      <li Class="StorageMechanism.CompProperties_SMStorageEndpoint" />
+    </value>
+  </Operation>
+
+  <!--
+    Example 2 (Auto-Refuel Endpoint):
+    Connects vanilla Chemfuel Powered Generator (ChemfuelPoweredGenerator) to automatically
+    pull chemfuel from the void storage pool via D0 atomic transactions when fuel drops below 50%.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="ChemfuelPoweredGenerator"]/comps</xpath>
+    <value>
+      <li Class="StorageMechanism.CompProperties_SMStorageEndpoint">
+        <enableTerminal>false</enableTerminal>
+        <enableAutoRefuel>true</enableAutoRefuel>
+        <refuelThreshold>0.5</refuelThreshold>
+        <showOpenVaultGizmo>false</showOpenVaultGizmo>
+      </li>
+    </value>
+  </Operation>
+</Patch>

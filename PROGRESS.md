@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ **第八期物流与扩充封版（S29–S34）**（S34 里程碑成就＋换肤／呼吸灯改色＋分批安全退库工具，2026-12-22，tag: `step-S34`）
-- **下一步**：**S35 稳定版 `StorageMechanismAPI`＋XML 端点＋一行 XML 范例模组**（见下方 S35 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ 第八期物流与扩充（S29–S34）＋ **S35 稳定版 `StorageMechanismAPI`＋XML 端点＋一行 XML 范例模组**（2026-12-22，tag: `step-S35`）
+- **下一步**：**S36 终审：VE 载具／工厂、CeleTech 自动化中枢、Pick Up And Haul、基因组装台联调与终审验收**（见下方 S36 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,13 +31,12 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S35 任务卡（下一步：稳定版 `StorageMechanismAPI`＋XML 端点＋一行 XML 范例模组）
-- 参考：`docs\STEPS.md` S35、`docs\CHARTER.md` 第四节 Batch 6（冻结稳定版 `StorageMechanismAPI` + 纯 XML 端点组件 + `StorageMechanism_ExampleAddon` 一行 XML 示范模组包）
+## S36 任务卡（下一步：终审联调与全功能验收）
+- 参考：`docs\STEPS.md` S36、`docs\CHARTER.md` 第四节 Batch 6（VE 载具/工厂、CeleTech 自动化中枢、Pick Up And Haul、基因组装台全面联调与终审验收）
 - 目标：
-  1. 冻结并公开稳定版 `StorageMechanismAPI`（版本号、容量查询、库存查询、D0 原子存取/预留接口、跨图与事件查询，全部 Fail-Closed 参数校验且向后兼容）。
-  2. 提供纯 XML 端点组件（`CompProperties_SMStorageEndpoint` / `CompSMStorageEndpoint` 或 `DefModExtension`），让外部模组仅通过一行 XML 即可将任意建筑接入虚空库存池（供料/存取/终端端点）。
-  3. 在专案内提供完整可加载的 `StorageMechanism_ExampleAddon` 示范模组包（`About.xml` ＋ 一行 XML 示范 Patch/Def ＋ README 文档）。
-  4. 含完整三语 Keyed、`build.ps1`、`check.ps1 -Strict`、API 与 XML 端点单元测试、跨家审码，`commit-step.ps1 -Step S35` 打标签 `step-S35`。
+  1. 全面审计并补强与 Vanilla Expanded（载具/工厂）、CeleTech 自动化中枢（`SMCeleTechSoftBridge`）、Pick Up And Haul（搬运与多物入库/取料兼容）、Biotech 基因组装台（`Building_GeneAssembler` 基因包扫描与零双计数）的交互边界与兼容性。
+  2. 全量回归测试（`TestD0Ledger` + 关键模块单测 + `build.ps1` + `check.ps1 -Strict`，若游戏开启则连同 `Player.log` / RimMolt 实机验收）。
+  3. 补齐 `About.xml` 正式发布说明与版本号、跨家终审、收尾封版 `commit-step.ps1 -Step S36` 打标签 `step-S36`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -77,3 +76,4 @@
 | S32 | 2026-12-21 | `step-S32` | **空投舱／穿梭机自动装填 ＋ `SM_PodLoader` ＋ 旅队瞬发**：新增阶段 III `1×1` 600HP 60W `SM_PodLoader` 战术弹射装填器（`SMPodLoaderCore.cs` ＋ `Building_SMPodLoader.cs` ＋ `SMPodLoaderEngine.cs` ＋ `SMCaravanDispatchEngine.cs` ＋ `Dialog_SMPodAndCaravanLoad.cs` ＋ `.Caravan.cs` ＋ `SMAuditKind.PodAutoLoad`/`CaravanInstantLoad` ＋ 3 张 DMS 4× 超采样贴图/呼吸灯/UI 图标，全套 86 PNG ＋ 34 组三语 Keyed 与 DefInjected），落地 ① **100% 真实原始质量严格预校验**（零容忍上限校验、NaN/Inf/负值 Fail-Closed、单舱与编组双重瓶颈、零质量物品在无效容量状态下同步阻断）、② **空投舱／穿梭机自动与手动秒填**（半径 10.9 格自动扫描 `CompTransporter` 剩余清单、D0 原子非合堆入舱保护唯一实体身份、完整批次失败全量回滚与穿梭机 `IsAllowedNow` 校验）、③ **旅队瞬发与整编补填控制台**（支持整编中旅队按已有背包扣减补满清单及快速选人选物瞬发成队、逐成员负重分配防超重瘫痪与明确 `Dispatched`/`RollbackIncomplete` 状态）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 2×P0（入舱禁用合堆实现全有或全无回滚、瞬发异常按地图归属安全回滚并显式上报）、8×P1（唯一实体身份锁、旅队质量统计 Fail-Closed、移除超重容差并传递容量有效性、整编清单扣减已背负量且不破坏 `AdjustBy`、强校验 `pool`/`map`/去重/非寄宿者、验证回滚恢复状态、新增 `Dispatched` 旗标防误报成功、直装全批次预校验与失败全量回滚）及 3×P2（执行前刷新防 UI 过期、按真实 `TransfersDone` 扣减扫描配额、向上传递回滚状态）；`TestD0Ledger` + 46 项 S32 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
 | S33 | 2026-12-22 | `step-S33` | **夜间黑市电台（被追查热度与冷却）**：新增阶段 II 解锁夜间黑市电台系统（`SMBlackMarketCore.cs` ＋ `SMBlackMarketState.cs` ＋ `SMBlackMarketService.cs` ＋ `SMBlackMarketService.Sell.cs` ＋ `Dialog_SMBlackMarket.cs` ＋ `SMAuditKind.BlackMarketTrade`/`BlackMarketTrace` ＋ 核心/终端 Gizmo 与核心热度检视提示 ＋ 3 项 Dev 调试动作 ＋ 43 组三语 Keyed），落地 ① **夜间窗口（21:00–05:00）与呼叫冷却**（单次呼叫 18h 冷却、会话寿命钳位至黎明 05:00、`EmergencySilent` 紧急静默自动切断、存读档持久化货单与余量）、② **D0 原子走私采购与黑市销赃**（直接从虚空池扣银入货或销赃入银，销赃复用 `SMOverloadProtection` 严拒任务物/生物编码/遗物/皮质栈等容器物品）、③ **持久化追查热度与风险惩罚**（按交易额累计热度、每日 `-15%` 绝对时间自然衰减，≥35%/65%/85%/100% 阶梯触发敌对袭击或 24h 跳频静默锁定并回落 35% 热度防连刷）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 4×P0（异常后按已入池量精确结算防复制货/银、销赃已入银防回退刷白银、救援失败强制挂入持久化 `RecoveryContainer` 防遗失、接入 `SMOverloadProtection` ＋ 生物编码/遗物/任务校验）、3×P1（计入同类堆叠余量与释放槽位预检、分离记账与追查异常防绕过惩罚、`long` 槽位计算防溢出）及 2×P2（`GUI.enabled` 改用 `try/finally` 恢复、会话倒计时钳位至黎明）；`TestD0Ledger` + 78 项 S33 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
 | S34 | 2026-12-22 | `step-S34` | **第八期封版（里程碑成就＋换肤／呼吸灯改色＋分批安全退库工具）**：新增 `SMMilestoneCore.cs` ＋ `SMMilestoneAndSkinService.cs` ＋ `SMBatchEjectService.cs` ＋ `Dialog_SMMilestonesAndTools.cs` ＋ `SMAuditKind.BatchEject` ＋ 2 项 Dev 调试动作 ＋ 64 组三语 Keyed，落地 ① **8 项跨图持久化里程碑成就**（挂接 `WorldComponent_SMGlobalGrid` 深度序列化与饱和计数，精准统计累计吞吐/峰值容量/芯片救治/机兵原子换装/跨图单向调拨/黑市成交）、② **8 套建筑换肤与自定义呼吸灯改色**（对接 `CompSMBreathingLight` 量化 RGB 防止 `MaterialPool` 膨胀、`DrawColor` 建筑着色＋`Notify_ColorChanged()` 即时失效重绘，保留 ≥90% 满槽与超级电容琥珀警示优先权）、③ **分批安全退库工具**（8 分类＋搜索＋每批组数＋防回吸租约配置，复用 `TryDumpToSafeGround`＋`SMSafeDropResolver` 强制保护任务物/遗物/含实体容器，遇真空或满格即刻停止不丢物）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 2×P0（不可绕过的任务/容器强制保护＋默认 Fail-Closed 过滤器、`SMSafeDropResolver` 真空反射失败 Fail-Closed）、8×P1（`long` 饱和计件、精准过滤 `swap:`/`in<-`/`buy:`/`sell:` 里程碑信号、修正 `Withdraw` 地面审计计 `take`、建核/扩仓即采峰值容量、预检纳入 `ReservationRevision`、RGB 8 档量化限界材质池、`Notify_ColorChanged()` 清缓存贴图）及 4×P2（对齐 `ChipGuardian` 解锁判定、拒收非法主题枚举、`GUI.enabled = prev && ...`、固定窗口防控件重叠）；`TestD0Ledger` + 46 项 S34 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
+| S35 | 2026-12-22 | `step-S35` | **稳定版 `StorageMechanismAPI`＋XML 端点＋一行 XML 范例模组**：新增 `Source\API\StorageMechanismAPI.Types.cs` ＋ `StorageMechanismAPI.cs` ＋ `StorageMechanismAPI.Transactions.cs` ＋ `CompSMStorageEndpoint.cs` ＋ `SMTerminalResolver` ＋ `SMAuditKind.EndpointSupply` ＋ 三语 Keyed ＋ 独立可加载示范模组包 `StorageMechanism_ExampleAddon`（`About.xml` ＋ `Patches\Example_OneLineEndpoint.xml` 一行 XML 接入示范 ＋ `README.md` 开发者指南），落地 ① **冻结公开 `StorageMechanismAPI` v1.0.0**（版本兼容校验、容量/库存查询、D0 原子存取与两阶段预留、跨图并网查询/调拨、稽核历史查询与防御性复制/异常隔离 `OnPoolAuditRecorded` 事件）、② **纯 XML 端点组件 `CompProperties_SMStorageEndpoint` / `CompSMStorageEndpoint`**（一行 `<li Class="StorageMechanism.CompProperties_SMStorageEndpoint" />` 即可赋予任意建筑终端取料、可选 D0 自动补燃料、可选地面吸收与仓库按钮，并打通 `JobDriver_SMTerminalBase`/`JobDriver_SMFetchForBill` 经 `SMTerminalResolver` 透明解析）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 4×P0（`TryWithdrawStackToContainer` 强校验活跃预留量防过期/已释句柄提取、`TryDepositFromContainer` 经 `ThingOwnerUtility.GetRootMap` 堵死跨图存入绕过、`CompSMStorageEndpoint.TryAutoRefuel` 异常时仅在 `consumed == 0` 回扣燃料防部分销毁丢物、D0 事务结束延迟派发 `OnPoolAuditRecorded` ＋ `[ThreadStatic]` 阻断事件重入）及 6×P1（`BulkheadPort` 共用 `TryGetSafeBulkheadCell` 对齐 `AccessCell`/`IsAccessUsable`/`DropCell`、地面吸收补全迷雾/真空/外国仓库/物理交互预约统一校验、`atomicFueling` 预求和不足免无效提取、外部 `filter` 谓词调用前快照并事后复检、`TryWithdrawToSafeGround` 严拒非法坐标与负租期、显式提供 `failClosedIfNoPowerComp`）；`TestD0Ledger` + 72 项 S35 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |

@@ -19,7 +19,7 @@ namespace StorageMechanism
         protected bool withdrawn;
         protected MapComponent_StoragePool reservedPool;
 
-        protected ISMTerminal Terminal => job.GetTarget(TargetIndex.A).Thing as ISMTerminal;
+        protected ISMTerminal Terminal => SMTerminalResolver.Resolve(job.GetTarget(TargetIndex.A).Thing);
         protected Thing TargetStack => job.GetTarget(TargetIndex.C).Thing;
 
         public override void ExposeData()
@@ -113,14 +113,14 @@ namespace StorageMechanism
 
         protected Toil GotoTerminalToil(TargetIndex terminalInd = TargetIndex.A)
         {
-            ISMTerminal t = job.GetTarget(terminalInd).Thing as ISMTerminal;
+            ISMTerminal t = SMTerminalResolver.Resolve(job.GetTarget(terminalInd).Thing);
             Toil gotoToil = (t != null && t.TerminalKind == SMTerminalKind.BulkheadPort && t.AccessCell.IsValid)
                 ? Toils_Goto.GotoCell(t.AccessCell, PathEndMode.OnCell)
                 : Toils_Goto.GotoThing(terminalInd, t != null ? t.AccessPathMode : PathEndMode.Touch);
             return gotoToil
                 .FailOn(() =>
                 {
-                    ISMTerminal cur = job.GetTarget(terminalInd).Thing as ISMTerminal;
+                    ISMTerminal cur = SMTerminalResolver.Resolve(job.GetTarget(terminalInd).Thing);
                     MapComponent_StoragePool p = MapComponent_StoragePool.Get(pawn?.Map);
                     return p == null || !p.AllowsAutoWithdraw || cur == null || cur.AsBuilding == null || !cur.IsActive || !cur.IsAccessUsable || cur.AsBuilding.IsForbidden(pawn);
                 });

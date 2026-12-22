@@ -540,4 +540,6 @@
   <SM_S34EjectPartialMsg>Safely ejected {0} stack(s) ({1} items); stopped early because no more pressurized safe floor cells were available.</SM_S34EjectPartialMsg>
   <SM_S34EjectEmpty>No matching unreserved stacks in the void pool.</SM_S34EjectEmpty>
   <SM_S34DebugUnlockAllMsg>[DEV] Unlocked all Storage Mechanism milestones and visual themes.</SM_S34DebugUnlockAllMsg>
+  <SM_EndpointInspectLinked>Void storage endpoint linked ({0} / {1} slots)</SM_EndpointInspectLinked>
+  <SM_EndpointInspectOffline>Void storage endpoint offline</SM_EndpointInspectOffline>
 </LanguageData>

@@ -183,7 +183,7 @@ namespace StorageMechanism
 
         public void RecordAudit(SMAuditKind kind, string defName, int count, string detail)
         {
-            try { if (auditLog == null) auditLog = new SMAuditLog(); auditLog.Record(NowTick(), kind, defName, count, detail); SMVisualThemeService.NotifyAuditProgress(map, kind, count, detail); }
+            try { if (auditLog == null) auditLog = new SMAuditLog(); int t = NowTick(); auditLog.Record(t, kind, defName, count, detail); SMVisualThemeService.NotifyAuditProgress(map, kind, count, detail); DispatchOrDeferAuditEvent(t, kind, defName, count, detail); }
             catch (Exception ex) { Bootstrap.ReportError("RecordAudit", ex); }
         }
 

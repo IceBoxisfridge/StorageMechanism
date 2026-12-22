@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>储能机关 一行 XML 示范模组 (StorageMechanism Example Addon)</name>
+  <author>local custom</author>
+  <packageId>local.storagemechanism.exampleaddon</packageId>
+  <modVersion>1.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>《储能机关》纯 XML 端点示范模组包：展示如何仅用一行 XML（CompProperties_SMStorageEndpoint）将任意建筑接入虚空库存池，并附带 StorageMechanismAPI v1.0.0 开发者参考文档。
+
+Example addon for The Storage Mechanism demonstrating one-line XML storage endpoint integration (CompProperties_SMStorageEndpoint) and StorageMechanismAPI v1.0.0 usage.</description>
+  <modDependencies>
+    <li>
+      <packageId>local.storagemechanism</packageId>
+      <displayName>储能机关 The Storage Mechanism</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>local.storagemechanism</li>
+  </loadAfter>
+</ModMetaData>
