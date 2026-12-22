@@ -223,11 +223,11 @@ if ($CheckLog) {
     }
 }
 
-# 4.5. Headless Harmony verification via tools\VerifySM.exe (fail-closed + staleness check)
-$verifyExe = Join-Path $root 'tools\VerifySM.exe'
+# 4.5. Headless Harmony verification via _dev\tools\VerifySM.exe (fail-closed + staleness check)
+$verifyExe = Join-Path $root '_dev\tools\VerifySM.exe'
 $dllPath   = Join-Path $root 'Assemblies\StorageMechanism.dll'
 if (-not (Test-Path $verifyExe)) {
-    $msg = "HARMONY_VERIFY: tools\VerifySM.exe missing"
+    $msg = "HARMONY_VERIFY: _dev\tools\VerifySM.exe missing"
     if ($Strict) { Add-Fail $msg } else { Add-Warn $msg }
 } elseif (-not (Test-Path $dllPath)) {
     Add-Fail "HARMONY_VERIFY: Assemblies\StorageMechanism.dll missing (run build.ps1 first)"

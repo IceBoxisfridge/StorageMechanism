@@ -1,7 +1,7 @@
 # Build outputs (reproducible via build.ps1)
 Assemblies/*.dll
 Assemblies/*.pdb
-tools/*.exe
+_dev/tools/*.exe
 
 # Local temp / logs / backup
 *.log
@@ -10,4 +10,4 @@ tools/*.exe
 .vs/
 bin/
 obj/
-scratch/
+_dev/scratch/

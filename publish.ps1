@@ -23,8 +23,8 @@ Write-Host "=== 2. Strict Static & Harmony Check ==="
 if ($LASTEXITCODE -ne 0) { throw "check.ps1 -Strict failed" }
 
 Write-Host "=== 3. D0 Conservation Unit Tests ==="
-Copy-Item (Join-Path $root 'Assemblies\StorageMechanism.dll') (Join-Path $root 'scratch\StorageMechanism.dll') -Force
-& dotnet (Join-Path $root 'scratch\TestD0Ledger.exe')
+Copy-Item (Join-Path $root 'Assemblies\StorageMechanism.dll') (Join-Path $root '_dev\scratch\StorageMechanism.dll') -Force
+& dotnet (Join-Path $root '_dev\scratch\TestD0Ledger.exe')
 if ($LASTEXITCODE -ne 0) { throw "TestD0Ledger failed" }
 
 if (-not $SkipGitHub) {
@@ -35,7 +35,7 @@ if (-not $SkipGitHub) {
     if ($LASTEXITCODE -ne 0) { throw "git push failed" }
 
     if (Get-Command gh -ErrorAction SilentlyContinue) {
-        $zip = Join-Path $root ("scratch\StorageMechanism-" + $Version + ".zip")
+        $zip = Join-Path $root ("_dev\scratch\StorageMechanism-" + $Version + ".zip")
         if (Test-Path $zip) { Remove-Item $zip -Force }
         Compress-Archive -Path 'C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\*' -DestinationPath $zip
         & gh release create $Version $zip --title ("The Storage Mechanism " + $Version) --notes $Notes
@@ -47,7 +47,7 @@ if (-not $SkipSteam) {
     $sc = Get-Command steamcmd -ErrorAction SilentlyContinue
     if ($sc -and -not [string]::IsNullOrWhiteSpace($SteamUser)) {
         Write-Host "=== 5. Steam Workshop Upload (ID 3860955247) ==="
-        $vdf = Join-Path $root 'tools\workshop.vdf'
+        $vdf = Join-Path $root '_dev\tools\workshop.vdf'
         $vdfText = Get-Content $vdf -Raw -Encoding UTF8
         $safeNotes = $Notes.Replace('"', "'")
         $vdfText = [regex]::Replace($vdfText, '"changenote"\s+"[^"]*"', "`"changenote`"`t`t`"$safeNotes`"")
