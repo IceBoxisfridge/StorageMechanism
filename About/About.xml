@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>储能机关 The Storage Mechanism</name>
-  <author>local custom</author>
+  <author>IceBoxisfridge</author>
   <packageId>local.storagemechanism</packageId>
-  <modVersion>1.0.0</modVersion>
+  <modVersion>1.0.1</modVersion>
+  <url>https://github.com/IceBoxisfridge/StorageMechanism</url>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>《储能机关》—— 失能机关（DMS）风格的虚空存储、战备物流、维生芯片与机兵整备机关（v1.0.0 完整版）。
-• D0 两阶段原子账本（零丢物、零复制、局部安全冷冻层与幽灵物品自愈）
-• 六阶单核心原地无损升级（512 → ∞ 无限槽位），支持立式/嵌墙/地坪终端与反重力船气密舱壁/黑匣子救生舱
-• 全自动建造/制作/医疗/进食/换衣/免信标轨道交易、阵地供弹桩、诱饵伪核、EMP 涂层与太阳闪焰超级电容
-• 自律维生/营养/直连芯片与分群方针面板、机兵整备改装架、每日/每季折线预测、阶段 IV 跨图并网与定时补给箱、空投舱/旅队瞬发、夜间黑市电台、里程碑换肤
-• 稳定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端点组件，全面兼容 VE 载具/工厂、CeleTech、Pick Up And Haul 与 Biotech 基因组装台
+  <description>《储能机关》—— 失能机关（DMS）风格的虚空存储、战备物流、维生芯片与机兵整备机关（v1.0.1）。
 
-The Storage Mechanism (v1.0.0) — a Dead Man's Switch styled void storage, tactical logistics, autonomic chip, and mech modification system built on a D0 two-phase atomic ledger.</description>
+• D0 两阶段原子账本：零丢物、零复制、局部安全冷冻层与四级幽灵物品自愈
+• 六阶单核心原地无损升级（512 → 2,500 → 12,000 → 60,000 → 250,000 → ∞ 无限槽位），基地干净零杂柜
+• 立式／嵌墙／10W 地坪终端、可自定义全图默认收纳预设的智能漏斗、免信标轨道交易
+• 反重力船气密储能舱壁、舰载配给口与迫降黑匣子救生舱（随舰起降零遗失）
+• 阵地供弹桩、诱饵伪核、EMP 遮蔽涂层、太阳闪焰 8h 超级电容与虚空过载保护
+• 自律维生／营养／直连芯片＋分群方针面板、机兵整备改装架、折线缺料预测、跨图并网、定时补给箱、空投／旅队瞬发、夜间黑市与里程碑换肤
+• 稳定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端点，兼容 VE 载具／工厂、CeleTech、Pick Up And Haul 与 Biotech 基因组装台
+
+The Storage Mechanism (v1.0.1) — Dead Man's Switch styled void storage, tactical logistics, autonomic chips, and mech modification system built on a D0 two-phase atomic ledger with 6-tier single-core progression (512 to ∞ slots).</description>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>
@@ -26,6 +30,9 @@ The Storage Mechanism (v1.0.0) — a Dead Man's Switch styled void storage, tact
     <li>mjcg.magicstorage</li>
     <li>local.voidvault</li>
     <li>tot.celetech.mkiii</li>
+    <li>memegoddess.pickupandhaul</li>
+    <li>smashphil.vehicleframework</li>
+    <li>oskarpotocki.vanillafactionsexpanded.core</li>
   </loadAfter>
   <modDependencies>
     <li>
