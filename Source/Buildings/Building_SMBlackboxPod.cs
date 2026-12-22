@@ -147,6 +147,7 @@ namespace StorageMechanism
 
         public static bool TryDeployFromUnit(Map map, Building_SMStorageUnit unit, IntVec3 origin, out Building_SMBlackboxPod pod)
         {
+            if (!SMFeatureGate.Odyssey) { pod = null; return false; }
             pod = null;
             if (map == null || unit?.InnerContainer == null || unit.InnerContainer.Count == 0)
             {

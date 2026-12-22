@@ -195,8 +195,8 @@ namespace StorageMechanism
         {
             if (unit?.InnerContainer == null || cryoVault == null) return;
             for (int i = unit.InnerContainer.Count - 1; i >= 0; i--) ReleaseClaimsForStack(unit.InnerContainer[i]);
-            bool vacuumBiome = map != null && map.Biome != null && map.Biome.inVacuum;
-            if (SMBlackboxLogic.ShouldDeployBlackbox(unit.IsShipboard, vacuumBiome, ActiveUnitCount, unit.UsedSlots)
+            bool vacuumBiome = SMFeatureGate.Odyssey && map != null && map.Biome != null && map.Biome.inVacuum;
+            if (SMFeatureGate.Odyssey && SMBlackboxLogic.ShouldDeployBlackbox(unit.IsShipboard, vacuumBiome, ActiveUnitCount, unit.UsedSlots)
                 && Building_SMBlackboxPod.TryDeployFromUnit(map, unit, origin, out _) && unit.InnerContainer.Count == 0)
             { MarkDirty(); map?.resourceCounter?.UpdateResourceCounts(); return; }
             int stacks = cryoVault.SealFromOwner(unit.InnerContainer, out long items);

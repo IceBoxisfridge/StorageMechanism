@@ -92,7 +92,7 @@ namespace StorageMechanism
 
         public static Job PlanBottleFeed(Pawn pawn, Pawn baby, bool forced)
         {
-            if (!ModsConfig.BiotechActive || SMJobDefOf.SM_BottleFeedBabyFromPool == null
+            if (!SMFeatureGate.Biotech || SMJobDefOf.SM_BottleFeedBabyFromPool == null
                 || !IsPlayerWorker(pawn) || !pawn.IsColonist || pawn.inventory == null
                 || baby == null || !baby.Spawned || baby.Map != pawn.Map || baby.needs?.food == null
                 || !ChildcareUtility.CanFeedBaby(pawn, baby, out _) || !ChildcareUtility.CanSuckle(baby, out _)
@@ -108,7 +108,7 @@ namespace StorageMechanism
 
         public static Job PlanAutofeed(Pawn pawn)
         {
-            if (!ModsConfig.BiotechActive || SMJobDefOf.SM_BottleFeedBabyFromPool == null
+            if (!SMFeatureGate.Biotech || SMJobDefOf.SM_BottleFeedBabyFromPool == null
                 || !IsPlayerWorker(pawn) || pawn.Drafted || pawn.inventory == null || !pawn.CanReserve(pawn)) return null;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             if (pool == null || !pool.AllowsAutoWithdraw) return null;
@@ -204,6 +204,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(WorkGiver_BottleFeedBaby), "JobOnThing")]
     internal static class Patch_BottleFeedFromPool
     {
+        private static bool Prepare() => SMFeatureGate.Biotech;
+
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref Job __result)
         {
             if (__result != null) return;
@@ -215,6 +217,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(JobGiver_Autofeed), "TryGiveJob")]
     internal static class Patch_AutofeedFromPool
     {
+        private static bool Prepare() => SMFeatureGate.Biotech;
+
         private static void Postfix(Pawn pawn, ref Job __result)
         {
             if (__result != null) return;

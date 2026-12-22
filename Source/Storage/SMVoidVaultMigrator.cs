@@ -46,6 +46,7 @@ namespace StorageMechanism
 
         private static void EnsureReflection()
         {
+            if (!SMFeatureGate.VoidVault) return;
             if (reflectionResolved) return;
             reflectionResolved = true;
             try
@@ -92,7 +93,7 @@ namespace StorageMechanism
         {
             try
             {
-                Type t = GenTypes.GetTypeInAnyAssembly(fullName);
+                Type t = SMFeatureGate.OptionalType(SMFeatureGate.VoidVault, fullName);
                 if (t != null) return t;
             }
             catch (Exception) { }

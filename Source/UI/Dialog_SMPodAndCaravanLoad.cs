@@ -92,7 +92,7 @@ namespace StorageMechanism
                     Building b = buildings[i];
                     if (b == null || b.Destroyed || !b.Spawned || b.Faction != Faction.OfPlayer) continue;
                     CompTransporter tr = b.GetComp<CompTransporter>();
-                    if (tr != null) cachedTransporters.Add(tr);
+                    if (SMFeatureGate.AllowsTransporter(tr)) cachedTransporters.Add(tr);
                 }
             }
             if (selectedTransporter == null || !cachedTransporters.Contains(selectedTransporter))

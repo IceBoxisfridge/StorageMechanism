@@ -19,6 +19,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(Designator_Uninstall), nameof(Designator_Uninstall.CanDesignateThing))]
     internal static class Patch_MechModBayBlockUninstall
     {
+        private static bool Prepare() => SMFeatureGate.MechBay;
+
         private static void Postfix(Thing t, ref AcceptanceReport __result)
         {
             if (!__result.Accepted) return;
@@ -33,6 +35,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(Designator_Deconstruct), nameof(Designator_Deconstruct.CanDesignateThing))]
     internal static class Patch_MechModBayBlockDeconstruct
     {
+        private static bool Prepare() => SMFeatureGate.MechBay;
+
         private static void Postfix(Thing t, ref AcceptanceReport __result)
         {
             if (!__result.Accepted) return;
@@ -47,6 +51,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(WorkGiver_Deconstruct), nameof(WorkGiver_Deconstruct.HasJobOnThing))]
     internal static class Patch_MechModBayBlockDeconstructWork
     {
+        private static bool Prepare() => SMFeatureGate.MechBay;
+
         private static void Postfix(Thing t, ref bool __result)
         {
             if (!__result) return;
@@ -61,6 +67,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(WorkGiver_Uninstall), nameof(WorkGiver_Uninstall.HasJobOnThing))]
     internal static class Patch_MechModBayBlockUninstallWork
     {
+        private static bool Prepare() => SMFeatureGate.MechBay;
+
         private static void Postfix(Thing t, ref bool __result)
         {
             if (!__result) return;
@@ -75,6 +83,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(MinifyUtility), nameof(MinifyUtility.MakeMinified))]
     internal static class Patch_MechModBaySafeMinifyCleanup
     {
+        private static bool Prepare() => SMFeatureGate.MechBay;
+
         private static void Prefix(Thing thing)
         {
             Building_SMMechModBay bay = thing as Building_SMMechModBay;

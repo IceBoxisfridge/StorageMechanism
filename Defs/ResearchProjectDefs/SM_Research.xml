@@ -19,7 +19,7 @@
   <ResearchProjectDef>
     <defName>SM_Research_Tier2</defName>
     <label>折叠阵列机关</label>
-    <description>掌握微电子级空间折叠与阵列协同技术，可将核心原地升级至阶段 II 阵列主控机关（2,500 槽），并解锁立式/嵌墙/地坪终端、机兵改装架、诱饵伪核与漏斗范围吸收。</description>
+    <description>掌握微电子级空间折叠与阵列协同技术，可将核心原地升级至阶段 II 阵列主控机关（2,500 槽），并解锁立式/嵌墙/地坪终端、诱饵伪核与漏斗范围吸收。</description>
     <baseCost>1400</baseCost>
     <techLevel>Industrial</techLevel>
     <prerequisites>
@@ -36,7 +36,7 @@
   <ResearchProjectDef>
     <defName>SM_Research_Tier3</defName>
     <label>舰载重装与维生</label>
-    <description>结合精密装配与高密相位矩阵技术，可将核心原地升级至阶段 III 高密相位矩阵（12,000 槽，EMP 免疫与闪焰超级电容），并解锁舰载储能舱壁、供弹桩、空投装填器与自律维生芯片。</description>
+    <description>结合精密装配与高密相位矩阵技术，可将核心原地升级至阶段 III 高密相位矩阵（12,000 槽，EMP 免疫与闪焰超级电容），并解锁供弹桩、空投装填器与自律维生芯片。</description>
     <baseCost>2600</baseCost>
     <techLevel>Spacer</techLevel>
     <prerequisites>

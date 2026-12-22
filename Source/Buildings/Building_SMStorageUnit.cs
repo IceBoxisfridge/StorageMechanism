@@ -129,6 +129,7 @@ namespace StorageMechanism
 
         internal static bool IsGeneratingGravship()
         {
+            if (!SMFeatureGate.Odyssey) return false;
             if (!gravshipFieldProbed)
             {
                 gravshipFieldProbed = true;

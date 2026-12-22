@@ -11,7 +11,7 @@
   <SM_DoUpgradeWork.reportString>正在原地升级 TargetA。</SM_DoUpgradeWork.reportString>
   <SM_FixBrokenDownFromPool.reportString>正从虚空终端领取零件修理 TargetB。</SM_FixBrokenDownFromPool.reportString>
   <SM_FeedPatientFromPool.reportString>正从虚空终端领取食物喂给 TargetB。</SM_FeedPatientFromPool.reportString>
-  <SM_BottleFeedBabyFromPool.reportString>正从虚空终端领取婴儿食品喂给 TargetB。</SM_BottleFeedBabyFromPool.reportString>
-  <SM_EnterMechModBay.reportString>正在停靠至 TargetA 进行机兵整备。</SM_EnterMechModBay.reportString>
-  <SM_DoMechModWork.reportString>正在 TargetA 为停靠机兵执行原子改装。</SM_DoMechModWork.reportString>
+  <SM_BottleFeedBabyFromPool.reportString MayRequire="ludeon.rimworld.biotech">正从虚空终端领取婴儿食品喂给 TargetB。</SM_BottleFeedBabyFromPool.reportString>
+  <SM_EnterMechModBay.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">正在停靠至 TargetA 进行机兵整备。</SM_EnterMechModBay.reportString>
+  <SM_DoMechModWork.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">正在 TargetA 为停靠机兵执行原子改装。</SM_DoMechModWork.reportString>
 </LanguageData>

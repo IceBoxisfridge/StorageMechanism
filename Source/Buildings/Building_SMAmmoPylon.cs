@@ -336,6 +336,7 @@ namespace StorageMechanism
                 icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_AmmoPylon", false) ?? BaseContent.BadTex,
                 action = delegate { refillThreshold = SMAmmoPylonLogic.NextThreshold(RefillThreshold); }
             };
+            if (!SMFeatureGate.AmmoPipeline) yield break;
             yield return new Command_Toggle
             {
                 defaultLabel = "SM_AmmoPylonYieldPipeLabel".Translate(),

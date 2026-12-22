@@ -27,14 +27,14 @@
   <SM_PhaseMatrix.label>high-density phase matrix</SM_PhaseMatrix.label>
   <SM_PhaseMatrix.description>Stage III spacer-grade phase storage core upgraded in-place from the Array Master Core. Provides 12,000 stack slots, built-in EMP immunity, and a solar-flare emergency supercapacitor.</SM_PhaseMatrix.description>
 
-  <SM_GravWall.label>gravship storage bulkhead</SM_GravWall.label>
-  <SM_GravWall.description>Stage III airtight armored bulkhead wall built to the vanilla Wall contract (vacuum-sealed, roof-supporting, power-transmitting, and compatible with concealed conduits and Replace Stuff). Adds 1,800 HP hull armor and +1,024 void slots per tile with zero interior deck footprint.</SM_GravWall.description>
+  <SM_GravWall.label MayRequire="ludeon.rimworld.odyssey">gravship storage bulkhead</SM_GravWall.label>
+  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">Stage III airtight armored bulkhead wall built to the vanilla Wall contract (vacuum-sealed, roof-supporting, power-transmitting, and compatible with concealed conduits and Replace Stuff). Adds 1,800 HP hull armor and +1,024 void slots per tile with zero interior deck footprint.</SM_GravWall.description>
 
-  <SM_GravPort.label>gravship bulkhead supply port</SM_GravPort.label>
-  <SM_GravPort.description>Stage III all-in-one airtight bulkhead combining a 1,800 HP vacuum-sealed wall, +512 void slots, compact shipboard core authority, and a zero-config supply terminal. Keeps gravship storage operational in space without a 2x2 master core while letting crew withdraw from the pressurized side.</SM_GravPort.description>
+  <SM_GravPort.label MayRequire="ludeon.rimworld.odyssey">gravship bulkhead supply port</SM_GravPort.label>
+  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">Stage III all-in-one airtight bulkhead combining a 1,800 HP vacuum-sealed wall, +512 void slots, compact shipboard core authority, and a zero-config supply terminal. Keeps gravship storage operational in space without a 2x2 master core while letting crew withdraw from the pressurized side.</SM_GravPort.description>
 
-  <SM_BlackboxPod.label>crash-landing blackbox escape pod</SM_BlackboxPod.label>
-  <SM_BlackboxPod.description>Armored 3,000 HP fireproof and vacuum-proof blackbox escape pod automatically ejected when a shipboard storage unit or the last storage core on a map is destroyed. Preserves original items indefinitely; select to recover directly into the void pool or safely unload indoors.</SM_BlackboxPod.description>
+  <SM_BlackboxPod.label MayRequire="ludeon.rimworld.odyssey">crash-landing blackbox escape pod</SM_BlackboxPod.label>
+  <SM_BlackboxPod.description MayRequire="ludeon.rimworld.odyssey">Armored 3,000 HP fireproof and vacuum-proof blackbox escape pod automatically ejected when a shipboard storage unit or the last storage core on a map is destroyed. Preserves original items indefinitely; select to recover directly into the void pool or safely unload indoors.</SM_BlackboxPod.description>
 
   <SM_AmmoPylon.label>tactical ammo resupply pylon</SM_AmmoPylon.label>
   <SM_AmmoPylon.description>Stage III armored defense resupply pylon (1x1, 1,200 HP, 60W). Automatically re-arms friendly turrets and mortars (vanilla, DMS, VFE) within a 12.9-tile radius directly from the void pool via D0 atomic transactions. Yields to active turret pipelines and obeys the global Readiness Gate.</SM_AmmoPylon.description>
@@ -45,8 +45,8 @@
   <SM_DecoyCore.label>armored decoy core</SM_DecoyCore.label>
   <SM_DecoyCore.description>Stage II heavily armored tactical decoy core (2x2, 2,200 HP, 40W). Holds zero items and adds no storage slots; when powered and broadcasting, it mimics a high-value storage core signature to draw hostile raiders and sappers within 28 tiles away from your real cores.</SM_DecoyCore.description>
 
-  <SM_MechModBay.label>mech modification bay</SM_MechModBay.label>
-  <SM_MechModBay.description>Stage II mechanoid and exosuit servicing gantry (2x2, 1,000 HP, 120W). Allows friendly mechanoids to dock via right-click order and lets you queue weapons, armor, or tactical modules directly from the map void pool with D0 transaction reservations (zero ground clutter, zero duplication).</SM_MechModBay.description>
+  <SM_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">mech modification bay</SM_MechModBay.label>
+  <SM_MechModBay.description MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">Stage II mechanoid and exosuit servicing gantry (2x2, 1,000 HP, 120W). Allows friendly mechanoids to dock via right-click order and lets you queue weapons, armor, or tactical modules directly from the map void pool with D0 transaction reservations (zero ground clutter, zero duplication).</SM_MechModBay.description>
 
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
   <SM_Singularity.description>Stage IV macro singularity core upgraded in-place from the Phase Matrix. Provides 60,000 stack slots, serves as a cross-map grid hub anchor, and can be upgraded further to the Stage V Horizon Collapse Core.</SM_Singularity.description>

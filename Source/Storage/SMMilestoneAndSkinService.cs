@@ -23,7 +23,7 @@ namespace StorageMechanism
         private float customLedB = 0.84f;
 
         public int UnlockedMask => unlockedMask;
-        public SMVisualThemeId ActiveTheme => activeTheme;
+        public SMVisualThemeId ActiveTheme => !SMFeatureGate.MechBay && activeTheme == SMVisualThemeId.ForgeCrimson ? SMVisualThemeId.DefaultCyan : activeTheme;
         public bool UseCustomLedColor => useCustomLedColor;
         public Color CustomLedColor => new Color(
             SMMilestoneLogic.ClampChannel(customLedR),
@@ -69,7 +69,7 @@ namespace StorageMechanism
                     totalThroughput = SMMilestoneLogic.SaturatingAdd(totalThroughput, safeCount);
                     break;
                 case SMAuditKind.MechModBay:
-                    if (detail != null && detail.StartsWith("swap:", StringComparison.Ordinal))
+                    if (SMFeatureGate.MechBay && detail != null && detail.StartsWith("swap:", StringComparison.Ordinal))
                     {
                         if (mechSwaps < int.MaxValue) mechSwaps++;
                     }
@@ -111,6 +111,7 @@ namespace StorageMechanism
 
         public bool TrySetTheme(SMVisualThemeId themeId)
         {
+            if (!SMFeatureGate.MechBay && themeId == SMVisualThemeId.ForgeCrimson) return false;
             if (!SMMilestoneLogic.IsThemeUnlocked(themeId, unlockedMask)) return false;
             activeTheme = themeId;
             return true;

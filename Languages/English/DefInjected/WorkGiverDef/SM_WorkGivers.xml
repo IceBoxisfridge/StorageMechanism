@@ -9,7 +9,7 @@
   <SM_WorkGiver_UpgradeDeliverHaul.label>Haul storage upgrade materials</SM_WorkGiver_UpgradeDeliverHaul.label>
   <SM_WorkGiver_UpgradeDeliverHaul.verb>delivering materials to</SM_WorkGiver_UpgradeDeliverHaul.verb>
   <SM_WorkGiver_UpgradeDeliverHaul.gerund>delivering materials to</SM_WorkGiver_UpgradeDeliverHaul.gerund>
-  <SM_WorkGiver_MechModBay.label>Modify docked mechanoid</SM_WorkGiver_MechModBay.label>
-  <SM_WorkGiver_MechModBay.verb>modifying</SM_WorkGiver_MechModBay.verb>
-  <SM_WorkGiver_MechModBay.gerund>modifying</SM_WorkGiver_MechModBay.gerund>
+  <SM_WorkGiver_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">Modify docked mechanoid</SM_WorkGiver_MechModBay.label>
+  <SM_WorkGiver_MechModBay.verb MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">modifying</SM_WorkGiver_MechModBay.verb>
+  <SM_WorkGiver_MechModBay.gerund MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">modifying</SM_WorkGiver_MechModBay.gerund>
 </LanguageData>

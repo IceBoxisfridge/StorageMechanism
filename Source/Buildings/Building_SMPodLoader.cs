@@ -112,7 +112,7 @@ namespace StorageMechanism
                 if (b.Position.DistanceToSquared(Position) > radiusSq) continue;
 
                 CompTransporter tr = b.GetComp<CompTransporter>();
-                if (tr == null) continue;
+                if (!SMFeatureGate.AllowsTransporter(tr)) continue;
                 if (!SMPodLoaderLogic.ShouldAutoLoadTransporter(
                     b.Faction == Faction.OfPlayer,
                     tr.LoadingInProgressOrReadyToLaunch,

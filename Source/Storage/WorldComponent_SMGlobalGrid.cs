@@ -67,6 +67,7 @@ namespace StorageMechanism
         // Odyssey's GravshipUtility exists but generatingGravship cannot be reliably read.
         public static bool IsGravshipInTransit()
         {
+            if (!SMFeatureGate.Odyssey) return false;
             if (Building_SMStorageUnit.HasRelocatingUnits) return true;
             if (!gravshipTypeProbed)
             {

@@ -24,7 +24,7 @@ namespace StorageMechanism
         private bool needsPostLoadReservationRestore;
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
-        public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this);
+        public bool IsActive => SMFeatureGate.MechBay && Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this);
         public Pawn DockedMech => dockedMech;
         public bool HasDockedMech => dockedMech != null && IsDockedMechValidNow(dockedMech);
         public bool IsLockedForDeconstructOrMinify => SMMechModBayGuardLogic.ShouldBlockUninstallOrDeconstruct(true, HasDockedMech, PendingOrderCount);
@@ -345,7 +345,7 @@ namespace StorageMechanism
         public override IEnumerable<Gizmo> GetGizmos()
         {
             foreach (Gizmo g in base.GetGizmos()) yield return g;
-            if (Faction != Faction.OfPlayer) yield break;
+            if (!SMFeatureGate.MechBay || Faction != Faction.OfPlayer) yield break;
 
             Texture2D icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_MechModBay", false) ?? BaseContent.BadTex;
 

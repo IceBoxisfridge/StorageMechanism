@@ -78,14 +78,14 @@
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
 
-  <JobDef>
+  <JobDef MayRequire="ludeon.rimworld.biotech">
     <defName>SM_BottleFeedBabyFromPool</defName>
     <driverClass>StorageMechanism.JobDriver_SMBottleFeedBabyFromPool</driverClass>
     <reportString>正从虚空终端领取婴儿食品喂给 TargetB。</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
 
-  <JobDef>
+  <JobDef MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">
     <defName>SM_EnterMechModBay</defName>
     <driverClass>StorageMechanism.JobDriver_SMEnterMechModBay</driverClass>
     <reportString>正在停靠至 TargetA 进行机兵整备。</reportString>
@@ -93,7 +93,7 @@
     <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
 
-  <JobDef>
+  <JobDef MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">
     <defName>SM_DoMechModWork</defName>
     <driverClass>StorageMechanism.JobDriver_SMDoMechModWork</driverClass>
     <reportString>正在 TargetA 为停靠机兵执行原子改装。</reportString>

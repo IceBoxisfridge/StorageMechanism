@@ -345,6 +345,14 @@ namespace StorageMechanism
                 || SMExternalCompatLogic.IsVfeFactoryOrPipeTypeName(typeOrDefName);
         }
 
+        private static bool IsActiveForeignStorageName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            return (SMFeatureGate.Active("mjcg.magicstorage") && (name.IndexOf("MagicStorage", StringComparison.OrdinalIgnoreCase) >= 0 || name.StartsWith("MS_", StringComparison.OrdinalIgnoreCase)))
+                || (SMFeatureGate.VoidVault && (name.IndexOf("VoidVault", StringComparison.OrdinalIgnoreCase) >= 0 || name.StartsWith("VV_", StringComparison.OrdinalIgnoreCase)))
+                || (SMFeatureGate.Factories && SMExternalCompatLogic.IsVfeFactoryOrPipeTypeName(name));
+        }
+
         public static bool IsForeignStorageBuilding(Building b)
         {
             if (b == null)
@@ -355,8 +363,8 @@ namespace StorageMechanism
             {
                 return true;
             }
-            if (IsForeignStorageName(b.def != null ? b.def.defName : null)
-                || IsForeignStorageName(b.GetType().FullName))
+            if (IsActiveForeignStorageName(b.def != null ? b.def.defName : null)
+                || IsActiveForeignStorageName(b.GetType().FullName))
             {
                 return true;
             }
@@ -365,7 +373,7 @@ namespace StorageMechanism
             {
                 for (int i = 0; i < comps.Count; i++)
                 {
-                    if (comps[i] != null && SMExternalCompatLogic.IsVfeFactoryOrPipeTypeName(comps[i].GetType().FullName))
+                    if (SMFeatureGate.Factories && comps[i] != null && SMExternalCompatLogic.IsVfeFactoryOrPipeTypeName(comps[i].GetType().FullName))
                     {
                         return true;
                     }

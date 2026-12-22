@@ -45,7 +45,7 @@
     <prioritizeSustains>true</prioritizeSustains>
   </WorkGiverDef>
 
-  <WorkGiverDef>
+  <WorkGiverDef MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">
     <defName>SM_WorkGiver_MechModBay</defName>
     <label>改装停靠机兵</label>
     <giverClass>StorageMechanism.WorkGiver_SMMechModBay</giverClass>

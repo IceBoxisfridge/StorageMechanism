@@ -83,7 +83,7 @@ namespace StorageMechanism
             int maxTransfers)
         {
             SMLoadOutcome outcome = default(SMLoadOutcome);
-            if (transporter == null || transporter.parent == null || transporter.parent.Destroyed || transporter.Map == null || maxTransfers <= 0)
+            if (!SMFeatureGate.AllowsTransporter(transporter) || transporter.parent == null || transporter.parent.Destroyed || transporter.Map == null || maxTransfers <= 0)
             {
                 return outcome;
             }
@@ -158,7 +158,7 @@ namespace StorageMechanism
             IntVec3 fallbackCell)
         {
             SMLoadOutcome outcome = default(SMLoadOutcome);
-            if (transporter == null || transporter.parent == null || transporter.parent.Destroyed || transporter.Map == null || plan == null || plan.Count == 0)
+            if (!SMFeatureGate.AllowsTransporter(transporter) || transporter.parent == null || transporter.parent.Destroyed || transporter.Map == null || plan == null || plan.Count == 0)
             {
                 return outcome;
             }

@@ -15,7 +15,7 @@ namespace StorageMechanism
         {
             try
             {
-                if (!ModsConfig.IsActive("CETeam.CombatExtended"))
+                if (!SMFeatureGate.Active("CETeam.CombatExtended"))
                 {
                     IsLoaded = false;
                     return;

@@ -122,6 +122,7 @@ namespace StorageMechanism
 
         internal static bool IsCellInVacuum(Map map, IntVec3 c)
         {
+            if (!SMFeatureGate.Odyssey) return false;
             EnsureVacuumProbe();
             if (vacuumProbeFaulted)
             {

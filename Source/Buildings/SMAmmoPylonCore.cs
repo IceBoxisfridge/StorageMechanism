@@ -102,6 +102,7 @@ namespace StorageMechanism
 
         public static bool HasActiveAmmoPipeline(Building turret)
         {
+            if (!SMFeatureGate.AmmoPipeline) return false;
             if (turret?.AllComps == null) return false;
             for (int i = 0; i < turret.AllComps.Count; i++)
             {

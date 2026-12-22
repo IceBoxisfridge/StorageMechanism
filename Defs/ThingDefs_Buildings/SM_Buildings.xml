@@ -542,7 +542,7 @@
   </ThingDef>
 
   <!-- 阶段 II-3：机兵整备改装架 (2x2, 1000HP, 120W, 机兵入架 + 虚空直选改装件) -->
-  <ThingDef ParentName="SM_BuildingBase">
+  <ThingDef ParentName="SM_BuildingBase" MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">
     <defName>SM_MechModBay</defName>
     <label>机兵整备改装架</label>
     <description>阶段 II 机兵与外骨骼整备平台（2×2，1,000HP，120W）。支持友军机械体右键入架停靠锁定，并直接从本图虚空库存池中挑选武器、装甲或战术模块建立待施工改装队列（与 D0 事务预留联动，零地面散落、零复制）。</description>
@@ -716,7 +716,7 @@
   </ThingDef>
 
   <!-- 阶段 III 反重力船气密储能舱壁基类 (原版 Wall 气密契约，兼容暗管与 Replace Stuff) -->
-  <ThingDef Name="SM_GravWallBase" ParentName="BuildingBase" Abstract="True">
+  <ThingDef Name="SM_GravWallBase" ParentName="BuildingBase" Abstract="True" MayRequire="ludeon.rimworld.odyssey">
     <category>Building</category>
     <selectable>true</selectable>
     <altitudeLayer>Building</altitudeLayer>
@@ -756,7 +756,7 @@
   </ThingDef>
 
   <!-- 阶段 III-2：舰载重装储能舱壁 (1x1 气密墙, 1800HP, 20W, +1024 槽/格) -->
-  <ThingDef ParentName="SM_GravWallBase">
+  <ThingDef ParentName="SM_GravWallBase" MayRequire="ludeon.rimworld.odyssey">
     <defName>SM_GravWall</defName>
     <label>舰载重装储能舱壁</label>
     <description>阶段 III 反重力船专用气密重装舱壁，遵循原版墙体气密契约（防太空真空、可承重屋顶、自带墙内输电并兼容暗管与原位替换）。每格零船舱额外占地提供 1,800HP 装甲与 1,024 个虚空堆叠槽位，随舰起降不丢物。</description>
@@ -830,7 +830,7 @@
   </ThingDef>
 
   <!-- 阶段 III-3：舰载舱壁配给口 (1x1 气密墙, 1800HP, 35W, +512 槽 + 微型舰载主控 + 终端) -->
-  <ThingDef ParentName="SM_GravWallBase">
+  <ThingDef ParentName="SM_GravWallBase" MayRequire="ludeon.rimworld.odyssey">
     <defName>SM_GravPort</defName>
     <label>舰载舱壁配给口</label>
     <description>阶段 III 一体化气密舱壁配给口，兼具 1,800HP 防真空舱壁、512 槽储能仓、微型舰载主控权限与零配置取物终端四重功能。反重力船在太空不带 2×2 大主控也能独立稳定运行，船员可直接在舱内墙边取料且倾倒物资永不落入真空。</description>
@@ -1000,7 +1000,7 @@
   </ThingDef>
 
   <!-- 阶段 III 迫降黑匣子救生舱 (非建造生成, 1x1, 3000HP, 耐火耐真空) -->
-  <ThingDef ParentName="BuildingBase">
+  <ThingDef ParentName="BuildingBase" MayRequire="ludeon.rimworld.odyssey">
     <defName>SM_BlackboxPod</defName>
     <label>迫降黑匣子救生舱</label>
     <description>舰载储能舱壁或最后一座储能核心在战斗、真空事故或迫降中损毁时自动弹射的高耐久黑匣子救生舱（3,000HP，完全耐火、耐真空、内部物资永久保鲜）。选中后可一键回收至虚空库存池或在加压室内安全卸出。</description>

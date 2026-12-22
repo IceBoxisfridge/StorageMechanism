@@ -119,7 +119,7 @@ namespace StorageMechanism
 
         public static void TryApply(Harmony harmony)
         {
-            if (harmony == null || Applied) return;
+            if (!SMFeatureGate.Odyssey || harmony == null || Applied) return;
             MethodInfo genMethod = null;
             MethodInfo placeMethod = null;
             HarmonyMethod genPre = null;

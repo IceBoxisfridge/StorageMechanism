@@ -153,7 +153,7 @@ namespace StorageMechanism
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
         {
             foreach (FloatMenuOption opt in base.GetFloatMenuOptions(selPawn)) yield return opt;
-            if (selPawn == null || Faction != Faction.OfPlayer) yield break;
+            if (!SMFeatureGate.MechBay || selPawn == null || Faction != Faction.OfPlayer) yield break;
 
             if (dockedMech == selPawn && HasDockedMech)
             {

@@ -57,6 +57,7 @@ namespace StorageMechanism
 
         private static void OpenMigrationConfirmDialog(Map map)
         {
+            if (!SMFeatureGate.VoidVault) return;
             if (map == null || Find.CurrentMap != map)
             {
                 Messages.Message("SM_MigrateVVMapChanged".Translate(), MessageTypeDefOf.RejectInput, false);

@@ -78,14 +78,10 @@ namespace StorageMechanism
             initialized = true;
             try
             {
-                status.CeleTechDetected = GenTypes.GetTypeInAnyAssembly("CeleTech.Base.Building_ManagedWorkTable") != null;
-                status.PickUpAndHaulDetected = GenTypes.GetTypeInAnyAssembly("PickUpAndHaul.WorkGiver_HaulToInventory") != null
-                    || ModsConfig.IsActive("memegoddess.pickupandhaul")
-                    || ModsConfig.IsActive("mehni.pickupandhaul");
-                status.VfeFactoriesDetected = GenTypes.GetTypeInAnyAssembly("ItemProcessor.Building_ItemProcessor") != null
-                    || GenTypes.GetTypeInAnyAssembly("PipeSystem.CompResourceStorage") != null
-                    || ModsConfig.IsActive("oskarpotocki.vanillafactionsexpanded.core");
-                status.BiotechGeneAssemblerReady = ModsConfig.BiotechActive;
+                status.CeleTechDetected = SMFeatureGate.CeleTech;
+                status.PickUpAndHaulDetected = SMFeatureGate.PickUpAndHaul;
+                status.VfeFactoriesDetected = SMFeatureGate.Factories;
+                status.BiotechGeneAssemblerReady = SMFeatureGate.Biotech;
 
                 ProbeVehicleFramework();
                 Log.Message(
@@ -103,6 +99,7 @@ namespace StorageMechanism
 
         private static void ProbeVehicleFramework()
         {
+            if (!SMFeatureGate.Vehicles) return;
             vehiclePawnType = GenTypes.GetTypeInAnyAssembly("Vehicles.VehiclePawn");
             compFueledTravelType = GenTypes.GetTypeInAnyAssembly("Vehicles.CompFueledTravel");
             if (vehiclePawnType == null || compFueledTravelType == null)

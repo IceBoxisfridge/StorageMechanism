@@ -9,7 +9,7 @@
   <SM_WorkGiver_UpgradeDeliverHaul.label>搬運儲能機關升級材料</SM_WorkGiver_UpgradeDeliverHaul.label>
   <SM_WorkGiver_UpgradeDeliverHaul.verb>運送材料至</SM_WorkGiver_UpgradeDeliverHaul.verb>
   <SM_WorkGiver_UpgradeDeliverHaul.gerund>運送材料至</SM_WorkGiver_UpgradeDeliverHaul.gerund>
-  <SM_WorkGiver_MechModBay.label>改裝停靠機兵</SM_WorkGiver_MechModBay.label>
-  <SM_WorkGiver_MechModBay.verb>改裝</SM_WorkGiver_MechModBay.verb>
-  <SM_WorkGiver_MechModBay.gerund>改裝中</SM_WorkGiver_MechModBay.gerund>
+  <SM_WorkGiver_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">改裝停靠機兵</SM_WorkGiver_MechModBay.label>
+  <SM_WorkGiver_MechModBay.verb MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">改裝</SM_WorkGiver_MechModBay.verb>
+  <SM_WorkGiver_MechModBay.gerund MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">改裝中</SM_WorkGiver_MechModBay.gerund>
 </LanguageData>

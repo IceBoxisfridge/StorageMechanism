@@ -56,7 +56,7 @@ namespace StorageMechanism
 
         public static void Initialize()
         {
-            if (initialized) return;
+            if (!SMFeatureGate.MechBay || initialized) return;
             initialized = true;
 
             try
@@ -70,7 +70,7 @@ namespace StorageMechanism
             }
 
             SMBiocodedWhitelist.RegisterPredicate(IsMechHeavyWeaponOrModule);
-            SMMechModSwapEngine.ExternalModuleInstaller = new SMMechModuleSoftInstaller();
+            if (caps.HasExosuitModuleApi) SMMechModSwapEngine.ExternalModuleInstaller = new SMMechModuleSoftInstaller();
 
             if (caps.AnyExternalBridge)
             {
@@ -99,17 +99,17 @@ namespace StorageMechanism
             ResetReflectionCache();
 
             // 1. DMS / Fortified detection
-            Type fortifiedCapsule = GenTypes.GetTypeInAnyAssembly("Fortified.Building_MechCapsule");
-            Type fortifiedDeactivated = GenTypes.GetTypeInAnyAssembly("Fortified.Building_DeactivatedMech");
-            fortifiedHeavyCompPropType = GenTypes.GetTypeInAnyAssembly("Fortified.CompProperties_HeavyEquip")
-                ?? GenTypes.GetTypeInAnyAssembly("Fortified.CompProperties_WeaponExtension");
+            Type fortifiedCapsule = SMFeatureGate.OptionalType(SMFeatureGate.Fortified, "Fortified.Building_MechCapsule");
+            Type fortifiedDeactivated = SMFeatureGate.OptionalType(SMFeatureGate.Fortified, "Fortified.Building_DeactivatedMech");
+            fortifiedHeavyCompPropType = SMFeatureGate.OptionalType(SMFeatureGate.Fortified, "Fortified.CompProperties_HeavyEquip")
+                ?? SMFeatureGate.OptionalType(SMFeatureGate.Fortified, "Fortified.CompProperties_WeaponExtension");
             caps.HasFortified = fortifiedCapsule != null || fortifiedDeactivated != null || fortifiedHeavyCompPropType != null;
 
             // 2. Exosuit Framework detection (strict unambiguous signature + readable module collection required)
-            exosuitCoreType = GenTypes.GetTypeInAnyAssembly("Exosuit.Exosuit_Core");
-            exosuitModuleCompPropType = GenTypes.GetTypeInAnyAssembly("Exosuit.CompProperties_ExosuitModule");
-            exosuitModuleWeaponCompPropType = GenTypes.GetTypeInAnyAssembly("Exosuit.CompProperties_ModuleWeapon")
-                ?? GenTypes.GetTypeInAnyAssembly("Exosuit.CompModuleWeapon");
+            exosuitCoreType = SMFeatureGate.OptionalType(SMFeatureGate.Exosuit, "Exosuit.Exosuit_Core");
+            exosuitModuleCompPropType = SMFeatureGate.OptionalType(SMFeatureGate.Exosuit, "Exosuit.CompProperties_ExosuitModule");
+            exosuitModuleWeaponCompPropType = SMFeatureGate.OptionalType(SMFeatureGate.Exosuit, "Exosuit.CompProperties_ModuleWeapon")
+                ?? SMFeatureGate.OptionalType(SMFeatureGate.Exosuit, "Exosuit.CompModuleWeapon");
             caps.HasExosuit = exosuitCoreType != null;
 
             if (exosuitCoreType != null)
@@ -127,8 +127,8 @@ namespace StorageMechanism
             }
 
             // 3. dms.mechstorage detection
-            Type mechStorageMod = GenTypes.GetTypeInAnyAssembly("DMSMechStorage.DMSMechStorageMod")
-                ?? GenTypes.GetTypeInAnyAssembly("DMSMechStorage.StoredMechWeapons");
+            Type mechStorageMod = SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "DMSMechStorage.DMSMechStorageMod")
+                ?? SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "DMSMechStorage.StoredMechWeapons");
             caps.HasDmsMechStorage = mechStorageMod != null;
         }
 
@@ -189,7 +189,7 @@ namespace StorageMechanism
         public static bool IsMechOrExosuitUnit(Pawn pawn)
         {
             if (pawn == null) return false;
-            if (pawn.RaceProps != null && pawn.RaceProps.IsMechanoid) return true;
+            if ((SMFeatureGate.Biotech || SMFeatureGate.Dms) && pawn.RaceProps != null && pawn.RaceProps.IsMechanoid) return true;
             return IsExosuitPilot(pawn);
         }
 
@@ -266,6 +266,7 @@ namespace StorageMechanism
 
         public static bool IsMechHeavyWeaponOrModule(Thing item)
         {
+            if (!SMFeatureGate.MechBay) return false;
             if (item == null || item.Destroyed || item.def == null) return false;
 
             CompBiocodable bio = item.TryGetComp<CompBiocodable>();
@@ -273,11 +274,12 @@ namespace StorageMechanism
             Pawn codedPawn = isBiocoded ? bio.CodedPawn : null;
             bool hasCodedPawn = codedPawn != null;
             bool codedIsPlayer = hasCodedPawn && codedPawn.Faction == Faction.OfPlayer;
-            bool codedIsMech = codedIsPlayer && codedPawn.RaceProps != null && codedPawn.RaceProps.IsMechanoid;
+            bool codedIsMech = (SMFeatureGate.Biotech || SMFeatureGate.Dms) && codedIsPlayer && codedPawn.RaceProps != null && codedPawn.RaceProps.IsMechanoid;
 
             bool isEquipOrMod = item.def.IsWeapon || item.def.IsApparel || item.def.isTechHediff ||
                 SMMechModBayRules.ClassifyThingDef(item.def, out _);
 
+            if (!SMFeatureGate.Dms && !SMFeatureGate.Exosuit) return isBiocoded && codedIsMech;
             return EvaluateBiocodedWhitelistRules(
                 isBiocoded,
                 hasCodedPawn,

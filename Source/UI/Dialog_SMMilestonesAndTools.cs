@@ -62,11 +62,11 @@ namespace StorageMechanism
         public static Command_Action CreateOpenS34Gizmo(Map map, IntVec3 dropCell)
         {
             SMMilestoneProgressState st = SMVisualThemeService.GetState();
-            int unlocked = st != null ? SMMilestoneLogic.CountUnlocked(st.UnlockedMask) : 0;
+            int unlocked = st != null ? SMMilestoneLogic.CountUnlocked(st.UnlockedMask & (SMFeatureGate.MechBay ? -1 : ~(1 << (int)SMMilestoneId.MechArtificer))) : 0;
             return new Command_Action
             {
                 defaultLabel = "SM_S34GizmoLabel".Translate(),
-                defaultDesc = "SM_S34GizmoDesc".Translate(unlocked, SMMilestoneLogic.MilestoneCount),
+                defaultDesc = "SM_S34GizmoDesc".Translate(unlocked, (SMMilestoneLogic.MilestoneCount - (SMFeatureGate.MechBay ? 0 : 1))),
                 icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_ArrayCore", false) ?? BaseContent.BadTex,
                 action = delegate
                 {
@@ -100,11 +100,11 @@ namespace StorageMechanism
             Widgets.Label(new Rect(inRect.x, y, 480f, 32f), "SM_S34DialogTitle".Translate());
             Text.Font = GameFont.Small;
 
-            int unlockedCount = SMMilestoneLogic.CountUnlocked(st.UnlockedMask);
+            int unlockedCount = SMMilestoneLogic.CountUnlocked(st.UnlockedMask & (SMFeatureGate.MechBay ? -1 : ~(1 << (int)SMMilestoneId.MechArtificer)));
             Text.Anchor = TextAnchor.MiddleRight;
             GUI.color = ColDone;
             Widgets.Label(new Rect(inRect.x + 480f, y, inRect.width - 512f, 28f),
-                "SM_S34MilestoneSummary".Translate(unlockedCount, SMMilestoneLogic.MilestoneCount));
+                "SM_S34MilestoneSummary".Translate(unlockedCount, (SMMilestoneLogic.MilestoneCount - (SMFeatureGate.MechBay ? 0 : 1))));
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = Color.white;
             y += 36f;
@@ -135,6 +135,7 @@ namespace StorageMechanism
             for (int i = 0; i < SMMilestoneLogic.MilestoneCount; i++)
             {
                 SMMilestoneId id = (SMMilestoneId)i;
+                if (id == SMMilestoneId.MechArtificer && !SMFeatureGate.MechBay) continue;
                 SMMilestoneDefInfo info = SMMilestoneLogic.GetMilestoneInfo(id);
                 SMVisualThemeSpec reward = SMMilestoneLogic.GetThemeSpec(info.RewardTheme);
                 bool unlocked = SMMilestoneLogic.IsBitUnlocked(st.UnlockedMask, id);
@@ -189,6 +190,7 @@ namespace StorageMechanism
             for (int i = 0; i < SMMilestoneLogic.ThemeCount; i++)
             {
                 SMVisualThemeId tid = (SMVisualThemeId)i;
+                if (tid == SMVisualThemeId.ForgeCrimson && !SMFeatureGate.MechBay) continue;
                 SMVisualThemeSpec spec = SMMilestoneLogic.GetThemeSpec(tid);
                 bool unlocked = SMMilestoneLogic.IsThemeUnlocked(tid, st.UnlockedMask);
                 bool active = st.ActiveTheme == tid;

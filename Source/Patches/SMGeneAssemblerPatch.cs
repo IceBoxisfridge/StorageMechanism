@@ -28,7 +28,7 @@ namespace StorageMechanism
         public static bool ValidateSelection(Building_GeneAssembler assembler, List<Genepack> packs, out bool anyFromPool)
         {
             anyFromPool = false;
-            if (!ModsConfig.BiotechActive || assembler == null || !assembler.Spawned || assembler.Map == null)
+            if (!SMFeatureGate.Biotech || assembler == null || !assembler.Spawned || assembler.Map == null)
             {
                 return false;
             }
@@ -97,6 +97,8 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(Building_GeneAssembler), nameof(Building_GeneAssembler.GetGenepacks))]
     internal static class Patch_GeneAssemblerGetGenepacks
     {
+        private static bool Prepare() => SMFeatureGate.Biotech;
+
         private static void Postfix(Building_GeneAssembler __instance, bool includePowered, ref List<Genepack> __result)
         {
             if (__instance == null || !__instance.Spawned || __instance.Map == null || __result == null)
@@ -105,7 +107,7 @@ namespace StorageMechanism
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(__instance.Map);
             if (pool == null || !SMGeneAssemblerLogic.ShouldExposePoolGenepacks(
-                    ModsConfig.BiotechActive, includePowered, pool.AllowsAutoWithdraw, pool.HasAnyActiveTerminal))
+                    SMFeatureGate.Biotech, includePowered, pool.AllowsAutoWithdraw, pool.HasAnyActiveTerminal))
             {
                 return;
             }
@@ -143,9 +145,11 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(Building_GeneAssembler), "CheckAllContainersValid")]
     internal static class Patch_GeneAssemblerCheckContainersValid
     {
+        private static bool Prepare() => SMFeatureGate.Biotech;
+
         private static bool Prefix(Building_GeneAssembler __instance, List<Genepack> ___genepacksToRecombine)
         {
-            if (!ModsConfig.BiotechActive || __instance == null || !__instance.Spawned || __instance.Map == null)
+            if (!SMFeatureGate.Biotech || __instance == null || !__instance.Spawned || __instance.Map == null)
             {
                 return true;
             }
@@ -163,9 +167,11 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(Building_GeneAssembler), "Finish")]
     internal static class Patch_GeneAssemblerFinishGuard
     {
+        private static bool Prepare() => SMFeatureGate.Biotech;
+
         private static bool Prefix(Building_GeneAssembler __instance, List<Genepack> ___genepacksToRecombine)
         {
-            if (!ModsConfig.BiotechActive || __instance == null || !__instance.Spawned || __instance.Map == null)
+            if (!SMFeatureGate.Biotech || __instance == null || !__instance.Spawned || __instance.Map == null)
             {
                 return true;
             }

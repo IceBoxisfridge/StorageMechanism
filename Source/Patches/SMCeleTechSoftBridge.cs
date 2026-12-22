@@ -33,6 +33,7 @@ namespace StorageMechanism
 
         public static void TryApply(Harmony harmony)
         {
+            if (!SMFeatureGate.CeleTech) return;
             Type hubType = GenTypes.GetTypeInAnyAssembly("CeleTech.Base.Building_ManagedWorkTable");
             if (hubType == null)
             {

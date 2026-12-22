@@ -4,10 +4,10 @@
   <SM_Research_Tier1.description>Unlocks early-game void storage without advanced components: Prototype Sorting Core (512 slots) and Standard Intake Hopper.</SM_Research_Tier1.description>
 
   <SM_Research_Tier2.label>Folded Array Mechanism</SM_Research_Tier2.label>
-  <SM_Research_Tier2.description>Upgrade your core in-place to the Stage II Array Master Core (2,500 slots), and unlock Standing/Wall/Floor supply terminals, Mech Mod Bay, Decoy Core, and ranged hopper intake.</SM_Research_Tier2.description>
+  <SM_Research_Tier2.description>Upgrade your core in-place to the Stage II Array Master Core (2,500 slots), and unlock Standing/Wall/Floor supply terminals, Decoy Core, and ranged hopper intake.</SM_Research_Tier2.description>
 
   <SM_Research_Tier3.label>Gravship Vault &amp; Life Support</SM_Research_Tier3.label>
-  <SM_Research_Tier3.description>Upgrade your core in-place to the Stage III High-Density Phase Matrix (12,000 slots, EMP immunity &amp; solar-flare supercapacitor), and unlock gravship bulkheads, ammo pylons, pod loaders, and autonomic life-support chips.</SM_Research_Tier3.description>
+  <SM_Research_Tier3.description>Upgrade your core in-place to the Stage III High-Density Phase Matrix (12,000 slots, EMP immunity &amp; solar-flare supercapacitor), and unlock ammo pylons, pod loaders, and autonomic life-support chips.</SM_Research_Tier3.description>
 
   <SM_Research_Tier4.label>Singularity Folding Finale</SM_Research_Tier4.label>
   <SM_Research_Tier4.description>Master macro-scale singularity fold containment to upgrade your core in-place to the Stage IV Singularity Fold Core (60,000 slots), unlocking the cross-map grid hub, tactical supply crates, and direct-link chips.</SM_Research_Tier4.description>

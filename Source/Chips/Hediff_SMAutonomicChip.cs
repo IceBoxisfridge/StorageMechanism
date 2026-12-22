@@ -135,6 +135,7 @@ namespace StorageMechanism
 
         private bool IsIdeoWillingToTakeDrug(ThingDef drug)
         {
+            if (!SMFeatureGate.Ideology) return true;
             if (drug == null || !drug.IsDrug) return true;
             try
             {
@@ -167,7 +168,7 @@ namespace StorageMechanism
             List<Thing> outStacks)
         {
             // 1) Biotech genetic chemical dependencies (life-critical; evaluate all matching drugs).
-            if (pawn.health?.hediffSet?.hediffs != null)
+            if (SMFeatureGate.Biotech && pawn.health?.hediffSet?.hediffs != null)
             {
                 List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
                 for (int i = 0; i < hediffs.Count; i++)

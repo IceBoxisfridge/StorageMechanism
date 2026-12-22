@@ -72,7 +72,7 @@ namespace StorageMechanism
             if (pool == null || pool.ActiveUnitCount <= 0) return;
 
             Need_Food foodNeed = pawn.needs.food;
-            bool inVacuum = (pawn.Map.Biome != null && pawn.Map.Biome.inVacuum) ||
+            bool inVacuum = (SMFeatureGate.Odyssey && pawn.Map.Biome != null && pawn.Map.Biome.inVacuum) ||
                 SMSafeDropResolver.IsCellInVacuum(pawn.Map, pawn.Position);
             bool unconscious = pawn.health?.capacities != null &&
                 !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Consciousness);
@@ -108,6 +108,7 @@ namespace StorageMechanism
 
         private bool IsIdeoWillingToEatFood(Thing food, ThingDef def)
         {
+            if (!SMFeatureGate.Ideology) return true;
             if (pawn?.Ideo == null || food == null || def == null) return true;
             try
             {
@@ -148,8 +149,8 @@ namespace StorageMechanism
             IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
             if (indexed == null || indexed.Count == 0) return null;
 
-            bool isBaby = pawn.DevelopmentalStage.Baby();
-            bool isHemogenic = ModsConfig.BiotechActive && pawn.genes?.GetFirstGeneOfType<Gene_Hemogen>() != null;
+            bool isBaby = SMFeatureGate.Biotech && pawn.DevelopmentalStage.Baby();
+            bool isHemogenic = SMFeatureGate.Biotech && pawn.genes?.GetFirstGeneOfType<Gene_Hemogen>() != null;
             FoodPolicy foodPolicy = !isBaby ? pawn.foodRestriction?.CurrentFoodPolicy : null;
             Thing bestStack = null;
             float bestScore = float.NegativeInfinity;
@@ -186,7 +187,7 @@ namespace StorageMechanism
                         IsIngestibleNow = s.IngestibleNow,
                         WillEat = willEat,
                         HasFoodPoisoning = fp != null && fp.PoisonPercent > 0.001f,
-                        IsBabyFood = d == ThingDefOf.BabyFood,
+                        IsBabyFood = SMFeatureGate.Biotech && d == ThingDefOf.BabyFood,
                         PawnIsBaby = isBaby,
                         PreferabilityRank = (int)d.ingestible.preferability,
                         SingleNutrition = nut
