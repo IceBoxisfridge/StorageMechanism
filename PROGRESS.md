@@ -1,8 +1,8 @@
 # 《储能机关》PROGRESS（每步交接用，新对话先读这份）
 
 ## 当前状态
-- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ 第八期进展（S29–S32）（S32 阶段 III `SM_PodLoader` 空投舱／穿梭机自动装填 ＋ 旅队瞬发，100% 真实原始质量严格预校验，2026-12-21，tag: `step-S32`）
-- **下一步**：**S33 夜间黑市电台（被追查热度与冷却）**（见下方 S33 任务卡）
+- **已完成**：第一期 MVP（S0–S6）＋ 第二期成长型仓库（S7–S12）＋ 第三期终端与交易（S13–S15）＋ 第四期反重力船（S16–S17）＋ 第五期防御与供弹（S18–S20）＋ 第六期芯片封版（S21–S25）＋ 第七期机兵改装架封版（S26–S28）＋ 第八期进展（S29–S33）（S33 夜间黑市电台与被追查热度，限定夜间窗口＋冷却＋D0 原子走私交易＋高热度追查袭击，2026-12-22，tag: `step-S33`）
+- **下一步**：**S34 里程碑成就＋换肤／呼吸灯改色＋分批退库工具**（见下方 S34 任务卡）
 
 ## 固定资料
 - 总章程：`docs\CHARTER.md`（v7.5）　分步章程：`docs\STEPS.md`（S0–S36）
@@ -31,11 +31,13 @@
 - VoidVault 的物品在 S6 一键迁移进来，迁移完停用 VoidVault
 - 贴图：S1–S6 先沿用 VoidVault 旧图，S7 统一换成 DMS 风格新图
 
-## S33 任务卡（下一步：夜间黑市电台与被追查热度）
-- 参考：`docs\STEPS.md` S33、`docs\CHARTER.md` 第四节 Batch 5（夜间黑市电台：热度惩罚与冷却）
+## S34 任务卡（下一步：里程碑成就＋换肤／呼吸灯改色＋分批退库工具）
+- 参考：`docs\STEPS.md` S34、`docs\CHARTER.md` 第四节 Batch 5（里程碑换肤/呼吸灯改色 + 分批退库与一键吞并旧库工具）
 - 目标：
-  1. 实现夜间黑市电台机制（核心／终端或专用入口，限定夜间时段开放），支持稀有/走私物资与虚空库存池 D0 原子交易，带调用冷却与持久化追查热度值（高热度按概率/阈值触发稽查或海盗袭击风险，随时间自然衰减）。
-  2. 含完整三语 Keyed、状态/热度 UI 与检视提示、`build.ps1`、`check.ps1 -Strict`、热度衰减/冷却/交易守恒单元测试、跨家审码，`commit-step.ps1 -Step S33` 打标签 `step-S33`。
+  1. 实现持久化里程碑成就追踪（累计吞吐量、仓库规模、芯片救治、机兵换装、跨图调拨、黑市交易等）与解锁奖励。
+  2. 实现核心／货柜／终端的呼吸灯改色与外观主题换肤（对接 S7 `CompSMBreathingLight` 预留接口，支持持久化与即时渲染刷新）。
+  3. 实现分批安全退库工具（按分类/数量/筛选分批安全卸出至加压地面，严格复用 `SMSafeDropResolver` 与防回吸租约，绝不真空吐料、不抢占预留）。
+  4. 含完整三语 Keyed、UI 面板、`build.ps1`、`check.ps1 -Strict`、单元测试、跨家审码，`commit-step.ps1 -Step S34` 打标签 `step-S34`。
 
 ## 完成记录
 | 步骤 | 日期 | Tag | 结果 |
@@ -73,3 +75,4 @@
 | S30 | 2026-12-21 | `step-S30` | **阶段 IV 跨地图并网**：新增 `SMGlobalGridCore.cs` ＋ `SMGlobalGridPoolHook.cs` ＋ `WorldComponent_SMGlobalGrid.cs` ＋ `Dialog_SMGlobalGrid.cs` ＋ `SMAuditKind.CrossMapTransfer` ＋ 34 组三语 Keyed ＋ 核心/终端 Gizmo 与 Dev 入口，落地 ① **Fail-Closed 资格与隔离闸门**（强制 `SM_Research_Tier4` 解锁、全域开关、单图开关、至少一座在线 T4 `SM_Singularity` 枢纽核心锚定、支持 `SM_GravPort` 舰载中继、紧急静默自动隔离、反重力船起降与 `PreSwapMap/PostSwapMap` 期间强制锁死、未加载/已销毁地图拒收、各图保持独立 `ResourceCounter` 零重复计数）、② **跨图 D0 两阶段原子调拨**（源图 D0 提货 → 中转容器 → 目标图 `TryStoreFromCrossMapTransit` D0 入库，唯一实体全链禁拆分保引用身份，任意异常/部分入库全路径回滚至源图或经 `TryRescueOrphan`/`CryoVault` 持久化救援零遗失）、③ **联邦并网面板**（已加载殖民地/飞船节点总览、按 `CanStackWith` 相容分组的远端库存与一键 `×1`/`×组`/`全部` D0 调入，本图离线/静默时即刻清空远端视图）；完成 ChatGPT Plus (`codex · reviewer · L2`) 两轮深度审码并修复全部阻断级与建议项（`AddToFreeSlots` 拆分件异常保留 `stagingItems`、`ISMLedgerUniqueCheck`＋`SplitOff` 杜绝唯一实体拆分、Gravship 反射 Fail-Closed＋`activeRelocatingUnitCount` 锁、`TryRescueOrphan` 跨图 `requireCurrentMap:false` 与持久化容器兜底、分离确认入库与源端救援计数、`SafeAbortDeposit` 跨图统一路由回源端救援、UI 隔离前置与 `poolRevHash` 刷新）；`TestD0Ledger` + 34 项 S30 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
 | S31 | 2026-12-21 | `step-S31` | **跨图定时补给箱 `SM_SupplyCrate`**：新增阶段 IV 免电 `1×2` 800HP `SM_SupplyCrate` 建筑（`SMSupplyCrateCore.cs` ＋ `SMSupplyCrateWorldLedger.cs` ＋ `Building_SMSupplyCrate.cs` ＋ `Dialog_SMSupplyCrateConfig.cs` ＋ `SMAuditKind.SupplyCrateResupply` ＋ 9 张 DMS 4× 超采样四向贴图/呼吸灯/UI 图标，全套 83 PNG ＋ 28 组三语 Keyed 与 DefInjected），落地 ① **D0 原子跨图配额补给**（优先从在线 T4 奇点枢纽直接 D0 原子扣料至 `InnerContainer`，排除唯一实体、严守 `def.stackLimit` 与 32 槽上限、3 参 `Scribe_Deep` 挂树持久化与免电保鲜）、② **未加载地图离线记账与绝对时间戳防重生成**（`WorldComponent_SMGlobalGrid` 持久化每箱 `LastDeliveredTick`/`NextDueTick`/`PendingOfflineDueTick`，离线跨多日仅记一次待结算且进图后幂等结清，改周期实时重算防刷物与防锁死）、③ **配额配置弹窗与安全卸出**（快速预设/可堆叠物搜索/周期切换/手动补给/加压安全卸出＋30s 防回吸租约）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 3×P0（手动卸出遇真空保留不乱吐、拆毁/已离图销毁全路径经 `RecoveryContainer`/`CryoVault` 救援防遗失、改用绝对时间戳 `LastDeliveredTick`/`NextDueTick` 修复改周期破坏幂等）、4×P1（补齐 `Faction.OfPlayer` 鉴权、遵守目标图 `GlobalGridMapEnabled` 隔离、`ask` 夹紧 `def.stackLimit`、隔离 `UpdateResourceCounts` 提交后异常）及 2×P2（统一 `IsValidSupplyCrateDef` 校验与 `GetSupplyCrateLinkStatus` 状态显示）；`TestD0Ledger` + 26 项 S31 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
 | S32 | 2026-12-21 | `step-S32` | **空投舱／穿梭机自动装填 ＋ `SM_PodLoader` ＋ 旅队瞬发**：新增阶段 III `1×1` 600HP 60W `SM_PodLoader` 战术弹射装填器（`SMPodLoaderCore.cs` ＋ `Building_SMPodLoader.cs` ＋ `SMPodLoaderEngine.cs` ＋ `SMCaravanDispatchEngine.cs` ＋ `Dialog_SMPodAndCaravanLoad.cs` ＋ `.Caravan.cs` ＋ `SMAuditKind.PodAutoLoad`/`CaravanInstantLoad` ＋ 3 张 DMS 4× 超采样贴图/呼吸灯/UI 图标，全套 86 PNG ＋ 34 组三语 Keyed 与 DefInjected），落地 ① **100% 真实原始质量严格预校验**（零容忍上限校验、NaN/Inf/负值 Fail-Closed、单舱与编组双重瓶颈、零质量物品在无效容量状态下同步阻断）、② **空投舱／穿梭机自动与手动秒填**（半径 10.9 格自动扫描 `CompTransporter` 剩余清单、D0 原子非合堆入舱保护唯一实体身份、完整批次失败全量回滚与穿梭机 `IsAllowedNow` 校验）、③ **旅队瞬发与整编补填控制台**（支持整编中旅队按已有背包扣减补满清单及快速选人选物瞬发成队、逐成员负重分配防超重瘫痪与明确 `Dispatched`/`RollbackIncomplete` 状态）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 2×P0（入舱禁用合堆实现全有或全无回滚、瞬发异常按地图归属安全回滚并显式上报）、8×P1（唯一实体身份锁、旅队质量统计 Fail-Closed、移除超重容差并传递容量有效性、整编清单扣减已背负量且不破坏 `AdjustBy`、强校验 `pool`/`map`/去重/非寄宿者、验证回滚恢复状态、新增 `Dispatched` 旗标防误报成功、直装全批次预校验与失败全量回滚）及 3×P2（执行前刷新防 UI 过期、按真实 `TransfersDone` 扣减扫描配额、向上传递回滚状态）；`TestD0Ledger` + 46 项 S32 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |
+| S33 | 2026-12-22 | `step-S33` | **夜间黑市电台（被追查热度与冷却）**：新增阶段 II 解锁夜间黑市电台系统（`SMBlackMarketCore.cs` ＋ `SMBlackMarketState.cs` ＋ `SMBlackMarketService.cs` ＋ `SMBlackMarketService.Sell.cs` ＋ `Dialog_SMBlackMarket.cs` ＋ `SMAuditKind.BlackMarketTrade`/`BlackMarketTrace` ＋ 核心/终端 Gizmo 与核心热度检视提示 ＋ 3 项 Dev 调试动作 ＋ 43 组三语 Keyed），落地 ① **夜间窗口（21:00–05:00）与呼叫冷却**（单次呼叫 18h 冷却、会话寿命钳位至黎明 05:00、`EmergencySilent` 紧急静默自动切断、存读档持久化货单与余量）、② **D0 原子走私采购与黑市销赃**（直接从虚空池扣银入货或销赃入银，销赃复用 `SMOverloadProtection` 严拒任务物/生物编码/遗物/皮质栈等容器物品）、③ **持久化追查热度与风险惩罚**（按交易额累计热度、每日 `-15%` 绝对时间自然衰减，≥35%/65%/85%/100% 阶梯触发敌对袭击或 24h 跳频静默锁定并回落 35% 热度防连刷）；修复 ChatGPT Plus (`codex · reviewer · L2`) 审码全部 4×P0（异常后按已入池量精确结算防复制货/银、销赃已入银防回退刷白银、救援失败强制挂入持久化 `RecoveryContainer` 防遗失、接入 `SMOverloadProtection` ＋ 生物编码/遗物/任务校验）、3×P1（计入同类堆叠余量与释放槽位预检、分离记账与追查异常防绕过惩罚、`long` 槽位计算防溢出）及 2×P2（`GUI.enabled` 改用 `try/finally` 恢复、会话倒计时钳位至黎明）；`TestD0Ledger` + 78 项 S33 断言 + `check.ps1 -Strict`（41 补丁、0 警告、0 FAIL/WARN）全过 |

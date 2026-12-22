@@ -433,4 +433,47 @@
   <SM_CaravanLoadedMsg>Loaded {0} item(s) ({1} kg) into caravan inventories with 100% real-mass validation.</SM_CaravanLoadedMsg>
   <SM_CaravanDepartedMsg>Caravan instantly dispatched ({0} pawns, {1} items, {2} kg).</SM_CaravanDepartedMsg>
   <SM_CaravanDepartFailedMsg>Caravan instant dispatch failed or overweight; all staged items were atomically returned to the void pool.</SM_CaravanDepartFailedMsg>
+  <SM_BlackMarketHeatCold>Cold</SM_BlackMarketHeatCold>
+  <SM_BlackMarketHeatElevated>Elevated</SM_BlackMarketHeatElevated>
+  <SM_BlackMarketHeatHigh>High</SM_BlackMarketHeatHigh>
+  <SM_BlackMarketHeatCritical>Critical</SM_BlackMarketHeatCritical>
+  <SM_BlackMarketGizmoLabel>Black market radio</SM_BlackMarketGizmoLabel>
+  <SM_BlackMarketGizmoDesc>Open the encrypted nighttime black market channel (21:00–05:00) for D0 atomic contraband trades directly with the void pool.</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>Open the encrypted nighttime black market channel (21:00–05:00). Current trace heat: {0}% ({1}).</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketInspectHeat>Black market trace heat: {0}% ({1})</SM_BlackMarketInspectHeat>
+  <SM_BlackMarketTitle>Nighttime Black Market Radio</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>Local {0}:00  |  Night window OPEN (21:00–05:00)</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>Local {0}:00  |  Closed (opens in {1}h at 21:00)</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTabBuy>Buy Contraband</SM_BlackMarketTabBuy>
+  <SM_BlackMarketTabSell>Sell Surplus</SM_BlackMarketTabSell>
+  <SM_BlackMarketSilverAndHeat>Pool Silver: {0}  |  Trace Heat: {1}% ({2})  |  Trace Risk: {3}%</SM_BlackMarketSilverAndHeat>
+  <SM_BlackMarketHeatHint>Natural decay: -{0}%/day  |  Completed trades: {1}  |  Traces triggered: {2}</SM_BlackMarketHeatHint>
+  <SM_BlackMarketCallBtn>Tune Black Market</SM_BlackMarketCallBtn>
+  <SM_BlackMarketSessionOpenedMsg>Encrypted black market broadcast tuned: {0} contraband offers available tonight.</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionRemain>Channel live: {0}h remaining</SM_BlackMarketSessionRemain>
+  <SM_BlackMarketCooldownRemain>Radio cooldown: {0}h remaining</SM_BlackMarketCooldownRemain>
+  <SM_BlackMarketNoOffers>No matching offers remain in tonight's broadcast.</SM_BlackMarketNoOffers>
+  <SM_BlackMarketContrabandTag>Contraband</SM_BlackMarketContrabandTag>
+  <SM_BlackMarketPriceCol>{0} Ag</SM_BlackMarketPriceCol>
+  <SM_BlackMarketStockCol>Stock: {0}</SM_BlackMarketStockCol>
+  <SM_BlackMarketMaxBtn>Max</SM_BlackMarketMaxBtn>
+  <SM_BlackMarketAllBtn>All</SM_BlackMarketAllBtn>
+  <SM_BlackMarketNoSellable>No eligible unreserved items in the void pool to fence.</SM_BlackMarketNoSellable>
+  <SM_BlackMarketBuyOkMsg>Purchased {0} ×{1} for {2} silver (+{3}% heat -> {4}%).</SM_BlackMarketBuyOkMsg>
+  <SM_BlackMarketSellOkMsg>Fenced {0} ×{1} for {2} silver (+{3}% heat -> {4}%).</SM_BlackMarketSellOkMsg>
+  <SM_BlackMarketDenyResearch>Requires Stage II research (Folded Array Mechanism) to unlock encrypted black market radio.</SM_BlackMarketDenyResearch>
+  <SM_BlackMarketDenyNoCore>No active powered storage core on this map.</SM_BlackMarketDenyNoCore>
+  <SM_BlackMarketDenySilent>Blocked while Emergency Silent readiness mode is active.</SM_BlackMarketDenySilent>
+  <SM_BlackMarketDenyDaytime>Black market channel is only open at night (21:00–05:00). Opens in {0}h.</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyCooldown>Broadcast transceiver cooling down ({0}h remaining).</SM_BlackMarketDenyCooldown>
+  <SM_BlackMarketDenyNoSession>No live broadcast tonight. Click "Tune Black Market" during night hours.</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenySilver>Insufficient unreserved silver in the void pool.</SM_BlackMarketDenySilver>
+  <SM_BlackMarketDenySpace>Insufficient free slots in the void pool for atomic settlement.</SM_BlackMarketDenySpace>
+  <SM_BlackMarketDenyStock>Insufficient unreserved item stock in the void pool.</SM_BlackMarketDenyStock>
+  <SM_BlackMarketDenyGeneric>Black market trade could not be completed.</SM_BlackMarketDenyGeneric>
+  <SM_BlackMarketTraceTitle>Black Market Signal Traced!</SM_BlackMarketTraceTitle>
+  <SM_BlackMarketTraceBodyRaid>Hostile raiders triangulated your encrypted black market transmissions at {0}% trace heat and are moving in! The black market channel has entered emergency lockout and heat has partially dissipated.</SM_BlackMarketTraceBodyRaid>
+  <SM_BlackMarketTraceBodyLockout>Hostile monitors triangulated your encrypted black market transmissions at {0}% trace heat! Your transceiver executed an emergency frequency dump and entered a 24h radio blackout.</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketDebugResetMsg>[DEV] Reset black market trace heat and radio cooldown.</SM_BlackMarketDebugResetMsg>
+  <SM_BlackMarketDebugHeatMsg>[DEV] Black market trace heat increased to {0}%.</SM_BlackMarketDebugHeatMsg>
 </LanguageData>

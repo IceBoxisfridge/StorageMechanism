@@ -344,6 +344,7 @@ namespace StorageMechanism
             ExposeChipPolicyData();
             ExposeTelemetryData();
             ExposeGlobalGridData();
+            ExposeBlackMarketData();
         }
 
         internal void TickResilienceMaintenance(int tick)
@@ -391,6 +392,7 @@ namespace StorageMechanism
             }
             TickChipPolicyMonitor(tick);
             TickTelemetrySampling(tick);
+            TickBlackMarketHeat(tick);
         }
     }
 }

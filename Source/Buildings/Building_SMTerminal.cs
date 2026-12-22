@@ -223,6 +223,7 @@ namespace StorageMechanism
                     yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map);
                     yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map);
                     yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map);
+                    yield return Dialog_SMBlackMarket.CreateOpenBlackMarketGizmo(Map);
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
                 if (Map != null && pool != null && pool.HasCryoItems)

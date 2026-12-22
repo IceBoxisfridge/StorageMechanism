@@ -424,7 +424,7 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, VaultDropCell);
-                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map); if (SMPodLoaderLogic.IsPodConsoleUnlocked(Map)) yield return Dialog_SMPodAndCaravanLoad.CreateOpenDialogGizmo(Map, VaultDropCell); }
+                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map); if (SMPodLoaderLogic.IsPodConsoleUnlocked(Map)) yield return Dialog_SMPodAndCaravanLoad.CreateOpenDialogGizmo(Map, VaultDropCell); yield return Dialog_SMBlackMarket.CreateOpenBlackMarketGizmo(Map); }
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                 {
                     yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
@@ -485,6 +485,12 @@ namespace StorageMechanism
             {
                 sb.AppendLine();
                 sb.Append("SM_InspectOverloadThrottle".Translate(OverloadThrottleSecondsRemaining));
+            }
+            if (IsCore && pool != null && pool.BlackMarket.Heat >= 1f)
+            {
+                float bmHeat = pool.BlackMarket.Heat;
+                sb.AppendLine();
+                sb.Append("SM_BlackMarketInspectHeat".Translate(Mathf.RoundToInt(bmHeat), SMBlackMarketLogic.GetHeatTierKey(SMBlackMarketLogic.GetHeatTier(bmHeat)).Translate()));
             }
             return sb.ToString().TrimEnd();
         }

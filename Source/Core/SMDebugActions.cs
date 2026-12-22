@@ -204,5 +204,34 @@ namespace StorageMechanism
             if (!Prefs.DevMode || Find.CurrentMap == null) return;
             Find.WindowStack.Add(new Dialog_SMGlobalGrid(Find.CurrentMap));
         }
+
+        [DebugAction("StorageMechanism", "Open SM Black Market Radio", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void OpenBlackMarketRadio()
+        {
+            if (!Prefs.DevMode || Find.CurrentMap == null) return;
+            Find.WindowStack.Add(new Dialog_SMBlackMarket(Find.CurrentMap));
+        }
+
+        [DebugAction("StorageMechanism", "Reset SM Black Market Heat & Cooldown", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void ResetBlackMarketState()
+        {
+            if (!Prefs.DevMode || Find.CurrentMap == null) return;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Find.CurrentMap);
+            if (pool == null) return;
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            pool.BlackMarket.DebugReset(now);
+            Messages.Message("SM_BlackMarketDebugResetMsg".Translate(), MessageTypeDefOf.TaskCompletion, false);
+        }
+
+        [DebugAction("StorageMechanism", "Add +30 SM Black Market Heat", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        public static void AddBlackMarketHeat()
+        {
+            if (!Prefs.DevMode || Find.CurrentMap == null) return;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Find.CurrentMap);
+            if (pool == null) return;
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            pool.BlackMarket.AddHeat(now, 30f);
+            Messages.Message("SM_BlackMarketDebugHeatMsg".Translate(Math.Round(pool.BlackMarket.Heat).ToString("0")), MessageTypeDefOf.NeutralEvent, false);
+        }
     }
 }

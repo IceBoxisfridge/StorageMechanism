@@ -433,4 +433,47 @@
   <SM_CaravanLoadedMsg>已按 100% 实重预校验将 {0} 件物资（{1} kg）装入旅队背包。</SM_CaravanLoadedMsg>
   <SM_CaravanDepartedMsg>旅队已瞬发成队出发（{0} 名成员，装填 {1} 件物资，共 {2} kg）。</SM_CaravanDepartedMsg>
   <SM_CaravanDepartFailedMsg>旅队瞬发失败或已超重，所有预提物资已原子退回虚空库存池。</SM_CaravanDepartFailedMsg>
+  <SM_BlackMarketHeatCold>安全</SM_BlackMarketHeatCold>
+  <SM_BlackMarketHeatElevated>警戒</SM_BlackMarketHeatElevated>
+  <SM_BlackMarketHeatHigh>高危</SM_BlackMarketHeatHigh>
+  <SM_BlackMarketHeatCritical>暴露</SM_BlackMarketHeatCritical>
+  <SM_BlackMarketGizmoLabel>夜间黑市电台</SM_BlackMarketGizmoLabel>
+  <SM_BlackMarketGizmoDesc>打开加密夜间黑市频道（21:00–05:00），直接与虚空库存池进行 D0 原子走私交易。</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>打开加密夜间黑市频道（21:00–05:00）。当前被追查热度：{0}%（{1}）。</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketInspectHeat>黑市追查热度：{0}%（{1}）</SM_BlackMarketInspectHeat>
+  <SM_BlackMarketTitle>夜间黑市电台</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>本地 {0}:00  |  夜间窗口开放（21:00–05:00）</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>本地 {0}:00  |  频道静默（{1} 小时后于 21:00 开放）</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTabBuy>走私采购</SM_BlackMarketTabBuy>
+  <SM_BlackMarketTabSell>黑市销赃</SM_BlackMarketTabSell>
+  <SM_BlackMarketSilverAndHeat>虚空池白银：{0}  |  追查热度：{1}%（{2}）  |  被追查概率：{3}%</SM_BlackMarketSilverAndHeat>
+  <SM_BlackMarketHeatHint>自然衰减：-{0}%/天  |  累计交易：{1} 笔  |  触发追查：{2} 次</SM_BlackMarketHeatHint>
+  <SM_BlackMarketCallBtn>呼叫黑市频道</SM_BlackMarketCallBtn>
+  <SM_BlackMarketSessionOpenedMsg>加密黑市频道已接通：今晚提供 {0} 项稀有/走私货单。</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionRemain>频道在线：剩余 {0} 小时</SM_BlackMarketSessionRemain>
+  <SM_BlackMarketCooldownRemain>电台冷却：剩余 {0} 小时</SM_BlackMarketCooldownRemain>
+  <SM_BlackMarketNoOffers>今晚黑市货单已售罄或无匹配项。</SM_BlackMarketNoOffers>
+  <SM_BlackMarketContrabandTag>走私</SM_BlackMarketContrabandTag>
+  <SM_BlackMarketPriceCol>{0} 银</SM_BlackMarketPriceCol>
+  <SM_BlackMarketStockCol>余量：{0}</SM_BlackMarketStockCol>
+  <SM_BlackMarketMaxBtn>最大</SM_BlackMarketMaxBtn>
+  <SM_BlackMarketAllBtn>全部</SM_BlackMarketAllBtn>
+  <SM_BlackMarketNoSellable>虚空库存池内暂无可销赃的未预留物品。</SM_BlackMarketNoSellable>
+  <SM_BlackMarketBuyOkMsg>已采购 {0} ×{1}，支付 {2} 白银（+{3}% 热度 → {4}%）。</SM_BlackMarketBuyOkMsg>
+  <SM_BlackMarketSellOkMsg>已销赃 {0} ×{1}，收入 {2} 白银（+{3}% 热度 → {4}%）。</SM_BlackMarketSellOkMsg>
+  <SM_BlackMarketDenyResearch>需要完成阶段 II 研究（折叠阵列机关）方可解锁夜间黑市电台。</SM_BlackMarketDenyResearch>
+  <SM_BlackMarketDenyNoCore>当前地图没有在线通电的储能核心。</SM_BlackMarketDenyNoCore>
+  <SM_BlackMarketDenySilent>紧急静默模式下已切断黑市无线电通信。</SM_BlackMarketDenySilent>
+  <SM_BlackMarketDenyDaytime>黑市频道仅在夜间（21:00–05:00）开放，距下次开放还有 {0} 小时。</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyCooldown>加密收发器冷却中（剩余 {0} 小时）。</SM_BlackMarketDenyCooldown>
+  <SM_BlackMarketDenyNoSession>今晚尚未建立黑市链路，请在夜间时段点击「呼叫黑市频道」。</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenySilver>虚空库存池内可用白银不足。</SM_BlackMarketDenySilver>
+  <SM_BlackMarketDenySpace>虚空库存池剩余槽位不足，无法完成 D0 原子结算。</SM_BlackMarketDenySpace>
+  <SM_BlackMarketDenyStock>虚空库存池内可用物品数量不足。</SM_BlackMarketDenyStock>
+  <SM_BlackMarketDenyGeneric>黑市交易未能完成。</SM_BlackMarketDenyGeneric>
+  <SM_BlackMarketTraceTitle>黑市信号遭到追查！</SM_BlackMarketTraceTitle>
+  <SM_BlackMarketTraceBodyRaid>敌对势力在 {0}% 追查热度下三角定位了你的夜间黑市信号并派出了袭击部队！黑市频道已进入紧急静默冷却，部分追查热度已消散。</SM_BlackMarketTraceBodyRaid>
+  <SM_BlackMarketTraceBodyLockout>敌对监听网在 {0}% 追查热度下锁定了你的加密频段！收发器已自动执行紧急跳频静默，电台将锁定 24 小时。</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketDebugResetMsg>[DEV] 已重置黑市追查热度与电台冷却。</SM_BlackMarketDebugResetMsg>
+  <SM_BlackMarketDebugHeatMsg>[DEV] 黑市追查热度已提升至 {0}%。</SM_BlackMarketDebugHeatMsg>
 </LanguageData>
