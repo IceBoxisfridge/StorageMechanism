@@ -75,13 +75,14 @@ namespace StorageMechanism
                 return;
             }
             pool.GetTotalSlotStats(out long usedSlots, out long totalSlots);
-            long freeSlots = Math.Max(0L, totalSlots - usedSlots);
+            bool inf = pool.HasInfiniteCapacity;
+            long freeSlots = inf ? long.MaxValue : Math.Max(0L, totalSlots - usedSlots);
             TaggedString confirmText = "SM_MigrateVVConfirm".Translate(
                 SMFormat.Exact(snap.StackCount),
                 SMFormat.Exact(snap.ItemCount),
-                SMFormat.Exact(freeSlots),
+                SMFormat.Capacity(freeSlots, inf),
                 SMFormat.Exact(usedSlots),
-                SMFormat.Exact(totalSlots));
+                SMFormat.Capacity(totalSlots, inf));
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(confirmText, delegate { ExecuteMigrationWithFeedback(map); }));
         }
 

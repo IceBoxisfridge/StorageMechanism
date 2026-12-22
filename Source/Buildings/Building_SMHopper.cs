@@ -269,6 +269,11 @@ namespace StorageMechanism
                 return;
             }
 
+            if (!pool.AllowsIntake(item))
+            {
+                RecordRejection(item, cell, SMHopperRejectReason.MapFilterDisallowed, 0);
+                return;
+            }
             facts.PoolAcceptableCount = pool.ComputeAcceptableCount(item);
             SMHopperEvalResult eval = SMHopperFilterEvaluator.Evaluate(filterConfig, mode, facts);
             if (!eval.Accepted)

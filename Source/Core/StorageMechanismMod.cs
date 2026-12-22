@@ -41,10 +41,11 @@ namespace StorageMechanism
 
     public sealed class SMUnitExtension : DefModExtension
     {
-        public int slotCapacity = 128;
+        public int slotCapacity = 512;
         public bool isCore = false;
         public int tier = 1;
         public bool isShipboard = false;
+        public bool isInfiniteCapacity = false;
     }
 
     public sealed class StorageMechanismSettings : ModSettings
@@ -54,6 +55,7 @@ namespace StorageMechanism
         public bool directWorkbenchSupply = false;
         public bool hidePoolWealth = false;
         public bool orbitalTradeDirectDeposit = true;
+        public string customDefaultIntakePresetXml = string.Empty;
 
         public override void ExposeData()
         {
@@ -63,6 +65,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
             Scribe_Values.Look(ref hidePoolWealth, "hidePoolWealth", false);
             Scribe_Values.Look(ref orbitalTradeDirectDeposit, "orbitalTradeDirectDeposit", true);
+            Scribe_Values.Look(ref customDefaultIntakePresetXml, "customDefaultIntakePresetXml", string.Empty);
             slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
             hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(hopperIntervalTicks);
         }
@@ -75,10 +78,14 @@ namespace StorageMechanism
         public const string HarmonyId = "local.storagemechanism";
         public const string Version = "1.0.0";
 
+        public static StorageMechanismMod Instance { get; private set; }
+        public static string ModRootDir { get; private set; }
         public static StorageMechanismSettings Settings { get; private set; }
 
         public StorageMechanismMod(ModContentPack content) : base(content)
         {
+            Instance = this;
+            ModRootDir = content != null ? content.RootDir : null;
             Settings = GetSettings<StorageMechanismSettings>();
         }
 
@@ -97,10 +104,12 @@ namespace StorageMechanism
             Settings.slotMultiplier = SMCapacityMath.ClampMultiplier(
                 ls.Slider(current, SMCapacityMath.MinMultiplier, SMCapacityMath.MaxMultiplier));
             ls.Label("SM_SettingSlotPreview".Translate(
-                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(128, Settings.slotMultiplier)),
-                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(1024, Settings.slotMultiplier)),
-                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(8192, Settings.slotMultiplier)),
-                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(65536, Settings.slotMultiplier))));
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(512, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(2500, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(12000, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(60000, Settings.slotMultiplier)),
+                SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(250000, Settings.slotMultiplier)),
+                SMFormat.Capacity(0L, true)));
             ls.Gap(8f);
             Settings.hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(Settings.hopperIntervalTicks);
             ls.Label("SM_SettingHopperTicks".Translate(Settings.hopperIntervalTicks));

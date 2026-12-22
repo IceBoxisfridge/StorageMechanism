@@ -6,7 +6,7 @@ using Verse;
 
 namespace StorageMechanism
 {
-    public sealed class Dialog_SMInventory : Window
+    public sealed class Dialog_SMInventory : SMScrollableWindow
     {
         private sealed class DisplayRow
         {
@@ -14,7 +14,6 @@ namespace StorageMechanism
             public ThingDef Def;
             public List<Thing> Stacks = new List<Thing>(4);
             public string Label;
-            public string SearchKey;
             public long TotalCount;
             public long AvailableTotal;
             public int AvailableStackCount;
@@ -26,12 +25,15 @@ namespace StorageMechanism
         private readonly IntVec3 dropCell;
         private string searchText = "";
         private Vector2 scrollPos;
+        private SMBatchEjectCategory category;
+        private bool sortByName;
+        private long cachedReservations = -1;
         private long cachedRevision = -1;
         private string cachedSearch = null;
         private int lastDumpFrame = -1;
         private readonly List<DisplayRow> rows = new List<DisplayRow>(32);
 
-        public override Vector2 InitialSize => new Vector2(760f, 620f);
+        public override Vector2 InitialSize => new Vector2(820f, 640f);
 
         public Dialog_SMInventory(Map map, IntVec3 dropCell)
         {
@@ -46,10 +48,11 @@ namespace StorageMechanism
 
         private void RebuildRowsIfNeeded(MapComponent_StoragePool pool)
         {
-            if (pool == null || (cachedRevision == pool.Revision && cachedSearch == searchText))
+            if (pool == null || (cachedRevision == pool.Revision && cachedReservations == pool.ReservationRevision && cachedSearch == searchText))
             {
                 return;
             }
+            cachedReservations = pool.ReservationRevision;
             cachedRevision = pool.Revision;
             cachedSearch = searchText;
             rows.Clear();
@@ -72,6 +75,8 @@ namespace StorageMechanism
                     {
                         continue;
                     }
+                    if (category != SMBatchEjectCategory.All && SMBatchEjectEngine.ClassifyItem(item) != category)
+                        continue;
                     if (!byDef.TryGetValue(def, out DisplayRow match))
                     {
                         string label = item.LabelCapNoCount;
@@ -84,8 +89,7 @@ namespace StorageMechanism
                         {
                             Representative = item,
                             Def = def,
-                            Label = label,
-                            SearchKey = key
+                            Label = label
                         };
                         byDef.Add(def, match);
                         rows.Add(match);
@@ -103,6 +107,7 @@ namespace StorageMechanism
 
             rows.Sort((a, b) =>
             {
+                if (sortByName) return string.Compare(a.Label, b.Label, StringComparison.CurrentCultureIgnoreCase);
                 int cmp = b.AvailableTotal.CompareTo(a.AvailableTotal);
                 if (cmp == 0)
                 {
@@ -134,7 +139,7 @@ namespace StorageMechanism
             row.AvailableStackCount = stackCount;
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (pool == null)
@@ -148,10 +153,10 @@ namespace StorageMechanism
             Text.Font = GameFont.Medium;
             try
             {
-                Widgets.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 40f), 32f),
+                SMDialogControls.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 40f), 32f),
                     "SM_WindowTitle".Translate(
                         SMFormat.Exact(usedSlots),
-                        SMFormat.Exact(totalSlots),
+                        SMFormat.Capacity(totalSlots, pool.HasInfiniteCapacity),
                         SMFormat.Exact(rows.Count)));
             }
             finally
@@ -160,26 +165,50 @@ namespace StorageMechanism
             }
 
             float searchY = inRect.y + 38f;
-            float labelW = 165f;
-            float clearW = 80f;
-            float cryoW = pool.HasCryoItems ? 130f : 0f;
-            float devW = Prefs.DevMode ? 105f : 0f;
-            float fieldW = Mathf.Max(60f, inRect.width - labelW - clearW - cryoW - devW - 16f);
-            Widgets.Label(new Rect(inRect.x, searchY + 4f, labelW, 26f), "SM_SearchPlaceholder".Translate());
-            searchText = Widgets.TextField(new Rect(inRect.x + labelW + 4f, searchY, fieldW, 28f), searchText ?? "");
-            if (Widgets.ButtonText(new Rect(inRect.xMax - clearW, searchY, clearW, 28f), "SM_ClearSearch".Translate()))
+            float w = inRect.width;
+            float right = inRect.xMax;
+            Rect rules = new Rect(right - 198f, searchY, 198f, 28f);
+            if (SMDialogControls.Choice(rules, SMDialogControls.MapFilterLabel(pool), pool.IntakeFilter != null, "SM_MapFilterHint".Translate()))
+                Find.WindowStack.Add(new Dialog_SMStorageFilter(map));
+            right = rules.x - 6f;
+            if (pool.HasCryoItems)
             {
-                searchText = "";
+                right -= 150f;
+                if (SMDialogControls.Choice(new Rect(right, searchY, 144f, 28f),
+                    "SM_CryoThawGizmoLabel".Translate(pool.CryoVault.FrozenStackCount), false)) pool.ThawCryoVaultWithFeedback();
             }
-            float rightX = inRect.xMax - clearW - 4f;
-            if (pool.HasCryoItems) { rightX -= cryoW; if (Widgets.ButtonText(new Rect(rightX, searchY, cryoW - 4f, 28f), "SM_CryoThawGizmoLabel".Translate(pool.CryoVault.FrozenStackCount))) pool.ThawCryoVaultWithFeedback(); }
-            if (Prefs.DevMode) { rightX -= devW; if (Widgets.ButtonText(new Rect(rightX, searchY, devW - 4f, 28f), "SM_DevDiagOpenBtn".Translate())) Find.WindowStack.Add(new Dialog_SMDevDiagnostics(map)); }
-
-            Rect listOutRect = new Rect(inRect.x, searchY + 36f, Mathf.Max(120f, inRect.width), Mathf.Max(60f, inRect.height - 122f));
+            if (Prefs.DevMode)
+            {
+                right -= 112f;
+                if (Widgets.ButtonText(new Rect(right, searchY, 106f, 28f), "SM_DevDiagOpenBtn".Translate()))
+                    Find.WindowStack.Add(new Dialog_SMDevDiagnostics(map));
+            }
+            searchText = SMDialogControls.Search(new Rect(inRect.x, searchY, right - inRect.x, 28f), searchText, ref scrollPos);
+            float tabY = searchY + 35f;
+            float step = (w - 130f) / 8f;
+            for (int i = 0; i < 8; i++)
+            {
+                var cat = (SMBatchEjectCategory)i;
+                if (SMDialogControls.Choice(new Rect(inRect.x + i * step, tabY, step - 3f, 28f),
+                    SMDialogControls.GetCategoryKey(cat).Translate(), cat == category))
+                {
+                    category = cat;
+                    cachedRevision = -1;
+                    scrollPos = Vector2.zero;
+                }
+            }
+            if (SMDialogControls.Choice(new Rect(inRect.xMax - 126f, tabY, 126f, 28f),
+                (sortByName ? "SM_SortName" : "SM_SortAvailable").Translate(), sortByName))
+            {
+                sortByName = !sortByName;
+                cachedRevision = -1;
+                scrollPos = Vector2.zero;
+            }
+            Rect listOutRect = new Rect(inRect.x, tabY + 36f, w, inRect.yMax - tabY - 84f);
             if (rows.Count == 0)
             {
                 Widgets.Label(new Rect(listOutRect.x + 8f, listOutRect.y + 12f, listOutRect.width - 16f, 40f),
-                    "SM_EmptyVault".Translate());
+                    (pool.GetIndexedStacks().Count == 0 ? "SM_EmptyVault" : "SM_NoMatches").Translate());
                 return;
             }
 
@@ -233,12 +262,12 @@ namespace StorageMechanism
                     Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, rep);
 
                     Text.Anchor = TextAnchor.MiddleLeft;
-                    float countX = Mathf.Max(rowRect.x + 62f, rowRect.xMax - 230f);
-                    float countW = Mathf.Max(0f, rowRect.xMax - 44f - countX);
+                    float countX = Mathf.Max(rowRect.x + 62f, rowRect.xMax - 258f);
+                    float countW = Mathf.Max(0f, rowRect.xMax - 72f - countX);
                     float rowLabelW = Mathf.Max(0f, countX - (rowRect.x + 66f));
                     if (rowLabelW > 4f)
                     {
-                        Widgets.Label(new Rect(rowRect.x + 62f, rowRect.y, rowLabelW, rowRect.height), row.Label);
+                        SMDialogControls.Label(new Rect(rowRect.x + 62f, rowRect.y, rowLabelW, rowRect.height), row.Label);
                     }
                     Text.Anchor = TextAnchor.MiddleRight;
                     Rect countRect = new Rect(countX, rowRect.y, countW, rowRect.height);
@@ -254,7 +283,7 @@ namespace StorageMechanism
                     }
                     Text.Anchor = TextAnchor.UpperLeft;
 
-                    Rect dumpRect = new Rect(rowRect.xMax - 40f, rowRect.y + 3f, 38f, 26f);
+                    Rect dumpRect = new Rect(rowRect.xMax - 68f, rowRect.y + 3f, 66f, 26f);
                     TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
                     bool canDump = row.AvailableTotal > 0;
                     bool rightClick = canDump && Time.frameCount != lastDumpFrame
@@ -267,7 +296,7 @@ namespace StorageMechanism
                         lastDumpFrame = Time.frameCount;
                         OpenDumpSlider(pool, row);
                     }
-                    else if (Widgets.ButtonText(dumpRect, "SM_DumpButton".Translate()))
+                    else if (Widgets.ButtonText(dumpRect, "SM_DumpButton".Translate(), active: canDump))
                     {
                         if (canDump && Time.frameCount != lastDumpFrame)
                         {

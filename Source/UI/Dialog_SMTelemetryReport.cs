@@ -9,7 +9,7 @@ namespace StorageMechanism
 {
     // S29 Inventory Telemetry & Depletion Forecast Dialog:
     // Fixed-length daily (15d) & seasonal (4 quadrums) line chart + D0 in-transit depletion table.
-    public sealed class Dialog_SMTelemetryReport : Window
+    public sealed class Dialog_SMTelemetryReport : SMScrollableWindow
     {
         private readonly Map map;
         private SMTelemetryMetric selectedMetric = SMTelemetryMetric.TotalSlots;
@@ -43,7 +43,7 @@ namespace StorageMechanism
         private static readonly Color ColStable = new Color(0.36f, 0.80f, 0.88f);
         private static readonly Color ColMuted = new Color(0.65f, 0.68f, 0.72f);
 
-        public override Vector2 InitialSize => new Vector2(840f, 620f);
+        public override Vector2 InitialSize => new Vector2(886f, 660f);
 
         public Dialog_SMTelemetryReport(Map map)
         {
@@ -68,7 +68,7 @@ namespace StorageMechanism
             };
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (pool == null)
@@ -141,23 +141,21 @@ namespace StorageMechanism
         private void DrawHeaderBar(Rect rect, MapComponent_StoragePool pool)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 330f, rect.height), "SM_TelemetryReportTitle".Translate());
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 365f, rect.height), "SM_TelemetryReportTitle".Translate());
             Text.Font = GameFont.Small;
 
             float btnW = 104f;
-            float x = rect.xMax - btnW * 3f - 12f;
+            float x = rect.xMax - btnW * 3f - 44f;
 
             Rect dailyRect = new Rect(x, rect.y + 2f, btnW, 28f);
-            if (!seasonalMode) Widgets.DrawBoxSolid(dailyRect, RowSelected);
-            if (Widgets.ButtonText(dailyRect, "SM_TelemetryDailyBtn".Translate()))
+            if (SMDialogControls.Choice(dailyRect, "SM_TelemetryDailyBtn".Translate(), !seasonalMode))
             {
                 seasonalMode = false;
                 RefreshCacheIfNeeded(pool, force: true);
             }
 
             Rect seasonRect = new Rect(x + btnW + 6f, rect.y + 2f, btnW, 28f);
-            if (seasonalMode) Widgets.DrawBoxSolid(seasonRect, RowSelected);
-            if (Widgets.ButtonText(seasonRect, "SM_TelemetrySeasonalBtn".Translate()))
+            if (SMDialogControls.Choice(seasonRect, "SM_TelemetrySeasonalBtn".Translate(), seasonalMode))
             {
                 seasonalMode = true;
                 RefreshCacheIfNeeded(pool, force: true);
@@ -207,7 +205,7 @@ namespace StorageMechanism
             int capSlots = seasonalMode ? SMTelemetryHistoryState.MaxQuadrumSamples : SMTelemetryHistoryState.MaxDailySamples;
 
             string summary = selectedMetric == SMTelemetryMetric.TotalSlots
-                ? "SM_TelemetryChartHeaderSlots".Translate(GetMetricLabel(selectedMetric), SMFormat.Exact(curVal), SMFormat.Exact(liveCapacity), sampleCache.Count, capSlots)
+                ? "SM_TelemetryChartHeaderSlots".Translate(GetMetricLabel(selectedMetric), SMFormat.Exact(curVal), SMFormat.Capacity(liveCapacity, liveCapacity == long.MaxValue), sampleCache.Count, capSlots)
                 : "SM_TelemetryChartHeaderRes".Translate(GetMetricLabel(selectedMetric), SMFormat.Exact(curVal), SMFormat.Exact(curRes), sampleCache.Count, capSlots);
 
             Text.Font = GameFont.Tiny;
@@ -231,13 +229,13 @@ namespace StorageMechanism
             {
                 long v = sampleCache[i].GetValue(selectedMetric);
                 if (v > maxVal) maxVal = v;
-                if (selectedMetric == SMTelemetryMetric.TotalSlots && sampleCache[i].TotalCapacity > maxVal)
+                if (selectedMetric == SMTelemetryMetric.TotalSlots && sampleCache[i].TotalCapacity > maxVal && sampleCache[i].TotalCapacity < long.MaxValue)
                 {
                     maxVal = sampleCache[i].TotalCapacity;
                 }
             }
             if (curVal > maxVal) maxVal = curVal;
-            if (selectedMetric == SMTelemetryMetric.TotalSlots && liveCapacity > maxVal) maxVal = liveCapacity;
+            if (selectedMetric == SMTelemetryMetric.TotalSlots && liveCapacity > maxVal && liveCapacity < long.MaxValue) maxVal = liveCapacity;
             double yScaleMax = maxVal <= 10L ? 10.0 : maxVal * 1.1;
 
             // Gridlines & Y-axis labels (0%, 50%, 100%)
@@ -258,8 +256,8 @@ namespace StorageMechanism
             GUI.color = Color.white;
             Text.Anchor = prevAnchor;
 
-            // Capacity reference line for TotalSlots
-            if (selectedMetric == SMTelemetryMetric.TotalSlots && liveCapacity > 0L)
+            // Capacity reference line for TotalSlots (skip when T6 infinite capacity)
+            if (selectedMetric == SMTelemetryMetric.TotalSlots && liveCapacity > 0L && liveCapacity < long.MaxValue)
             {
                 float cy = plot.yMax - (float)((liveCapacity / yScaleMax) * plot.height);
                 cy = Mathf.Clamp(cy, plot.y, plot.yMax);
@@ -405,7 +403,7 @@ namespace StorageMechanism
             Color prevC = GUI.color;
             Text.Anchor = anchor;
             GUI.color = color;
-            Widgets.Label(new Rect(x, y, w, 28f), text);
+            SMDialogControls.Label(new Rect(x, y, w, 28f), text);
             GUI.color = prevC;
             Text.Anchor = prevA;
         }

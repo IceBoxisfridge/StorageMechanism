@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_ProtoCore.label>初代分揀中樞</SM_ProtoCore.label>
-  <SM_ProtoCore.description>階段 I 儲能核心，無需高級零件即可建造。通電後為本圖虛空庫存池提供 128 個堆疊槽位，內部食物與有機物資保持原始新鮮度永久凍結（不重置已腐爛狀態）。</SM_ProtoCore.description>
+  <SM_ProtoCore.description>階段 I 儲能核心，無需高級零件即可建造。通電後為本圖虛空庫存池提供 512 個堆疊槽位，內部食物與有機物資保持原始新鮮度永久凍結。選中後可一路原地不斷電升階至階段 VI 無限容量終極核心。</SM_ProtoCore.description>
 
   <SM_FieldRack.label>野戰磁帶集裝架</SM_FieldRack.label>
   <SM_FieldRack.description>階段 I 擴展存儲架，佔地僅 1×2。通電後為本圖虛空庫存池額外累加 128 個堆疊槽位，內部食物與物資永久保鮮。</SM_FieldRack.description>
@@ -19,13 +19,13 @@
   <SM_FloorAnchor.description>嵌入式 10W 超低功耗地坪取物錨點，與地面齊平、完全不阻擋通行也不佔用建築格位。可鋪設在車間工作台旁、病房走道、餐廳或工地中央，通電後殖民者可就近踩踏錨點自動從虛空庫存池取料。</SM_FloorAnchor.description>
 
   <SM_ArrayCore.label>陣列主控機關</SM_ArrayCore.label>
-  <SM_ArrayCore.description>階段 II 儲能主控核心，採用微電子折疊陣列架構。通電後為本圖虛空庫存池提供 1,024 個堆疊槽位，兼具更高結構耐久與穩定吞吐能力。</SM_ArrayCore.description>
+  <SM_ArrayCore.description>階段 II 儲能主控核心，由初代分揀中樞原地升級而成。通電後為本圖虛空庫存池提供 2,500 個堆疊槽位，兼具更高結構耐久與穩定吞吐能力。</SM_ArrayCore.description>
 
   <SM_FoldUnit.label>制式折疊貨櫃</SM_FoldUnit.label>
   <SM_FoldUnit.description>階段 II 高密度擴展貨櫃，佔地僅 1×2。通電後為本圖虛空庫存池額外累加 1,024 個堆疊槽位，內部食物與有機物資永久保持原始新鮮度。</SM_FoldUnit.description>
 
   <SM_PhaseMatrix.label>高密相位矩陣</SM_PhaseMatrix.label>
-  <SM_PhaseMatrix.description>階段 III 宇航級相位儲能核心，以精密相位折疊晶格大幅壓縮存儲空間。通電後為本圖虛空庫存池提供 8,192 個堆疊槽位，裝甲厚實且功耗更優。</SM_PhaseMatrix.description>
+  <SM_PhaseMatrix.description>階段 III 宇航級相位儲能核心，由陣列主控機關原地升級而成。通電後提供 12,000 個堆疊槽位，內建 EMP 免疫與太陽閃焰應急超級電容。</SM_PhaseMatrix.description>
 
   <SM_GravWall.label>艦載重裝儲能艙壁</SM_GravWall.label>
   <SM_GravWall.description>階段 III 反重力船專用氣密重裝艙壁，遵循原版牆體氣密契約（防太空真空、可承重屋頂、自帶牆內輸電並相容暗管與原位替換）。每格零船艙額外佔地提供 1,800HP 裝甲與 1,024 個虛空堆疊槽位，隨艦起降不丟物。</SM_GravWall.description>
@@ -49,7 +49,13 @@
   <SM_MechModBay.description>階段 II 機兵與外骨骼整備平台（2×2，1,000HP，120W）。支援友軍機械體右鍵入架停靠鎖定，並直接從本圖虛空庫存池中挑選武器、裝甲或戰術模組建立待施工改裝佇列（與 D0 事務預留聯動，零地面散落、零複製）。</SM_MechModBay.description>
 
   <SM_Singularity.label>奇點折疊核心倉</SM_Singularity.label>
-  <SM_Singularity.description>階段 IV 終極儲能核心，在 2×2 電磁約束腔內維持受控折疊奇點。通電後單台即可提供 65,536 個堆疊槽位（在設定 10 倍倍率下高達 655,360 槽），並擁有堡壘級裝甲。</SM_Singularity.description>
+  <SM_Singularity.description>階段 IV 宏觀奇點核心，由高密相位矩陣原地升級而成。提供 60,000 個堆疊槽位並作為跨地圖並網主樞紐，可繼續升級至階段 V 視界坍縮核心。</SM_Singularity.description>
+
+  <SM_HorizonCore.label>視界坍縮核心</SM_HorizonCore.label>
+  <SM_HorizonCore.description>階段 V 局部事件視界儲能核心，由奇點折疊核心倉原地升級而成。單台提供 250,000 個堆疊槽位、完全免疫虛空過載與 EMP，可繼續昇華為階段 VI 無限容量永恆虛空核心。</SM_HorizonCore.description>
+
+  <SM_EternityCore.label>永恆虛空核心</SM_EternityCore.label>
+  <SM_EternityCore.description>階段 VI 終極無上限儲能核心，由視界坍縮核心投入巨量戰略材料原地昇華而成。提供真正無限（∞）堆疊槽位、10,000HP 堡壘級無損裝甲、永久免疫 EMP 與虛空過載，是失能機關物流體系的終局奇觀。</SM_EternityCore.description>
 
   <SM_SupplyCrate.label>跨圖戰術補給箱</SM_SupplyCrate.label>
   <SM_SupplyCrate.description>階段 IV 免電遠征戰術補給箱（1×2，800HP）。接入跨圖並網後可設定食物、醫藥、燃料與耗材目標配額及補給週期，定時從主基地奇點虛空池經 D0 原子扣料補充。支援未載入地圖離線記帳與進圖冪等防重生成。</SM_SupplyCrate.description>

@@ -69,6 +69,7 @@ namespace StorageMechanism
             return new SMPoolCapacitySnapshot
             {
                 Valid = true,
+                IsInfiniteCapacity = pool.HasInfiniteCapacity,
                 UsedSlots = used,
                 TotalSlots = total,
                 ActiveUnits = pool.ActiveUnitCount,

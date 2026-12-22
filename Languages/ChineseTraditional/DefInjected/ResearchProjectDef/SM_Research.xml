@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_Research_Tier1.label>野戰機電集裝</SM_Research_Tier1.label>
-  <SM_Research_Tier1.description>掌握基礎的機電虛空收納原理，可建造初代分揀中樞、野戰磁帶集裝架與制式吞吐漏斗，無需高級零件即可在前期建立永久保鮮的無線虛空倉庫。</SM_Research_Tier1.description>
+  <SM_Research_Tier1.description>掌握基礎的機電虛空收納原理，可建造初代分揀中樞（512 槽）與制式吞吐漏斗，無需高級零件即可在前期建立永久保鮮的無線虛空倉庫。</SM_Research_Tier1.description>
 
   <SM_Research_Tier2.label>折疊陣列機關</SM_Research_Tier2.label>
-  <SM_Research_Tier2.description>掌握微電子級空間折疊與陣列協同技術，可建造陣列主控機關、制式折疊貨櫃，以及立式與嵌牆配給終端，單台容量躍升至 1,024 槽。</SM_Research_Tier2.description>
+  <SM_Research_Tier2.description>掌握微電子級空間折疊與陣列協同技術，可將核心原地升級至階段 II 陣列主控機關（2,500 槽），並解鎖立式/嵌牆/地坪終端、機兵改裝架、誘餌偽核與漏斗範圍吸收。</SM_Research_Tier2.description>
 
   <SM_Research_Tier3.label>艦載重裝與維生</SM_Research_Tier3.label>
-  <SM_Research_Tier3.description>結合精密裝配與高密相位矩陣技術，可建造單台 8,192 槽的高密相位矩陣，並為後續艦載儲能艙壁、供彈樁與自律維生芯片奠定理論基礎。</SM_Research_Tier3.description>
+  <SM_Research_Tier3.description>結合精密裝配與高密相位矩陣技術，可將核心原地升級至階段 III 高密相位矩陣（12,000 槽，EMP 免疫與閃焰超級電容），並解鎖艦載儲能艙壁、供彈樁、空投裝填器與自律維生芯片。</SM_Research_Tier3.description>
 
   <SM_Research_Tier4.label>奇點折疊終章</SM_Research_Tier4.label>
-  <SM_Research_Tier4.description>掌控宏觀奇點折疊約束工藝，可建造佔地僅 2×2 卻擁有 65,536 槽終極容量的奇點折疊核心倉，開啟全系儲能機關的終極篇章。</SM_Research_Tier4.description>
+  <SM_Research_Tier4.description>掌控宏觀奇點折疊約束工藝，可將核心原地升級至階段 IV 奇點折疊核心倉（60,000 槽），並解鎖跨地圖並網樞紐、跨圖定時補給箱與工匠/醫官直連芯片。</SM_Research_Tier4.description>
+
+  <SM_Research_Tier5.label>視界坍縮引擎</SM_Research_Tier5.label>
+  <SM_Research_Tier5.description>突破局部事件視界穩定技術，可將奇點核心原地升級至階段 V 視界坍縮核心（250,000 槽，完全免疫虛空過載事件與 EMP），滿足超大型殖民地後期吞吐。</SM_Research_Tier5.description>
+
+  <SM_Research_Tier6.label>永恆虛空奇點</SM_Research_Tier6.label>
+  <SM_Research_Tier6.description>抵達失能機關虛空儲存技術的終極巔峰：將視界坍縮核心昇華為階段 VI 永恆虛空核心，徹底突破空間上限，獲得真正無限槽位（∞）與堡壘級無損裝甲。</SM_Research_Tier6.description>
 </LanguageData>

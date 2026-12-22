@@ -12,17 +12,17 @@
   <SM_SearchPlaceholder>Search name or defName:</SM_SearchPlaceholder>
   <SM_ClearSearch>Clear</SM_ClearSearch>
   <SM_InventoryRowCount>x{0} ({1} free)</SM_InventoryRowCount>
-  <SM_DumpButton>×</SM_DumpButton>
+  <SM_DumpButton>Drop</SM_DumpButton>
   <SM_DumpButtonTooltip>Dump items safely to the ground (Click: 1 stack, Ctrl+Click: 1 item, Right-click: exact amount, Shift+Click: all stacks). Never dumps into vacuum or onto hoppers.</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>Dump {0} — choose amount (available {1})</SM_DumpSliderTitle>
   <SM_DumpConfirmBatch>Dump all available {0}? ({1} stacks, {2} items total)</SM_DumpConfirmBatch>
   <SM_DumpErrNotCurrentMap>Cannot dump: the storage pool is not on the currently active map.</SM_DumpErrNotCurrentMap>
-  <SM_DumpErrNoSafeCell>Cannot dump: no safe indoor cell available. Items remain in storage.</SM_DumpErrNoSafeCell>
+  <SM_DumpErrNoSafeCell>Cannot dump: no safe pressurized cell available. Items remain in storage.</SM_DumpErrNoSafeCell>
   <SM_DumpErrReserved>Cannot dump: the selected items are reserved or unavailable.</SM_DumpErrReserved>
   <SM_DumpSuccess>Dumped {0} × {1} to the ground.</SM_DumpSuccess>
   <SM_EmptyVault>The void pool is empty (haul items into a powered intake hopper to store them).</SM_EmptyVault>
   <SM_SettingSlotMultiplier>Storage unit capacity multiplier: {0}x</SM_SettingSlotMultiplier>
-  <SM_SettingSlotPreview>Effective slots per unit: Tier I {0} / Tier II {1} / Tier III {2} / Tier IV {3}</SM_SettingSlotPreview>
+  <SM_SettingSlotPreview>Effective slots per core: Stage I {0} / II {1} / III {2} / IV {3} / V {4} / VI {5}</SM_SettingSlotPreview>
   <SM_SettingHopperTicks>Hopper intake interval: {0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>Direct wireless workbench supply (off: colonists walk to nearest terminal)</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>Migrate VoidVault Items</SM_MigrateVVLabel>
@@ -31,8 +31,8 @@
   <SM_MigrateVVConfirm>Migrate {0} stacks ({1} items total) from VoidVault on this map into the Storage Mechanism? Current pool has {2} free slots ({3} / {4} used). If space runs out, migration stops safely and keeps remaining items in VoidVault.</SM_MigrateVVConfirm>
   <SM_MigrateVVSuccessAll>VoidVault migration complete: moved {0} stacks ({1} items). VoidVault on this map is now empty! Once no other maps have remaining items, you can deconstruct old buildings and safely disable VoidVault.</SM_MigrateVVSuccessAll>
   <SM_MigrateVVSuccessAllOtherMaps>VoidVault migration complete on this map ({0} stacks / {1} items moved), but other maps still contain VoidVault items. Switch maps and migrate them before disabling VoidVault.</SM_MigrateVVSuccessAllOtherMaps>
-  <SM_MigrateVVPartialFull>Storage pool full — migration stopped safely: moved {0} stacks ({1} items), with {2} stacks ({3} items) remaining safely in VoidVault. Build more storage racks and run migration again.</SM_MigrateVVPartialFull>
-  <SM_MigrateVVNoneMovedFull>No items migrated: the storage pool is full, and {0} stacks ({1} items) remain untouched in VoidVault. Build more storage racks and try again.</SM_MigrateVVNoneMovedFull>
+  <SM_MigrateVVPartialFull>Moved {0} stacks ({1} items). {2} stacks ({3} items) remain in VoidVault. Check map filters and free slots.</SM_MigrateVVPartialFull>
+  <SM_MigrateVVNoneMovedFull>Nothing moved. {0} stacks ({1} items) remain in VoidVault. Check map filters and free slots.</SM_MigrateVVNoneMovedFull>
   <SM_MigrateVVEmpty>There are no migratable items in VoidVault on this map.</SM_MigrateVVEmpty>
   <SM_MigrateVVAborted>VoidVault migration aborted due to an error or count-conservation mismatch ({0} items moved, {1} remaining). Do NOT disable VoidVault yet — check Player.log first.</SM_MigrateVVAborted>
   <SM_MigrateVVHasIneligible>Migrated {0} stacks ({1} items), but {2} non-migratable entries (pawns/corpses) remain inside VoidVault. Clear them before disabling VoidVault.</SM_MigrateVVHasIneligible>
@@ -95,7 +95,7 @@
   <SM_RejectBiocoded>Biocoded weapon</SM_RejectBiocoded>
   <SM_RejectQuality>Quality out of range</SM_RejectQuality>
   <SM_RejectHitPoints>Hit points out of range</SM_RejectHitPoints>
-  <SM_RejectStorageFilter>Disallowed by storage filter</SM_RejectStorageFilter>
+  <SM_RejectStorageFilter>Blocked by hopper storage filter</SM_RejectStorageFilter>
   <SM_RejectForeignStorage>Foreign storage output protected</SM_RejectForeignStorage>
   <SM_RejectBuildingCell>Building cell protected</SM_RejectBuildingCell>
   <SM_RejectReabsorbLease>Reabsorb lease {0}s left</SM_RejectReabsorbLease>
@@ -109,8 +109,8 @@
   <SM_CryoThawGizmoLabel>Thaw Cryo-Vault ({0})</SM_CryoThawGizmoLabel>
   <SM_CryoThawGizmoDesc>Thaw {0} protected stack(s) ({1} items) from the local cryo-vault back into this map's void pool. If capacity is insufficient, remaining items stay safely frozen.</SM_CryoThawGizmoDesc>
   <SM_CryoThawSuccessAll>Cryo-vault fully thawed: restored {0} stack(s) ({1} items) into the void pool.</SM_CryoThawSuccessAll>
-  <SM_CryoThawPartial>Partially thawed: restored {0} stack(s) ({1} items); {2} stack(s) remain safely frozen (build more capacity and thaw again).</SM_CryoThawPartial>
-  <SM_CryoThawNoneFull>Cannot thaw: the void pool is full. {0} stack(s) remain safely frozen in the cryo-vault.</SM_CryoThawNoneFull>
+  <SM_CryoThawPartial>Restored {0} stacks ({1} items). {2} stacks remain frozen. Check map filters and free slots.</SM_CryoThawPartial>
+  <SM_CryoThawNoneFull>{0} stacks remain frozen. Check map filters and available storage.</SM_CryoThawNoneFull>
   <SM_CryoInspectBanner>Cryo-vault holding: {0} stack(s) ({1} items)</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>Wealth concealment: exclude void pool &amp; cryo-vault items from colony wealth</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>Storage Mechanism Online</SM_OnboardingTitle>
@@ -140,8 +140,8 @@
   <SM_BlackboxRecoverLabel>Recover to Pool ({0})</SM_BlackboxRecoverLabel>
   <SM_BlackboxRecoverDesc>Atomically transfer {0} stack(s) ({1} items) from this blackbox escape pod back into the map void pool. Disassembles automatically once empty.</SM_BlackboxRecoverDesc>
   <SM_BlackboxRecoverAll>Recovered all {0} stack(s) ({1} items) from the blackbox escape pod.</SM_BlackboxRecoverAll>
-  <SM_BlackboxRecoverPartial>Recovered {0} stack(s) ({1} items); {2} stack(s) remain sealed inside the blackbox due to full pool capacity.</SM_BlackboxRecoverPartial>
-  <SM_BlackboxRecoverFull>No active powered void pool capacity available; {0} stack(s) remain safely sealed inside the blackbox.</SM_BlackboxRecoverFull>
+  <SM_BlackboxRecoverPartial>Recovered {0} stacks ({1} items). {2} stacks remain sealed. Check map filters and free slots.</SM_BlackboxRecoverPartial>
+  <SM_BlackboxRecoverFull>{0} stacks remain sealed in the blackbox. Check pool power, capacity and filters.</SM_BlackboxRecoverFull>
   <SM_BlackboxUnloadLabel>Safe Unload Contents</SM_BlackboxUnloadLabel>
   <SM_BlackboxUnloadDesc>Safely drop sealed contents onto nearby pressurized indoor tiles with anti-reabsorb protection.</SM_BlackboxUnloadDesc>
   <SM_BlackboxUnloadDone>Safely unloaded {0} stack(s) ({1} items) from the blackbox escape pod.</SM_BlackboxUnloadDone>
@@ -164,7 +164,7 @@
   <SM_EmShieldAppliedMsg>EM shield coating applied to {0}; permanently immune to EMP disruption.</SM_EmShieldAppliedMsg>
   <SM_ApplyEmShieldLabel>Apply EM Shield Coating</SM_ApplyEmShieldLabel>
   <SM_ApplyEmShieldDesc>Consume Plasteel x{0} and Component x{1} from the void pool to coat this Tier I/II storage unit, granting permanent EMP immunity and reduced overload throttle duration.</SM_ApplyEmShieldDesc>
-  <SM_EmShieldNeedTier3>Requires Tier III research (Shipboard Armor &amp; Life Support) to unlock EM shield coating</SM_EmShieldNeedTier3>
+  <SM_EmShieldNeedTier3>Requires Stage III research (Gravship Vault &amp; Life Support) to unlock EM shield coating.</SM_EmShieldNeedTier3>
   <SM_InspectEmpOffline>EMP offline: recovering in {0}s (items safely sealed)</SM_InspectEmpOffline>
   <SM_InspectEmShieldInherent>EM Shield: built-in Tier III+ EMP immunity</SM_InspectEmShieldInherent>
   <SM_InspectEmShieldCoated>EM Shield: coated (EMP immune)</SM_InspectEmShieldCoated>
@@ -354,7 +354,7 @@
   <SM_GlobalGridPullStackBtn>x{0}</SM_GlobalGridPullStackBtn>
   <SM_GlobalGridPullAllBtn>All</SM_GlobalGridPullAllBtn>
   <SM_GlobalGridPullSuccessMsg>Cross-map D0 transfer complete: pulled {0}x {1} from {2}.</SM_GlobalGridPullSuccessMsg>
-  <SM_GlobalGridPullDestFullMsg>Cross-map transfer cancelled: this map's void storage pool has no free capacity.</SM_GlobalGridPullDestFullMsg>
+  <SM_GlobalGridPullDestFullMsg>Transfer blocked. Check this map’s intake filter and free slots.</SM_GlobalGridPullDestFullMsg>
   <SM_GlobalGridPullFailedMsg>Cross-map transfer aborted safely ({0}).</SM_GlobalGridPullFailedMsg>
   <SM_GlobalGridRoleHub>Singularity Hub (T4)</SM_GlobalGridRoleHub>
   <SM_GlobalGridRoleRelay>Ship Relay (GravPort)</SM_GlobalGridRoleRelay>
@@ -407,7 +407,7 @@
   <SM_PodLoaderInspectOverweight>Overweight blocked: {0} manifest entries exceeded transporter mass capacity</SM_PodLoaderInspectOverweight>
   <SM_PodLoaderScanLoadedMsg>Tactical pod loader atomically loaded {0} item(s) ({1} kg).</SM_PodLoaderScanLoadedMsg>
   <SM_PodLoaderScanBlockedMsg>No eligible items loaded, or remaining requests were blocked by 100% real-mass cap ({0} blocked).</SM_PodLoaderScanBlockedMsg>
-  <SM_PodLoaderNeedTier3>Requires Stage III research (Shipborne Armor &amp; Life Support) or a Tactical Pod Loader.</SM_PodLoaderNeedTier3>
+  <SM_PodLoaderNeedTier3>Requires Stage III research (Gravship Vault &amp; Life Support) or a Tactical Pod Loader.</SM_PodLoaderNeedTier3>
   <SM_PodLoaderNeedCore>No active storage core on this map, or blocked by Emergency Silent / gravship transit lock.</SM_PodLoaderNeedCore>
   <SM_PodDialogTitle>Tactical Pod &amp; Caravan Instant-Load Console</SM_PodDialogTitle>
   <SM_PodDialogTabPods>Pod / Shuttle Load</SM_PodDialogTabPods>
@@ -468,7 +468,7 @@
   <SM_BlackMarketDenyCooldown>Broadcast transceiver cooling down ({0}h remaining).</SM_BlackMarketDenyCooldown>
   <SM_BlackMarketDenyNoSession>No live broadcast tonight. Click "Tune Black Market" during night hours.</SM_BlackMarketDenyNoSession>
   <SM_BlackMarketDenySilver>Insufficient unreserved silver in the void pool.</SM_BlackMarketDenySilver>
-  <SM_BlackMarketDenySpace>Insufficient free slots in the void pool for atomic settlement.</SM_BlackMarketDenySpace>
+  <SM_BlackMarketDenySpace>Settlement blocked. Check the map intake filter and available slots for incoming goods or silver.</SM_BlackMarketDenySpace>
   <SM_BlackMarketDenyStock>Insufficient unreserved item stock in the void pool.</SM_BlackMarketDenyStock>
   <SM_BlackMarketDenyGeneric>Black market trade could not be completed.</SM_BlackMarketDenyGeneric>
   <SM_BlackMarketTraceTitle>Black Market Signal Traced!</SM_BlackMarketTraceTitle>
@@ -524,12 +524,12 @@
   <SM_S34CustomLedResetMsg>Breathing-light LED color restored to the active theme default.</SM_S34CustomLedResetMsg>
   <SM_S34AppearanceNote>Themes tint all player cores, racks, and terminals and persist across saves. Warning amber/emergency pulses still override LED color when capacity is >= 90% or on supercapacitor backup.</SM_S34AppearanceNote>
   <SM_S34CatAll>All</SM_S34CatAll>
-  <SM_S34CatResources>Res</SM_S34CatResources>
+  <SM_S34CatResources>Resources</SM_S34CatResources>
   <SM_S34CatFood>Food</SM_S34CatFood>
-  <SM_S34CatMedicine>Med</SM_S34CatMedicine>
-  <SM_S34CatWeapons>Wpn</SM_S34CatWeapons>
-  <SM_S34CatApparel>App</SM_S34CatApparel>
-  <SM_S34CatDrugs>Drug</SM_S34CatDrugs>
+  <SM_S34CatMedicine>Medicine</SM_S34CatMedicine>
+  <SM_S34CatWeapons>Weapons</SM_S34CatWeapons>
+  <SM_S34CatApparel>Apparel</SM_S34CatApparel>
+  <SM_S34CatDrugs>Drugs</SM_S34CatDrugs>
   <SM_S34CatOther>Other</SM_S34CatOther>
   <SM_S34BatchLimitLabel>Batch stacks: {0}</SM_S34BatchLimitLabel>
   <SM_S34LeaseLabel>Lease: {0}s</SM_S34LeaseLabel>
@@ -542,4 +542,20 @@
   <SM_S34DebugUnlockAllMsg>[DEV] Unlocked all Storage Mechanism milestones and visual themes.</SM_S34DebugUnlockAllMsg>
   <SM_EndpointInspectLinked>Void storage endpoint linked ({0} / {1} slots)</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>Void storage endpoint offline</SM_EndpointInspectOffline>
+  <SM_MapFilter>Map intake filter</SM_MapFilter>
+  <SM_HopperFilter>Hopper storage filter</SM_HopperFilter>
+  <SM_MapFilterHint>Sets which items can enter this map’s pool. Existing stock stays available. Hoppers must also permit the item. Disable to remove the map restriction.</SM_MapFilterHint>
+  <SM_HopperFilterHint>Edits the Storage tab for this hopper and its linked group. Map intake and hopper conditions still apply.</SM_HopperFilterHint>
+  <SM_MapFilterRejected>Blocked by map intake filter</SM_MapFilterRejected>
+  <SM_FilterDisable>Disable map filter</SM_FilterDisable>
+  <SM_FilterApply>Apply filter</SM_FilterApply>
+  <SM_SortName>Sort by name</SM_SortName>
+  <SM_SortAvailable>Most free first</SM_SortAvailable>
+  <SM_NoMatches>No matching items. Clear the search or change the filter.</SM_NoMatches>
+  <SM_ClearAuditConfirm>Clear all audit entries for this map?</SM_ClearAuditConfirm>
+  <SM_MapFilterActive>Map filter ({0})</SM_MapFilterActive>
+  <SM_AllowedTypes>{0} types</SM_AllowedTypes>
+  <SM_FilterLoadPreset>Load preset</SM_FilterLoadPreset>
+  <SM_FilterSavePreset>Save as preset</SM_FilterSavePreset>
+  <SM_FilterPresetSavedMsg>Saved current intake filter ({0} item types) as the default preset for new maps.</SM_FilterPresetSavedMsg>
 </LanguageData>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_ProtoCore.label>prototype sorting core</SM_ProtoCore.label>
-  <SM_ProtoCore.description>Stage I storage core requiring no advanced components. Adds 128 stack slots to the map void pool when powered, freezing food and organic freshness at its original state without resetting already-rotten items.</SM_ProtoCore.description>
+  <SM_ProtoCore.description>Stage I storage core requiring no advanced components. Provides 512 stack slots to the map void pool when powered, freezing food and organic freshness at its original state. Upgrade in-place all the way to the Stage VI infinite-capacity Eternal Void Core.</SM_ProtoCore.description>
 
   <SM_FieldRack.label>field tape rack</SM_FieldRack.label>
   <SM_FieldRack.description>Compact 1x2 Stage I expansion rack. Adds +128 stack slots to the map void pool when powered, preserving stored food and materials indefinitely.</SM_FieldRack.description>
@@ -19,13 +19,13 @@
   <SM_FloorAnchor.description>Flush-mounted 10W ultra-low-power floor withdrawal anchor that never blocks movement or occupies edifice space. Place beside workbenches, hospital aisles, dining rooms, or build sites so colonists can draw directly from the void pool.</SM_FloorAnchor.description>
 
   <SM_ArrayCore.label>array master core</SM_ArrayCore.label>
-  <SM_ArrayCore.description>Stage II storage master core built on a microelectronic folded-array architecture. Provides 1,024 stack slots to the map void pool when powered, with higher structural durability and stable throughput.</SM_ArrayCore.description>
+  <SM_ArrayCore.description>Stage II storage master core upgraded in-place from the Prototype Sorting Core. Provides 2,500 stack slots to the map void pool when powered, with higher structural durability and stable throughput.</SM_ArrayCore.description>
 
   <SM_FoldUnit.label>folded storage unit</SM_FoldUnit.label>
   <SM_FoldUnit.description>Compact 1x2 Stage II high-density expansion unit. Adds +1,024 stack slots to the map void pool when powered, keeping stored food and organic goods at their original freshness forever.</SM_FoldUnit.description>
 
   <SM_PhaseMatrix.label>high-density phase matrix</SM_PhaseMatrix.label>
-  <SM_PhaseMatrix.description>Stage III spacer-grade phase storage core that compresses storage space with a precision phase-folding lattice. Provides 8,192 stack slots to the map void pool when powered, with thick armor and better power efficiency.</SM_PhaseMatrix.description>
+  <SM_PhaseMatrix.description>Stage III spacer-grade phase storage core upgraded in-place from the Array Master Core. Provides 12,000 stack slots, built-in EMP immunity, and a solar-flare emergency supercapacitor.</SM_PhaseMatrix.description>
 
   <SM_GravWall.label>gravship storage bulkhead</SM_GravWall.label>
   <SM_GravWall.description>Stage III airtight armored bulkhead wall built to the vanilla Wall contract (vacuum-sealed, roof-supporting, power-transmitting, and compatible with concealed conduits and Replace Stuff). Adds 1,800 HP hull armor and +1,024 void slots per tile with zero interior deck footprint.</SM_GravWall.description>
@@ -49,7 +49,13 @@
   <SM_MechModBay.description>Stage II mechanoid and exosuit servicing gantry (2x2, 1,000 HP, 120W). Allows friendly mechanoids to dock via right-click order and lets you queue weapons, armor, or tactical modules directly from the map void pool with D0 transaction reservations (zero ground clutter, zero duplication).</SM_MechModBay.description>
 
   <SM_Singularity.label>singularity fold core</SM_Singularity.label>
-  <SM_Singularity.description>Stage IV ultimate storage core that maintains a controlled folded singularity inside a 2x2 electromagnetic containment chamber. A single powered unit provides 65,536 stack slots (up to 655,360 slots at the 10x settings multiplier) and fortress-grade armor.</SM_Singularity.description>
+  <SM_Singularity.description>Stage IV macro singularity core upgraded in-place from the Phase Matrix. Provides 60,000 stack slots, serves as a cross-map grid hub anchor, and can be upgraded further to the Stage V Horizon Collapse Core.</SM_Singularity.description>
+
+  <SM_HorizonCore.label>horizon collapse core</SM_HorizonCore.label>
+  <SM_HorizonCore.description>Stage V localized event-horizon storage core upgraded in-place from the Singularity Fold Core. Provides 250,000 stack slots, full immunity to Void Overload and EMP, and can ascend to the Stage VI Eternal Void Core.</SM_HorizonCore.description>
+
+  <SM_EternityCore.label>eternal void core</SM_EternityCore.label>
+  <SM_EternityCore.description>Stage VI ultimate storage core ascended in-place from the Horizon Collapse Core. Grants truly infinite (∞) stack capacity, 10,000 HP fortress armor, and permanent immunity to EMP and Void Overload.</SM_EternityCore.description>
 
   <SM_SupplyCrate.label>cross-map tactical supply crate</SM_SupplyCrate.label>
   <SM_SupplyCrate.description>Stage IV power-free expedition tactical supply crate (1x2, 800 HP). Links to the Stage IV cross-map grid to periodically top up configured food, medicine, fuel, and consumable quotas from active Singularity hubs via D0 atomic transfers, with unloaded-map offline accounting and anti-re-spawn protection.</SM_SupplyCrate.description>

@@ -118,6 +118,7 @@ namespace StorageMechanism
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Deep.Look(ref intakeFilter, "smIntakeFilter"); Scribe_Values.Look(ref intakeFilterConfigured, "smIntakeFilterConfigured", intakeFilter != null);
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
             Scribe_Values.Look(ref lastEvacuateCell, "lastEvacuateCell", IntVec3.Invalid);
             Scribe_Values.Look(ref readinessMode, "readinessMode", SMReadinessMode.Normal);
@@ -166,7 +167,7 @@ namespace StorageMechanism
             Revision++;
         }
 
-        public override void FinalizeInit() { base.FinalizeInit(); SMGhostSelfHealer.RunStagedSelfHeal(this); }
+        public override void FinalizeInit() { base.FinalizeInit(); EnsureDefaultIntakeFilter(); SMGhostSelfHealer.RunStagedSelfHeal(this); }
 
         public override void MapComponentOnGUI()
         {
@@ -397,10 +398,7 @@ namespace StorageMechanism
 
         public int TryStoreSpawned(Thing item)
         {
-            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || item is Pawn || item is Corpse)
-            {
-                return 0;
-            }
+            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
             List<Building_SMStorageUnit> active = CollectActiveUnits();
             if (active.Count == 0 || !CanAcceptAnyOf(item))
             {
@@ -422,7 +420,8 @@ namespace StorageMechanism
 
         public int TryStoreSpawnedCount(Thing item, int maxCount)
         {
-            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || maxCount <= 0 || item is Pawn || item is Corpse) return 0;
+            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || maxCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
+            if (SMThingLedgerItemOps.IsUniqueInstance(item)) return maxCount >= item.stackCount ? TryStoreSpawned(item) : 0;
             if (maxCount >= item.stackCount) return TryStoreSpawned(item);
             List<Building_SMStorageUnit> active = CollectActiveUnits();
             if (active.Count == 0) return 0;
@@ -446,10 +445,8 @@ namespace StorageMechanism
 
         public int TryStoreFromOwner(ThingOwner source, Thing item, int count)
         {
-            if (source == null || item == null || item.Destroyed || count <= 0 || !source.Contains(item) || item is Pawn || item is Corpse)
-            {
-                return 0;
-            }
+            if (source == null || item == null || item.Destroyed || count <= 0 || !source.Contains(item) || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
+            if (SMThingLedgerItemOps.IsUniqueInstance(item) && count < item.stackCount) return 0;
             int want = Math.Min(count, item.stackCount);
             List<Building_SMStorageUnit> active = CollectActiveUnits();
             if (want <= 0 || active.Count == 0 || !CanAcceptAnyOf(item))

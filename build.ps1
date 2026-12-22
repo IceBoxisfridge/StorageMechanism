@@ -31,7 +31,7 @@ $warns | Select-Object -First 10 | ForEach-Object { Write-Host ('  ' + $_.Replac
 
 if ($NoDeploy) { exit 0 }
 
-foreach ($d in 'About', 'Assemblies', 'Defs', 'Languages', 'Textures', 'Patches') {
+foreach ($d in 'About', 'Assemblies', 'Defs', 'Languages', 'Textures', 'Patches', 'Presets') {
     $from = Join-Path $root $d
     $to   = Join-Path $modDir $d
     if (Test-Path $from) {

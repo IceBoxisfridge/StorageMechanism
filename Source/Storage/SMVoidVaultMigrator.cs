@@ -413,6 +413,7 @@ namespace StorageMechanism
                         if (item == null || item.Destroyed || item.stackCount <= 0 || !src.Contains(item)) continue;
                         if (item is Pawn || item is Corpse) continue;
 
+                        if (!pool.AllowsIntake(item)) continue;
                         int beforeCount = item.stackCount;
                         int acceptable = pool.ComputeAcceptableCount(item);
                         if (acceptable <= 0)

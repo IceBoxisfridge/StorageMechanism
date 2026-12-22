@@ -131,62 +131,63 @@ namespace StorageMechanism
                     return;
                 }
 
-                // Stage all withdrawals into a temp container first so partial failure never leaves litter!
+                // Stage all withdrawals into a temp container first so partial failure or exception never loses items!
                 ThingOwner<Thing> staging = new ThingOwner<Thing>(pool);
                 List<int> vaultIndices = new List<int>(job.targetQueueB.Count);
                 List<Thing> stagedItems = new List<Thing>(job.targetQueueB.Count);
-
-                for (int i = 0; i < job.targetQueueB.Count; i++)
+                List<Thing> droppedList = new List<Thing>(job.targetQueueB.Count);
+                IntVec3 preferredDrop = term.DropCell;
+                bool succeeded = false;
+                try
                 {
-                    Thing item = job.targetQueueB[i].Thing;
-                    int count = job.countQueue[i];
-                    if (!SMDoBillPatches.IsVaultStoredThing(item))
+                    for (int i = 0; i < job.targetQueueB.Count; i++)
                     {
-                        continue;
+                        Thing item = job.targetQueueB[i].Thing;
+                        int count = job.countQueue[i];
+                        if (!SMDoBillPatches.IsVaultStoredThing(item)) continue;
+                        if (!pool.IsStackUsable(item, pawn)) { EndJobWith(JobCondition.Incompletable); return; }
+                        int got = pool.TryWithdrawToContainer(this, item, count, staging, out Thing recv);
+                        if (got < count || recv == null) { EndJobWith(JobCondition.Incompletable); return; }
+                        vaultIndices.Add(i);
+                        stagedItems.Add(recv);
                     }
-                    if (!pool.IsStackUsable(item, pawn))
+
+                    if (pawn.Spawned && pawn.Position.InBounds(pawn.Map) && pawn.Position.Standable(pawn.Map) && !SMSafeDropResolver.IsCellInVacuum(pawn.Map, pawn.Position))
                     {
-                        RefundStagedToVault(pool, staging, term.DropCell);
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
+                        preferredDrop = pawn.Position;
                     }
-                    int got = pool.TryWithdrawToContainer(this, item, count, staging, out Thing recv);
-                    if (got < count || recv == null)
+                    for (int k = 0; k < stagedItems.Count; k++)
                     {
-                        RefundStagedToVault(pool, staging, term.DropCell);
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
+                        Thing sItem = stagedItems[k];
+                        if (!SMSafeDropResolver.TryResolveDropCell(pawn.Map, preferredDrop, sItem, out IntVec3 safeCell, out _, requireCurrentMap: false)
+                            || !staging.TryDrop(sItem, safeCell, pawn.Map, ThingPlaceMode.Direct, out Thing dropped) || dropped == null)
+                        {
+                            EndJobWith(JobCondition.Incompletable);
+                            return;
+                        }
+                        droppedList.Add(dropped);
+                        job.targetQueueB[vaultIndices[k]] = dropped;
                     }
-                    vaultIndices.Add(i);
-                    stagedItems.Add(recv);
+
+                    succeeded = true;
+                    fetched = true;
                 }
-
-                IntVec3 preferredDrop = pawn.Spawned && pawn.Position.InBounds(pawn.Map) && pawn.Position.Standable(pawn.Map) && !SMSafeDropResolver.IsCellInVacuum(pawn.Map, pawn.Position)
-                    ? pawn.Position
-                    : term.DropCell;
-                List<Thing> droppedList = new List<Thing>(stagedItems.Count);
-                for (int k = 0; k < stagedItems.Count; k++)
+                catch (System.Exception ex)
                 {
-                    Thing sItem = stagedItems[k];
-                    if (!SMSafeDropResolver.TryResolveDropCell(pawn.Map, preferredDrop, sItem, out IntVec3 safeCell, out _)
-                        || !staging.TryDrop(sItem, safeCell, pawn.Map, ThingPlaceMode.Direct, out Thing dropped) || dropped == null)
+                    Bootstrap.ReportError("JobDriver_SMFetchForBill.Dispense", ex);
+                    EndJobWith(JobCondition.Incompletable);
+                }
+                finally
+                {
+                    if (!succeeded)
                     {
                         for (int r = 0; r < droppedList.Count; r++)
                         {
-                            if (droppedList[r] != null && droppedList[r].Spawned)
-                            {
-                                pool.TryStoreSpawned(droppedList[r]);
-                            }
+                            if (droppedList[r] != null && droppedList[r].Spawned) pool.TryStoreSpawned(droppedList[r]);
                         }
-                        RefundStagedToVault(pool, staging, preferredDrop);
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
                     }
-                    droppedList.Add(dropped);
-                    job.targetQueueB[vaultIndices[k]] = dropped;
+                    if (staging.Count > 0) RefundStagedToVault(pool, staging, preferredDrop);
                 }
-
-                fetched = true;
             };
             dispense.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return dispense;

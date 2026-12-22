@@ -80,6 +80,8 @@ namespace StorageMechanism
                 ThingDefCountClass req = costs[i];
                 if (req == null || req.thingDef == null) continue;
                 if (comp.GetMissingCount(req.thingDef) <= 0) continue;
+                int space = pawn.carryTracker != null ? pawn.carryTracker.AvailableStackSpace(req.thingDef) : 0;
+                if (space <= 0) continue;
                 if (FindGroundStack(pawn, req.thingDef, forced) != null) return true;
                 if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail)
                     && terminal != null && stack != null && avail > 0) return true;

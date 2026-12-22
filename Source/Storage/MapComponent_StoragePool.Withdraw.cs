@@ -329,6 +329,7 @@ namespace StorageMechanism
             Thing staged = null;
             SMTxHandle engineHandle = default(SMTxHandle);
             SMTxHandle journalHandle = default(SMTxHandle);
+            bool committed = false;
             try
             {
                 if (!TryStageWithdraw(unit, stack, take, SMTxKind.WithdrawToGround, "ground",
@@ -341,10 +342,18 @@ namespace StorageMechanism
                 {
                     ledger.CommitWithdraw(engineHandle, out _);
                     txJournal.Commit(journalHandle);
-                    ReleaseOwnedClaim(owner, stack);
-                    RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, take, "ground");
-                    MarkDirty();
-                    map?.resourceCounter?.UpdateResourceCounts();
+                    committed = true;
+                    try
+                    {
+                        ReleaseOwnedClaim(owner, stack);
+                        RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, dropped.stackCount, "ground");
+                        MarkDirty();
+                        map?.resourceCounter?.UpdateResourceCounts();
+                    }
+                    catch (Exception postEx)
+                    {
+                        Log.Error("[StorageMechanism] Post-commit bookkeeping failed after ground withdraw: " + postEx);
+                    }
                     return true;
                 }
                 dropped = null;
@@ -354,6 +363,11 @@ namespace StorageMechanism
             }
             catch (Exception ex)
             {
+                if (committed)
+                {
+                    Log.Error("[StorageMechanism] Post-commit exception in ground withdraw: " + ex);
+                    return dropped != null;
+                }
                 Log.Error("[StorageMechanism] Withdraw-to-ground transaction failed: " + ex);
                 SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
                 dropped = null;
@@ -387,10 +401,11 @@ namespace StorageMechanism
             // Use ThingPlaceMode.Direct on the verified safeCell so items never spill into adjacent vacuum/hopper cells.
             if (TryWithdrawToGround(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct) && dropped != null)
             {
+                int actual = dropped.stackCount > 0 ? Math.Min(want, dropped.stackCount) : want;
                 GrantReabsorbLease(dropped, leaseTicks);
-                RecordAudit(SMAuditKind.Dump, dropped.def?.defName, want, "safe ground");
+                RecordAudit(SMAuditKind.Dump, dropped.def?.defName, actual, "safe ground");
                 failReasonKey = null;
-                return want;
+                return actual;
             }
             failReasonKey = "SM_DumpErrNoSafeCell";
             return 0;

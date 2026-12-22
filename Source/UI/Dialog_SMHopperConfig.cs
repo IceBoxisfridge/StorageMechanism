@@ -7,13 +7,13 @@ using Verse;
 namespace StorageMechanism
 {
     // Configuration & live rejection diagnostics dialog for Building_SMHopper.
-    public sealed class Dialog_SMHopperConfig : Window
+    public sealed class Dialog_SMHopperConfig : SMScrollableWindow
     {
         private readonly Building_SMHopper hopper;
         private Vector2 diagScrollPos;
         private string keepStockBuffer;
 
-        public override Vector2 InitialSize => new Vector2(560f, 600f);
+        public override Vector2 InitialSize => new Vector2(680f, 656f);
 
         public Dialog_SMHopperConfig(Building_SMHopper hopper)
         {
@@ -27,9 +27,9 @@ namespace StorageMechanism
                 : "0";
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
-            if (hopper == null || hopper.Destroyed || hopper.FilterConfig == null)
+            if (hopper == null || hopper.Destroyed || !hopper.Spawned || hopper.FilterConfig == null)
             {
                 Close();
                 return;
@@ -45,6 +45,17 @@ namespace StorageMechanism
 
             float y = titleRect.yMax + 8f;
             float w = inRect.width;
+
+            float half = (w - 8f) / 2f;
+            Rect local = new Rect(inRect.x, y, half, 30f);
+            Rect shared = new Rect(local.xMax + 8f, y, half, 30f);
+            TooltipHandler.TipRegion(local, "SM_HopperFilterHint".Translate());
+            TooltipHandler.TipRegion(shared, "SM_MapFilterHint".Translate());
+            if (Widgets.ButtonText(local, "SM_HopperFilter".Translate()))
+                Find.WindowStack.Add(new Dialog_SMStorageFilter(hopper.Map, hopper));
+            if (Widgets.ButtonText(shared, SMDialogControls.MapFilterLabel(MapComponent_StoragePool.Get(hopper.Map))))
+                Find.WindowStack.Add(new Dialog_SMStorageFilter(hopper.Map));
+            y += 40f;
 
             // 1. Absorb radius (0..5, gated by SM_Research_Tier2)
             bool tier2Unlocked = Building_SMHopper.IsRangeAbsorbUnlocked;
@@ -110,7 +121,7 @@ namespace StorageMechanism
             y += 34f;
 
             // 5. Keep Stock N
-            Widgets.Label(new Rect(inRect.x, y, w, 24f), "SM_HopperCfgKeepStock".Translate(cfg.keepStockCount));
+            SMDialogControls.Label(new Rect(inRect.x, y, w, 24f), "SM_HopperCfgKeepStock".Translate(cfg.keepStockCount));
             y += 26f;
 
             float bx = inRect.x;
@@ -173,7 +184,7 @@ namespace StorageMechanism
             else
             {
                 float rowH = 24f;
-                Rect viewRect = new Rect(0f, 0f, diagOuter.width - 20f, rejections.Count * rowH + 8f);
+                Rect viewRect = new Rect(0f, 0f, diagOuter.width - 26f, rejections.Count * rowH + 8f);
                 Widgets.BeginScrollView(diagOuter.ContractedBy(4f), ref diagScrollPos, viewRect);
                 for (int i = 0; i < rejections.Count; i++)
                 {
@@ -184,7 +195,7 @@ namespace StorageMechanism
                     }
                     Rect row = new Rect(4f, i * rowH + 2f, viewRect.width - 8f, rowH);
                     string reason = SMHopperFilterEvaluator.FormatReason(entry.Reason, entry.DetailInt);
-                    Widgets.Label(row, entry.ItemLabel + " — " + reason);
+                    SMDialogControls.Label(row, entry.ItemLabel + " — " + reason);
                 }
                 Widgets.EndScrollView();
             }

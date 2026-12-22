@@ -9,7 +9,7 @@ namespace StorageMechanism
     // S26 Direct Void-Pool Equipment/Module Selector for SM_MechModBay.
     // Lets the player browse weapons, apparel/exosuit armor, and tech modules directly
     // from the map's void storage pool and enqueue D0-reserved modification orders (zero copies).
-    public sealed class Dialog_SMMechModSelector : Window
+    public sealed class Dialog_SMMechModSelector : SMScrollableWindow
     {
         private sealed class PoolCandidate
         {
@@ -42,7 +42,7 @@ namespace StorageMechanism
             closeOnClickedOutside = true;
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             if (bay == null || !bay.Spawned || bay.Destroyed)
             {
@@ -88,10 +88,10 @@ namespace StorageMechanism
             float filterH = 28f;
             float searchW = 240f;
             Widgets.Label(new Rect(inRect.x, y + 3f, 54f, filterH), "SM_MechBayDialogSearch".Translate());
-            searchQuery = Widgets.TextField(new Rect(inRect.x + 56f, y, searchW, filterH), searchQuery ?? string.Empty);
+            searchQuery = SMDialogControls.Search(new Rect(inRect.x + 56f, y, searchW, filterH), searchQuery, ref leftScroll);
 
             float btnX = inRect.x + 56f + searchW + 12f;
-            float btnW = 112f;
+            float btnW = (inRect.xMax - btnX - 18f) / 4f;
             DrawFilterButton(new Rect(btnX, y, btnW, filterH), "SM_MechBayFilterAll".Translate(), -1);
             btnX += btnW + 6f;
             DrawFilterButton(new Rect(btnX, y, btnW, filterH), "SM_MechBaySlotWeapon".Translate(), (int)SMMechModSlotKind.PrimaryWeapon);
@@ -126,6 +126,7 @@ namespace StorageMechanism
             if (Widgets.ButtonText(rect, label))
             {
                 filterMode = mode;
+                leftScroll = Vector2.zero;
             }
             GUI.color = prev;
         }
@@ -212,7 +213,7 @@ namespace StorageMechanism
             if (candidates.Count == 0)
             {
                 GUI.color = Color.gray;
-                Widgets.Label(listOut, "SM_MechBayPoolEmpty".Translate());
+                Widgets.Label(listOut, (filterMode != -1 || !string.IsNullOrWhiteSpace(searchQuery) ? "SM_NoMatches" : "SM_MechBayPoolEmpty").Translate());
                 GUI.color = Color.white;
                 return;
             }
@@ -238,7 +239,7 @@ namespace StorageMechanism
                 float labelW = row.width - 36f - tagW - btnW - 12f;
 
                 string countSuffix = c.AvailableCount > 1 ? (" x" + c.AvailableCount) : string.Empty;
-                Widgets.Label(new Rect(row.x + 34f, row.y + 5f, labelW, 24f), c.Label + countSuffix);
+                SMDialogControls.Label(new Rect(row.x + 34f, row.y + 5f, labelW, 24f), c.Label + countSuffix);
 
                 GUI.color = new Color(0.68f, 0.84f, 0.92f);
                 Widgets.Label(
@@ -339,12 +340,12 @@ namespace StorageMechanism
 
                     float cancelW = 54f;
                     float textW = row.width - 36f - cancelW - 6f;
-                    Widgets.Label(
+                    SMDialogControls.Label(
                         new Rect(row.x + 34f, row.y + 2f, textW, 20f),
                         (i + 1) + ". " + ord.DisplayLabel);
                     Text.Font = GameFont.Tiny;
                     GUI.color = new Color(0.65f, 0.90f, 0.78f);
-                    Widgets.Label(
+                    SMDialogControls.Label(
                         new Rect(row.x + 34f, row.y + 20f, textW, 16f),
                         SMMechModBayRules.GetSlotKindLabelKey(ord.slotKind).Translate() + " · " + "SM_MechBayReservedTag".Translate());
                     GUI.color = Color.white;

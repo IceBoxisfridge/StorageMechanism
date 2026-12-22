@@ -7,11 +7,11 @@ namespace StorageMechanism
 {
     // S25 Chip Policy Panel: per-group (Colonists / Prisoners / Guests) permissions for S21-S24 chips,
     // plus dangerous low-stock alert thresholds and deduplicated auto-bill wakeup controls.
-    public sealed class Dialog_SMChipPolicy : Window
+    public sealed class Dialog_SMChipPolicy : SMScrollableWindow
     {
         private readonly Map map;
 
-        public override Vector2 InitialSize => new Vector2(660f, 540f);
+        public override Vector2 InitialSize => new Vector2(740f, 600f);
 
         public Dialog_SMChipPolicy(Map map)
         {
@@ -36,7 +36,7 @@ namespace StorageMechanism
             };
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (pool == null)
@@ -57,7 +57,8 @@ namespace StorageMechanism
             Widgets.Label(new Rect(inRect.x, y, inRect.width, 24f), "SM_ChipPolicyGroupSection".Translate());
             y += 28f;
 
-            float labelW = 280f;
+            float labelW = 322f;
+            Widgets.DrawLightHighlight(new Rect(inRect.x, y, inRect.width, 24f));
             float colW = (inRect.width - labelW) / 3f;
             DrawHeaderCell(new Rect(inRect.x + labelW, y, colW, 24f), "SM_ChipGroupColonists".Translate());
             DrawHeaderCell(new Rect(inRect.x + labelW + colW, y, colW, 24f), "SM_ChipGroupPrisoners".Translate());
@@ -115,7 +116,7 @@ namespace StorageMechanism
         {
             Rect row = new Rect(x, y, labelW + colW * 3f, 28f);
             Widgets.DrawHighlightIfMouseover(row);
-            Widgets.Label(new Rect(x + 4f, y + 3f, labelW - 8f, 24f), label);
+            SMDialogControls.Label(new Rect(x + 4f, y + 3f, labelW - 8f, 24f), label);
             DrawCenteredCheck(x + labelW, y + 2f, colW, ref colVal);
             DrawCenteredCheck(x + labelW + colW, y + 2f, colW, ref priVal);
             DrawCenteredCheck(x + labelW + colW * 2f, y + 2f, colW, ref gstVal);
@@ -131,7 +132,8 @@ namespace StorageMechanism
         private static void DrawThresholdRow(float x, float width, ref float y, string catLabel, long curStock, ref int threshold, int max)
         {
             Rect labelRect = new Rect(x, y, width * 0.52f, 26f);
-            Widgets.Label(labelRect, "SM_ChipStockThresholdRow".Translate(catLabel, threshold, SMFormat.Exact(curStock)));
+            if (curStock < threshold) Widgets.DrawBoxSolid(labelRect, new Color(0.85f, 0.42f, 0.08f, 0.24f));
+            SMDialogControls.Label(labelRect, "SM_ChipStockThresholdRow".Translate(catLabel, threshold, SMFormat.Exact(curStock)));
             Rect sliderRect = new Rect(x + width * 0.54f, y + 3f, width * 0.46f, 22f);
             threshold = SMChipPolicyLogic.ClampThreshold(Mathf.RoundToInt(Widgets.HorizontalSlider(sliderRect, threshold, 0f, max, true)), max);
             y += 32f;

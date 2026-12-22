@@ -21,7 +21,8 @@ namespace StorageMechanism
         StorageFilterDisallowed,
         ReabsorbLeaseActive,
         KeepStockReserved,
-        PoolFull
+        PoolFull,
+        MapFilterDisallowed
     }
 
     public sealed class SMHopperRejectEntry
@@ -252,6 +253,8 @@ namespace StorageMechanism
                     return "SM_RejectQuality".Translate();
                 case SMHopperRejectReason.HitPointsOutOfRange:
                     return "SM_RejectHitPoints".Translate();
+                case SMHopperRejectReason.MapFilterDisallowed:
+                    return "SM_MapFilterRejected".Translate();
                 case SMHopperRejectReason.StorageFilterDisallowed:
                     return "SM_RejectStorageFilter".Translate();
                 case SMHopperRejectReason.ReabsorbLeaseActive:

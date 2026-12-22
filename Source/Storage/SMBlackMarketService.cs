@@ -194,9 +194,12 @@ namespace StorageMechanism
             return SMBlackMarketLogic.ComputeSellUnitPrice(facts.MarketValue) > 0;
         }
 
+        private static bool buyInProgress;
+
         public static SMBlackMarketTradeResult TryBuyOffer(Map map, SMBlackMarketOffer offer, int quantity)
         {
             SMBlackMarketTradeResult res = default(SMBlackMarketTradeResult);
+            if (buyInProgress) { res.DenyReason = SMBlackMarketDenyReason.InvalidOffer; return res; }
             SMBlackMarketAccessCheck access = CheckAccess(map, requireActiveSession: true);
             if (!access.Allowed) { res.DenyReason = access.Reason; return res; }
 
@@ -243,6 +246,7 @@ namespace StorageMechanism
             int deposited = 0;
             bool settled = false;
 
+            buyInProgress = true;
             try
             {
                 int withdrawnSilver = WithdrawDefFromPool(pool, ThingDefOf.Silver, totalCost, silverTemp);
@@ -320,6 +324,7 @@ namespace StorageMechanism
             }
             finally
             {
+                buyInProgress = false;
                 if (!settled)
                 {
                     if (goodsTemp.Count > 0) goodsTemp.ClearAndDestroyContents(DestroyMode.Vanish);

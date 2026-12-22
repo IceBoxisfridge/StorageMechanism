@@ -250,46 +250,64 @@ namespace StorageMechanism
                 if (needed <= 0) return 0;
 
                 ThingOwner<Thing> temp = new ThingOwner<Thing>(pool, false, LookMode.Deep) { dontTickContents = true };
-                SMWithdrawalResult wd = StorageMechanismAPI.TryWithdrawToContainer(pool.map, fuelDef, needed, temp, null, null, respectReadiness: true);
-                if (!wd.Succeeded || temp.Count == 0)
-                {
-                    return 0;
-                }
-
-                int withdrawn = wd.WithdrawnCount;
-                float prevFuel = curFuel;
-                bool refuelThrew = false;
+                bool consumedTemp = false;
                 try
                 {
-                    refuelFloatMethod.Invoke(fuelComp, new object[] { (float)withdrawn });
-                }
-                catch (Exception ex)
-                {
-                    refuelThrew = true;
-                    Bootstrap.ReportError("VehicleBridge.Refuel", ex);
-                }
+                    SMWithdrawalResult wd = StorageMechanismAPI.TryWithdrawToContainer(pool.map, fuelDef, needed, temp, null, null, respectReadiness: true);
+                    if (!wd.Succeeded || temp.Count == 0) return 0;
 
-                if (refuelThrew)
-                {
-                    // Restore any fuel added before the exception; if restoration is unavailable, consume paid items instead of duplicating fuel.
+                    int withdrawn = wd.WithdrawnCount;
+                    float prevFuel = curFuel;
+                    bool refuelThrew = false;
+                    try { refuelFloatMethod.Invoke(fuelComp, new object[] { (float)withdrawn }); }
+                    catch (Exception ex) { refuelThrew = true; Bootstrap.ReportError("VehicleBridge.Refuel", ex); }
+
                     float afterFuel = fuelProp.GetValue(fuelComp, null) is float af ? af : prevFuel;
-                    float added = afterFuel - prevFuel;
-                    bool rolledBackFuel = added <= 0.001f;
-                    if (!rolledBackFuel && consumeFuelFloatMethod != null)
+                    float added = Math.Max(0f, afterFuel - prevFuel);
+
+                    if (refuelThrew)
                     {
-                        try
+                        bool rolledBackFuel = added <= 0.001f;
+                        if (!rolledBackFuel && consumeFuelFloatMethod != null)
                         {
-                            consumeFuelFloatMethod.Invoke(fuelComp, new object[] { added });
-                            float postRollback = fuelProp.GetValue(fuelComp, null) is float pr ? pr : afterFuel;
-                            rolledBackFuel = (postRollback - prevFuel) <= 0.001f;
+                            try
+                            {
+                                consumeFuelFloatMethod.Invoke(fuelComp, new object[] { added });
+                                float postRollback = fuelProp.GetValue(fuelComp, null) is float pr ? pr : afterFuel;
+                                rolledBackFuel = (postRollback - prevFuel) <= 0.001f;
+                            }
+                            catch (Exception rbEx) { Bootstrap.ReportError("VehicleBridge.RollbackFuel", rbEx); }
                         }
-                        catch (Exception rbEx)
-                        {
-                            Bootstrap.ReportError("VehicleBridge.RollbackFuel", rbEx);
-                        }
+                        if (rolledBackFuel) return 0; // finally block drains temp back to pool/rescue
                     }
 
-                    if (rolledBackFuel)
+                    int accepted = Math.Min(withdrawn, Math.Max(0, (int)Math.Ceiling(added - 0.001f)));
+                    if (accepted <= 0) return 0; // finally block refunds everything
+
+                    if (accepted >= withdrawn)
+                    {
+                        temp.ClearAndDestroyContents(DestroyMode.Vanish);
+                        consumedTemp = true;
+                    }
+                    else
+                    {
+                        int toBurn = accepted;
+                        for (int i = temp.Count - 1; i >= 0 && toBurn > 0; i--)
+                        {
+                            Thing s = temp[i];
+                            if (s == null || s.Destroyed) continue;
+                            int cut = Math.Min(toBurn, s.stackCount);
+                            Thing burned = temp.Take(s, cut);
+                            burned?.Destroy(DestroyMode.Vanish);
+                            toBurn -= cut;
+                        }
+                    }
+                    pool.RecordAudit(SMAuditKind.EndpointSupply, fuelDef.defName, accepted, vehicle.LabelShort);
+                    return accepted;
+                }
+                finally
+                {
+                    if (!consumedTemp && temp.Count > 0)
                     {
                         for (int i = temp.Count - 1; i >= 0; i--)
                         {
@@ -302,18 +320,8 @@ namespace StorageMechanism
                                 pool.RescueOrphan(rem, vehicle.Position);
                             }
                         }
-                        return 0;
                     }
-
-                    // Fuel remained in the vehicle: consume the withdrawn items to prevent fuel duplication.
-                    temp.ClearAndDestroyContents(DestroyMode.Vanish);
-                    pool.RecordAudit(SMAuditKind.EndpointSupply, fuelDef.defName, withdrawn, vehicle.LabelShort);
-                    return withdrawn;
                 }
-
-                temp.ClearAndDestroyContents(DestroyMode.Vanish);
-                pool.RecordAudit(SMAuditKind.EndpointSupply, fuelDef.defName, withdrawn, vehicle.LabelShort);
-                return withdrawn;
             }
             catch (Exception ex)
             {

@@ -9,7 +9,7 @@ namespace StorageMechanism
     // S30 Stage IV Cross-Map Global Grid Panel:
     // Displays loaded colony/gravship grid nodes, link toggles, and federated remote inventory
     // with one-click D0 atomic cross-map pull (zero cross-map double-counting).
-    public sealed class Dialog_SMGlobalGrid : Window
+    public sealed class Dialog_SMGlobalGrid : SMScrollableWindow
     {
         private sealed class RemoteItemRow
         {
@@ -73,7 +73,7 @@ namespace StorageMechanism
             };
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             WorldComponent_SMGlobalGrid grid = WorldComponent_SMGlobalGrid.Get();
             MapComponent_StoragePool localPool = MapComponent_StoragePool.Get(localMap);
@@ -95,7 +95,7 @@ namespace StorageMechanism
             Text.Font = GameFont.Small;
 
             string badge = localLinked ? "SM_GlobalGridStatusOnline".Translate() : "SM_GlobalGridStatusOffline".Translate();
-            DrawColoredLabel(new Rect(inRect.xMax - 210f, y + 4f, 210f, 24f), badge, localLinked ? ColOnline : ColOffline, TextAnchor.MiddleRight);
+            DrawColoredLabel(new Rect(inRect.xMax - 210f, y + 4f, 180f, 24f), badge, localLinked ? ColOnline : ColOffline, TextAnchor.MiddleRight);
             y += 36f;
 
             // Toggles row
@@ -138,10 +138,11 @@ namespace StorageMechanism
             // Section 2: Remote Federated Inventory
             float searchH = 28f;
             Widgets.Label(new Rect(inRect.x, y + 3f, 70f, 24f), "SM_GlobalGridSearch".Translate());
-            searchText = Widgets.TextField(new Rect(inRect.x + 72f, y, 240f, searchH), searchText ?? string.Empty);
+            searchText = SMDialogControls.Search(new Rect(inRect.x + 72f, y, 240f, searchH), searchText, ref itemScroll);
 
             if (Widgets.ButtonText(new Rect(inRect.x + 320f, y, 132f, searchH), "SM_GlobalGridAllRemoteBtn".Translate()))
             {
+                itemScroll = Vector2.zero;
                 filterMapId = -1;
                 RefreshIfNeeded(grid, force: true);
             }
@@ -194,6 +195,7 @@ namespace StorageMechanism
                 Widgets.DrawHighlightIfMouseover(row);
                 if (!isLocal && Widgets.ButtonInvisible(row))
                 {
+                    itemScroll = Vector2.zero;
                     filterMapId = isFiltered ? -1 : n.Facts.MapId;
                     RefreshIfNeeded(grid, force: true);
                 }
@@ -201,7 +203,7 @@ namespace StorageMechanism
                 string name = isLocal ? "SM_GlobalGridLocalTag".Translate(n.MapLabel).ToString() : n.MapLabel;
                 string role = FormatRole(n.Role);
                 string status = n.IsLinked ? "SM_GlobalGridNodeLinked".Translate().ToString() : FormatOfflineReason(n.LinkStatus);
-                string slots = SMFormat.Exact(n.Facts.UsedSlots) + " / " + SMFormat.Exact(n.Facts.TotalSlots);
+                string slots = SMFormat.Exact(n.Facts.UsedSlots) + " / " + SMFormat.Capacity(n.Facts.TotalSlots, n.Facts.TotalSlots == long.MaxValue);
 
                 DrawColoredLabel(new Rect(6f, row.y, 240f, rowH), name, isLocal ? ColOnline : Color.white, TextAnchor.MiddleLeft);
                 DrawColoredLabel(new Rect(250f, row.y, 130f, rowH), role, ColMuted, TextAnchor.MiddleLeft);
@@ -221,7 +223,7 @@ namespace StorageMechanism
             Rect inner = rect.ContractedBy(4f);
             if (!localLinked || remoteRows.Count == 0)
             {
-                DrawColoredLabel(inner, "SM_GlobalGridNoRemoteItems".Translate(), ColMuted, TextAnchor.MiddleCenter);
+                DrawColoredLabel(inner, (localLinked && !string.IsNullOrWhiteSpace(searchText) ? "SM_NoMatches" : "SM_GlobalGridNoRemoteItems").Translate(), ColMuted, TextAnchor.MiddleCenter);
                 return;
             }
 
@@ -465,7 +467,7 @@ namespace StorageMechanism
             Color prevC = GUI.color;
             Text.Anchor = anchor;
             GUI.color = color;
-            Widgets.Label(rect, text);
+            SMDialogControls.Label(rect, text);
             GUI.color = prevC;
             Text.Anchor = prevA;
         }

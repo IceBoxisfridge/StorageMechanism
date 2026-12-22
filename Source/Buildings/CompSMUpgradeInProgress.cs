@@ -305,7 +305,7 @@ namespace StorageMechanism
                 yield return new Command_Action
                 {
                     defaultLabel = "SM_UpgradeGizmoLabel".Translate(tgt.LabelCap),
-                    defaultDesc = "SM_UpgradeGizmoDesc".Translate(tgt.LabelCap, SMFormat.Exact(ComputeTargetSlots()),
+                    defaultDesc = "SM_UpgradeGizmoDesc".Translate(tgt.LabelCap, FormatTargetSlots(),
                         BuildCostSummary(false), SMFormat.Exact(Mathf.RoundToInt(TotalWorkRequired))),
                     icon = ResolveIcon(tgt), action = () => StartUpgrade()
                 };

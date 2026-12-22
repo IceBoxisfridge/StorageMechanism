@@ -131,7 +131,7 @@ namespace StorageMechanism
                 lastStatusTick = now;
                 cachedWarningState = false;
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(parent.Map);
-                if (pool != null)
+                if (pool != null && !pool.HasInfiniteCapacity)
                 {
                     pool.GetTotalSlotStats(out long used, out long total);
                     if (total > 0L && (double)used / (double)total >= Props.warningFillRatio)

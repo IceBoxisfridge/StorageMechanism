@@ -8,7 +8,7 @@ namespace StorageMechanism
 {
     // S34 Unified Console: Milestones & Achievements, Visual Skin & Breathing-Light LED Tinting,
     // and Safe Batch Eject (pressurized non-vacuum drop + persistent reabsorb leases).
-    public sealed class Dialog_SMMilestonesAndTools : Window
+    public sealed class Dialog_SMMilestonesAndTools : SMScrollableWindow
     {
         private readonly Map map;
         private readonly IntVec3 dropOrigin;
@@ -75,7 +75,7 @@ namespace StorageMechanism
             };
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             SMMilestoneProgressState st = SMVisualThemeService.GetState();
@@ -103,7 +103,7 @@ namespace StorageMechanism
             int unlockedCount = SMMilestoneLogic.CountUnlocked(st.UnlockedMask);
             Text.Anchor = TextAnchor.MiddleRight;
             GUI.color = ColDone;
-            Widgets.Label(new Rect(inRect.x + 480f, y, inRect.width - 480f, 28f),
+            Widgets.Label(new Rect(inRect.x + 480f, y, inRect.width - 512f, 28f),
                 "SM_S34MilestoneSummary".Translate(unlockedCount, SMMilestoneLogic.MilestoneCount));
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = Color.white;
@@ -150,10 +150,10 @@ namespace StorageMechanism
                 Text.Font = GameFont.Small;
                 GUI.color = unlocked ? ColDone : Color.white;
                 string statusTag = (unlocked ? "SM_S34UnlockedTag" : "SM_S34LockedTag").Translate();
-                Widgets.Label(new Rect(row.x + 32f, row.y + 4f, 360f, 22f), info.TitleKey.Translate() + "  [" + statusTag + "]");
+                SMDialogControls.Label(new Rect(row.x + 32f, row.y + 4f, 360f, 22f), info.TitleKey.Translate() + "  [" + statusTag + "]");
                 GUI.color = ColMuted;
                 Text.Font = GameFont.Tiny;
-                Widgets.Label(new Rect(row.x + 32f, row.y + 26f, 440f, 22f),
+                SMDialogControls.Label(new Rect(row.x + 32f, row.y + 26f, 440f, 22f),
                     info.DescKey.Translate() + "  |  " + "SM_S34RewardLabel".Translate(reward.LabelKey.Translate()));
                 Text.Font = GameFont.Small;
                 GUI.color = Color.white;
@@ -201,12 +201,12 @@ namespace StorageMechanism
                 Widgets.DrawBoxSolid(new Rect(row.x + 26f, row.y + 8f, 16f, 28f), new Color(spec.TintR, spec.TintG, spec.TintB, 1f));
 
                 GUI.color = unlocked ? Color.white : ColMuted;
-                Widgets.Label(new Rect(row.x + 48f, row.y + 4f, viewRect.width - 150f, 22f), spec.LabelKey.Translate());
+                SMDialogControls.Label(new Rect(row.x + 48f, row.y + 4f, viewRect.width - 150f, 22f), spec.LabelKey.Translate());
                 Text.Font = GameFont.Tiny;
                 string sub = !spec.RequiresMilestone
                     ? "SM_S34ThemeDefaultHint".Translate()
                     : (unlocked ? "SM_S34UnlockedTag".Translate() : "SM_S34NeedMilestone".Translate(SMMilestoneLogic.GetMilestoneInfo(spec.RequiredMilestone).TitleKey.Translate()));
-                Widgets.Label(new Rect(row.x + 48f, row.y + 24f, viewRect.width - 150f, 18f), sub);
+                SMDialogControls.Label(new Rect(row.x + 48f, row.y + 24f, viewRect.width - 150f, 18f), sub);
                 Text.Font = GameFont.Small;
                 GUI.color = Color.white;
 
@@ -278,15 +278,16 @@ namespace StorageMechanism
             for (int c = 0; c < 8; c++)
             {
                 SMBatchEjectCategory cat = (SMBatchEjectCategory)c;
-                float bw = 68f;
-                if (DrawTabButton(new Rect(cx, y, bw, 26f), GetCategoryKey(cat).Translate(), ejectCategory == cat))
+                float bw = (rect.width - 200f) / 8f - 4f;
+                if (DrawTabButton(new Rect(cx, y, bw, 26f), SMDialogControls.GetCategoryKey(cat).Translate(), ejectCategory == cat))
                 {
+                    ejectScroll = Vector2.zero;
                     ejectCategory = cat;
                 }
                 cx += bw + 4f;
             }
             Rect searchRect = new Rect(rect.xMax - 190f, y, 190f, 26f);
-            ejectSearch = Widgets.TextField(searchRect, ejectSearch ?? string.Empty);
+            ejectSearch = SMDialogControls.Search(searchRect, ejectSearch, ref ejectScroll);
             y += 32f;
 
             // Row 2: Batch limits + Lease duration + Skip Unique/Quest toggle
@@ -361,7 +362,7 @@ namespace StorageMechanism
                 if (i % 2 == 1) Widgets.DrawBoxSolid(row, RowAlt);
                 Widgets.ThingIcon(new Rect(row.x + 4f, row.y + 2f, 26f, 26f), t);
                 GUI.color = i < willEjectStacks ? Color.white : ColMuted;
-                Widgets.Label(new Rect(row.x + 36f, row.y + 4f, viewRect.width - 160f, 22f), t.LabelCapNoCount);
+                SMDialogControls.Label(new Rect(row.x + 36f, row.y + 4f, viewRect.width - 160f, 22f), t.LabelCapNoCount);
                 Text.Anchor = TextAnchor.MiddleRight;
                 Widgets.Label(new Rect(row.xMax - 120f, row.y + 4f, 112f, 22f), "×" + pool.AvailableToWithdraw(t, null));
                 Text.Anchor = TextAnchor.UpperLeft;
@@ -408,21 +409,6 @@ namespace StorageMechanism
             return SMMilestoneLogic.ClampChannel(next);
         }
 
-        private static string GetCategoryKey(SMBatchEjectCategory cat)
-        {
-            switch (cat)
-            {
-                case SMBatchEjectCategory.Resources: return "SM_S34CatResources";
-                case SMBatchEjectCategory.Food: return "SM_S34CatFood";
-                case SMBatchEjectCategory.Medicine: return "SM_S34CatMedicine";
-                case SMBatchEjectCategory.Weapons: return "SM_S34CatWeapons";
-                case SMBatchEjectCategory.Apparel: return "SM_S34CatApparel";
-                case SMBatchEjectCategory.Drugs: return "SM_S34CatDrugs";
-                case SMBatchEjectCategory.Other: return "SM_S34CatOther";
-                default: return "SM_S34CatAll";
-            }
-        }
-
         private static void DrawPanel(Rect rect)
         {
             Widgets.DrawBoxSolid(rect, BgPanel);
@@ -433,8 +419,7 @@ namespace StorageMechanism
 
         private static bool DrawTabButton(Rect rect, string label, bool selected)
         {
-            if (selected) Widgets.DrawBoxSolid(rect, new Color(0.22f, 0.56f, 0.62f, 0.35f));
-            return Widgets.ButtonText(rect, label);
+            return SMDialogControls.Choice(rect, label, selected);
         }
     }
 }

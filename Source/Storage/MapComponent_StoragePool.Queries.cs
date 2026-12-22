@@ -16,7 +16,6 @@ namespace StorageMechanism
             {
                 return;
             }
-            indexDirty = false;
             stacksByDef.Clear();
             countsByDef.Clear();
 
@@ -45,6 +44,7 @@ namespace StorageMechanism
                     countsByDef[item.def] = prev + item.stackCount;
                 }
             }
+            indexDirty = false;
         }
 
         public int ActiveUnitCount
@@ -116,19 +116,34 @@ namespace StorageMechanism
 
         public bool HasAnyActiveTerminal => ActiveTerminalCount > 0;
 
+        public bool HasInfiniteCapacity
+        {
+            get
+            {
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (units[i] != null && units[i].IsActive && units[i].IsInfiniteCapacity) return true;
+                }
+                return false;
+            }
+        }
+
         public void GetTotalSlotStats(out long usedSlots, out long totalSlots)
         {
             usedSlots = 0L;
             totalSlots = 0L;
+            bool infinite = false;
             for (int i = 0; i < units.Count; i++)
             {
                 Building_SMStorageUnit u = units[i];
                 if (u != null && u.IsActive)
                 {
                     usedSlots = SMCapacityMath.SafeAdd(usedSlots, u.UsedSlots);
-                    totalSlots = SMCapacityMath.SafeAdd(totalSlots, u.SlotCapacity);
+                    if (u.IsInfiniteCapacity) infinite = true;
+                    else totalSlots = SMCapacityMath.SafeAdd(totalSlots, u.SlotCapacity);
                 }
             }
+            if (infinite) totalSlots = long.MaxValue;
         }
 
         public void GetTotalSlotStats(out int usedSlots, out int totalSlots)
@@ -164,9 +179,33 @@ namespace StorageMechanism
             return stacksByDef.TryGetValue(def, out List<Thing> list) ? list : null;
         }
 
+        // Map-wide intake filter; new maps automatically initialize from SMDefaultIntakePreset.
+        private ThingFilter intakeFilter;
+        private bool intakeFilterConfigured;
+        internal ThingFilter IntakeFilter => intakeFilter;
+        internal bool AllowsIntake(Thing item) => intakeFilter == null || intakeFilter.Allows(item);
+        internal void SetIntakeFilter(ThingFilter value)
+        {
+            intakeFilter = value;
+            intakeFilterConfigured = true;
+            Revision++;
+        }
+
+        internal void EnsureDefaultIntakeFilter()
+        {
+            if (intakeFilterConfigured || intakeFilter != null) return;
+            ThingFilter preset = SMDefaultIntakePreset.BuildDefaultFilter();
+            if (preset != null)
+            {
+                intakeFilter = preset;
+                intakeFilterConfigured = true;
+                Revision++;
+            }
+        }
+
         public int ComputeAcceptableCount(Thing item)
         {
-            if (item == null || item.Destroyed || item.stackCount <= 0 || item is Pawn || item is Corpse)
+            if (item == null || item.Destroyed || item.stackCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse || !AllowsIntake(item))
             {
                 return 0;
             }
@@ -181,6 +220,10 @@ namespace StorageMechanism
                 if (u == null || !u.IsActive || u.InnerContainer == null || u.IsForbidden(Faction.OfPlayer))
                 {
                     continue;
+                }
+                if (u.IsInfiniteCapacity)
+                {
+                    return need;
                 }
                 if (!unique && limit > 1)
                 {
@@ -213,6 +256,7 @@ namespace StorageMechanism
                     capacity += slotCap;
                 }
             }
+            if (unique && capacity < need) return 0;
             return capacity >= need ? need : (int)capacity;
         }
 

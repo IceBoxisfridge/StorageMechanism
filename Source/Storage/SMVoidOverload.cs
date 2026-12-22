@@ -280,7 +280,12 @@ namespace StorageMechanism
             if (!base.CanFireNowSub(parms)) return false;
             if (!(parms.target is Map map)) return false;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-            if (pool == null || pool.ActiveCoreCount <= 0 || pool.IsOverloadThrottled) return false;
+            if (pool == null || pool.ActiveCoreCount <= 0 || pool.IsOverloadThrottled || pool.HasInfiniteCapacity) return false;
+            for (int i = 0; i < pool.Units.Count; i++)
+            {
+                Building_SMStorageUnit u = pool.Units[i];
+                if (u != null && u.IsActive && u.IsCore && u.Tier >= 5) return false;
+            }
 
             pool.GetTotalSlotStats(out long used, out long total);
             bool highLoad = total > 0L && (double)used / (double)total >= SMResilienceLogic.OverloadMinFillRatioForIncident;

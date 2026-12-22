@@ -7,7 +7,7 @@ using Verse;
 namespace StorageMechanism
 {
     // Developer diagnostic panel & 500-entry read-only audit log viewer.
-    public sealed class Dialog_SMDevDiagnostics : Window
+    public sealed class Dialog_SMDevDiagnostics : SMScrollableWindow
     {
         private readonly Map map;
         private int activeTab;
@@ -24,7 +24,7 @@ namespace StorageMechanism
             absorbInputAroundWindow = false;
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (map == null || pool == null)
@@ -41,11 +41,11 @@ namespace StorageMechanism
             float tabW = 200f;
             int auditCount = pool.AuditLog != null ? pool.AuditLog.Count : 0;
 
-            if (Widgets.ButtonText(new Rect(inRect.x, y, tabW, 28f), "SM_DevDiagTabOverview".Translate()))
+            if (SMDialogControls.Choice(new Rect(inRect.x, y, tabW, 28f), "SM_DevDiagTabOverview".Translate(), activeTab == 0))
             {
                 activeTab = 0;
             }
-            if (Widgets.ButtonText(new Rect(inRect.x + tabW + 8f, y, tabW + 40f, 28f), "SM_DevDiagTabAudit".Translate(auditCount)))
+            if (SMDialogControls.Choice(new Rect(inRect.x + tabW + 8f, y, tabW + 40f, 28f), "SM_DevDiagTabAudit".Translate(auditCount), activeTab == 1))
             {
                 activeTab = 1;
             }
@@ -77,7 +77,7 @@ namespace StorageMechanism
             pool.GetTotalSlotStats(out long used, out long total);
             ls.Label("SM_DevDiagPoolStats".Translate(
                 SMFormat.Exact(used),
-                SMFormat.Exact(total),
+                SMFormat.Capacity(total, pool.HasInfiniteCapacity),
                 pool.ActiveUnitCount,
                 pool.ActiveTerminalCount,
                 pool.ActiveHopperCount));
@@ -131,7 +131,8 @@ namespace StorageMechanism
             Rect topRow = new Rect(rect.x, rect.y, rect.width, 30f);
             if (Widgets.ButtonText(new Rect(topRow.xMax - 200f, topRow.y, 200f, 28f), "SM_DevDiagClearAudit".Translate()))
             {
-                pool.AuditLog?.Clear();
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("SM_ClearAuditConfirm".Translate(),
+                    () => { pool.AuditLog?.Clear(); auditScrollPos = Vector2.zero; }));
             }
 
             Rect listOuter = new Rect(rect.x, topRow.yMax + 6f, rect.width, Math.Max(60f, rect.height - 36f));
@@ -147,7 +148,7 @@ namespace StorageMechanism
             }
 
             float rowH = 22f;
-            Rect viewRect = new Rect(0f, 0f, listOuter.width - 20f, entries.Count * rowH + 8f);
+            Rect viewRect = new Rect(0f, 0f, listOuter.width - 26f, entries.Count * rowH + 8f);
             Widgets.BeginScrollView(listOuter.ContractedBy(4f), ref auditScrollPos, viewRect);
             // Display newest first.
             for (int i = 0; i < entries.Count; i++)
@@ -162,7 +163,7 @@ namespace StorageMechanism
                     + (string.IsNullOrEmpty(e.itemDefName) ? "-" : e.itemDefName)
                     + " x" + e.count
                     + (string.IsNullOrEmpty(e.detail) ? string.Empty : " — " + e.detail);
-                Widgets.Label(row, line);
+                SMDialogControls.Label(row, line);
             }
             Widgets.EndScrollView();
         }

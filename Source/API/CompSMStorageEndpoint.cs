@@ -362,6 +362,7 @@ namespace StorageMechanism
 
         private void TryGroundIntake(MapComponent_StoragePool pool)
         {
+            if (parent.IsForbidden(Faction.OfPlayer)) return;
             int radius = SMStorageApiLogic.ClampIntakeRadius(Props.intakeRadius);
             if (!SMStorageApiLogic.AllowsEndpointGroundIntake(
                     Props.enableGroundIntake,
@@ -459,7 +460,7 @@ namespace StorageMechanism
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(parent.Map);
             if (pool == null) return null;
             pool.GetTotalSlotStats(out long used, out long total);
-            return "SM_EndpointInspectLinked".Translate(SMFormat.Exact(used), SMFormat.Exact(total));
+            return "SM_EndpointInspectLinked".Translate(SMFormat.Exact(used), SMFormat.Capacity(total, pool.HasInfiniteCapacity));
         }
     }
 }

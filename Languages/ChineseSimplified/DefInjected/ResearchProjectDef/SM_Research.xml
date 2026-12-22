@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_Research_Tier1.label>野战机电集装</SM_Research_Tier1.label>
-  <SM_Research_Tier1.description>掌握基础的机电虚空收纳原理，可建造初代分拣中枢、野战磁带集装架与制式吞吐漏斗，无需高级零件即可在前期建立永久保鲜的无线虚空仓库。</SM_Research_Tier1.description>
+  <SM_Research_Tier1.description>掌握基础的机电虚空收纳原理，可建造初代分拣中枢（512 槽）与制式吞吐漏斗，无需高级零件即可在前期建立永久保鲜的无线虚空仓库。</SM_Research_Tier1.description>
 
   <SM_Research_Tier2.label>折叠阵列机关</SM_Research_Tier2.label>
-  <SM_Research_Tier2.description>掌握微电子级空间折叠与阵列协同技术，可建造阵列主控机关、制式折叠货柜，以及立式与嵌墙配给终端，单台容量跃升至 1,024 槽。</SM_Research_Tier2.description>
+  <SM_Research_Tier2.description>掌握微电子级空间折叠与阵列协同技术，可将核心原地升级至阶段 II 阵列主控机关（2,500 槽），并解锁立式/嵌墙/地坪终端、机兵改装架、诱饵伪核与漏斗范围吸收。</SM_Research_Tier2.description>
 
   <SM_Research_Tier3.label>舰载重装与维生</SM_Research_Tier3.label>
-  <SM_Research_Tier3.description>结合精密装配与高密相位矩阵技术，可建造单台 8,192 槽的高密相位矩阵，并为后续舰载储能舱壁、供弹桩与自律维生芯片奠定理论基础。</SM_Research_Tier3.description>
+  <SM_Research_Tier3.description>结合精密装配与高密相位矩阵技术，可将核心原地升级至阶段 III 高密相位矩阵（12,000 槽，EMP 免疫与闪焰超级电容），并解锁舰载储能舱壁、供弹桩、空投装填器与自律维生芯片。</SM_Research_Tier3.description>
 
   <SM_Research_Tier4.label>奇点折叠终章</SM_Research_Tier4.label>
-  <SM_Research_Tier4.description>掌控宏观奇点折叠约束工艺，可建造占地仅 2×2 却拥有 65,536 槽终极容量的奇点折叠核心仓，开启全系储能机关的终极篇章。</SM_Research_Tier4.description>
+  <SM_Research_Tier4.description>掌控宏观奇点折叠约束工艺，可将核心原地升级至阶段 IV 奇点折叠核心仓（60,000 槽），并解锁跨地图并网枢纽、跨图定时补给箱与工匠/医官直连芯片。</SM_Research_Tier4.description>
+
+  <SM_Research_Tier5.label>视界坍缩引擎</SM_Research_Tier5.label>
+  <SM_Research_Tier5.description>突破局部事件视界稳定技术，可将奇点核心原地升级至阶段 V 视界坍缩核心（250,000 槽，完全免疫虚空过载事件与 EMP），满足超大型殖民地后期吞吐。</SM_Research_Tier5.description>
+
+  <SM_Research_Tier6.label>永恒虚空奇点</SM_Research_Tier6.label>
+  <SM_Research_Tier6.description>抵达失能机关虚空存储技术的终极巅峰：将视界坍缩核心升华为阶段 VI 永恒虚空核心，彻底突破空间上限，获得真正无限槽位（∞）与堡垒级无损装甲。</SM_Research_Tier6.description>
 </LanguageData>

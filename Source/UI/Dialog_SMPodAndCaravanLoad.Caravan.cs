@@ -43,7 +43,7 @@ namespace StorageMechanism
                         Rect row = new Rect(0f, i * 46f, view.width, 42f);
                         if (l == selectedCaravanLord) Widgets.DrawHighlightSelected(row);
                         else if (Mouse.IsOver(row)) Widgets.DrawHighlight(row);
-                        if (Widgets.ButtonInvisible(row))
+                        if (Widgets.ButtonInvisible(row) && selectedCaravanLord != l)
                         {
                             selectedCaravanLord = l;
                             stagedCounts.Clear();
@@ -109,7 +109,7 @@ namespace StorageMechanism
                 }
 
                 bool canLoad = activePawns.Count > 0 && stagedItems > 0 && !overweight;
-                if (Widgets.ButtonText(new Rect(footer.x + 248f, footer.y, 165f, 32f), "SM_CaravanLoadOnlyBtn".Translate(stagedItems)) && canLoad)
+                if (Widgets.ButtonText(new Rect(footer.x + 248f, footer.y, 165f, 32f), "SM_CaravanLoadOnlyBtn".Translate(stagedItems), active: canLoad) && canLoad)
                 {
                     SMLoadOutcome res = SMCaravanDispatchEngine.LoadItemsIntoCaravanPawns(pool, this, activePawns, BuildPlan(), fallbackCell, departImmediately: false, map: map);
                     ShowCaravanToast(res, activePawns.Count, departed: false);
@@ -118,7 +118,7 @@ namespace StorageMechanism
                 }
 
                 bool canForce = remValid && !overweight && (double)curMass <= (double)maxCap;
-                if (Widgets.ButtonText(new Rect(footer.xMax - 140f, footer.y, 140f, 32f), "SM_CaravanForceDepartBtn".Translate()) && canForce)
+                if (Widgets.ButtonText(new Rect(footer.xMax - 140f, footer.y, 140f, 32f), "SM_CaravanForceDepartBtn".Translate(), active: canForce) && canForce)
                 {
                     CaravanFormingUtility.ForceCaravanDepart(selectedCaravanLord);
                     Close();
@@ -179,10 +179,16 @@ namespace StorageMechanism
                 Thing t = cachedPoolStacks[i];
                 if (t == null || t.Destroyed) continue;
                 if (shuttle != null && !shuttle.IsAllowedNow(t)) continue;
-                if (needle.Length > 0 && t.LabelCap.IndexOf(needle, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (needle.Length > 0 && t.LabelCap.IndexOf(needle, StringComparison.OrdinalIgnoreCase) < 0 &&
+                    t.def.defName.IndexOf(needle, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 filtered.Add(t);
             }
 
+            if (filtered.Count == 0)
+            {
+                Widgets.Label(inner, (cachedPoolStacks.Count == 0 ? "SM_EmptyVault" : "SM_NoMatches").Translate());
+                return;
+            }
             Rect view = new Rect(0f, 0f, inner.width - 16f, filtered.Count * 30f);
             Widgets.BeginScrollView(inner, ref rightScroll, view);
             for (int i = 0; i < filtered.Count; i++)
@@ -199,7 +205,7 @@ namespace StorageMechanism
                     : "INF";
 
                 Widgets.ThingIcon(new Rect(row.x + 2f, row.y + 2f, 24f, 24f), t);
-                Widgets.Label(new Rect(row.x + 30f, row.y + 4f, row.width - 290f, 22f),
+                SMDialogControls.Label(new Rect(row.x + 30f, row.y + 4f, row.width - 290f, 22f),
                     string.Format(CultureInfo.InvariantCulture, "{0} ({1} | {2})", t.LabelNoCount, avail, massTag));
 
                 float bx = row.xMax - 252f;

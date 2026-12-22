@@ -251,10 +251,11 @@ namespace StorageMechanism
                 }
             }
             if (mergeCapacity >= quantity) return true;
+            if (pool.HasInfiniteCapacity) return true;
             int remaining = (int)(quantity - mergeCapacity);
             int neededSlots = SMBlackMarketLogic.ComputeRequiredSlots(remaining, stackLimit);
             pool.GetTotalSlotStats(out long usedSlots, out long maxSlots);
-            long freeSlots = Math.Max(0L, maxSlots - usedSlots) + Math.Max(0, freedSlots);
+            long freeSlots = SMCapacityMath.SafeAdd(Math.Max(0L, maxSlots - usedSlots), Math.Max(0, freedSlots));
             return freeSlots >= neededSlots;
         }
 

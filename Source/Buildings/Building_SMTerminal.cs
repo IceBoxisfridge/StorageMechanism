@@ -268,7 +268,7 @@ namespace StorageMechanism
                 pool.GetTotalSlotStats(out long used, out long total);
                 sb.Append("SM_InspectPool".Translate(
                     SMFormat.Exact(used),
-                    SMFormat.Exact(total),
+                    SMFormat.Capacity(total, pool.HasInfiniteCapacity),
                     pool.ActiveUnitCount,
                     pool.ActiveTerminalCount));
             }

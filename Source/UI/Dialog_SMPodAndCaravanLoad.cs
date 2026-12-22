@@ -10,7 +10,7 @@ namespace StorageMechanism
 {
     // Tactical Pod/Shuttle instant-load and Caravan instant-dispatch console.
     // Displays live 100% real original Mass pre-validation and hard-blocks overweight loading.
-    public sealed partial class Dialog_SMPodAndCaravanLoad : Window
+    public sealed partial class Dialog_SMPodAndCaravanLoad : SMScrollableWindow
     {
         private enum ConsoleTab { Pods = 0, Caravan = 1 }
         private enum CaravanSubMode { Forming = 0, QuickForm = 1 }
@@ -150,7 +150,7 @@ namespace StorageMechanism
             }
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             if (map == null || !SMPodLoaderEngine.IsPoolReadyForLogistics(map, out MapComponent_StoragePool pool))
             {
@@ -177,11 +177,15 @@ namespace StorageMechanism
             else DrawCaravanTab(bodyRect, pool);
         }
 
-        private static void DrawTabButton(Rect rect, string label, bool selected, Action onClick)
+        private void DrawTabButton(Rect rect, string label, bool selected, Action onClick)
         {
             Color prev = GUI.color;
             GUI.color = selected ? new Color(0.55f, 0.88f, 1f) : Color.white;
-            if (Widgets.ButtonText(rect, label)) onClick?.Invoke();
+            if (SMDialogControls.Choice(rect, label, selected) && !selected)
+            {
+                leftScroll = rightScroll = Vector2.zero;
+                onClick?.Invoke();
+            }
             GUI.color = prev;
         }
 
@@ -208,7 +212,7 @@ namespace StorageMechanism
                     if (tr == selectedTransporter) Widgets.DrawHighlightSelected(row);
                     else if (Mouse.IsOver(row)) Widgets.DrawHighlight(row);
 
-                    if (Widgets.ButtonInvisible(row))
+                    if (Widgets.ButtonInvisible(row) && selectedTransporter != tr)
                     {
                         selectedTransporter = tr;
                         stagedCounts.Clear();
@@ -263,7 +267,7 @@ namespace StorageMechanism
             bool canExec = stagedItems > 0 && !overweight;
             Color prev = GUI.color;
             GUI.color = canExec ? new Color(0.55f, 0.95f, 0.65f) : Color.gray;
-            if (Widgets.ButtonText(loadBtn, "SM_PodDialogDirectLoadBtn".Translate(stagedItems)) && canExec)
+            if (Widgets.ButtonText(loadBtn, "SM_PodDialogDirectLoadBtn".Translate(stagedItems), active: canExec) && canExec)
             {
                 CompTransporter target = selectedTransporter;
                 List<KeyValuePair<Thing, int>> plan = BuildPlan();
@@ -282,7 +286,7 @@ namespace StorageMechanism
         private float DrawMassHeader(Rect rect, float curMass, float maxCap, float stagedMass, bool overweight)
         {
             float y = rect.y;
-            searchFilter = Widgets.TextField(new Rect(rect.x, y, rect.width, 26f), searchFilter);
+            searchFilter = SMDialogControls.Search(new Rect(rect.x, y, rect.width, 26f), searchFilter, ref rightScroll);
             y += 32f;
 
             Rect barRect = new Rect(rect.x, y, rect.width, 24f);

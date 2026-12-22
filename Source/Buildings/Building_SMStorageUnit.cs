@@ -39,16 +39,11 @@ namespace StorageMechanism
 
         public int Tier => def?.GetModExtension<SMUnitExtension>()?.tier ?? 1;
 
-        public int SlotCapacity
-        {
-            get
-            {
-                float mult = StorageMechanismMod.Settings != null
-                    ? StorageMechanismMod.Settings.slotMultiplier
-                    : SMCapacityMath.DefaultMultiplier;
-                return SMCapacityMath.ComputeUnitSlots(BaseSlotCapacity, mult);
-            }
-        }
+        public bool IsInfiniteCapacity => def?.GetModExtension<SMUnitExtension>()?.isInfiniteCapacity ?? false;
+
+        public int SlotCapacity => IsInfiniteCapacity
+            ? int.MaxValue
+            : SMCapacityMath.ComputeUnitSlots(BaseSlotCapacity, StorageMechanismMod.Settings != null ? StorageMechanismMod.Settings.slotMultiplier : SMCapacityMath.DefaultMultiplier);
 
         public bool IsCore => def?.GetModExtension<SMUnitExtension>()?.isCore ?? false;
 
@@ -452,9 +447,9 @@ namespace StorageMechanism
                 pool.GetTotalSlotStats(out long usedTotal, out long maxTotal);
                 sb.Append("SM_InspectSlots".Translate(
                     SMFormat.Exact(UsedSlots),
-                    SMFormat.Exact(SlotCapacity),
+                    SMFormat.Capacity(SlotCapacity, IsInfiniteCapacity),
                     SMFormat.Exact(usedTotal),
-                    SMFormat.Exact(maxTotal)));
+                    SMFormat.Capacity(maxTotal, pool.HasInfiniteCapacity)));
             }
             if (IsEmpOffline)
             {

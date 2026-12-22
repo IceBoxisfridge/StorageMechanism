@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_Research_Tier1.label>Field Electromechanical Storage</SM_Research_Tier1.label>
-  <SM_Research_Tier1.description>Unlocks early-game void storage units without requiring advanced components: Prototype Sorting Core, Field Tape Rack, and Standard Intake Hopper.</SM_Research_Tier1.description>
+  <SM_Research_Tier1.description>Unlocks early-game void storage without advanced components: Prototype Sorting Core (512 slots) and Standard Intake Hopper.</SM_Research_Tier1.description>
 
   <SM_Research_Tier2.label>Folded Array Mechanism</SM_Research_Tier2.label>
-  <SM_Research_Tier2.description>Master microelectronic-grade spatial folding and array coordination to build the Array Master Core, Folded Storage Unit, and standing or wall supply terminals, raising single-unit capacity to 1,024 slots.</SM_Research_Tier2.description>
+  <SM_Research_Tier2.description>Upgrade your core in-place to the Stage II Array Master Core (2,500 slots), and unlock Standing/Wall/Floor supply terminals, Mech Mod Bay, Decoy Core, and ranged hopper intake.</SM_Research_Tier2.description>
 
   <SM_Research_Tier3.label>Gravship Vault &amp; Life Support</SM_Research_Tier3.label>
-  <SM_Research_Tier3.description>Combine precision fabrication with high-density phase matrix technology to build the 8,192-slot High-Density Phase Matrix and lay the theoretical groundwork for gravship vault bulkheads, ammo feed posts, and autonomous life support chips.</SM_Research_Tier3.description>
+  <SM_Research_Tier3.description>Upgrade your core in-place to the Stage III High-Density Phase Matrix (12,000 slots, EMP immunity &amp; solar-flare supercapacitor), and unlock gravship bulkheads, ammo pylons, pod loaders, and autonomic life-support chips.</SM_Research_Tier3.description>
 
   <SM_Research_Tier4.label>Singularity Folding Finale</SM_Research_Tier4.label>
-  <SM_Research_Tier4.description>Master macro-scale singularity fold containment to build the Singularity Fold Core — a 2x2 structure holding 65,536 ultimate slots — opening the final chapter of the entire Storage Mechanism line.</SM_Research_Tier4.description>
+  <SM_Research_Tier4.description>Master macro-scale singularity fold containment to upgrade your core in-place to the Stage IV Singularity Fold Core (60,000 slots), unlocking the cross-map grid hub, tactical supply crates, and direct-link chips.</SM_Research_Tier4.description>
+
+  <SM_Research_Tier5.label>Event Horizon Engine</SM_Research_Tier5.label>
+  <SM_Research_Tier5.description>Stabilize a localized event horizon to upgrade the Singularity Core in-place to the Stage V Horizon Collapse Core (250,000 slots, immune to Void Overload and EMP).</SM_Research_Tier5.description>
+
+  <SM_Research_Tier6.label>Eternal Void Singularity</SM_Research_Tier6.label>
+  <SM_Research_Tier6.description>Reach the pinnacle of Storage Mechanism engineering: ascend the Horizon Core in-place to the Stage VI Eternal Void Core with truly infinite (∞) stack capacity and fortress-grade armor.</SM_Research_Tier6.description>
 </LanguageData>

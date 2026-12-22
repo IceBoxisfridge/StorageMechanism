@@ -47,7 +47,7 @@ namespace StorageMechanism
             MethodInfo enoughMethod = hubType.GetMethod("RecipeHasEnoughIngredients", flags);
             MethodInfo consumeMethod = hubType.GetMethod("TryConsumeGatheredMaterials", flags);
 
-            if (sourceBillField == null || innerContainerField == null || progressField == null
+            if (sourceBillField == null || innerContainerField == null || progressField == null || progressField.FieldType != typeof(float)
                 || countMethod == null || enoughMethod == null || consumeMethod == null)
             {
                 return;

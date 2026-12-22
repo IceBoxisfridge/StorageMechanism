@@ -12,17 +12,17 @@
   <SM_SearchPlaceholder>搜索名称或 DefName：</SM_SearchPlaceholder>
   <SM_ClearSearch>清空</SM_ClearSearch>
   <SM_InventoryRowCount>×{0}（可用 {1}）</SM_InventoryRowCount>
-  <SM_DumpButton>×</SM_DumpButton>
+  <SM_DumpButton>取出</SM_DumpButton>
   <SM_DumpButtonTooltip>安全倾倒到地面（单击：1 整组，Ctrl+单击：1 个，右键：精确数量，Shift+单击：全部堆叠）。绝不吐入太空真空或漏斗格。</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>倾倒 {0} — 选择数量（可用 {1}）</SM_DumpSliderTitle>
   <SM_DumpConfirmBatch>确定倾倒全部可用的 {0}？（共 {1} 组 / {2} 个）</SM_DumpConfirmBatch>
   <SM_DumpErrNotCurrentMap>无法倾倒：储能池不在当前启用的地图上。</SM_DumpErrNotCurrentMap>
-  <SM_DumpErrNoSafeCell>无法倾倒：找不到安全的室内落点，物资保留在库内。</SM_DumpErrNoSafeCell>
+  <SM_DumpErrNoSafeCell>无法倾倒：找不到安全的加压落点，物资保留在库内。</SM_DumpErrNoSafeCell>
   <SM_DumpErrReserved>无法倾倒：所选物资已被预留或不可提取。</SM_DumpErrReserved>
   <SM_DumpSuccess>已将 {0} × {1} 倾倒到地面。</SM_DumpSuccess>
   <SM_EmptyVault>当前虚空库存为空（将物资搬入通电的「虚空进料斗」即可自动入库）。</SM_EmptyVault>
   <SM_SettingSlotMultiplier>存储单元容量倍率：{0}x</SM_SettingSlotMultiplier>
-  <SM_SettingSlotPreview>当前倍率下单台容量预览：I 阶 {0} / II 阶 {1} / III 阶 {2} / IV 阶 {3} 槽</SM_SettingSlotPreview>
+  <SM_SettingSlotPreview>当前倍率下各阶核心容量预览：I {0} / II {1} / III {2} / IV {3} / V {4} / VI {5} 槽</SM_SettingSlotPreview>
   <SM_SettingHopperTicks>进料斗吞料间隔：{0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>普通工作台无线直供（关闭时：小人走到最近的取物终端抱原料去工作台）</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>一键迁移 VoidVault 物资</SM_MigrateVVLabel>
@@ -31,8 +31,8 @@
   <SM_MigrateVVConfirm>确定要将本地图 VoidVault 中的 {0} 组（共 {1} 件）物资迁入储能机关吗？目前储能池剩余 {2} 个空槽（已用 {3} / {4}）。若空间不足会安全停止并将剩余物资保留在旧库中。</SM_MigrateVVConfirm>
   <SM_MigrateVVSuccessAll>已完成 VoidVault 物资迁移：共迁入 {0} 组（{1} 件），本地图旧库已清空！确认无其他地图残留后即可拆除旧建筑并安全停用 VoidVault。</SM_MigrateVVSuccessAll>
   <SM_MigrateVVSuccessAllOtherMaps>已完成本地图 VoidVault 迁移（迁入 {0} 组 / {1} 件），但其他地图仍有 VoidVault 物资尚未迁移，请切换地图完成迁移后再停用 VoidVault。</SM_MigrateVVSuccessAllOtherMaps>
-  <SM_MigrateVVPartialFull>储能池容量不足，已安全停止迁移：本次迁入 {0} 组（{1} 件），仍有 {2} 组（{3} 件）保留在 VoidVault 旧库中。请增建集装架后再次点击迁移。</SM_MigrateVVPartialFull>
-  <SM_MigrateVVNoneMovedFull>无法迁入任何物资：储能池槽位已满，VoidVault 中仍有 {0} 组（{1} 件）物资保留在原位。请增建集装架后重试。</SM_MigrateVVNoneMovedFull>
+  <SM_MigrateVVPartialFull>已移入 {0} 堆（{1} 件），VoidVault 仍有 {2} 堆（{3} 件）。请检查全图筛选和剩余槽位。</SM_MigrateVVPartialFull>
+  <SM_MigrateVVNoneMovedFull>未移入物品。VoidVault 仍有 {0} 堆（{1} 件）。请检查全图筛选和剩余槽位。</SM_MigrateVVNoneMovedFull>
   <SM_MigrateVVEmpty>本地图 VoidVault 中没有可迁移的物资。</SM_MigrateVVEmpty>
   <SM_MigrateVVAborted>VoidVault 迁移因异常或数量校验未通过而中止（已迁入 {0} 件，旧库剩余 {1} 件）。请先勿停用 VoidVault，并查看日志排查问题。</SM_MigrateVVAborted>
   <SM_MigrateVVHasIneligible>已迁入 {0} 组（{1} 件）一般物资，但 VoidVault 内仍残留 {2} 个无法自动迁移的特殊物件（如角色或尸体），请先妥善处理后再停用 VoidVault。</SM_MigrateVVHasIneligible>
@@ -95,7 +95,7 @@
   <SM_RejectBiocoded>生物编码武器</SM_RejectBiocoded>
   <SM_RejectQuality>品质不符</SM_RejectQuality>
   <SM_RejectHitPoints>耐久度不符</SM_RejectHitPoints>
-  <SM_RejectStorageFilter>存储筛选排除</SM_RejectStorageFilter>
+  <SM_RejectStorageFilter>漏斗储存筛选拒收</SM_RejectStorageFilter>
   <SM_RejectForeignStorage>异构库出料格保护</SM_RejectForeignStorage>
   <SM_RejectBuildingCell>建筑格保护</SM_RejectBuildingCell>
   <SM_RejectReabsorbLease>防回吸租约剩余 {0}s</SM_RejectReabsorbLease>
@@ -109,8 +109,8 @@
   <SM_CryoThawGizmoLabel>解冻冷冻层（{0} 组）</SM_CryoThawGizmoLabel>
   <SM_CryoThawGizmoDesc>将局部安全冷冻层中的 {0} 组（{1} 件）受保护物资一键解冻回本图虚空库存池。若容量不足则剩余物资安全留在冷冻层中。</SM_CryoThawGizmoDesc>
   <SM_CryoThawSuccessAll>局部冷冻层已全部解冻：成功回池 {0} 组（{1} 件）物资。</SM_CryoThawSuccessAll>
-  <SM_CryoThawPartial>部分解冻：回池 {0} 组（{1} 件），剩余 {2} 组安全保留在冷冻层（请补建容量后再解冻）。</SM_CryoThawPartial>
-  <SM_CryoThawNoneFull>无法解冻：虚空库存池已满，{0} 组物资继续安全封存在冷冻层中。</SM_CryoThawNoneFull>
+  <SM_CryoThawPartial>已解冻 {0} 堆（{1} 件），仍有 {2} 堆冻结。请检查全图筛选和剩余槽位。</SM_CryoThawPartial>
+  <SM_CryoThawNoneFull>仍有 {0} 堆冻结。请检查全图筛选和可用容量。</SM_CryoThawNoneFull>
   <SM_CryoInspectBanner>局部冷冻层封存中：{0} 组（{1} 件）</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>财富隐匿：虚空库存池与冷冻层内物资不计入殖民地财富</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>储能机关已上线</SM_OnboardingTitle>
@@ -140,8 +140,8 @@
   <SM_BlackboxRecoverLabel>回收至虚空池（{0}）</SM_BlackboxRecoverLabel>
   <SM_BlackboxRecoverDesc>将黑匣子救生舱内封存的 {0} 组（共 {1} 件）物资以原子事务安全收回本图虚空库存池；全部收回后自动清理救生舱。</SM_BlackboxRecoverDesc>
   <SM_BlackboxRecoverAll>黑匣子救生舱已全数回收：{0} 组（共 {1} 件）物资已安全归位。</SM_BlackboxRecoverAll>
-  <SM_BlackboxRecoverPartial>黑匣子救生舱已部分回收 {0} 组（共 {1} 件），剩余 {2} 组因槽位不足仍安全封存于舱内。</SM_BlackboxRecoverPartial>
-  <SM_BlackboxRecoverFull>本图目前无可用通电储能槽位，{0} 组物资继续安全封存于黑匣子内。</SM_BlackboxRecoverFull>
+  <SM_BlackboxRecoverPartial>已回收 {0} 堆（{1} 件），仍封存 {2} 堆。请检查全图筛选和剩余槽位。</SM_BlackboxRecoverPartial>
+  <SM_BlackboxRecoverFull>黑匣子内仍封存 {0} 堆。请检查储存池供电、容量和筛选。</SM_BlackboxRecoverFull>
   <SM_BlackboxUnloadLabel>安全卸出物资</SM_BlackboxUnloadLabel>
   <SM_BlackboxUnloadDesc>在附近加压非真空安全格位卸出黑匣子内的物资，并自动附带防回吸保护租约。</SM_BlackboxUnloadDesc>
   <SM_BlackboxUnloadDone>黑匣子已安全卸出 {0} 组（共 {1} 件）物资。</SM_BlackboxUnloadDone>
@@ -354,7 +354,7 @@
   <SM_GlobalGridPullStackBtn>×{0}</SM_GlobalGridPullStackBtn>
   <SM_GlobalGridPullAllBtn>全部</SM_GlobalGridPullAllBtn>
   <SM_GlobalGridPullSuccessMsg>跨图 D0 原子调拨完成：已从 {2} 调入 {0} 件 {1}。</SM_GlobalGridPullSuccessMsg>
-  <SM_GlobalGridPullDestFullMsg>跨图调拨已取消：本图虚空仓库无可用剩余槽位。</SM_GlobalGridPullDestFullMsg>
+  <SM_GlobalGridPullDestFullMsg>传输受阻，请检查本地图的入库筛选和剩余槽位。</SM_GlobalGridPullDestFullMsg>
   <SM_GlobalGridPullFailedMsg>跨图调拨已安全中止（{0}）。</SM_GlobalGridPullFailedMsg>
   <SM_GlobalGridRoleHub>奇点主枢纽（T4）</SM_GlobalGridRoleHub>
   <SM_GlobalGridRoleRelay>舰载中继（配给口）</SM_GlobalGridRoleRelay>
@@ -468,7 +468,7 @@
   <SM_BlackMarketDenyCooldown>加密收发器冷却中（剩余 {0} 小时）。</SM_BlackMarketDenyCooldown>
   <SM_BlackMarketDenyNoSession>今晚尚未建立黑市链路，请在夜间时段点击「呼叫黑市频道」。</SM_BlackMarketDenyNoSession>
   <SM_BlackMarketDenySilver>虚空库存池内可用白银不足。</SM_BlackMarketDenySilver>
-  <SM_BlackMarketDenySpace>虚空库存池剩余槽位不足，无法完成 D0 原子结算。</SM_BlackMarketDenySpace>
+  <SM_BlackMarketDenySpace>无法结算，请检查全图入库筛选和剩余槽位是否允许接收货物或白银。</SM_BlackMarketDenySpace>
   <SM_BlackMarketDenyStock>虚空库存池内可用物品数量不足。</SM_BlackMarketDenyStock>
   <SM_BlackMarketDenyGeneric>黑市交易未能完成。</SM_BlackMarketDenyGeneric>
   <SM_BlackMarketTraceTitle>黑市信号遭到追查！</SM_BlackMarketTraceTitle>
@@ -537,9 +537,25 @@
   <SM_S34EjectPreviewSummary>匹配 {0} 组未预留物资（共 {1} 件）  |  本次最多退库 {2} 组</SM_S34EjectPreviewSummary>
   <SM_S34ExecuteEjectBtn>执行分批安全退库（{0} 组）</SM_S34ExecuteEjectBtn>
   <SM_S34EjectDoneMsg>已安全退库 {0} 组（共 {1} 件）至加压安全地面，附带 {2} 秒防回吸保护。</SM_S34EjectDoneMsg>
-  <SM_S34EjectPartialMsg>已安全退库 {0} 组（共 {1} 件）；因周边已无可用加压安全格已自动停止，剩余物资安全留在池内。</SM_S34EjectPartialMsg>
+  <SM_S34EjectPartialMsg>已安全退库 {0} 组（共 {1} 件）；因周边已无可用加压安全格，自动停止，剩余物资安全留在池内。</SM_S34EjectPartialMsg>
   <SM_S34EjectEmpty>虚空库存池内暂无符合筛选条件的未预留物资。</SM_S34EjectEmpty>
   <SM_S34DebugUnlockAllMsg>[DEV] 已解锁全部《储能机关》里程碑成就与外观主题。</SM_S34DebugUnlockAllMsg>
   <SM_EndpointInspectLinked>虚空存储端点已接入（{0} / {1} 槽）</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>虚空存储端点离线</SM_EndpointInspectOffline>
+  <SM_MapFilter>全图入库筛选</SM_MapFilter>
+  <SM_HopperFilter>漏斗储存筛选</SM_HopperFilter>
+  <SM_MapFilterHint>决定哪些物品可以存入本地图的储存池。现有库存仍可取用。漏斗还须允许该物品。停用可解除全图限制。</SM_MapFilterHint>
+  <SM_HopperFilterHint>编辑此漏斗及其关联组的储存分页。物品还须符合全图入库筛选与漏斗吸收条件。</SM_HopperFilterHint>
+  <SM_MapFilterRejected>全图入库筛选拒收</SM_MapFilterRejected>
+  <SM_FilterDisable>停用全图筛选</SM_FilterDisable>
+  <SM_FilterApply>应用筛选</SM_FilterApply>
+  <SM_SortName>按名称排序</SM_SortName>
+  <SM_SortAvailable>可用量优先</SM_SortAvailable>
+  <SM_NoMatches>没有符合条件的物品，请清除搜索或更改筛选。</SM_NoMatches>
+  <SM_ClearAuditConfirm>清空本地图的所有审计记录？</SM_ClearAuditConfirm>
+  <SM_MapFilterActive>全图入库筛选（{0}）</SM_MapFilterActive>
+  <SM_AllowedTypes>允许 {0} 种</SM_AllowedTypes>
+  <SM_FilterLoadPreset>载入预设</SM_FilterLoadPreset>
+  <SM_FilterSavePreset>存为预设</SM_FilterSavePreset>
+  <SM_FilterPresetSavedMsg>已将当前收纳配置（允许 {0} 种物品）保存为全局默认预设。</SM_FilterPresetSavedMsg>
 </LanguageData>

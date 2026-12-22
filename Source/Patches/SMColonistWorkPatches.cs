@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -408,7 +409,8 @@ namespace StorageMechanism
                         return float.NegativeInfinity;
                     }
                     int space = pawn.carryTracker.AvailableStackSpace(stack.def);
-                    if (space <= 0 || (atomic && Math.Min(space, stack.stackCount) < needed))
+                    int stackAvail = pool.AvailableToWithdraw(stack, null);
+                    if (space <= 0 || stackAvail <= 0 || (atomic && Math.Min(space, stackAvail) < needed))
                     {
                         return float.NegativeInfinity;
                     }
@@ -439,33 +441,40 @@ namespace StorageMechanism
     {
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref bool __result)
         {
-            if (__result)
-            {
-                return;
-            }
-            try
-            {
-                if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out _, out _, out _))
-                {
-                    __result = true;
-                }
-            }
-            catch (Exception ex)
-            {
-                Bootstrap.ReportError("CanRefuel", ex);
-            }
+            if (__result) return;
+            try { if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out _, out _, out _)) __result = true; }
+            catch (Exception ex) { Bootstrap.ReportError("CanRefuel", ex); }
         }
     }
 
     [HarmonyPatch(typeof(RefuelWorkGiverUtility), "RefuelJob")]
     internal static class Patch_RefuelJobFromVault
     {
+        private static readonly MethodInfo findAllFuelMethod = AccessTools.Method(typeof(RefuelWorkGiverUtility), "FindAllFuel");
+
+        private static bool Prefix(Pawn pawn, Thing t, bool forced, ref Job __result)
+        {
+            if (SMJobDefOf.SM_DeliverRefuel == null || pawn == null || t == null) return true;
+            CompRefuelable comp = t.TryGetComp<CompRefuelable>();
+            if (comp == null || !comp.Props.atomicFueling || findAllFuelMethod == null) return true;
+            try
+            {
+                if (findAllFuelMethod.Invoke(null, new object[] { pawn, t }) is List<Thing> groundFuel && groundFuel.Count > 0) return true;
+                if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out ISMTerminal term, out Thing stack, out int count))
+                {
+                    Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverRefuel, term.AsBuilding, t, stack);
+                    job.count = count;
+                    __result = job;
+                }
+                return false; // Prevent vanilla atomicFueling NRE when ground has no fuel.
+            }
+            catch (Exception ex) { Bootstrap.ReportError("RefuelJob.Prefix", ex); return true; }
+        }
+
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref Job __result)
         {
-            if (__result != null || SMJobDefOf.SM_DeliverRefuel == null)
-            {
-                return;
-            }
+            bool hasValidFuel = __result != null && (__result.targetB.IsValid || (__result.targetQueueB != null && __result.targetQueueB.Count > 0));
+            if (hasValidFuel || SMJobDefOf.SM_DeliverRefuel == null) return;
             try
             {
                 if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out ISMTerminal term, out Thing stack, out int count))
@@ -474,11 +483,12 @@ namespace StorageMechanism
                     job.count = count;
                     __result = job;
                 }
+                else if (__result != null)
+                {
+                    __result = null; // Never return a broken vanilla Refuel job with Invalid targetB (causes 250-tick Wait standing loop).
+                }
             }
-            catch (Exception ex)
-            {
-                Bootstrap.ReportError("RefuelJob", ex);
-            }
+            catch (Exception ex) { Bootstrap.ReportError("RefuelJob", ex); }
         }
     }
 }

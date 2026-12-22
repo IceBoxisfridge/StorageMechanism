@@ -24,18 +24,18 @@
     </statBases>
   </ThingDef>
 
-  <!-- 阶段 I-1：初代分拣中枢 (2x2, 600HP, 100W, +128 槽) -->
+  <!-- 阶段 I：初代分拣中枢 (2x2, 600HP, 150W, 512 槽；建造选单唯一核心入口，可一路原地升至阶段 VI 无限核心) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_ProtoCore</defName>
     <label>初代分拣中枢</label>
-    <description>阶段 I 储能核心，无需高级零件即可建造。通电后为本图虚空库存池提供 128 个堆叠槽位，内部食物与有机物资保持原始新鲜度永久冻结（不重置已腐烂状态）。</description>
+    <description>阶段 I 储能核心，无需高级零件即可建造。通电后为本图虚空库存池提供 512 个堆叠槽位，内部食物与有机物资保持原始新鲜度永久冻结。选中后可一路原地不断电升阶至阶段 VI 无限容量终极核心。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
     <statBases>
       <MaxHitPoints>600</MaxHitPoints>
-      <WorkToBuild>2200</WorkToBuild>
+      <WorkToBuild>2400</WorkToBuild>
       <Mass>55</Mass>
     </statBases>
     <graphicData>
@@ -48,8 +48,8 @@
     </graphicData>
     <uiIconPath>StorageMechanism/UI/SM_ProtoCore</uiIconPath>
     <costList>
-      <Steel>120</Steel>
-      <ComponentIndustrial>4</ComponentIndustrial>
+      <Steel>240</Steel>
+      <ComponentIndustrial>8</ComponentIndustrial>
     </costList>
     <researchPrerequisites>
       <li>SM_Research_Tier1</li>
@@ -57,7 +57,7 @@
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>100</basePowerConsumption>
+        <basePowerConsumption>150</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
@@ -69,22 +69,23 @@
       </li>
       <li Class="StorageMechanism.CompProperties_SMUpgradeable">
         <targetDef>SM_ArrayCore</targetDef>
-        <upgradeWork>1400</upgradeWork>
+        <upgradeWork>1800</upgradeWork>
       </li>
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>128</slotCapacity>
+        <slotCapacity>512</slotCapacity>
         <isCore>true</isCore>
         <tier>1</tier>
       </li>
     </modExtensions>
-    <uiOrder>3100</uiOrder>
+    <uiOrder>100</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 I-2：野战磁带集装架 (1x2, 450HP, 30W, +128 槽累加) -->
+  <!-- 旧存档兼容保留：野战磁带集装架（已移出建造选单，由单核心六阶升阶体系取代） -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_FieldRack</defName>
+    <designationCategory IsNull="True" />
     <label>野战磁带集装架</label>
     <description>阶段 I 扩展存储架，占地仅 1×2。通电后为本图虚空库存池额外累加 128 个堆叠槽位，内部食物与物资永久保鲜。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
@@ -136,7 +137,7 @@
         <tier>1</tier>
       </li>
     </modExtensions>
-    <uiOrder>3101</uiOrder>
+    <uiOrder>200</uiOrder>
   </ThingDef>
 
   <!-- 阶段 I-3：制式吞吐漏斗 (1x1, 400HP, 40W, 接触吞入) -->
@@ -181,6 +182,11 @@
       <defaultStorageSettings>
         <priority>Important</priority>
         <filter>
+          <disallowedSpecialFilters>
+            <li>AllowRotten</li>
+            <li>AllowBiocodedWeapons</li>
+            <li>AllowDeadmansApparel</li>
+          </disallowedSpecialFilters>
           <categories>
             <li>ResourcesRaw</li>
             <li>Manufactured</li>
@@ -220,7 +226,7 @@
         <pulsePeriod>2.6</pulsePeriod>
       </li>
     </comps>
-    <uiOrder>3102</uiOrder>
+    <uiOrder>400</uiOrder>
   </ThingDef>
 
   <!-- 立式虚空取物终端 (阶段 II) -->
@@ -281,7 +287,7 @@
         <terminalKind>Standing</terminalKind>
       </li>
     </modExtensions>
-    <uiOrder>3112</uiOrder>
+    <uiOrder>300</uiOrder>
   </ThingDef>
 
   <!-- 嵌墙虚空取物终端 (阶段 II) -->
@@ -350,7 +356,7 @@
         <terminalKind>Wall</terminalKind>
       </li>
     </modExtensions>
-    <uiOrder>3113</uiOrder>
+    <uiOrder>310</uiOrder>
   </ThingDef>
 
   <!-- 10W 地坪锚点 (阶段 II, 1x1 可通行, 10W) -->
@@ -413,21 +419,22 @@
         <terminalKind>FloorAnchor</terminalKind>
       </li>
     </modExtensions>
-    <uiOrder>3114</uiOrder>
+    <uiOrder>320</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 II-1：阵列主控机关 (2x2, 1200HP, 250W, +1024 槽) -->
+  <!-- 阶段 II：阵列主控机关 (2x2, 1200HP, 350W, 2,500 槽；仅由 T1 原地升级获得) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_ArrayCore</defName>
+    <designationCategory IsNull="True" />
     <label>阵列主控机关</label>
-    <description>阶段 II 储能主控核心，采用微电子折叠阵列架构。通电后为本图虚空库存池提供 1,024 个堆叠槽位，兼具更高结构耐久与稳定吞吐能力。</description>
+    <description>阶段 II 储能主控核心，由初代分拣中枢原地升级而成。通电后为本图虚空库存池提供 2,500 个堆叠槽位，兼具更高结构耐久与稳定吞吐能力。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
     <statBases>
       <MaxHitPoints>1200</MaxHitPoints>
-      <WorkToBuild>3600</WorkToBuild>
+      <WorkToBuild>4200</WorkToBuild>
       <Mass>80</Mass>
     </statBases>
     <graphicData>
@@ -440,10 +447,11 @@
     </graphicData>
     <uiIconPath>StorageMechanism/UI/SM_ArrayCore</uiIconPath>
     <costList>
-      <Steel>180</Steel>
-      <Plasteel>40</Plasteel>
-      <ComponentIndustrial>8</ComponentIndustrial>
-      <ComponentSpacer>1</ComponentSpacer>
+      <Steel>840</Steel>
+      <Plasteel>120</Plasteel>
+      <Gold>25</Gold>
+      <ComponentIndustrial>24</ComponentIndustrial>
+      <ComponentSpacer>2</ComponentSpacer>
     </costList>
     <researchPrerequisites>
       <li>SM_Research_Tier2</li>
@@ -451,7 +459,7 @@
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>250</basePowerConsumption>
+        <basePowerConsumption>350</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
@@ -464,22 +472,23 @@
       </li>
       <li Class="StorageMechanism.CompProperties_SMUpgradeable">
         <targetDef>SM_PhaseMatrix</targetDef>
-        <upgradeWork>1600</upgradeWork>
+        <upgradeWork>2400</upgradeWork>
       </li>
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>1024</slotCapacity>
+        <slotCapacity>2500</slotCapacity>
         <isCore>true</isCore>
         <tier>2</tier>
       </li>
     </modExtensions>
-    <uiOrder>3110</uiOrder>
+    <uiOrder>110</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 II-2：制式折叠货柜 (1x2, 800HP, 80W, +1024 槽累加) -->
+  <!-- 旧存档兼容保留：制式折叠货柜（已移出建造选单，由单核心六阶升阶体系取代） -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_FoldUnit</defName>
+    <designationCategory IsNull="True" />
     <label>制式折叠货柜</label>
     <description>阶段 II 高密度扩展货柜，占地仅 1×2。通电后为本图虚空库存池额外累加 1,024 个堆叠槽位，内部食物与有机物资永久保持原始新鲜度。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
@@ -529,7 +538,7 @@
         <tier>2</tier>
       </li>
     </modExtensions>
-    <uiOrder>3111</uiOrder>
+    <uiOrder>210</uiOrder>
   </ThingDef>
 
   <!-- 阶段 II-3：机兵整备改装架 (2x2, 1000HP, 120W, 机兵入架 + 虚空直选改装件) -->
@@ -586,7 +595,7 @@
         <warningColor>(0.98, 0.66, 0.18, 1)</warningColor>
       </li>
     </comps>
-    <uiOrder>3114</uiOrder>
+    <uiOrder>700</uiOrder>
   </ThingDef>
 
   <!-- 阶段 II-4：诱饵伪核机关 (2x2, 2200HP, 40W, 诱敌装甲伪核) -->
@@ -639,21 +648,22 @@
         <warningColor>(1.0, 0.22, 0.22, 1)</warningColor>
       </li>
     </comps>
-    <uiOrder>3115</uiOrder>
+    <uiOrder>610</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 III：高密相位矩阵 (2x2, 1600HP, 200W, +8192 槽) -->
+  <!-- 阶段 III：高密相位矩阵 (2x2, 2200HP, 750W, 12,000 槽；仅由 T2 原地升级获得) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_PhaseMatrix</defName>
+    <designationCategory IsNull="True" />
     <label>高密相位矩阵</label>
-    <description>阶段 III 宇航级相位储能核心，以精密相位折叠晶格大幅压缩存储空间。通电后为本图虚空库存池提供 8,192 个堆叠槽位，装甲厚实且功耗更优。</description>
+    <description>阶段 III 宇航级相位储能核心，以精密相位折叠晶格大幅压缩存储空间。通电后提供 12,000 个堆叠槽位，内建 EMP 免疫与太阳闪焰应急超级电容。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
     <statBases>
-      <MaxHitPoints>1600</MaxHitPoints>
-      <WorkToBuild>5200</WorkToBuild>
+      <MaxHitPoints>2200</MaxHitPoints>
+      <WorkToBuild>6600</WorkToBuild>
       <Mass>110</Mass>
     </statBases>
     <graphicData>
@@ -666,11 +676,12 @@
     </graphicData>
     <uiIconPath>StorageMechanism/UI/SM_PhaseMatrix</uiIconPath>
     <costList>
-      <Steel>120</Steel>
-      <Plasteel>120</Plasteel>
-      <Gold>20</Gold>
-      <ComponentIndustrial>8</ComponentIndustrial>
-      <ComponentSpacer>4</ComponentSpacer>
+      <Steel>2040</Steel>
+      <Plasteel>420</Plasteel>
+      <Uranium>120</Uranium>
+      <Gold>85</Gold>
+      <ComponentIndustrial>54</ComponentIndustrial>
+      <ComponentSpacer>10</ComponentSpacer>
     </costList>
     <researchPrerequisites>
       <li>SM_Research_Tier3</li>
@@ -678,7 +689,7 @@
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>200</basePowerConsumption>
+        <basePowerConsumption>750</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
@@ -691,17 +702,17 @@
       </li>
       <li Class="StorageMechanism.CompProperties_SMUpgradeable">
         <targetDef>SM_Singularity</targetDef>
-        <upgradeWork>2800</upgradeWork>
+        <upgradeWork>3200</upgradeWork>
       </li>
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>8192</slotCapacity>
+        <slotCapacity>12000</slotCapacity>
         <isCore>true</isCore>
         <tier>3</tier>
       </li>
     </modExtensions>
-    <uiOrder>3120</uiOrder>
+    <uiOrder>120</uiOrder>
   </ThingDef>
 
   <!-- 阶段 III 反重力船气密储能舱壁基类 (原版 Wall 气密契约，兼容暗管与 Replace Stuff) -->
@@ -815,7 +826,7 @@
         <isShipboard>true</isShipboard>
       </li>
     </modExtensions>
-    <uiOrder>3121</uiOrder>
+    <uiOrder>500</uiOrder>
   </ThingDef>
 
   <!-- 阶段 III-3：舰载舱壁配给口 (1x1 气密墙, 1800HP, 35W, +512 槽 + 微型舰载主控 + 终端) -->
@@ -877,7 +888,7 @@
         <terminalKind>BulkheadPort</terminalKind>
       </li>
     </modExtensions>
-    <uiOrder>3122</uiOrder>
+    <uiOrder>510</uiOrder>
   </ThingDef>
 
   <!-- 阶段 III-4：阵地自动供弹桩 (1x1, 1200HP, 60W, 半径 12.9 格自动补弹) -->
@@ -932,7 +943,7 @@
         <warningColor>(1.0, 0.36, 0.16, 1)</warningColor>
       </li>
     </comps>
-    <uiOrder>3123</uiOrder>
+    <uiOrder>600</uiOrder>
   </ThingDef>
 
   <!-- 阶段 III：战术弹射装填器 (1x1, 600HP, 60W, 空投舱/穿梭机自动装填 + 旅队瞬发入口) -->
@@ -985,7 +996,7 @@
         <warningColor>(0.98, 0.62, 0.18, 1)</warningColor>
       </li>
     </comps>
-    <uiOrder>3124</uiOrder>
+    <uiOrder>810</uiOrder>
   </ThingDef>
 
   <!-- 阶段 III 迫降黑匣子救生舱 (非建造生成, 1x1, 3000HP, 耐火耐真空) -->
@@ -1037,18 +1048,20 @@
     </comps>
   </ThingDef>
 
-  <!-- 阶段 IV：奇点折叠核心仓 (2x2, 2500HP, 400W, +65536 槽) -->
+  <!-- 阶段 IV：奇点折叠核心仓 (2x2, 3600HP, 1400W, 60,000 槽；仅由 T3 原地升级获得) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_Singularity</defName>
+    <designationCategory IsNull="True" />
     <label>奇点折叠核心仓</label>
-    <description>阶段 IV 终极储能核心，在 2×2 电磁约束腔内维持受控折叠奇点。通电后单台即可提供 65,536 个堆叠槽位（在设置 10 倍倍率下高达 655,360 槽），并拥有堡垒级装甲。</description>
+    <description>阶段 IV 宏观奇点核心，在 2×2 电磁约束腔内维持受控折叠奇点。提供 60,000 个堆叠槽位并作为跨地图并网主枢纽，可继续升级至阶段 V 视界坍缩核心。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
     <statBases>
-      <MaxHitPoints>2500</MaxHitPoints>
-      <WorkToBuild>8000</WorkToBuild>
+      <MaxHitPoints>3600</MaxHitPoints>
+      <WorkToBuild>9800</WorkToBuild>
+      <Flammability>0</Flammability>
       <Mass>150</Mass>
     </statBases>
     <graphicData>
@@ -1061,10 +1074,12 @@
     </graphicData>
     <uiIconPath>StorageMechanism/UI/SM_Singularity</uiIconPath>
     <costList>
-      <Plasteel>220</Plasteel>
-      <Uranium>60</Uranium>
-      <Gold>40</Gold>
-      <ComponentSpacer>10</ComponentSpacer>
+      <Steel>4540</Steel>
+      <Plasteel>1220</Plasteel>
+      <Uranium>420</Uranium>
+      <Gold>235</Gold>
+      <ComponentIndustrial>54</ComponentIndustrial>
+      <ComponentSpacer>30</ComponentSpacer>
     </costList>
     <researchPrerequisites>
       <li>SM_Research_Tier4</li>
@@ -1072,7 +1087,7 @@
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>400</basePowerConsumption>
+        <basePowerConsumption>1400</basePowerConsumption>
       </li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Forbiddable" />
@@ -1083,15 +1098,146 @@
         <pulsePeriod>2.4</pulsePeriod>
         <normalColor>(0.52, 0.86, 1.0, 1)</normalColor>
       </li>
+      <li Class="StorageMechanism.CompProperties_SMUpgradeable">
+        <targetDef>SM_HorizonCore</targetDef>
+        <upgradeWork>4500</upgradeWork>
+      </li>
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>65536</slotCapacity>
+        <slotCapacity>60000</slotCapacity>
         <isCore>true</isCore>
         <tier>4</tier>
       </li>
     </modExtensions>
-    <uiOrder>3130</uiOrder>
+    <uiOrder>130</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 V：视界坍缩核心 (2x2, 6000HP, 2500W, 250,000 槽；免疫虚空过载；仅由 T4 原地升级获得) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_HorizonCore</defName>
+    <designationCategory IsNull="True" />
+    <label>视界坍缩核心</label>
+    <description>阶段 V 局部事件视界储能核心，由奇点折叠核心仓原地升级而成。单台提供 250,000 个堆叠槽位、完全免疫虚空过载与 EMP，可继续升华为阶段 VI 无限容量永恒虚空核心。</description>
+    <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>6000</MaxHitPoints>
+      <WorkToBuild>14300</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Mass>200</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_HorizonCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+      <shadowData>
+        <volume>(1.95, 1, 1.4)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_HorizonCore</uiIconPath>
+    <costList>
+      <Steel>9540</Steel>
+      <Plasteel>3220</Plasteel>
+      <Uranium>1120</Uranium>
+      <Gold>585</Gold>
+      <ComponentIndustrial>54</ComponentIndustrial>
+      <ComponentSpacer>70</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier5</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>2500</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_HorizonCore</texPath>
+        <directional>false</directional>
+        <drawSize>(2.15,2.15)</drawSize>
+        <pulsePeriod>2.1</pulsePeriod>
+        <normalColor>(0.42, 0.72, 1.0, 1)</normalColor>
+      </li>
+      <li Class="StorageMechanism.CompProperties_SMUpgradeable">
+        <targetDef>SM_EternityCore</targetDef>
+        <upgradeWork>6500</upgradeWork>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="StorageMechanism.SMUnitExtension">
+        <slotCapacity>250000</slotCapacity>
+        <isCore>true</isCore>
+        <tier>5</tier>
+      </li>
+    </modExtensions>
+    <uiOrder>140</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 VI：永恒虚空核心 (2x2, 10000HP, 4000W, ∞ 无限容量；仅由 T5 原地升级获得) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_EternityCore</defName>
+    <designationCategory IsNull="True" />
+    <label>永恒虚空核心</label>
+    <description>阶段 VI 终极无上限储能核心，由视界坍缩核心投入巨量战略材料原地升华而成。提供真正无限（∞）堆叠槽位、10,000HP 堡垒级无损装甲、永久免疫 EMP 与虚空过载，是失能机关物流体系的终局奇观。</description>
+    <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>10000</MaxHitPoints>
+      <WorkToBuild>20800</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Mass>260</Mass>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_EternityCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+      <shadowData>
+        <volume>(1.95, 1, 1.45)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_EternityCore</uiIconPath>
+    <costList>
+      <Steel>18540</Steel>
+      <Plasteel>7220</Plasteel>
+      <Uranium>2620</Uranium>
+      <Gold>1385</Gold>
+      <ComponentIndustrial>54</ComponentIndustrial>
+      <ComponentSpacer>150</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier6</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>4000</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_EternityCore</texPath>
+        <directional>false</directional>
+        <drawSize>(2.15,2.15)</drawSize>
+        <pulsePeriod>1.8</pulsePeriod>
+        <normalColor>(0.84, 0.96, 1.0, 1)</normalColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="StorageMechanism.SMUnitExtension">
+        <slotCapacity>2147483647</slotCapacity>
+        <isCore>true</isCore>
+        <tier>6</tier>
+        <isInfiniteCapacity>true</isInfiniteCapacity>
+      </li>
+    </modExtensions>
+    <uiOrder>150</uiOrder>
   </ThingDef>
 
   <!-- 阶段 IV：跨图定时战术补给箱 (1x2, 800HP, 免电, 跨图定时自动补给 + 离线记账防重生成) -->
@@ -1139,6 +1285,6 @@
         <warningColor>(0.96, 0.68, 0.18, 1)</warningColor>
       </li>
     </comps>
-    <uiOrder>3135</uiOrder>
+    <uiOrder>800</uiOrder>
   </ThingDef>
 </Defs>

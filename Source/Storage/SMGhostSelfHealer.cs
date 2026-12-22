@@ -134,15 +134,18 @@ namespace StorageMechanism
                 Thing t = owner[i];
                 if (t == null) continue;
                 ThingOwner realOwner = t.holdingOwner;
-                bool foreignOwner = realOwner != null && !ReferenceEquals(realOwner, owner);
-                bool alreadySeen = !seenRefs.Add(t);
-                if (foreignOwner || alreadySeen)
+                // Check authoritative owner FIRST without polluting seenRefs, so removing a stale
+                // reference never causes the true owner to drop the item later in the pass.
+                if (realOwner != null && !ReferenceEquals(realOwner, owner))
                 {
                     owner.Remove(t);
-                    if (realOwner != null && !ReferenceEquals(realOwner, owner))
-                    {
-                        t.holdingOwner = realOwner;
-                    }
+                    t.holdingOwner = realOwner;
+                    removed++;
+                    continue;
+                }
+                if (!seenRefs.Add(t))
+                {
+                    owner.Remove(t);
                     removed++;
                 }
             }

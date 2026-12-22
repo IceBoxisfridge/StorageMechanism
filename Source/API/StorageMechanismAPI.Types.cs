@@ -90,6 +90,7 @@ namespace StorageMechanism
     public struct SMPoolCapacitySnapshot
     {
         public bool Valid;
+        public bool IsInfiniteCapacity;
         public long UsedSlots;
         public long TotalSlots;
         public int ActiveUnits;
@@ -97,7 +98,7 @@ namespace StorageMechanism
         public int ActiveTerminals;
         public SMReadinessMode ReadinessMode;
 
-        public long FreeSlots => TotalSlots > UsedSlots ? TotalSlots - UsedSlots : 0L;
+        public long FreeSlots => IsInfiniteCapacity ? long.MaxValue : (TotalSlots > UsedSlots ? TotalSlots - UsedSlots : 0L);
     }
 
     public struct SMItemCountSnapshot

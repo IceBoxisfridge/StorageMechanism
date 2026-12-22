@@ -91,6 +91,11 @@ namespace StorageMechanism
             return value.ToString("#,0", CultureInfo.InvariantCulture);
         }
 
+        public static string Capacity(long totalSlots, bool isInfinite)
+        {
+            return isInfinite ? "∞" : Exact(totalSlots);
+        }
+
         public static string Compact(long value)
         {
             ulong mag = value < 0L ? (ulong)(-(value + 1L)) + 1UL : (ulong)value;

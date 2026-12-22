@@ -9,7 +9,7 @@ namespace StorageMechanism
     // S33 Nighttime Black Market Radio UI:
     // Displays night window status, pool Silver balance, persistent trace heat gauge & risk %,
     // broadcast call cooldown, and D0 atomic Buy Contraband / Sell Surplus tabs.
-    public sealed class Dialog_SMBlackMarket : Window
+    public sealed class Dialog_SMBlackMarket : SMScrollableWindow
     {
         private readonly Map map;
         private int activeTab; // 0 = Buy, 1 = Sell
@@ -67,7 +67,7 @@ namespace StorageMechanism
             };
         }
 
-        public override void DoWindowContents(Rect inRect)
+        protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (map == null || map.Disposed || pool == null)
@@ -96,7 +96,7 @@ namespace StorageMechanism
             string timeLabel = isNight
                 ? "SM_BlackMarketTimeOpen".Translate(hour.ToString("00"))
                 : "SM_BlackMarketTimeClosed".Translate(hour.ToString("00"), SMBlackMarketLogic.HoursUntilNightOpen(hour));
-            Widgets.Label(new Rect(inRect.x + 420f, y, inRect.width - 420f, 28f), timeLabel);
+            Widgets.Label(new Rect(inRect.x + 420f, y, inRect.width - 452f, 28f), timeLabel);
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = Color.white;
             y += 34f;
@@ -114,13 +114,9 @@ namespace StorageMechanism
             if (DrawTabButton(tabSellRect, "SM_BlackMarketTabSell".Translate(), activeTab == 1)) activeTab = 1;
 
             Rect searchRect = new Rect(inRect.xMax - 240f, y, 240f, 28f);
-            searchText = Widgets.TextField(searchRect, searchText ?? string.Empty);
-            if (string.IsNullOrEmpty(searchText))
-            {
-                GUI.color = ColMuted;
-                Widgets.Label(new Rect(searchRect.x + 6f, searchRect.y + 4f, searchRect.width - 12f, 22f), "SM_SearchPlaceholder".Translate());
-                GUI.color = Color.white;
-            }
+            string previous = searchText;
+            searchText = SMDialogControls.Search(searchRect, searchText, ref buyScroll);
+            if (previous != searchText) sellScroll = Vector2.zero;
             y += 34f;
 
             // Main content area
@@ -242,7 +238,7 @@ namespace StorageMechanism
 
             if (filtered.Count == 0)
             {
-                DrawCenteredNotice(rect, "SM_BlackMarketNoOffers".Translate());
+                DrawCenteredNotice(rect, (string.IsNullOrWhiteSpace(searchText) ? "SM_BlackMarketNoOffers" : "SM_NoMatches").Translate());
                 return;
             }
 
@@ -261,10 +257,10 @@ namespace StorageMechanism
                 string label = def.LabelCap.ToString();
                 if (offer.HasQuality) label += " (" + offer.Quality.GetLabel() + ")";
                 if (offer.isContraband) label += " [" + "SM_BlackMarketContrabandTag".Translate() + "]";
-                Widgets.Label(new Rect(row.x + 40f, row.y + 8f, 260f, 24f), label);
+                SMDialogControls.Label(new Rect(row.x + 40f, row.y + 8f, 260f, 24f), label);
 
-                Widgets.Label(new Rect(row.x + 306f, row.y + 8f, 110f, 24f), "SM_BlackMarketPriceCol".Translate(SMFormat.Exact(offer.unitPrice)));
-                Widgets.Label(new Rect(row.x + 420f, row.y + 8f, 95f, 24f), "SM_BlackMarketStockCol".Translate(offer.stockRemaining));
+                SMDialogControls.Label(new Rect(row.x + 306f, row.y + 8f, 110f, 24f), "SM_BlackMarketPriceCol".Translate(SMFormat.Exact(offer.unitPrice)));
+                SMDialogControls.Label(new Rect(row.x + 420f, row.y + 8f, 95f, 24f), "SM_BlackMarketStockCol".Translate(offer.stockRemaining));
 
                 int maxBuy = SMBlackMarketLogic.ComputeMaxAffordable(silver, offer.unitPrice, offer.stockRemaining);
                 float btnX = row.xMax - 222f;
@@ -305,7 +301,7 @@ namespace StorageMechanism
             RefreshSellCandidatesIfNeeded(pool);
             if (sellCandidates.Count == 0)
             {
-                DrawCenteredNotice(rect, "SM_BlackMarketNoSellable".Translate());
+                DrawCenteredNotice(rect, (string.IsNullOrWhiteSpace(searchText) ? "SM_BlackMarketNoSellable" : "SM_NoMatches").Translate());
                 return;
             }
 
@@ -324,9 +320,9 @@ namespace StorageMechanism
                 if (i % 2 == 1) Widgets.DrawBoxSolid(row, RowAlt);
 
                 Widgets.ThingIcon(new Rect(row.x + 4f, row.y + 4f, 30f, 30f), item);
-                Widgets.Label(new Rect(row.x + 40f, row.y + 8f, 260f, 24f), item.LabelCapNoCount);
-                Widgets.Label(new Rect(row.x + 306f, row.y + 8f, 110f, 24f), "SM_BlackMarketPriceCol".Translate(SMFormat.Exact(unitSell)));
-                Widgets.Label(new Rect(row.x + 420f, row.y + 8f, 95f, 24f), "SM_BlackMarketStockCol".Translate(avail));
+                SMDialogControls.Label(new Rect(row.x + 40f, row.y + 8f, 260f, 24f), item.LabelCapNoCount);
+                SMDialogControls.Label(new Rect(row.x + 306f, row.y + 8f, 110f, 24f), "SM_BlackMarketPriceCol".Translate(SMFormat.Exact(unitSell)));
+                SMDialogControls.Label(new Rect(row.x + 420f, row.y + 8f, 95f, 24f), "SM_BlackMarketStockCol".Translate(avail));
 
                 float btnX = row.xMax - 222f;
                 DrawSellButton(new Rect(btnX, row.y + 5f, 64f, 28f), "×1", item, 1, avail >= 1);
@@ -356,10 +352,13 @@ namespace StorageMechanism
             }
         }
 
+        private long cachedReservations = -1;
+
         private void RefreshSellCandidatesIfNeeded(MapComponent_StoragePool pool)
         {
             string q = (searchText ?? string.Empty).Trim();
-            if (cachedPoolRev == pool.Revision && string.Equals(cachedSearch, q, StringComparison.Ordinal)) return;
+            if (cachedPoolRev == pool.Revision && cachedReservations == pool.ReservationRevision && string.Equals(cachedSearch, q, StringComparison.Ordinal)) return;
+            cachedReservations = pool.ReservationRevision;
             cachedPoolRev = pool.Revision;
             cachedSearch = q;
             sellCandidates.Clear();
@@ -429,8 +428,7 @@ namespace StorageMechanism
 
         private static bool DrawTabButton(Rect rect, string label, bool selected)
         {
-            if (selected) Widgets.DrawBoxSolid(rect, new Color(0.22f, 0.56f, 0.62f, 0.35f));
-            return Widgets.ButtonText(rect, label);
+            return SMDialogControls.Choice(rect, label, selected);
         }
 
         private static void DrawCenteredNotice(Rect rect, string msg)

@@ -308,8 +308,16 @@ namespace StorageMechanism
             ThingDef tgt = EffectiveTargetDef;
             if (tgt == null) return 0;
             SMUnitExtension ext = tgt.GetModExtension<SMUnitExtension>();
+            if (ext != null && ext.isInfiniteCapacity) return int.MaxValue;
             float mult = StorageMechanismMod.Settings != null ? StorageMechanismMod.Settings.slotMultiplier : SMCapacityMath.DefaultMultiplier;
             return SMCapacityMath.ComputeUnitSlots(ext != null ? ext.slotCapacity : 64, mult);
+        }
+
+        private string FormatTargetSlots()
+        {
+            ThingDef tgt = EffectiveTargetDef;
+            SMUnitExtension ext = tgt?.GetModExtension<SMUnitExtension>();
+            return SMFormat.Capacity(ComputeTargetSlots(), ext != null && ext.isInfiniteCapacity);
         }
 
         private string BuildCostSummary(bool onlyMissing)
