@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>储能机关 The Storage Mechanism</name>
+  <name>儲能機關 The Storage Mechanism</name>
   <author>IceBoxisfridge</author>
   <packageId>local.storagemechanism</packageId>
   <modVersion>1.0.1</modVersion>
@@ -8,15 +8,15 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>《储能机关》—— 失能机关（DMS）风格的虚空存储、战备物流、维生芯片与机兵整备机关（v1.0.1）。
+  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、戰備物流、維生晶片與機兵整備機關（v1.0.1）。
 
-• D0 两阶段原子账本：零丢物、零复制、局部安全冷冻层与四级幽灵物品自愈
-• 六阶单核心原地无损升级（512 → 2,500 → 12,000 → 60,000 → 250,000 → ∞ 无限槽位），基地干净零杂柜
-• 立式／嵌墙／10W 地坪终端、可自定义全图默认收纳预设的智能漏斗、免信标轨道交易
-• 反重力船气密储能舱壁、舰载配给口与迫降黑匣子救生舱（随舰起降零遗失）
-• 阵地供弹桩、诱饵伪核、EMP 遮蔽涂层、太阳闪焰 8h 超级电容与虚空过载保护
-• 自律维生／营养／直连芯片＋分群方针面板、机兵整备改装架、折线缺料预测、跨图并网、定时补给箱、空投／旅队瞬发、夜间黑市与里程碑换肤
-• 稳定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端点，兼容 VE 载具／工厂、CeleTech、Pick Up And Haul 与 Biotech 基因组装台
+• D0 兩階段原子帳本：零丟物、零複製、局部安全冷凍層與四級幽靈物品自癒
+• 六階單核心原地無損升級（512 → 2,500 → 12,000 → 60,000 → 250,000 → ∞ 無限槽位），基地乾淨零雜櫃
+• 立式／嵌牆／10W 地坪終端、可自訂全圖預設收納條件的智慧漏斗、免信標軌道交易
+• 反重力船氣密儲能艙壁、艦載配給口與迫降黑匣子救生艙（隨艦起降零遺失）
+• 陣地供彈樁、誘餌偽核、EMP 遮蔽塗層、太陽閃焰 8h 超級電容與虛空過載保護
+• 自律維生／營養／直連晶片＋分群方針面板、機兵整備改裝架、折線缺料預測、跨圖並網、定時補給箱、空投／旅隊瞬發、夜間黑市與里程碑換膚
+• 穩定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端點，相容 VE 載具／工廠、CeleTech、Pick Up And Haul 與 Biotech 基因組裝台
 
 The Storage Mechanism (v1.0.1) — Dead Man's Switch styled void storage, tactical logistics, autonomic chips, and mech modification system built on a D0 two-phase atomic ledger with 6-tier single-core progression (512 to ∞ slots).</description>
   <loadAfter>
