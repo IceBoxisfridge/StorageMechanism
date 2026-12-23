@@ -224,6 +224,7 @@ namespace StorageMechanism
                     job.targetQueueB[vaultIndices[k]] = dropped;
                 }
 
+                JobDriver_SMFetchForBill.CoalesceDuplicateTargets(job.targetQueueB, job.countQueue);
                 prefixDroppedOk = true;
             }
             catch (Exception ex)

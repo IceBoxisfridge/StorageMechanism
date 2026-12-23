@@ -49,31 +49,34 @@ namespace StorageMechanism
 
         public bool IsActive => Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !this.IsForbidden(Faction.OfPlayer) && !FireUtility.IsBurning(this);
 
-        // Used by StoreUtility.IsGoodStoreCell (vanilla & Pick Up And Haul) so haulers never dump filtered or leased items onto a hopper.
         public bool AllowsHaulItem(Thing item, MapComponent_StoragePool pool)
             => SMHopperHaulGuard.AllowsHaulItem(this, filterConfig, item, pool);
+
+        public void SyncFromMapFilter(ThingFilter mapFilter)
+        {
+            StorageSettings ss = GetStoreSettings();
+            if (ss?.filter == null) return;
+            ThingFilter src = mapFilter ?? GetParentStoreSettings()?.filter;
+            if (src != null) ss.filter.CopyAllowancesFrom(src);
+        }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
             powerComp = GetComp<CompPowerTrader>();
             flickComp = GetComp<CompFlickable>();
-            if (filterConfig == null)
-            {
-                filterConfig = new SMHopperFilterConfig();
-            }
+            if (filterConfig == null) filterConfig = new SMHopperFilterConfig();
             filterConfig.Clamp();
-            MapComponent_StoragePool.Get(map)?.RegisterHopper(this);
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            pool?.RegisterHopper(this);
+            if (!respawningAfterLoad && pool != null && pool.IntakeFilter != null) SyncFromMapFilter(pool.IntakeFilter);
         }
 
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Deep.Look(ref filterConfig, "smFilterConfig");
-            if (filterConfig == null)
-            {
-                filterConfig = new SMHopperFilterConfig();
-            }
+            if (filterConfig == null) filterConfig = new SMHopperFilterConfig();
             filterConfig.Clamp();
         }
 
@@ -102,10 +105,7 @@ namespace StorageMechanism
         {
             base.Notify_ReceivedThing(newItem);
             // Defer DeSpawn/SplitOff to next Tick so vanilla's placement toil finishes cleanly without re-entrancy.
-            if (IsActive && newItem != null)
-            {
-                pendingImmediateAbsorb = true;
-            }
+            if (IsActive && newItem != null) pendingImmediateAbsorb = true;
         }
 
         private void CollectScanCells(Map map, int radius)
@@ -213,10 +213,7 @@ namespace StorageMechanism
             MapComponent_StoragePool pool,
             bool trackKeepStock)
         {
-            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0)
-            {
-                return;
-            }
+            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0) return;
 
             bool isReserved = (Map.reservationManager != null && Map.reservationManager.IsReservedByAnyoneOf(item, Faction.OfPlayer))
                 || (Map.physicalInteractionReservationManager != null && Map.physicalInteractionReservationManager.IsReserved(item));
@@ -302,18 +299,12 @@ namespace StorageMechanism
 
         private void RecordRejection(Thing item, IntVec3 cell, SMHopperRejectReason reason, int detailInt)
         {
-            if (reason == SMHopperRejectReason.None || lastRejections.Count >= MaxDiagnosticsEntries || item == null)
-            {
-                return;
-            }
+            if (reason == SMHopperRejectReason.None || lastRejections.Count >= MaxDiagnosticsEntries || item == null) return;
             string label = item.LabelShortCap;
             for (int i = 0; i < lastRejections.Count; i++)
             {
                 SMHopperRejectEntry existing = lastRejections[i];
-                if (existing.Cell == cell && existing.Reason == reason && existing.ItemLabel == label)
-                {
-                    return;
-                }
+                if (existing.Cell == cell && existing.Reason == reason && existing.ItemLabel == label) return;
             }
             lastRejections.Add(new SMHopperRejectEntry
             {

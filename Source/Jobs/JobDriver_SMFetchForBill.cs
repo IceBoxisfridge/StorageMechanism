@@ -47,7 +47,7 @@ namespace StorageMechanism
                     }
                     Job doBill = JobMaker.MakeJob(JobDefOf.DoBill, giver);
                     doBill.bill = job.bill;
-                    doBill.haulMode = HaulMode.ToCellNonStorage;
+                    doBill.haulMode = job.haulMode != HaulMode.Undefined ? job.haulMode : HaulMode.ToCellNonStorage;
                     doBill.targetQueueB = new List<LocalTargetInfo>(job.targetQueueB);
                     doBill.countQueue = new List<int>(job.countQueue);
                     return doBill;
@@ -165,10 +165,12 @@ namespace StorageMechanism
                             EndJobWith(JobCondition.Incompletable);
                             return;
                         }
+                        pool.GrantReabsorbLease(dropped, SMDirectLinkLogic.DirectBillReabsorbLeaseTicks);
                         droppedList.Add(dropped);
                         job.targetQueueB[vaultIndices[k]] = dropped;
                     }
 
+                    CoalesceDuplicateTargets(job.targetQueueB, job.countQueue);
                     succeeded = true;
                     fetched = true;
                 }
@@ -191,6 +193,35 @@ namespace StorageMechanism
             };
             dispense.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return dispense;
+        }
+
+        internal static void CoalesceDuplicateTargets(List<LocalTargetInfo> targets, List<int> counts)
+        {
+            if (targets == null || counts == null) return;
+            for (int i = targets.Count - 1; i >= 0; i--)
+            {
+                Thing cur = targets[i].Thing;
+                if (cur == null || cur.Destroyed) continue;
+                int dupIdx = -1;
+                for (int j = 0; j < i; j++)
+                {
+                    if (targets[j].Thing == cur)
+                    {
+                        dupIdx = j;
+                        break;
+                    }
+                }
+                if (dupIdx >= 0 && dupIdx < counts.Count && i < counts.Count)
+                {
+                    counts[dupIdx] = System.Math.Min(cur.stackCount, counts[dupIdx] + counts[i]);
+                    targets.RemoveAt(i);
+                    counts.RemoveAt(i);
+                }
+                else if (i < counts.Count && counts[i] > cur.stackCount)
+                {
+                    counts[i] = cur.stackCount;
+                }
+            }
         }
 
         private void RefundStagedToVault(MapComponent_StoragePool pool, ThingOwner<Thing> staging, IntVec3 fallbackCell)

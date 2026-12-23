@@ -388,7 +388,7 @@ namespace StorageMechanism
         public static bool AllowsHaulItem(Building_SMHopper hopper, SMHopperFilterConfig cfg, Thing item, MapComponent_StoragePool pool)
         {
             if (hopper == null || !hopper.IsActive || cfg == null || item == null || item.Destroyed || item.stackCount <= 0 || pool == null || !pool.AllowsHopperContactAbsorb) return false;
-            if (pool.IsProtectedFromReabsorb(item)) return false;
+            if (!pool.AllowsIntake(item) || pool.IsProtectedFromReabsorb(item)) return false;
             StorageSettings ss = hopper.GetStoreSettings();
             bool hasQ = item.TryGetQuality(out QualityCategory q);
             bool usesHp = item.def != null && item.def.useHitPoints && item.MaxHitPoints > 0;

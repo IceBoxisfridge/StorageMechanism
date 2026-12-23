@@ -173,4 +173,16 @@ namespace StorageMechanism
             }
         }
     }
+
+    // 4. Keep Building_Storage.Accepts in sync with the map-wide terminal filter & anti-reabsorb leases.
+    [HarmonyPatch(typeof(Building_Storage), "Accepts", new[] { typeof(Thing) })]
+    internal static class Patch_HopperAcceptsGuard
+    {
+        private static void Postfix(Building_Storage __instance, Thing t, ref bool __result)
+        {
+            if (!__result || !(__instance is Building_SMHopper hopper) || t == null) return;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(hopper.Map);
+            if (!hopper.AllowsHaulItem(t, pool)) __result = false;
+        }
+    }
 }

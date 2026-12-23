@@ -188,7 +188,17 @@ namespace StorageMechanism
         {
             intakeFilter = value;
             intakeFilterConfigured = true;
+            SyncHoppersToMapFilter();
             Revision++;
+        }
+
+        internal void SyncHoppersToMapFilter()
+        {
+            for (int i = 0; i < hoppers.Count; i++)
+            {
+                Building_SMHopper h = hoppers[i];
+                if (h != null && !h.Destroyed && h.Spawned) h.SyncFromMapFilter(intakeFilter);
+            }
         }
 
         internal void EnsureDefaultIntakeFilter()
@@ -199,6 +209,7 @@ namespace StorageMechanism
             {
                 intakeFilter = preset;
                 intakeFilterConfigured = true;
+                SyncHoppersToMapFilter();
                 Revision++;
             }
         }
