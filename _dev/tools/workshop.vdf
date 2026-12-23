@@ -6,5 +6,5 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"Automated release update"
+	"changenote"		"v1.0.3: Fix crafting terminal-to-hopper ping-pong loop, sync intake hoppers with terminal filter, and seal inactive DLC/optional-mod features via SMFeatureGate + MayRequire."
 }
