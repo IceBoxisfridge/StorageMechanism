@@ -4,7 +4,7 @@
 
 ## 1. 專案基本資訊
 - **遊戲版本**：RimWorld 1.7（唯一硬性依賴：Harmony `2009463077`；其餘 DLC 與選配模組皆為零硬依賴軟相容）
-- **目前版本**：`v1.0.3`（定義於 `About/About.xml`，變更紀錄在 `CHANGELOG.md`）
+- **目前版本**：`v1.0.4`（定義於 `About/About.xml`，變更紀錄在 `CHANGELOG.md`）
 - **本地工作區**：`C:\Users\User\Desktop\StorageMechanism_Mod\StorageMechanism`
   - 編譯器與工具鏈位於上層 `..\toolchain\`（`roslyn` / `ilspycmd` / `decomp`），`build.ps1` 以相對路徑自動定位
 - **部署目標（不可移動）**：`C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism`
@@ -58,5 +58,5 @@ powershell -ExecutionPolicy Bypass -File check.ps1 -Strict
 Copy-Item Assemblies\StorageMechanism.dll _dev\scratch\StorageMechanism.dll -Force
 dotnet _dev\scratch\TestD0Ledger.exe
 ```
-- **遊戲現場日誌**：`%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Player.log`（以及前一次啟動的 `Player-prev.log`）
+- **遊戲現場日誌**：`%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log`（前次啟動為同目錄下的 `Player-prev.log`，找不到時逐檔回退至上一層目錄）
 - **詳細除錯流程**：遇 Bug 時載入專案技能 `.agents/skills/sm-bugfix/SKILL.md`。

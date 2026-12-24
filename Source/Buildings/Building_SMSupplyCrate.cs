@@ -249,11 +249,12 @@ namespace StorageMechanism
                 }
                 if (SMSafeDropResolver.TryResolveDropCell(targetMap, safeOrigin, t, out IntVec3 safeCell, out _, requireCurrentMap: false))
                 {
-                    int qty = t.stackCount;
-                    if (innerContainer.TryDrop(t, safeCell, targetMap, ThingPlaceMode.Direct, out Thing dropped) && dropped != null)
+                    if (innerContainer.TryDrop(t, safeCell, targetMap, ThingPlaceMode.Direct, out _, (dropped, amount) =>
                     {
-                        droppedItems += qty;
-                        pool?.GrantReabsorbLease(dropped, 1800);
+                        pool?.GrantReabsorbLease(dropped);
+                        droppedItems = SMCapacityMath.ClampToInt((long)droppedItems + amount);
+                    }))
+                    {
                         continue;
                     }
                 }
@@ -272,13 +273,13 @@ namespace StorageMechanism
         public int CountStoredOfDef(ThingDef def)
         {
             if (def == null || innerContainer == null || innerContainer.Count == 0) return 0;
-            int total = 0;
+            long total = 0;
             for (int i = 0; i < innerContainer.Count; i++)
             {
                 Thing t = innerContainer[i];
                 if (t != null && !t.Destroyed && t.def == def) total += t.stackCount;
             }
-            return total;
+            return SMCapacityMath.ClampToInt(total);
         }
 
         public long TotalStoredItems()

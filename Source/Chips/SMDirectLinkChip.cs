@@ -125,9 +125,9 @@ namespace StorageMechanism
             public Pawn Pawn;
             public Thing Giver;
             public int TotalUnits;
-            public List<int> VaultIndices;
-            public List<Thing> OriginalTargets;
-            public List<Thing> DroppedItems;
+            public List<LocalTargetInfo> OriginalTargets;
+            public List<int> OriginalCounts;
+            public List<ThingCount> DroppedItems;
         }
 
         // Optional setting or Stage IV Direct-Link Chip: atomic job-start bill supply.
@@ -136,7 +136,7 @@ namespace StorageMechanism
             __state = null;
             Job job = __instance?.job;
             Pawn pawn = __instance?.pawn;
-            if (job == null || pawn == null || job.targetQueueB == null || job.countQueue == null)
+            if (job == null || pawn == null || job.targetQueueB == null)
             {
                 return true;
             }
@@ -158,7 +158,8 @@ namespace StorageMechanism
             Thing giver = job.targetA.Thing;
             Hediff_SMDirectLinkChip chip = SMDirectLinkHelper.GetActiveDirectLinkChip(pawn);
             bool directSetting = StorageMechanismMod.Settings != null && StorageMechanismMod.Settings.directWorkbenchSupply;
-            if (pool == null || giver == null ||
+            if (pool == null || giver == null || !giver.Spawned || giver.Map != pawn.Map ||
+                job.bill == null || job.bill.DeletedOrDereferenced || job.targetQueueB.Count != job.countQueue?.Count ||
                 !SMDirectLinkLogic.CanUseDirectBillSupply(chip != null, directSetting, pool.ActiveUnitCount > 0, pool.HasAnyActiveTerminal, pool.AllowsAutoWithdraw))
             {
                 __result = false;
@@ -180,9 +181,10 @@ namespace StorageMechanism
 
             ThingOwner<Thing> staging = new ThingOwner<Thing>(pool, false, LookMode.Deep);
             List<int> vaultIndices = new List<int>(job.targetQueueB.Count);
-            List<Thing> originalTargets = new List<Thing>(job.targetQueueB.Count);
+            var originalTargets = job.targetQueueB;
+            var originalCounts = job.countQueue;
             List<Thing> stagedItems = new List<Thing>(job.targetQueueB.Count);
-            List<Thing> droppedList = new List<Thing>(job.targetQueueB.Count);
+            var droppedList = new List<ThingCount>();
             bool prefixDroppedOk = false;
             int totalUnits = 0;
 
@@ -192,7 +194,7 @@ namespace StorageMechanism
                 {
                     Thing t = job.targetQueueB[i].Thing;
                     if (!IsVaultStoredThing(t)) continue;
-                    int count = i < job.countQueue.Count ? job.countQueue[i] : t.stackCount;
+                    int count = job.countQueue[i];
                     if (count <= 0 || !pool.IsStackUsable(t, pawn))
                     {
                         __result = false;
@@ -205,26 +207,15 @@ namespace StorageMechanism
                         return false;
                     }
                     vaultIndices.Add(i);
-                    originalTargets.Add(t);
                     stagedItems.Add(recv);
-                    totalUnits += got;
+                    totalUnits = SMCapacityMath.ClampToInt((long)totalUnits + got);
                 }
 
-                for (int k = 0; k < stagedItems.Count; k++)
+                if (!JobDriver_SMFetchForBill.PlaceIngredients(job, pool, pawn, placeCell, staging, stagedItems, vaultIndices, droppedList))
                 {
-                    Thing sItem = stagedItems[k];
-                    if (!SMSafeDropResolver.TryResolveDropCell(pawn.Map, placeCell, sItem, out IntVec3 safeCell, out _, requireCurrentMap: false) ||
-                        !staging.TryDrop(sItem, safeCell, pawn.Map, ThingPlaceMode.Direct, out Thing dropped) || dropped == null)
-                    {
-                        __result = false;
-                        return false;
-                    }
-                    pool.GrantReabsorbLease(dropped, SMDirectLinkLogic.DirectBillReabsorbLeaseTicks);
-                    droppedList.Add(dropped);
-                    job.targetQueueB[vaultIndices[k]] = dropped;
+                    __result = false;
+                    return false;
                 }
-
-                JobDriver_SMFetchForBill.CoalesceDuplicateTargets(job.targetQueueB, job.countQueue);
                 prefixDroppedOk = true;
             }
             catch (Exception ex)
@@ -237,14 +228,7 @@ namespace StorageMechanism
             {
                 if (!prefixDroppedOk)
                 {
-                    for (int r = 0; r < droppedList.Count; r++)
-                    {
-                        if (droppedList[r] != null && droppedList[r].Spawned) pool.TryStoreSpawned(droppedList[r]);
-                    }
-                    for (int k = 0; k < vaultIndices.Count && k < originalTargets.Count; k++)
-                    {
-                        job.targetQueueB[vaultIndices[k]] = originalTargets[k];
-                    }
+                    JobDriver_SMFetchForBill.RefundDrops(pool, droppedList);
                     for (int s = staging.Count - 1; s >= 0; s--)
                     {
                         Thing rem = staging[s];
@@ -261,7 +245,7 @@ namespace StorageMechanism
                 Pawn = pawn,
                 Giver = giver,
                 TotalUnits = totalUnits,
-                VaultIndices = vaultIndices,
+                OriginalCounts = originalCounts,
                 OriginalTargets = originalTargets,
                 DroppedItems = droppedList
             };
@@ -282,21 +266,11 @@ namespace StorageMechanism
                 return;
             }
             Job job = __instance?.job;
-            if (__state.DroppedItems != null && __state.Pool != null)
+            JobDriver_SMFetchForBill.RefundDrops(__state.Pool, __state.DroppedItems);
+            if (job != null)
             {
-                for (int r = 0; r < __state.DroppedItems.Count; r++)
-                {
-                    Thing d = __state.DroppedItems[r];
-                    if (d != null && d.Spawned && !d.Destroyed) __state.Pool.TryStoreSpawned(d);
-                }
-            }
-            if (job?.targetQueueB != null && __state.VaultIndices != null && __state.OriginalTargets != null)
-            {
-                for (int k = 0; k < __state.VaultIndices.Count && k < __state.OriginalTargets.Count; k++)
-                {
-                    int idx = __state.VaultIndices[k];
-                    if (idx >= 0 && idx < job.targetQueueB.Count) job.targetQueueB[idx] = __state.OriginalTargets[k];
-                }
+                job.targetQueueB = __state.OriginalTargets;
+                job.countQueue = __state.OriginalCounts;
             }
         }
     }

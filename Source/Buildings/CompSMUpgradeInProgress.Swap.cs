@@ -211,9 +211,9 @@ namespace StorageMechanism
                 {
                     bool handled = false;
                     if (SMSafeDropResolver.TryResolveDropCell(map, origin, item, out IntVec3 safeCell, out _) &&
-                        deliveredMaterials.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out Thing dropped) && dropped != null)
+                        deliveredMaterials.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out _,
+                            (dropped, amount) => pool?.GrantReabsorbLease(dropped)))
                     {
-                        pool?.GrantReabsorbLease(dropped);
                         handled = true;
                     }
                     if (!handled && pool != null && pool.TryStoreFromOwner(deliveredMaterials, item, item.stackCount) > 0 &&
@@ -267,8 +267,10 @@ namespace StorageMechanism
             {
                 if (origin != null && !piece.Spawned && piece.holdingOwner == null && origin.TryAdd(piece, true)) return;
                 if (piece.Spawned || piece.holdingOwner != null || parent == null || parent.Map == null) return;
-                GenPlace.TryPlaceThing(piece, parent.Position, parent.Map, ThingPlaceMode.Near);
-                MapComponent_StoragePool.Get(parent.Map)?.GrantReabsorbLease(piece);
+                var pool = MapComponent_StoragePool.Get(parent.Map);
+                if (!GenPlace.TryPlaceThing(piece, parent.Position, parent.Map, ThingPlaceMode.Near,
+                    (dropped, amount) => pool?.GrantReabsorbLease(dropped)))
+                    pool?.RescueOrphan(piece, parent.Position);
             }
             catch (Exception ex) { Bootstrap.ReportError("CompSMUpgradeInProgress.RestoreDetachedPiece", ex); }
         }

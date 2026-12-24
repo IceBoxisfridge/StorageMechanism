@@ -52,12 +52,20 @@ namespace StorageMechanism
         public bool AllowsHaulItem(Thing item, MapComponent_StoragePool pool)
             => SMHopperHaulGuard.AllowsHaulItem(this, filterConfig, item, pool);
 
+        internal bool FollowsMapFilter(ThingFilter previous)
+        {
+            ThingFilter local = GetStoreSettings()?.filter;
+            ThingFilter baseline = previous ?? GetParentStoreSettings()?.filter;
+            return SMHopperFilterEvaluator.SameAllowances(local, baseline)
+                || (previous == null && SMHopperFilterEvaluator.SameAllowances(local, def.building.defaultStorageSettings?.filter));
+        }
+
         public void SyncFromMapFilter(ThingFilter mapFilter)
         {
             StorageSettings ss = GetStoreSettings();
             if (ss?.filter == null) return;
             ThingFilter src = mapFilter ?? GetParentStoreSettings()?.filter;
-            if (src != null) ss.filter.CopyAllowancesFrom(src);
+            if (src != null && !ReferenceEquals(src, ss.filter)) ss.filter.CopyAllowancesFrom(src);
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -69,7 +77,8 @@ namespace StorageMechanism
             filterConfig.Clamp();
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             pool?.RegisterHopper(this);
-            if (!respawningAfterLoad && pool != null && pool.IntakeFilter != null) SyncFromMapFilter(pool.IntakeFilter);
+            if (!respawningAfterLoad && pool?.IntakeFilter != null && FollowsMapFilter(null))
+                SyncFromMapFilter(pool.IntakeFilter);
         }
 
         public override void ExposeData()

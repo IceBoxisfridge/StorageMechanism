@@ -15,6 +15,10 @@ namespace StorageMechanism
         private static MethodInfo vacuumMethod;
 
         public static bool TryResolveDropCell(Map map, IntVec3 preferredOrigin, Thing sampleItem, out IntVec3 cell, out string failReasonKey, bool requireCurrentMap = true)
+            => TryResolveDropCell(map, preferredOrigin, sampleItem, out cell, out failReasonKey, requireCurrentMap, null);
+
+        internal static bool TryResolveDropCell(Map map, IntVec3 preferredOrigin, Thing sampleItem, out IntVec3 cell,
+            out string failReasonKey, bool requireCurrentMap, Predicate<IntVec3> allowed)
         {
             cell = IntVec3.Invalid;
             failReasonKey = null;
@@ -28,7 +32,7 @@ namespace StorageMechanism
             {
                 foreach (IntVec3 c in GenRadial.RadialCellsAround(origins[o], SearchRadius, true))
                 {
-                    if (!IsCellSafe(map, c, sampleItem)) continue;
+                    if (!IsCellSafe(map, c, sampleItem) || (allowed != null && !allowed(c))) continue;
                     cell = c;
                     return true;
                 }

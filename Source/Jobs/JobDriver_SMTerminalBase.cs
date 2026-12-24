@@ -36,10 +36,17 @@ namespace StorageMechanism
                 return;
             }
             finishRegistered = true;
-            AddFinishAction(delegate
+            AddFinishAction(delegate(JobCondition condition)
             {
                 MapComponent_StoragePool pool = reservedPool ?? MapComponent_StoragePool.Get(pawn?.Map);
                 pool?.ReleaseOutgoing(this);
+                if (withdrawn && pawn?.Spawned == true && pawn.carryTracker?.CarriedThing is Thing carried
+                    && carried == TargetStack && pool != null)
+                {
+                    pool.GrantReabsorbLease(carried);
+                    if (condition != JobCondition.Succeeded)
+                        pawn.carryTracker.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _, pool.LeasePlacement);
+                }
                 reservedPool = null;
                 hasReservation = false;
                 reservedCount = 0;
@@ -191,7 +198,8 @@ namespace StorageMechanism
                         if (created != null)
                         {
                             job.SetTarget(TargetIndex.B, created);
-                            pawn.Reserve(created, job, 1, -1, null, false);
+                            if (!pawn.Reserve(created, job, 1, -1, null, false))
+                                EndJobWith(JobCondition.Incompletable);
                         }
                     }
                     else
@@ -257,13 +265,14 @@ namespace StorageMechanism
             withdraw.initAction = delegate
             {
                 Pawn patient = job.targetB.Thing as Pawn;
-                if (patient == null || patient.Dead || !patient.Spawned)
+                if (patient == null || patient.Dead || patient.Map != pawn.Map || TargetStack?.def == null ||
+                    (patient.playerSettings != null && !patient.playerSettings.medCare.AllowsMedicine(TargetStack.def)))
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
                 int needed = Math.Max(1, Medicine.GetMedicineCountToFullyHeal(patient));
-                if (!TryWithdrawAtTerminal(pawn.inventory.innerContainer, needed, out _))
+                if (!TryWithdrawAtTerminal(pawn.inventory?.innerContainer, needed, out _))
                 {
                     EndJobWith(JobCondition.Incompletable);
                 }
@@ -318,7 +327,9 @@ namespace StorageMechanism
             Toil withdraw = ToilMaker.MakeToil("WithdrawFoodAtTerminal");
             withdraw.initAction = delegate
             {
-                if (!TryWithdrawAtTerminal(pawn.inventory.innerContainer, job.count, out _))
+                if (TargetStack == null || TargetStack.Destroyed || !TargetStack.IngestibleNow ||
+                    !FoodUtility.WillEat(pawn, TargetStack, pawn) ||
+                    !TryWithdrawAtTerminal(pawn.inventory?.innerContainer, job.count, out _))
                 {
                     EndJobWith(JobCondition.Incompletable);
                 }
@@ -366,7 +377,9 @@ namespace StorageMechanism
                 }
                 int space = pawn.carryTracker.AvailableStackSpace(stack.def);
                 int desired = Math.Min(needed, space);
-                if (comp.Props.atomicFueling && desired < needed)
+                if (comp.Props.atomicFueling && (desired < needed || job.count < needed ||
+                    (hasReservation && reservedCount < needed) ||
+                    (MapComponent_StoragePool.Get(pawn.Map)?.AvailableToWithdraw(stack, this) ?? 0) < needed))
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
@@ -399,7 +412,9 @@ namespace StorageMechanism
                 Thing target = job.targetB.Thing;
                 CompRefuelable comp = target != null ? target.TryGetComp<CompRefuelable>() : null;
                 Thing carried = pawn.carryTracker?.CarriedThing;
-                if (comp == null || carried == null || carried.Destroyed)
+                if (comp == null || carried == null || carried.Destroyed || carried != TargetStack ||
+                    comp.IsFull || !comp.Props.fuelFilter.Allows(carried) ||
+                    (comp.Props.atomicFueling && carried.stackCount < comp.GetFuelCountToFullyRefuel()))
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;

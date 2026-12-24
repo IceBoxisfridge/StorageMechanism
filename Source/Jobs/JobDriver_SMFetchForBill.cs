@@ -13,6 +13,7 @@ namespace StorageMechanism
         private bool finishRegistered;
         private bool finalizerRegistered;
         private bool fetched;
+        private MapComponent_StoragePool reservedPool;
 
         public override void ExposeData()
         {
@@ -28,7 +29,8 @@ namespace StorageMechanism
                 finishRegistered = true;
                 AddFinishAction(delegate
                 {
-                    MapComponent_StoragePool.Get(pawn?.Map)?.ReleaseOutgoing(this);
+                    (reservedPool ?? MapComponent_StoragePool.Get(pawn?.Map))?.ReleaseOutgoing(this);
+                    reservedPool = null;
                 });
             }
             if (!finalizerRegistered)
@@ -67,8 +69,9 @@ namespace StorageMechanism
                 return false;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+            reservedPool = pool;
             ISMTerminal term = SMTerminalResolver.Resolve(job.targetB.Thing);
-            if (pool == null || term == null || !term.IsActive)
+            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || !term.IsAccessUsable)
             {
                 return false;
             }
@@ -77,7 +80,7 @@ namespace StorageMechanism
             {
                 Thing item = job.targetQueueB[i].Thing;
                 int count = job.countQueue[i];
-                if (item == null || item.Destroyed || count <= 0)
+                if (item == null || item.Destroyed || count <= 0 || count > item.stackCount)
                 {
                     pool.ReleaseOutgoing(this);
                     return false;
@@ -135,7 +138,7 @@ namespace StorageMechanism
                 ThingOwner<Thing> staging = new ThingOwner<Thing>(pool);
                 List<int> vaultIndices = new List<int>(job.targetQueueB.Count);
                 List<Thing> stagedItems = new List<Thing>(job.targetQueueB.Count);
-                List<Thing> droppedList = new List<Thing>(job.targetQueueB.Count);
+                var droppedList = new List<ThingCount>();
                 IntVec3 preferredDrop = term.DropCell;
                 bool succeeded = false;
                 try
@@ -144,7 +147,17 @@ namespace StorageMechanism
                     {
                         Thing item = job.targetQueueB[i].Thing;
                         int count = job.countQueue[i];
-                        if (!SMDoBillPatches.IsVaultStoredThing(item)) continue;
+                        if (item == null || item.Destroyed || count <= 0 || item.stackCount < count)
+                        {
+                            EndJobWith(JobCondition.Incompletable);
+                            return;
+                        }
+                        if (!SMDoBillPatches.IsVaultStoredThing(item))
+                        {
+                            if (item.MapHeld == pawn.Map) continue;
+                            EndJobWith(JobCondition.Incompletable);
+                            return;
+                        }
                         if (!pool.IsStackUsable(item, pawn)) { EndJobWith(JobCondition.Incompletable); return; }
                         int got = pool.TryWithdrawToContainer(this, item, count, staging, out Thing recv);
                         if (got < count || recv == null) { EndJobWith(JobCondition.Incompletable); return; }
@@ -156,21 +169,11 @@ namespace StorageMechanism
                     {
                         preferredDrop = pawn.Position;
                     }
-                    for (int k = 0; k < stagedItems.Count; k++)
+                    if (!PlaceIngredients(job, pool, pawn, preferredDrop, staging, stagedItems, vaultIndices, droppedList))
                     {
-                        Thing sItem = stagedItems[k];
-                        if (!SMSafeDropResolver.TryResolveDropCell(pawn.Map, preferredDrop, sItem, out IntVec3 safeCell, out _, requireCurrentMap: false)
-                            || !staging.TryDrop(sItem, safeCell, pawn.Map, ThingPlaceMode.Direct, out Thing dropped) || dropped == null)
-                        {
-                            EndJobWith(JobCondition.Incompletable);
-                            return;
-                        }
-                        pool.GrantReabsorbLease(dropped, SMDirectLinkLogic.DirectBillReabsorbLeaseTicks);
-                        droppedList.Add(dropped);
-                        job.targetQueueB[vaultIndices[k]] = dropped;
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
                     }
-
-                    CoalesceDuplicateTargets(job.targetQueueB, job.countQueue);
                     succeeded = true;
                     fetched = true;
                 }
@@ -181,18 +184,65 @@ namespace StorageMechanism
                 }
                 finally
                 {
-                    if (!succeeded)
-                    {
-                        for (int r = 0; r < droppedList.Count; r++)
-                        {
-                            if (droppedList[r] != null && droppedList[r].Spawned) pool.TryStoreSpawned(droppedList[r]);
-                        }
-                    }
+                    if (!succeeded) RefundDrops(pool, droppedList);
                     if (staging.Count > 0) RefundStagedToVault(pool, staging, preferredDrop);
                 }
             };
             dispense.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return dispense;
+        }
+
+        // GenPlace can fill several existing stacks before spawning the remainder.
+        internal static bool PlaceIngredients(Job job, MapComponent_StoragePool pool, Pawn pawn, IntVec3 origin,
+            ThingOwner staging, List<Thing> staged, List<int> indices, List<ThingCount> drops)
+        {
+            Map map = pawn.Map;
+            Thing giver = job.targetA.Thing;
+            if (giver == null || giver.Map != map || job.bill == null) return false;
+            float radius = job.bill.ingredientSearchRadius;
+            bool Allowed(IntVec3 c)
+            {
+                if (!c.InHorDistOf(giver.Position, radius) || c.IsForbidden(pawn)) return false;
+                foreach (Thing t in c.GetThingList(map))
+                    if (t.def.category == ThingCategory.Item && (t.IsForbidden(pawn) || !pawn.CanReserve(t))) return false;
+                return pawn.CanReach(c, PathEndMode.ClosestTouch, Danger.Some);
+            }
+            var targets = new List<LocalTargetInfo>(job.targetQueueB);
+            var counts = new List<int>(job.countQueue);
+            for (int k = 0; k < staged.Count; k++)
+            {
+                Thing piece = staged[k];
+                int index = indices[k];
+                int placed = 0;
+                if (!SMSafeDropResolver.TryResolveDropCell(map, origin, piece, out IntVec3 cell, out _, false, Allowed)
+                    || !staging.TryDrop(piece, cell, map, ThingPlaceMode.Direct, out _, (dropped, amount) =>
+                    {
+                        pool.GrantReabsorbLease(dropped, SMDirectLinkLogic.DirectBillReabsorbLeaseTicks);
+                        drops.Add(new ThingCount(dropped, amount));
+                        if (placed == 0)
+                        {
+                            targets[index] = dropped;
+                            counts[index] = amount;
+                        }
+                        else
+                        {
+                            targets.Add(dropped);
+                            counts.Add(amount);
+                        }
+                        placed += amount;
+                    }) || placed != job.countQueue[index]) return false;
+            }
+            CoalesceDuplicateTargets(targets, counts);
+            job.targetQueueB = targets;
+            job.countQueue = counts;
+            return true;
+        }
+
+        internal static void RefundDrops(MapComponent_StoragePool pool, List<ThingCount> drops)
+        {
+            foreach (ThingCount drop in drops)
+                if (drop.Thing != null && drop.Thing.Spawned)
+                    pool.TryStoreSpawnedCount(drop.Thing, drop.Count);
         }
 
         internal static void CoalesceDuplicateTargets(List<LocalTargetInfo> targets, List<int> counts)
@@ -213,7 +263,7 @@ namespace StorageMechanism
                 }
                 if (dupIdx >= 0 && dupIdx < counts.Count && i < counts.Count)
                 {
-                    counts[dupIdx] = System.Math.Min(cur.stackCount, counts[dupIdx] + counts[i]);
+                    counts[dupIdx] = (int)System.Math.Min(cur.stackCount, (long)counts[dupIdx] + counts[i]);
                     targets.RemoveAt(i);
                     counts.RemoveAt(i);
                 }

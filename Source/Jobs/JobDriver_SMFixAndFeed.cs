@@ -111,7 +111,12 @@ namespace StorageMechanism
             Toil withdraw = ToilMaker.MakeToil("WithdrawFoodForRecipient");
             withdraw.initAction = delegate
             {
-                if (!TryWithdrawAtTerminal(pawn.inventory?.innerContainer, job.count, out _))
+                Pawn recipient = job.targetB.Pawn;
+                Thing food = TargetStack;
+                if (recipient == null || recipient.Dead || recipient.Map != pawn.Map ||
+                    (this is JobDriver_SMFeedPatientFromPool && (!FeedPatientUtility.IsHungry(recipient) || !FeedPatientUtility.ShouldBeFed(recipient))) ||
+                    food == null || food.Destroyed || !food.IngestibleNow || !FoodUtility.WillEat(recipient, food, pawn) ||
+                    !TryWithdrawAtTerminal(pawn.inventory?.innerContainer, job.count, out _))
                 {
                     EndJobWith(JobCondition.Incompletable);
                 }

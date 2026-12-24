@@ -91,9 +91,9 @@ namespace StorageMechanism
                 IntVec3 preferred = lastEvacuateCell.IsValid && lastEvacuateCell.InBounds(map)
                     ? lastEvacuateCell
                     : GetFallbackDropCell();
-                if (SMSafeDropResolver.TryResolveDropCell(map, preferred, item, out IntVec3 safeCell, out _))
+                if (SMSafeDropResolver.TryResolveDropCell(map, preferred, item, out IntVec3 safeCell, out _, requireCurrentMap: false))
                 {
-                    recoveryContainer.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out _);
+                    recoveryContainer.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out _, LeasePlacement);
                     processed++;
                 }
             }
@@ -101,14 +101,26 @@ namespace StorageMechanism
 
         // ==================== Two-Phase Reservations & Withdrawal ====================
 
+        internal void LeasePlacement(Thing placed, int amount) => GrantReabsorbLease(placed);
+
+        private static bool IsDiscardedDriver(object owner)
+        {
+            return (owner is JobDriver_SMTerminalBase || owner is JobDriver_SMFetchForBill)
+                && owner is Verse.AI.JobDriver driver && driver.pawn?.jobs?.curDriver != driver;
+        }
+
         public int ReserveOutgoing(object owner, Thing stack, int requestedCount)
         {
             if (owner == null || stack == null || requestedCount <= 0)
             {
                 return 0;
             }
+            // Queue checks use a cached driver. An opportunistic prefix also replaces
+            // the driver without Cleanup, so discard its claims before retrying.
+            if (claims.Count > 0 && owner is Verse.AI.JobDriver) PruneExpiredClaims(NowTick());
             int avail = AvailableToWithdraw(stack, owner);
             int grant = Math.Min(requestedCount, avail);
+            if (IsDiscardedDriver(owner)) return grant;
             if (grant <= 0)
             {
                 return 0;
@@ -131,7 +143,7 @@ namespace StorageMechanism
                 Owner = owner,
                 Stack = stack,
                 Count = grant,
-                ExpiryTick = now + ReservationTimeoutTicks
+                ExpiryTick = (int)Math.Min(int.MaxValue, (long)now + ReservationTimeoutTicks)
             });
             AdjustReservedTotal(stack, grant);
             ReservationRevision++;
@@ -189,7 +201,7 @@ namespace StorageMechanism
             for (int i = claims.Count - 1; i >= 0; i--)
             {
                 OutgoingClaim c = claims[i];
-                if (c.Stack == null || c.Stack.Destroyed || currentTick >= c.ExpiryTick)
+                if (c.Stack == null || c.Stack.Destroyed || currentTick >= c.ExpiryTick || IsDiscardedDriver(c.Owner))
                 {
                     if (c.Stack != null)
                     {
@@ -309,6 +321,10 @@ namespace StorageMechanism
 
         public bool TryWithdrawToGround(Thing stack, int count, IntVec3 dropCell, out Thing dropped,
             object owner = null, ThingPlaceMode placeMode = ThingPlaceMode.Near)
+            => DropFromPool(stack, count, dropCell, out dropped, owner, placeMode, 1800);
+
+        private bool DropFromPool(Thing stack, int count, IntVec3 dropCell, out Thing dropped,
+            object owner, ThingPlaceMode placeMode, int leaseTicks)
         {
             dropped = null;
             if (stack == null || stack.Destroyed || count <= 0 || !dropCell.IsValid || !dropCell.InBounds(map))
@@ -338,7 +354,8 @@ namespace StorageMechanism
                     return false;
                 }
                 // Physically drop BEFORE committing engine+journal so failure rolls back atomically.
-                if (txStaging.TryDrop(staged, dropCell, map, placeMode, out dropped) && dropped != null)
+                if (txStaging.TryDrop(staged, dropCell, map, placeMode, out dropped,
+                    (placed, amount) => GrantReabsorbLease(placed, leaseTicks)) && dropped != null)
                 {
                     ledger.CommitWithdraw(engineHandle, out _);
                     txJournal.Commit(journalHandle);
@@ -346,7 +363,7 @@ namespace StorageMechanism
                     try
                     {
                         ReleaseOwnedClaim(owner, stack);
-                        RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, dropped.stackCount, "ground");
+                        RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, take, "ground");
                         MarkDirty();
                         map?.resourceCounter?.UpdateResourceCounts();
                     }
@@ -399,10 +416,9 @@ namespace StorageMechanism
             }
             int want = Math.Min(requestedCount, avail);
             // Use ThingPlaceMode.Direct on the verified safeCell so items never spill into adjacent vacuum/hopper cells.
-            if (TryWithdrawToGround(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct) && dropped != null)
+            if (DropFromPool(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct, leaseTicks) && dropped != null)
             {
-                int actual = dropped.stackCount > 0 ? Math.Min(want, dropped.stackCount) : want;
-                GrantReabsorbLease(dropped, leaseTicks);
+                int actual = want;
                 RecordAudit(SMAuditKind.Dump, dropped.def?.defName, actual, "safe ground");
                 failReasonKey = null;
                 return actual;
@@ -446,7 +462,7 @@ namespace StorageMechanism
                 int got = TryDumpToSafeGround(s, want, preferredOrigin, out string stepFail, leaseTicks);
                 if (got > 0)
                 {
-                    dumpedTotal += got;
+                    dumpedTotal = SMCapacityMath.ClampToInt((long)dumpedTotal + got);
                     continue;
                 }
                 failReasonKey = stepFail ?? "SM_DumpErrNoSafeCell";

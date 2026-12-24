@@ -88,7 +88,7 @@ namespace StorageMechanism
 
             // Stage 2: deduplicate by exact object reference & authoritative holdingOwner
             // so removing a stale duplicate never clears holdingOwner on the real holder.
-            HashSet<Thing> seenRefs = new HashSet<Thing>();
+            HashSet<Thing> seenRefs = new HashSet<Thing>(System.Collections.Generic.ReferenceEqualityComparer.Instance);
             for (int i = 0; i < owners.Count; i++)
             {
                 report.stage2DedupedReferences += DeduplicateReferences(owners[i], seenRefs);
@@ -118,7 +118,8 @@ namespace StorageMechanism
                 Thing t = owner[i];
                 if (t == null || t.Destroyed || t.stackCount <= 0)
                 {
-                    owner.Remove(t);
+                    if (t != null && ReferenceEquals(t.holdingOwner, owner)) owner.Remove(t);
+                    else owner.InnerListForReading.RemoveAt(i);
                     removed++;
                 }
             }
@@ -138,16 +139,18 @@ namespace StorageMechanism
                 // reference never causes the true owner to drop the item later in the pass.
                 if (realOwner != null && !ReferenceEquals(realOwner, owner))
                 {
-                    owner.Remove(t);
-                    t.holdingOwner = realOwner;
+                    // ThingOwner.Remove checks holdingOwner and ignores stale entries.
+                    owner.InnerListForReading.RemoveAt(i);
                     removed++;
                     continue;
                 }
                 if (!seenRefs.Add(t))
                 {
-                    owner.Remove(t);
+                    // Keep the surviving entry's owner pointer intact.
+                    owner.InnerListForReading.RemoveAt(i);
                     removed++;
                 }
+                else if (realOwner == null) t.holdingOwner = owner;
             }
             return removed;
         }

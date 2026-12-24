@@ -36,11 +36,21 @@ foreach ($d in 'About', 'Assemblies', 'Defs', 'Languages', 'Textures', 'Patches'
     $from = Join-Path $root $d
     $to   = Join-Path $modDir $d
     if (Test-Path $from) {
-        robocopy $from $to /MIR /R:1 /W:1 /NJH /NJS /NFL /NDL /NP | Out-Null
-        if ($LASTEXITCODE -ge 8) { Write-Host "DEPLOY FAILED: $d (robocopy $LASTEXITCODE)"; exit 1 }
+        # Access denied on a destination directory can produce ERROR 5 with exit code 0.
+        $copyLog = @(robocopy $from $to /MIR /R:1 /W:1 /NJH /NJS /NFL /NDL /NP)
+        if ($LASTEXITCODE -ge 8 -or ($copyLog -match '\(0x[0-9a-f]{8}\)')) {
+            $copyLog | ForEach-Object { Write-Host $_ }
+            Write-Host "DEPLOY FAILED: $d (robocopy $LASTEXITCODE)"
+            exit 1
+        }
     } elseif (Test-Path $to) {
         Remove-Item $to -Recurse -Force
     }
+}
+$deployedDll = Join-Path $modDir 'Assemblies\StorageMechanism.dll'
+if ((Get-FileHash -LiteralPath $outDll).Hash -ne (Get-FileHash -LiteralPath $deployedDll).Hash) {
+    Write-Host "DEPLOY FAILED: DLL hash mismatch at $deployedDll"
+    exit 1
 }
 Write-Host "DEPLOYED -> $modDir"
 exit 0

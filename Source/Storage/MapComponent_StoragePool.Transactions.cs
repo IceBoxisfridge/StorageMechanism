@@ -148,7 +148,7 @@ namespace StorageMechanism
             {
                 if (SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _, requireCurrentMap: false))
                 {
-                    GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct);
+                    GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct, LeasePlacement);
                     if (item.Spawned || item.Destroyed || item.stackCount <= 0)
                     {
                         return;

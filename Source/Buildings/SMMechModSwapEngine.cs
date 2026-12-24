@@ -441,9 +441,9 @@ namespace StorageMechanism
                 if (map != null && preferred.IsValid &&
                     SMSafeDropResolver.TryResolveDropCell(map, preferred, item, out IntVec3 safeCell, out _, requireCurrentMap: false))
                 {
-                    if (tempOwner.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out Thing dropped) && dropped != null)
+                    if (tempOwner.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out _,
+                        (dropped, amount) => pool?.GrantReabsorbLease(dropped)))
                     {
-                        pool?.GrantReabsorbLease(dropped, 1800);
                         droppedSafely++;
                         continue;
                     }

@@ -137,6 +137,11 @@ namespace StorageMechanism
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            AddFinishAction(delegate
+            {
+                if (pawn.Spawned && pawn.carryTracker?.CarriedThing is Thing carried && carried == job.targetA.Thing)
+                    DropCarried(pawn.carryTracker);
+            });
             this.FailOnDestroyedNullOrForbidden(TargetIndex.B);
             this.FailOn(() => !IsTargetStillUpgrading());
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.ClosestTouch).FailOnDestroyedNullOrForbidden(TargetIndex.A);
@@ -172,7 +177,8 @@ namespace StorageMechanism
         {
             Thing still = carry != null ? carry.CarriedThing : null;
             if (still != null && !still.Destroyed && still.stackCount > 0)
-                carry.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _);
+                carry.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _,
+                    (dropped, amount) => MapComponent_StoragePool.Get(pawn.Map)?.GrantReabsorbLease(dropped));
         }
     }
 
@@ -252,9 +258,10 @@ namespace StorageMechanism
             Thing still = carry != null ? carry.CarriedThing : null;
             if (still == null || still.Destroyed || still.stackCount <= 0) return;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-            if (pool != null && pool.TryStoreFromOwner(carry.innerContainer, still, still.stackCount) > 0) return;
+            pool?.TryStoreFromOwner(carry.innerContainer, still, still.stackCount);
             if (carry.CarriedThing == still && !still.Destroyed && still.stackCount > 0)
-                carry.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _);
+                carry.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _,
+                    (dropped, amount) => pool?.GrantReabsorbLease(dropped));
         }
     }
 

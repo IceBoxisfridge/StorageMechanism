@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.4 (2026-12-24)
+- **Duplicate-Load Protection & Version Sync**: Added `Harmony.HasAnyPatches` double-load guard in `Bootstrap` and synced `StorageMechanismMod.Version` with `About.xml`.
+- **Full-Codebase Reliability Pass (34 C# files)**:
+  - **Pod Loader Double-Decrement Fix**: Removed duplicate transfer-list decrement in `SMPodLoaderEngine` (vanilla container notifications already decrement once), added rollback restoration and mass-cache refresh.
+  - **DMS Mech Storage Reflection Fix**: Added the actual `WhiteGiver` namespace type lookup in `SMMechModSoftBridge` with legacy fallback.
+  - **Crafting, Direct-Link & JobDriver Hardening**: Enforced `ingredientSearchRadius` & reachability checks, exact per-drop refund accounting (never scoops pre-existing ground items), full queue restore on Direct-Link rollback, dead-driver claim cleanup, lease-expiry overflow protection, and abort reabsorb leases across construction, tending, feeding, refueling, apparel, and upgrades.
+  - **Hopper & Preset Hardening**: Preserved per-hopper custom filters during map-wide sync, fixed KeepStock forbidden-item & overflow edge cases, expanded ranged-hopper exclusion for workbenches/terminal drop cells/3rd-party storage, and preserved explicit empty allowlists & Anomaly book filters.
+  - **Ledger, Black Market, Caravan, Orbital Trade & UI**: Fixed ghost self-healer ownership detection, caravan rollback ownership checks, black-market refund reentrancy, nested orbital trade suppression, T6 `∞` display in Global Grid & Telemetry dialogs, `build.ps1` `robocopy ERROR 5` + SHA-256 deploy check, and RimWorld 1.7 `Logs\Player.log` detection in `check.ps1`.
+
 ## v1.0.3 (2026-12-23)
 - **Fix Crafting Fetch-to-Hopper Loop**: Granted a 60-second anti-reabsorb lease (`GrantReabsorbLease`) to all ingredients dispensed by `JobDriver_SMFetchForBill`, preserved `haulMode`, and coalesced duplicate merged stack entries in `targetQueueB` across both `JobDriver_SMFetchForBill` and `SMDirectLinkChip` so `JobDriver_DoBill` no longer fails pre-toil reservation and bounces ingredients back into hoppers.
 - **Fix Intake Hopper ↔ Terminal Sync**: Added `pool.AllowsIntake(item)` enforcement to `SMHopperHaulGuard.AllowsHaulItem`, patched `Building_Storage.Accepts(Thing)` via `Patch_HopperAcceptsGuard`, and automatically synced all map hoppers' `StorageSettings` whenever the Terminal's Map-Wide Intake Filter is applied or a new hopper is built.

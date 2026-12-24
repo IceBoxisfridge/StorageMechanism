@@ -341,7 +341,7 @@ namespace StorageMechanism
 
         public void RescueOrphan(Thing item, IntVec3 preferredCell)
         {
-            if (item == null || item.Destroyed || item.stackCount <= 0)
+            if (item == null || item.Spawned || item.Destroyed || item.stackCount <= 0)
             {
                 return;
             }
@@ -359,7 +359,7 @@ namespace StorageMechanism
                 : GetFallbackDropCell();
             if (map != null && SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _))
             {
-                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct);
+                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct, LeasePlacement);
             }
         }
 
@@ -398,7 +398,7 @@ namespace StorageMechanism
 
         public int TryStoreSpawned(Thing item)
         {
-            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
+            if (item == null || item.Destroyed || !item.Spawned || item.Map != map || item.stackCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
             List<Building_SMStorageUnit> active = CollectActiveUnits();
             if (active.Count == 0 || !CanAcceptAnyOf(item))
             {
@@ -409,7 +409,7 @@ namespace StorageMechanism
             item.DeSpawn(DestroyMode.Vanish);
             if (txStaging == null || !txStaging.TryAdd(item, false))
             {
-                if (!GenPlace.TryPlaceThing(item, origin, map, ThingPlaceMode.Near) && !item.Spawned && !item.Destroyed && item.stackCount > 0)
+                if (!GenPlace.TryPlaceThing(item, origin, map, ThingPlaceMode.Near, LeasePlacement) && !item.Spawned && !item.Destroyed && item.stackCount > 0)
                 {
                     RescueOrphan(item, origin);
                 }
@@ -420,7 +420,7 @@ namespace StorageMechanism
 
         public int TryStoreSpawnedCount(Thing item, int maxCount)
         {
-            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0 || maxCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
+            if (item == null || item.Destroyed || !item.Spawned || item.Map != map || item.stackCount <= 0 || maxCount <= 0 || item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return 0;
             if (SMThingLedgerItemOps.IsUniqueInstance(item)) return maxCount >= item.stackCount ? TryStoreSpawned(item) : 0;
             if (maxCount >= item.stackCount) return TryStoreSpawned(item);
             List<Building_SMStorageUnit> active = CollectActiveUnits();
@@ -434,7 +434,7 @@ namespace StorageMechanism
             if (split == null || split.Destroyed || split.stackCount <= 0) return 0;
             if (txStaging == null || !txStaging.TryAdd(split, false))
             {
-                if (!GenPlace.TryPlaceThing(split, origin, map, ThingPlaceMode.Near) && !split.Spawned && !split.Destroyed && split.stackCount > 0)
+                if (!GenPlace.TryPlaceThing(split, origin, map, ThingPlaceMode.Near, LeasePlacement) && !split.Spawned && !split.Destroyed && split.stackCount > 0)
                 {
                     RescueOrphan(split, origin);
                 }

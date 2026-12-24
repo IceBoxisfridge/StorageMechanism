@@ -118,9 +118,9 @@ namespace StorageMechanism
                     {
                         Thing t = innerContainer[i];
                         if (t == null || t.Destroyed || t.stackCount <= 0) continue;
-                        if (SMSafeDropResolver.TryResolveDropCell(prevMap, prevPos, t, out IntVec3 safeCell, out _))
+                        if (SMSafeDropResolver.TryResolveDropCell(prevMap, prevPos, t, out IntVec3 safeCell, out _, requireCurrentMap: false))
                         {
-                            innerContainer.TryDrop(t, safeCell, prevMap, ThingPlaceMode.Direct, out _);
+                            innerContainer.TryDrop(t, safeCell, prevMap, ThingPlaceMode.Direct, out _, (dropped, amount) => pool?.GrantReabsorbLease(dropped));
                         }
                     }
                 }
@@ -350,15 +350,13 @@ namespace StorageMechanism
                     lastFailKey = failKey;
                     break;
                 }
-                int prevCount = item.stackCount;
-                if (innerContainer.TryDrop(item, safeCell, Map, ThingPlaceMode.Direct, out Thing dropped) && dropped != null)
+                if (innerContainer.TryDrop(item, safeCell, Map, ThingPlaceMode.Direct, out _, (dropped, amount) =>
                 {
-                    int actualMoved = (item.Destroyed || !innerContainer.Contains(item))
-                        ? prevCount
-                        : Math.Max(0, prevCount - item.stackCount);
                     pool?.GrantReabsorbLease(dropped);
+                    droppedItems += amount;
+                }))
+                {
                     droppedStacks++;
-                    droppedItems += actualMoved > 0 ? actualMoved : dropped.stackCount;
                 }
             }
             if (innerContainer.Count == 0 && Spawned && !Destroyed)

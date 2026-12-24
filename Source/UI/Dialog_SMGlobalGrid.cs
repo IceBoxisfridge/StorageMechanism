@@ -169,7 +169,7 @@ namespace StorageMechanism
                 out long usedSlots,
                 out long totalSlots);
 
-            string text = "SM_GlobalGridSummary".Translate(linkedCount, SMFormat.Compact(usedSlots), SMFormat.Compact(totalSlots));
+            string text = "SM_GlobalGridSummary".Translate(linkedCount, SMFormat.Compact(usedSlots), totalSlots == long.MaxValue ? "∞" : SMFormat.Compact(totalSlots));
             DrawColoredLabel(rect, text, ColMuted, TextAnchor.MiddleRight);
         }
 

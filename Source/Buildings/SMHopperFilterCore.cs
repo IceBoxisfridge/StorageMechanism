@@ -140,6 +140,19 @@ namespace StorageMechanism
             };
         }
 
+        internal static bool SameAllowances(ThingFilter local, ThingFilter baseline)
+        {
+            if (local == null || baseline == null || local.AllowedDefCount != baseline.AllowedDefCount ||
+                !local.AllowedQualityLevels.Equals(baseline.AllowedQualityLevels) ||
+                !local.AllowedHitPointsPercents.Equals(baseline.AllowedHitPointsPercents) ||
+                !local.AllowedMentalBreakChance.Equals(baseline.AllowedMentalBreakChance)) return false;
+            foreach (ThingDef def in local.AllowedThingDefs)
+                if (!baseline.Allows(def)) return false;
+            foreach (SpecialThingFilterDef sf in DefDatabase<SpecialThingFilterDef>.AllDefsListForReading)
+                if (local.Allows(sf) != baseline.Allows(sf)) return false;
+            return true;
+        }
+
         public static SMHopperEvalResult Evaluate(SMHopperFilterConfig cfg, SMReadinessMode mode, SMHopperItemFacts f)
         {
             if (cfg == null)
@@ -359,7 +372,8 @@ namespace StorageMechanism
             {
                 return false;
             }
-            if (b is Building_SMHopper || b is Building_SMTerminal || b is Building_SMStorageUnit)
+            if (b is Building_Storage || b is ISMTerminal || b is Building_SMStorageUnit || b is Building_WorkTable ||
+                (b.GetType().FullName == "Fortified.Building_MechCapsule" && SMFeatureGate.MechStorage))
             {
                 return true;
             }
@@ -399,7 +413,9 @@ namespace StorageMechanism
                 foreach (IntVec3 c in hopper.AllSlotCells())
                 {
                     List<Thing> tl = c.GetThingList(hopper.Map);
-                    for (int i = 0; i < tl.Count; i++) if (tl[i] != item && tl[i].def == item.def && !tl[i].Destroyed) projectedGround += tl[i].stackCount;
+                    for (int i = 0; i < tl.Count; i++)
+                        if (tl[i] != null && tl[i] != item && tl[i].def == item.def && !tl[i].Destroyed && !tl[i].IsForbidden(Faction.OfPlayer))
+                            projectedGround = SMCapacityMath.ClampToInt((long)projectedGround + tl[i].stackCount);
                 }
             }
             SMHopperItemFacts f = new SMHopperItemFacts { IsTaintedApparel = item is Apparel ap && ap.WornByCorpse, IsBiocoded = bio, IsBiocodedWhitelisted = bio && SMBiocodedWhitelist.IsWhitelisted(item), HasQuality = hasQ, Quality = q, UsesHitPoints = usesHp, HitPointsPct = usesHp ? (float)item.HitPoints / item.MaxHitPoints : 1f, AllowedByStorageFilter = ss == null || ss.AllowedToAccept(item), StackCount = item.stackCount, GroundDefTotal = projectedGround, PoolAcceptableCount = pool.ComputeAcceptableCount(item) };
@@ -427,6 +443,8 @@ namespace StorageMechanism
             List<Thing> things = cell.GetThingList(map);
             for (int i = 0; i < things.Count; i++)
             {
+                if (things[i] is MinifiedThing packed && packed.InnerThing?.GetType().FullName == "Fortified.Building_MechCapsule"
+                    && SMFeatureGate.MechStorage) { isForeignStorage = true; return; }
                 Building b = things[i] as Building;
                 if (b == null || b == self)
                 {
@@ -463,8 +481,10 @@ namespace StorageMechanism
                 for (int i = 0; i < neighborThings.Count; i++)
                 {
                     Building b = neighborThings[i] as Building;
-                    if (b != null && b != self && b.def != null && b.def.hasInteractionCell
-                        && b.InteractionCell == cell && IsForeignStorageBuilding(b))
+                    if (b == null || b == self || b.def == null) continue;
+                    ISMTerminal terminal = SMTerminalResolver.Resolve(b);
+                    if ((terminal != null && (self != null || b is ISMTerminal) && terminal.DropCell == cell) ||
+                        (b.def.hasInteractionCell && b.InteractionCell == cell && IsForeignStorageBuilding(b)))
                     {
                         isForeignStorage = true;
                         return;

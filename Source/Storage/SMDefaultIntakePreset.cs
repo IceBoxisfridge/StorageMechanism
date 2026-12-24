@@ -14,7 +14,9 @@ namespace StorageMechanism
         public readonly List<string> DisallowedSpecialFilters = new List<string>(16);
         public FloatRange HitPointsRange = FloatRange.ZeroToOne;
         public QualityRange QualityRange = QualityRange.All;
-        public bool HasAnyRule => AllowedDefs.Count > 0 || DisallowedSpecialFilters.Count > 0;
+        public FloatRange MentalBreakRange = FloatRange.ZeroToOne;
+        internal bool HasAllowedDefsSection;
+        public bool HasAnyRule => HasAllowedDefsSection || AllowedDefs.Count > 0 || DisallowedSpecialFilters.Count > 0;
     }
 
     /// <summary>
@@ -33,7 +35,7 @@ namespace StorageMechanism
             if (s < 0) return null;
             s += open.Length;
             int e = xml.IndexOf(close, s, StringComparison.Ordinal);
-            return e > s ? xml.Substring(s, e - s) : null;
+            return e >= s ? xml.Substring(s, e - s) : null;
         }
 
         private static void ExtractListItems(string block, List<string> dest)
@@ -58,24 +60,12 @@ namespace StorageMechanism
             SMIntakePresetData data = new SMIntakePresetData();
             if (string.IsNullOrWhiteSpace(xml)) return data;
 
-            ExtractListItems(ExtractInner(xml, "allowedDefs"), data.AllowedDefs);
+            string allowed = ExtractInner(xml, "allowedDefs");
+            data.HasAllowedDefsSection = allowed != null;
+            ExtractListItems(allowed, data.AllowedDefs);
             ExtractListItems(ExtractInner(xml, "disallowedSpecialFilters"), data.DisallowedSpecialFilters);
-
-            string hpRaw = ExtractInner(xml, "allowedHitPointsPercents");
-            if (!string.IsNullOrEmpty(hpRaw))
-            {
-                string[] parts = hpRaw.Trim().Split('~');
-                if (parts.Length == 2
-                    && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float lo)
-                    && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float hi)
-                    && !float.IsNaN(lo) && !float.IsInfinity(lo) && !float.IsNaN(hi) && !float.IsInfinity(hi))
-                {
-                    lo = Math.Max(0f, Math.Min(1f, lo));
-                    hi = Math.Max(0f, Math.Min(1f, hi));
-                    if (lo > hi) { float tmp = lo; lo = hi; hi = tmp; }
-                    data.HitPointsRange = new FloatRange(lo, hi);
-                }
-            }
+            data.HitPointsRange = ParseRange(ExtractInner(xml, "allowedHitPointsPercents"));
+            data.MentalBreakRange = ParseRange(ExtractInner(xml, "allowedMentalBreakChance"));
 
             string qRaw = ExtractInner(xml, "allowedQualityLevels");
             if (!string.IsNullOrEmpty(qRaw))
@@ -93,6 +83,19 @@ namespace StorageMechanism
             }
 
             return data;
+        }
+
+        private static FloatRange ParseRange(string raw)
+        {
+            string[] parts = raw?.Trim().Split('~');
+            if (parts == null || parts.Length != 2 ||
+                !float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float lo) ||
+                !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float hi) ||
+                float.IsNaN(lo) || float.IsInfinity(lo) || float.IsNaN(hi) || float.IsInfinity(hi))
+                return FloatRange.ZeroToOne;
+            lo = Math.Max(0f, Math.Min(1f, lo));
+            hi = Math.Max(0f, Math.Min(1f, hi));
+            return new FloatRange(Math.Min(lo, hi), Math.Max(lo, hi));
         }
 
         private static readonly string[] FallbackDisallowedSpecials =
@@ -148,6 +151,7 @@ namespace StorageMechanism
                 }
 
                 filter.AllowedHitPointsPercents = data.HitPointsRange;
+                filter.AllowedMentalBreakChance = data.MentalBreakRange;
                 filter.AllowedQualityLevels = data.QualityRange;
                 return filter;
             }
@@ -193,6 +197,12 @@ namespace StorageMechanism
               .Append('~')
               .Append(hp.max.ToString("0.###", CultureInfo.InvariantCulture))
               .AppendLine("</allowedHitPointsPercents>");
+
+            FloatRange mental = filter.AllowedMentalBreakChance;
+            sb.Append("  <allowedMentalBreakChance>")
+              .Append(mental.min.ToString("R", CultureInfo.InvariantCulture)).Append('~')
+              .Append(mental.max.ToString("R", CultureInfo.InvariantCulture))
+              .AppendLine("</allowedMentalBreakChance>");
 
             QualityRange qr = filter.AllowedQualityLevels;
             sb.Append("  <allowedQualityLevels>")

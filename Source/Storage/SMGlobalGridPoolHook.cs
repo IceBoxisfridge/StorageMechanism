@@ -75,9 +75,9 @@ namespace StorageMechanism
         // both recoveryContainer and safe map drop fail, returning true only when confirmed.
         public bool TryRescueOrphan(Thing item, IntVec3 preferredCell)
         {
-            if (item == null || item.Destroyed || item.stackCount <= 0) return false;
+            if (item == null || item.Spawned || item.Destroyed || item.stackCount <= 0) return false;
             ThingOwner prevOwner = item.holdingOwner;
-            if (ReferenceEquals(prevOwner, recoveryContainer)) return true;
+            if (prevOwner != null && ReferenceEquals(prevOwner, recoveryContainer)) return true;
 
             if (preferredCell.IsValid) lastEvacuateCell = preferredCell;
             prevOwner?.Remove(item);
@@ -91,7 +91,7 @@ namespace StorageMechanism
                 ? preferredCell
                 : GetFallbackDropCell();
             if (map != null && SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _, requireCurrentMap: false) &&
-                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct) && item.Spawned)
+                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct, LeasePlacement))
             {
                 return true;
             }

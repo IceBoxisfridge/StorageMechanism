@@ -37,7 +37,8 @@ namespace StorageMechanism
             {
                 leasesByThingId = new Dictionary<int, int>();
             }
-            int expireTick = currentTick + durationTicks;
+            if (durationTicks <= 0) return;
+            int expireTick = (int)Math.Min(int.MaxValue, (long)currentTick + durationTicks);
             if (leasesByThingId.TryGetValue(item.thingIDNumber, out int existing) && existing > expireTick)
             {
                 expireTick = existing;

@@ -134,9 +134,9 @@ namespace StorageMechanism
                         continue;
                     }
 
-                    if (TryTransferStackToTransporter(pool, claimOwner, cand, allowed, transporter, fallbackCell, subtractFromManifest: true, out Thing delivered, out int moved, out float movedMass))
+                    if (TryTransferStackToTransporter(pool, claimOwner, cand, allowed, transporter, fallbackCell, out Thing delivered, out int moved, out float movedMass))
                     {
-                        outcome.ItemsLoaded += moved;
+                        outcome.ItemsLoaded = SMCapacityMath.ClampToInt((long)outcome.ItemsLoaded + moved);
                         outcome.MassLoadedKg += movedMass;
                         outcome.TransfersDone++;
                         remainingNeed -= moved;
@@ -193,17 +193,24 @@ namespace StorageMechanism
                 return outcome;
             }
 
+            // ThingOwner.NotifyAdded calls CompTransporter.Notify_ThingAdded, which
+            // debits leftToLoad immediately. Removal does not reverse that debit.
+            var manifest = transporter.leftToLoad;
+            var before = new List<KeyValuePair<TransferableOneWay, int>>();
+            if (manifest != null)
+                foreach (var entry in manifest)
+                    if (entry != null) before.Add(new KeyValuePair<TransferableOneWay, int>(entry, entry.CountToTransfer));
             List<Thing> deliveredStacks = new List<Thing>(plan.Count);
             bool failed = false;
             for (int i = 0; i < plan.Count; i++)
             {
                 Thing cand = plan[i].Key;
                 int want = plan[i].Value;
-                if (TryTransferStackToTransporter(pool, claimOwner, cand, want, transporter, fallbackCell, subtractFromManifest: false, out Thing delivered, out int moved, out float movedMass) &&
+                if (TryTransferStackToTransporter(pool, claimOwner, cand, want, transporter, fallbackCell, out Thing delivered, out int moved, out float movedMass) &&
                     moved == want && delivered != null)
                 {
                     deliveredStacks.Add(delivered);
-                    outcome.ItemsLoaded += moved;
+                    outcome.ItemsLoaded = SMCapacityMath.ClampToInt((long)outcome.ItemsLoaded + moved);
                     outcome.MassLoadedKg += movedMass;
                     outcome.TransfersDone++;
                 }
@@ -219,6 +226,16 @@ namespace StorageMechanism
             if (failed)
             {
                 bool allRecovered = RollbackTransporterDeliveries(pool, transporter, deliveredStacks, fallbackCell);
+                if (allRecovered && manifest != null && ReferenceEquals(manifest, transporter.leftToLoad))
+                {
+                    for (int i = 0; i < before.Count; i++)
+                    {
+                        var entry = before[i].Key;
+                        if (entry.CountToTransfer >= before[i].Value) continue;
+                        entry.AdjustTo(before[i].Value);
+                        if (!manifest.Contains(entry)) manifest.Insert(Math.Min(i, manifest.Count), entry);
+                    }
+                }
                 outcome.ItemsLoaded = 0;
                 outcome.TransfersDone = 0;
                 outcome.MassLoadedKg = 0f;
@@ -227,16 +244,6 @@ namespace StorageMechanism
                 return outcome;
             }
 
-            if (transporter.LoadingInProgressOrReadyToLaunch && transporter.AnythingLeftToLoad)
-            {
-                for (int i = 0; i < deliveredStacks.Count; i++)
-                {
-                    Thing d = deliveredStacks[i];
-                    if (d == null || d.Destroyed) continue;
-                    try { transporter.SubtractFromToLoadList(d, d.stackCount, sendMessageOnFinished: true); }
-                    catch (Exception ex) { Bootstrap.ReportError("PodLoaderEngine.DirectSubtractManifest", ex); }
-                }
-            }
             return outcome;
         }
 
@@ -247,7 +254,6 @@ namespace StorageMechanism
             int count,
             CompTransporter transporter,
             IntVec3 fallbackCell,
-            bool subtractFromManifest,
             out Thing delivered,
             out int movedCount,
             out float movedMassKg)
@@ -287,7 +293,7 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Bootstrap.ReportError("PodLoaderEngine.AddToTransporter", ex);
-                added = false;
+                added = transporter.innerContainer.Contains(received);
             }
 
             if (!added || !transporter.innerContainer.Contains(received) || received.stackCount != stackCount)
@@ -302,18 +308,6 @@ namespace StorageMechanism
                 }
                 ReturnTempToPool(pool, temp, fallbackCell);
                 return false;
-            }
-
-            if (subtractFromManifest && transporter.LoadingInProgressOrReadyToLaunch && transporter.AnythingLeftToLoad)
-            {
-                try
-                {
-                    transporter.SubtractFromToLoadList(received, stackCount, sendMessageOnFinished: true);
-                }
-                catch (Exception ex)
-                {
-                    Bootstrap.ReportError("PodLoaderEngine.SubtractFromToLoadList", ex);
-                }
             }
 
             delivered = received;
@@ -343,19 +337,15 @@ namespace StorageMechanism
             {
                 Thing t = deliveredStacks[i];
                 if (t == null || t.Destroyed) continue;
-                ThingOwner owner = t.holdingOwner ?? cont;
-                if (owner != null && owner.Contains(t))
+                if (cont == null || !cont.Contains(t))
                 {
-                    pool.TryStoreFromOwner(owner, t, t.stackCount);
-                    if (!t.Destroyed && owner.Contains(t))
-                    {
-                        pool.TryRescueOrphan(t, fallbackCell);
-                    }
-                    if (!t.Destroyed && owner.Contains(t))
-                    {
-                        allRecovered = false;
-                    }
+                    allRecovered = false;
+                    continue;
                 }
+                pool.TryStoreFromOwner(cont, t, t.stackCount);
+                if (!t.Destroyed && cont.Contains(t)) pool.TryRescueOrphan(t, fallbackCell);
+                if (cont.Contains(t)) allRecovered = false;
+                else transporter.Notify_ThingRemoved(t);
             }
             if (!allRecovered)
             {

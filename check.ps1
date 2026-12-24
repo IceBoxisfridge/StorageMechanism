@@ -181,8 +181,12 @@ if (Test-Path $langRoot) {
 
 # 4. Optional Player.log check
 if ($CheckLog) {
-    $logPath = Join-Path $env:USERPROFILE 'AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log'
-    if (Test-Path $logPath) {
+    $gameDir = Join-Path $env:USERPROFILE 'AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios'
+    $logPath = Join-Path $gameDir 'Logs\Player.log'
+    if (-not (Test-Path -LiteralPath $logPath -PathType Leaf)) {
+        $logPath = Join-Path $gameDir 'Player.log'
+    }
+    if (Test-Path -LiteralPath $logPath -PathType Leaf) {
         $allLogLines = @(Get-Content $logPath -Encoding UTF8)
         $loadedLine = $null
         $logErrs = [System.Collections.Generic.List[string]]::new()

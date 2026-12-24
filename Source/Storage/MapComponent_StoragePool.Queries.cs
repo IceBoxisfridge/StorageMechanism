@@ -186,24 +186,26 @@ namespace StorageMechanism
         internal bool AllowsIntake(Thing item) => intakeFilter == null || intakeFilter.Allows(item);
         internal void SetIntakeFilter(ThingFilter value)
         {
+            ThingFilter previous = intakeFilter;
             intakeFilter = value;
             intakeFilterConfigured = true;
-            SyncHoppersToMapFilter();
+            SyncHoppersToMapFilter(previous);
             Revision++;
         }
 
-        internal void SyncHoppersToMapFilter()
+        internal void SyncHoppersToMapFilter(ThingFilter previous = null)
         {
             for (int i = 0; i < hoppers.Count; i++)
             {
                 Building_SMHopper h = hoppers[i];
-                if (h != null && !h.Destroyed && h.Spawned) h.SyncFromMapFilter(intakeFilter);
+                if (h != null && !h.Destroyed && h.Spawned && h.FollowsMapFilter(previous)) h.SyncFromMapFilter(intakeFilter);
             }
         }
 
         internal void EnsureDefaultIntakeFilter()
         {
-            if (intakeFilterConfigured || intakeFilter != null) return;
+            if (intakeFilter != null) { SyncHoppersToMapFilter(); return; }
+            if (intakeFilterConfigured) return;
             ThingFilter preset = SMDefaultIntakePreset.BuildDefaultFilter();
             if (preset != null)
             {
@@ -331,6 +333,12 @@ namespace StorageMechanism
         }
 
         public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null)
+            => FindTerminal(pawn, fromCell, float.PositiveInfinity);
+
+        internal ISMTerminal FindBillTerminal(Pawn pawn, IntVec3 giver, float radius)
+            => FindTerminal(pawn, giver, radius);
+
+        private ISMTerminal FindTerminal(Pawn pawn, IntVec3? fromCell, float radius)
         {
             if (pawn == null || !pawn.Spawned || pawn.Map != map || terminals.Count == 0)
             {
@@ -352,7 +360,7 @@ namespace StorageMechanism
                     continue;
                 }
                 int dist = t.AccessCell.DistanceToSquared(origin);
-                if (dist >= bestDist)
+                if (dist >= bestDist || !(dist <= radius * radius))
                 {
                     continue;
                 }

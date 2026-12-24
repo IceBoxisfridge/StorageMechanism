@@ -3,12 +3,12 @@
   <name>儲能機關 The Storage Mechanism</name>
   <author>IceBoxisfridge</author>
   <packageId>local.storagemechanism</packageId>
-  <modVersion>1.0.3</modVersion>
+  <modVersion>1.0.4</modVersion>
   <url>https://github.com/IceBoxisfridge/StorageMechanism</url>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、戰備物流、維生晶片與機兵整備機關（v1.0.3）。
+  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、戰備物流、維生晶片與機兵整備機關（v1.0.4）。
 
 • D0 兩階段原子帳本：零丟物、零複製、局部安全冷凍層與四級幽靈物品自癒
 • 六階單核心原地無損升級（512 → 2,500 → 12,000 → 60,000 → 250,000 → ∞ 無限槽位），基地乾淨零雜櫃
@@ -18,7 +18,7 @@
 • 自律維生／營養／直連晶片＋分群方針面板、機兵整備改裝架、折線缺料預測、跨圖並網、定時補給箱、空投／旅隊瞬發、夜間黑市與里程碑換膚
 • 穩定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端點，相容 VE 載具／工廠、CeleTech、Pick Up And Haul 與 Biotech 基因組裝台
 
-The Storage Mechanism (v1.0.3) — Dead Man's Switch styled void storage, tactical logistics, autonomic chips, and mech modification system built on a D0 two-phase atomic ledger with 6-tier single-core progression (512 to ∞ slots).</description>
+The Storage Mechanism (v1.0.4) — Dead Man's Switch styled void storage, tactical logistics, autonomic chips, and mech modification system built on a D0 two-phase atomic ledger with 6-tier single-core progression (512 to ∞ slots).</description>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>

@@ -20,7 +20,7 @@ namespace StorageMechanism
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
             ISMTerminal term = Terminal;
             Apparel apparel = TargetApparel;
-            if (pool == null || term == null || !term.IsActive || apparel == null || apparel.Destroyed)
+            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || apparel == null || apparel.Destroyed)
             {
                 return false;
             }
@@ -98,7 +98,7 @@ namespace StorageMechanism
                 }
                 Map map = pawn.Map;
                 if (map != null && pawn.Spawned && pawn.Position.IsValid && pawn.Position.InBounds(map)
-                    && carry.TryDrop(apparel, pawn.Position, map, ThingPlaceMode.Near, out _))
+                    && carry.TryDrop(apparel, pawn.Position, map, ThingPlaceMode.Near, out _, (dropped, amount) => pool?.GrantReabsorbLease(dropped)))
                 {
                     return;
                 }
@@ -126,7 +126,7 @@ namespace StorageMechanism
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
                 ISMTerminal term = Terminal;
                 Apparel apparel = TargetApparel;
-                if (pool == null || term == null || !term.IsActive || apparel == null || apparel.Destroyed || pawn.carryTracker == null)
+                if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(apparel, pawn) || term == null || !term.IsActive || apparel == null || apparel.Destroyed || pawn.carryTracker == null)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;

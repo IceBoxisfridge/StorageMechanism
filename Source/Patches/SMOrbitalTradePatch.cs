@@ -271,7 +271,7 @@ namespace StorageMechanism
     {
         private static bool Prefix(ThingDef resDef, ref int debt, Map map, TradeShip trader, out bool __state)
         {
-            __state = false;
+            __state = SMOrbitalLaunchableThingsPatch.SuppressPoolItems;
             if (resDef == null || debt <= 0 || map == null)
             {
                 return true;
@@ -286,12 +286,11 @@ namespace StorageMechanism
             // and keep pool suppressed during vanilla's remainder pass so vanilla never bypasses D0.
             int groundTotal = 0;
             SMOrbitalLaunchableThingsPatch.SuppressPoolItems = true;
-            __state = true;
             foreach (Thing item in TradeUtility.AllLaunchableThingsForTrade(map, trader))
             {
                 if (item != null && item.def == resDef)
                 {
-                    groundTotal += item.stackCount;
+                        groundTotal = SMCapacityMath.ClampToInt((long)groundTotal + item.stackCount);
                 }
             }
 
@@ -341,10 +340,7 @@ namespace StorageMechanism
 
         private static Exception Finalizer(bool __state, Exception __exception)
         {
-            if (__state)
-            {
-                SMOrbitalLaunchableThingsPatch.SuppressPoolItems = false;
-            }
+            SMOrbitalLaunchableThingsPatch.SuppressPoolItems = __state;
             return __exception;
         }
     }

@@ -10,6 +10,7 @@ namespace StorageMechanism
         public static SMBlackMarketTradeResult TrySellStack(Map map, Thing stack, int quantity)
         {
             SMBlackMarketTradeResult res = default(SMBlackMarketTradeResult);
+            if (tradeInProgress) { res.DenyReason = SMBlackMarketDenyReason.InvalidOffer; return res; }
             SMBlackMarketAccessCheck access = CheckAccess(map, requireActiveSession: true);
             if (!access.Allowed) { res.DenyReason = access.Reason; return res; }
 
@@ -52,6 +53,7 @@ namespace StorageMechanism
             int depositedSilver = 0;
             bool settled = false;
 
+            tradeInProgress = true;
             try
             {
                 withdrawn = pool.TryWithdrawToContainer(pool, stack, quantity, sellTemp, out _);
@@ -122,11 +124,15 @@ namespace StorageMechanism
             }
             finally
             {
-                if (!settled)
+                try
                 {
-                    if (silverTemp.Count > 0) silverTemp.ClearAndDestroyContents(DestroyMode.Vanish);
-                    ReturnAllToPoolOrRescue(pool, sellTemp);
+                    if (!settled)
+                    {
+                        if (silverTemp.Count > 0) silverTemp.ClearAndDestroyContents(DestroyMode.Vanish);
+                        ReturnAllToPoolOrRescue(pool, sellTemp);
+                    }
                 }
+                finally { tradeInProgress = false; }
             }
         }
 

@@ -35,7 +35,7 @@ namespace StorageMechanism
             compStack = null;
             if (!IsPlayerWorker(pawn) || pawn.carryTracker == null || t is not Building b
                 || b.Faction != pawn.Faction || !b.Spawned || b.Destroyed || b.Map != pawn.Map || b.IsForbidden(pawn)
-                || !b.def.building.repairable || b.TryGetComp<CompBreakdownable>()?.BrokenDown != true
+                || b.def.building?.repairable != true || b.TryGetComp<CompBreakdownable>()?.BrokenDown != true
                 || !pawn.Map.areaManager.Home[b.Position] || b.IsBurning()
                 || pawn.Map.designationManager.DesignationOn(b, DesignationDefOf.Deconstruct) != null
                 || !pawn.CanReserveAndReach(b, PathEndMode.Touch, Danger.Some, 1, -1, null, forced)
@@ -58,8 +58,7 @@ namespace StorageMechanism
                 || patient.DevelopmentalStage.Baby() || (giver.def.feedHumanlikesOnly && !patient.RaceProps.Humanlike)
                 || (giver.def.feedAnimalsOnly && !patient.IsAnimal)
                 || (WardenFeedUtility.ShouldBeFed(patient) && !pawn.IsColonyMech)
-                || !FeedPatientUtility.ShouldBeFed(patient) || patient.needs?.food == null
-                || patient.needs.food.CurLevelPercentage >= patient.needs.food.PercentageThreshHungry + 0.02f
+                || !FeedPatientUtility.IsHungry(patient) || !FeedPatientUtility.ShouldBeFed(patient)
                 || !pawn.CanReserveAndReach(patient, PathEndMode.ClosestTouch, Danger.Some, 1, -1, null, forced)) return false;
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
@@ -72,10 +71,10 @@ namespace StorageMechanism
         {
             takeCount = 0;
             if (!pool.TryFindBestStack(pawn,
-                def => def.IsNutritionGivingIngestible,
+                def => def.IsNutritionGivingIngestible && (!def.IsDrug || (!baby && !recipient.IsTeetotaler())),
                 stack =>
                 {
-                    if (stack is Corpse || RottableUtility.GetRotStage(stack) != RotStage.Fresh
+                    if (stack is Corpse || !stack.IngestibleNow || RottableUtility.GetRotStage(stack) != RotStage.Fresh
                         || !FoodUtility.WillEat(recipient, stack, pawn, true, false)) return float.NegativeInfinity;
                     float nutrition = FoodUtility.GetNutrition(recipient, stack, stack.def);
                     if (nutrition <= 0f) return float.NegativeInfinity;
@@ -148,8 +147,9 @@ namespace StorageMechanism
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref Job __result)
         {
             // Vanilla constructs a repair job even when its component search returns null.
-            if ((__result != null && (__result.def != JobDefOf.FixBrokenDownBuilding || __result.targetB.IsValid))
-                || SMJobDefOf.SM_FixBrokenDownFromPool == null) return;
+            if (__result != null && (__result.def != JobDefOf.FixBrokenDownBuilding || __result.targetB.IsValid)) return;
+            __result = null;
+            if (SMJobDefOf.SM_FixBrokenDownFromPool == null) return;
             try
             {
                 if (SMFixAndFeedPlanner.TryPlanFixFromPool(pawn, t, forced, out ISMTerminal term, out Thing stack))
@@ -209,7 +209,14 @@ namespace StorageMechanism
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref Job __result)
         {
             if (__result != null) return;
-            try { __result = SMFixAndFeedPlanner.PlanBottleFeed(pawn, t as Pawn, forced); }
+            try
+            {
+                if (t is not Pawn baby || ChildcareUtility.CanMomAutoBreastfeedBabyNow(pawn, baby, false, out _)) return;
+                if (!forced)
+                    foreach (Pawn mother in ChildcareUtility.CanBreastfeedMothers(baby))
+                        if (ChildcareUtility.CanMomAutoBreastfeedBabyNow(mother, baby, false, out _)) return;
+                __result = SMFixAndFeedPlanner.PlanBottleFeed(pawn, baby, forced);
+            }
             catch (Exception ex) { Bootstrap.ReportError("BottleFeedFromPool", ex); }
         }
     }

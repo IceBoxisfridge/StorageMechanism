@@ -127,7 +127,9 @@ namespace StorageMechanism
             }
 
             // 3. dms.mechstorage detection
-            Type mechStorageMod = SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "DMSMechStorage.DMSMechStorageMod")
+            Type mechStorageMod = SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "WhiteGiver.DMSMechStorage.DMSMechStorageMod")
+                ?? SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "WhiteGiver.DMSMechStorage.StoredMechWeapons")
+                ?? SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "DMSMechStorage.DMSMechStorageMod")
                 ?? SMFeatureGate.OptionalType(SMFeatureGate.MechStorage, "DMSMechStorage.StoredMechWeapons");
             caps.HasDmsMechStorage = mechStorageMod != null;
         }

@@ -403,7 +403,7 @@ namespace StorageMechanism
                                 IntVec3 c = e.OriginCell.IsValid ? e.OriginCell : hubCell;
                                 if (__instance.Map == null
                                     || !SMSafeDropResolver.TryResolveDropCell(__instance.Map, c, e.Thing, out IntVec3 safeCell, out _, requireCurrentMap: false)
-                                    || !GenPlace.TryPlaceThing(e.Thing, safeCell, __instance.Map, ThingPlaceMode.Direct))
+                                    || !GenPlace.TryPlaceThing(e.Thing, safeCell, __instance.Map, ThingPlaceMode.Direct, pool.LeasePlacement))
                                 {
                                     pool.RescueOrphan(e.Thing, c);
                                 }

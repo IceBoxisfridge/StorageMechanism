@@ -76,7 +76,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.4";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }
@@ -154,6 +154,11 @@ namespace StorageMechanism
         {
             try
             {
+                if (Harmony.HasAnyPatches(StorageMechanismMod.HarmonyId))
+                {
+                    Log.Warning("[StorageMechanism] Harmony patches already loaded. Skipping duplicate initialization. Enable only one copy (local or Steam Workshop).");
+                    return;
+                }
                 Harmony harmony = new Harmony(StorageMechanismMod.HarmonyId);
                 harmony.PatchAll(Assembly.GetExecutingAssembly());
                 PawnScanIsolationPatch.Apply(harmony);

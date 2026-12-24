@@ -316,7 +316,8 @@ namespace StorageMechanism
                         && (policy == null || policy.Allows(def)),
                     stack =>
                     {
-                        if (stack is Corpse || RottableUtility.GetRotStage(stack) != RotStage.Fresh)
+                        if (stack is Corpse || !stack.IngestibleNow || (stack.def.IsDrug && pawn.IsTeetotaler()) ||
+                            RottableUtility.GetRotStage(stack) != RotStage.Fresh)
                         {
                             return float.NegativeInfinity;
                         }
@@ -374,7 +375,10 @@ namespace StorageMechanism
                 return false;
             }
             CompRefuelable comp = target.TryGetComp<CompRefuelable>();
-            if (comp == null || comp.IsFull || (!comp.allowAutoRefuel && !forced))
+            if (comp == null || comp.IsFull || (!comp.allowAutoRefuel && !forced) || !target.Spawned ||
+                target.Map != pawn.Map || target.Faction != pawn.Faction || target.Fogged() ||
+                (comp.FuelPercentOfMax > 0f && !comp.Props.allowRefuelIfNotEmpty) ||
+                (target.TryGetComp(out CompInteractable interact) && interact.Props.cooldownPreventsRefuel && interact.OnCooldown))
             {
                 return false;
             }

@@ -24,7 +24,7 @@ namespace StorageMechanism
         {
             public BillSearchScope Previous;
             public Bill Bill;
-            public IntVec3 RootCell;
+            public IntVec3 RootCell = IntVec3.Invalid;
             public List<Thing> Ground;
         }
 
@@ -161,14 +161,10 @@ namespace StorageMechanism
             if (activeScope != null && activeScope.Bill == bill && availableThings != null)
             {
                 activeScope.RootCell = rootCell;
-                if (activeScope.Ground == null)
-                {
-                    activeScope.Ground = new List<Thing>(availableThings.Count);
-                }
-                for (int i = activeScope.Ground.Count; i < availableThings.Count; i++)
-                {
-                    activeScope.Ground.Add(availableThings[i]);
-                }
+                // Vanilla sorts the candidate list between passes.
+                if (activeScope.Ground == null) activeScope.Ground = new List<Thing>(availableThings.Count);
+                activeScope.Ground.Clear();
+                activeScope.Ground.AddRange(availableThings);
             }
         }
 
@@ -193,7 +189,7 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                if (!hasDirectChip && pool.FindNearestTerminal(pawn) == null)
+                if (!hasDirectChip && pool.FindBillTerminal(pawn, billGiver.Position, bill.ingredientSearchRadius) == null)
                 {
                     return;
                 }
@@ -317,7 +313,8 @@ namespace StorageMechanism
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 Thing giverThing = giver as Thing;
-                ISMTerminal term = pool != null && pool.AllowsAutoWithdraw ? pool.FindNearestTerminal(pawn, giverThing?.Position) : null;
+                ISMTerminal term = pool != null && pool.AllowsAutoWithdraw && giverThing != null && bill != null
+                    ? pool.FindBillTerminal(pawn, giverThing.Position, bill.ingredientSearchRadius) : null;
                 if (term == null || term.AsBuilding == null || giverThing == null)
                 {
                     __result = null;

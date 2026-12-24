@@ -9,12 +9,13 @@ description: 儲能機關（StorageMechanism）RimWorld 1.7 模組專屬修 Bug 
 
 ## 步驟一：先抓現場證據（不許直接猜）
 1. **先讀遊戲日誌**：檢查以下兩個檔案的最後修改時間與錯誤片段：
-   - `$env:USERPROFILE\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Player.log`
-   - `$env:USERPROFILE\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Player-prev.log`
+   - `$env:USERPROFILE\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log`
+   - `$env:USERPROFILE\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player-prev.log`
    ```powershell
    $dir = "$env:USERPROFILE\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios"
    foreach ($f in 'Player.log','Player-prev.log') {
-       $p = Join-Path $dir $f
+       $p = Join-Path $dir "Logs\$f"
+       if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { $p = Join-Path $dir $f }
        if (Test-Path $p) {
            Write-Output "=== $f ($( (Get-Item $p).LastWriteTime )) ==="
            Select-String -Path $p -Pattern 'StorageMechanism|SM_|Hopper|FetchForBill|Refuel|Reservation|Exception|Error' |

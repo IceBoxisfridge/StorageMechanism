@@ -168,7 +168,12 @@ namespace StorageMechanism
                 {
                     Thing cand = plan[i].Key;
                     int want = plan[i].Value;
-                    if (cand == null || cand.Destroyed || want <= 0) continue;
+                    if (cand == null || cand.Destroyed || want <= 0 || !pool.IsStackUsable(cand, null))
+                    {
+                        outcome.BlockedByOther++;
+                        failed = true;
+                        break;
+                    }
 
                     float unitMass = SMPodLoaderLogic.GetRealThingUnitMass(cand);
                     int remaining = want;
@@ -207,7 +212,7 @@ namespace StorageMechanism
                         catch (Exception ex)
                         {
                             Bootstrap.ReportError("CaravanDispatchEngine.AddToPawnInventory", ex);
-                            added = false;
+                            added = carrier.inventory.innerContainer.Contains(received);
                         }
 
                         if (!added || !carrier.inventory.innerContainer.Contains(received))
@@ -220,7 +225,7 @@ namespace StorageMechanism
                         delivered.Add(new KeyValuePair<Pawn, Thing>(carrier, received));
                         float realMass = SMPodLoaderLogic.GetRealThingUnitMass(received) * countNow;
                         freeSpaces[carrierIdx] = Math.Max(0f, freeSpaces[carrierIdx] - realMass);
-                        outcome.ItemsLoaded += countNow;
+                        outcome.ItemsLoaded = SMCapacityMath.ClampToInt((long)outcome.ItemsLoaded + countNow);
                         outcome.MassLoadedKg += realMass;
                         outcome.TransfersDone++;
                         remaining -= countNow;
@@ -316,7 +321,7 @@ namespace StorageMechanism
                     SMLoadOutcome step = LoadItemsIntoCaravanPawns(pool, claimOwner, pawns, single, fallbackCell, departImmediately: false, map: map);
                     if (step.ItemsLoaded > 0)
                     {
-                        outcome.ItemsLoaded += step.ItemsLoaded;
+                        outcome.ItemsLoaded = SMCapacityMath.ClampToInt((long)outcome.ItemsLoaded + step.ItemsLoaded);
                         outcome.MassLoadedKg += step.MassLoadedKg;
                         outcome.TransfersDone += step.TransfersDone;
                         need -= step.ItemsLoaded;
@@ -336,7 +341,7 @@ namespace StorageMechanism
         {
             if (pawns == null || template == null) return 0;
             bool unique = SMThingLedgerItemOps.IsUniqueInstance(template);
-            int total = 0;
+            long total = 0;
             for (int i = 0; i < pawns.Count; i++)
             {
                 ThingOwner inv = pawns[i]?.inventory?.innerContainer;
@@ -355,7 +360,7 @@ namespace StorageMechanism
                     }
                 }
             }
-            return total;
+            return SMCapacityMath.ClampToInt(total);
         }
 
         private static bool RollbackDeliveredToPool(
@@ -376,8 +381,9 @@ namespace StorageMechanism
                     allRecovered = false;
                     continue;
                 }
-                ThingOwner owner = t.holdingOwner ?? p?.inventory?.innerContainer;
-                if (owner != null && owner.Contains(t))
+                ThingOwner owner = p?.inventory?.innerContainer;
+                if (owner == null || !owner.Contains(t)) allRecovered = false;
+                else
                 {
                     pool.TryStoreFromOwner(owner, t, t.stackCount);
                     if (!t.Destroyed && owner.Contains(t))

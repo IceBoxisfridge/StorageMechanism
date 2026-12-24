@@ -292,7 +292,7 @@ namespace StorageMechanism
                 Rect tipHit = new Rect(px - 8f, py - 8f, 16f, 16f);
                 string periodLbl = FormatPeriodLabel(s.PeriodIndex, seasonalMode);
                 string tip = selectedMetric == SMTelemetryMetric.TotalSlots
-                    ? "SM_TelemetryPointTipSlots".Translate(periodLbl, SMFormat.Exact(v), SMFormat.Exact(s.TotalCapacity))
+                    ? "SM_TelemetryPointTipSlots".Translate(periodLbl, SMFormat.Exact(v), SMFormat.Capacity(s.TotalCapacity, s.TotalCapacity == long.MaxValue))
                     : "SM_TelemetryPointTipRes".Translate(periodLbl, GetMetricLabel(selectedMetric), SMFormat.Exact(v));
                 TooltipHandler.TipRegion(tipHit, tip);
 
