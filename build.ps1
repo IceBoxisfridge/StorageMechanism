@@ -4,7 +4,8 @@ param([switch]$NoDeploy)
 
 $ErrorActionPreference = 'Stop'
 $root   = $PSScriptRoot
-$csc    = 'C:\Users\User\Desktop\ai\FIX\tools\roslyn\pkg\tasks\netcore\bincore\csc.dll'
+$csc    = Join-Path (Split-Path $root -Parent) 'toolchain\roslyn\pkg\tasks\netcore\bincore\csc.dll'
+if (-not (Test-Path $csc)) { $csc = 'C:\Users\User\Desktop\ai\FIX\tools\roslyn\pkg\tasks\netcore\bincore\csc.dll' }
 $rsp    = Join-Path $root 'Source\refs.rsp'
 $outDll = Join-Path $root 'Assemblies\StorageMechanism.dll'
 $modDir = 'C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism'

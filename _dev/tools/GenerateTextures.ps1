@@ -1,7 +1,8 @@
 # Run with Windows PowerShell 5.1. Original vector sprites in 256-unit design space.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$root = Join-Path (Split-Path $PSScriptRoot -Parent) 'Textures\StorageMechanism'
+$repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Join-Path $repoRoot 'Textures\StorageMechanism'
 $source = @'
 using System;
 using System.Drawing;
