@@ -184,12 +184,19 @@ namespace StorageMechanism
             try
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(billGiver.Map);
+                bool directSetting = StorageMechanismMod.Settings != null && StorageMechanismMod.Settings.directWorkbenchSupply;
                 bool hasDirectChip = SMDirectLinkHelper.HasActiveDirectLinkChip(pawn);
                 if (pool == null || !pool.AllowsAutoWithdraw || pool.ActiveUnitCount <= 0)
                 {
                     return;
                 }
-                if (!hasDirectChip && pool.FindBillTerminal(pawn, billGiver.Position, bill.ingredientSearchRadius) == null)
+                bool directSkipWalk = SMDirectLinkLogic.ShouldSkipTerminalWalkForBill(hasDirectChip, directSetting);
+                Danger maxDanger = FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
+                if (directSkipWalk)
+                {
+                    if (!hasDirectChip && !pool.HasAnyActiveTerminal) return;
+                }
+                else if (pool.FindBillTerminal(pawn, billGiver.Position, bill.ingredientSearchRadius, maxDanger) == null)
                 {
                     return;
                 }
@@ -267,6 +274,11 @@ namespace StorageMechanism
                     __state.RootCell.IsValid ? __state.RootCell : billGiver.Position,
                     billGiver is Pawn,
                     missingIngredients);
+                if (__result)
+                {
+                    missingIngredients?.Clear();
+                    JobFailReason.Clear();
+                }
             }
             catch (Exception ex)
             {
@@ -313,8 +325,9 @@ namespace StorageMechanism
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 Thing giverThing = giver as Thing;
+                Danger maxDanger = FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
                 ISMTerminal term = pool != null && pool.AllowsAutoWithdraw && giverThing != null && bill != null
-                    ? pool.FindBillTerminal(pawn, giverThing.Position, bill.ingredientSearchRadius) : null;
+                    ? pool.FindBillTerminal(pawn, giverThing.Position, bill.ingredientSearchRadius, maxDanger) : null;
                 if (term == null || term.AsBuilding == null || giverThing == null)
                 {
                     __result = null;

@@ -26,16 +26,13 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                if (pawn.WorkTagIsDisabled(WorkTags.Hauling))
-                {
-                    return;
-                }
                 Thing target = c as Thing;
-                if (target == null || !target.Spawned || target.Destroyed || target.Map != pawn.Map || target.IsForbidden(pawn))
+                if (target == null || !target.Spawned || target.Destroyed || target.Map != pawn.Map || (!forced && target.IsForbidden(pawn)))
                 {
                     return;
                 }
-                if (!pawn.CanReserveAndReach(target, PathEndMode.Touch, Danger.Some, 1, -1, null, forced))
+                Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();
+                if (!pawn.CanReserveAndReach(target, PathEndMode.Touch, maxDanger, 1, -1, null, forced))
                 {
                     return;
                 }
@@ -56,7 +53,7 @@ namespace StorageMechanism
                     {
                         continue;
                     }
-                    int needed = c.ThingCountNeeded(entry.thingDef);
+                    int needed = Patch_GenConstructCanGetResources.GetDeliverableNeed(c, entry.thingDef, pawn);
                     if (needed <= 0)
                     {
                         continue;
@@ -66,7 +63,7 @@ namespace StorageMechanism
                     {
                         continue;
                     }
-                    if (pool.TryFindStackOfDef(pawn, entry.thingDef, out ISMTerminal term, out Thing stack, out int avail))
+                    if (pool.TryFindStackOfDef(pawn, entry.thingDef, out ISMTerminal term, out Thing stack, out int avail, maxDanger))
                     {
                         int take = Math.Min(needed, Math.Min(maxCarry, avail));
                         if (take <= 0)
@@ -76,6 +73,7 @@ namespace StorageMechanism
                         Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverConstruction, term.AsBuilding, target, stack);
                         job.count = take;
                         job.haulMode = HaulMode.ToContainer;
+                        JobFailReason.Clear();
                         __result = job;
                         return;
                     }
@@ -93,7 +91,7 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(WorkGiver_Tend), "JobOnThing")]
     internal static class Patch_TendMedicineFromVault
     {
-        private static void Postfix(Pawn pawn, Thing t, ref Job __result)
+        private static void Postfix(Pawn pawn, Thing t, bool forced, ref Job __result)
         {
             if (__result == null || __result.def != JobDefOf.TendPatient || __result.targetB.IsValid || SMJobDefOf.SM_TakeMedicineAndTend == null)
             {
@@ -131,13 +129,15 @@ namespace StorageMechanism
                         return;
                     }
                 }
+                Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
                 if (pool.TryFindBestStack(
                     pawn,
                     def => def.IsMedicine && care.AllowsMedicine(def),
                     stack => Mathf.Max(0.01f, stack.GetStatValue(StatDefOf.MedicalPotency)),
                     out ISMTerminal term,
                     out Thing medStack,
-                    out int avail))
+                    out int avail,
+                    maxDanger))
                 {
                     int take = Math.Min(needed, Math.Min(avail, medStack.def.stackLimit));
                     if (take > 0)
@@ -382,11 +382,9 @@ namespace StorageMechanism
             {
                 return false;
             }
-            if (!(forced ? comp.ShouldAutoRefuelNowIgnoringFuelPct : comp.ShouldAutoRefuelNow))
-            {
-                return false;
-            }
-            if (target.IsForbidden(pawn) || !pawn.CanReserveAndReach(target, PathEndMode.Touch, Danger.Some, 1, -1, null, forced))
+            if (!forced && !comp.ShouldAutoRefuelNow) return false;
+            Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();
+            if ((!forced && target.IsForbidden(pawn)) || !pawn.CanReserveAndReach(target, PathEndMode.Touch, maxDanger, 1, -1, null, forced))
             {
                 return false;
             }
@@ -422,7 +420,8 @@ namespace StorageMechanism
                 },
                 out ISMTerminal term,
                 out Thing stackFound,
-                out int avail))
+                out int avail,
+                maxDanger))
             {
                 return false;
             }
@@ -446,7 +445,7 @@ namespace StorageMechanism
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref bool __result)
         {
             if (__result) return;
-            try { if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out _, out _, out _)) __result = true; }
+            try { if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out _, out _, out _)) { JobFailReason.Clear(); __result = true; } }
             catch (Exception ex) { Bootstrap.ReportError("CanRefuel", ex); }
         }
     }
@@ -468,6 +467,7 @@ namespace StorageMechanism
                 {
                     Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverRefuel, term.AsBuilding, t, stack);
                     job.count = count;
+                    JobFailReason.Clear();
                     __result = job;
                 }
                 return false; // Prevent vanilla atomicFueling NRE when ground has no fuel.
@@ -485,6 +485,7 @@ namespace StorageMechanism
                 {
                     Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverRefuel, term.AsBuilding, t, stack);
                     job.count = count;
+                    JobFailReason.Clear();
                     __result = job;
                 }
                 else if (__result != null)

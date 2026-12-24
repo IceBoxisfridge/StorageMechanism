@@ -33,17 +33,18 @@ namespace StorageMechanism
         {
             terminal = null;
             compStack = null;
+            Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
             if (!IsPlayerWorker(pawn) || pawn.carryTracker == null || t is not Building b
-                || b.Faction != pawn.Faction || !b.Spawned || b.Destroyed || b.Map != pawn.Map || b.IsForbidden(pawn)
+                || b.Faction != pawn.Faction || !b.Spawned || b.Destroyed || b.Map != pawn.Map || (!forced && b.IsForbidden(pawn))
                 || b.def.building?.repairable != true || b.TryGetComp<CompBreakdownable>()?.BrokenDown != true
                 || !pawn.Map.areaManager.Home[b.Position] || b.IsBurning()
                 || pawn.Map.designationManager.DesignationOn(b, DesignationDefOf.Deconstruct) != null
-                || !pawn.CanReserveAndReach(b, PathEndMode.Touch, Danger.Some, 1, -1, null, forced)
+                || !pawn.CanReserveAndReach(b, PathEndMode.Touch, maxDanger, 1, -1, null, forced)
                 || pawn.carryTracker.AvailableStackSpace(ThingDefOf.ComponentIndustrial) < 1) return false;
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             return pool != null && pool.AllowsAutoWithdraw
-                && pool.TryFindStackOfDef(pawn, ThingDefOf.ComponentIndustrial, out terminal, out compStack, out int avail)
+                && pool.TryFindStackOfDef(pawn, ThingDefOf.ComponentIndustrial, out terminal, out compStack, out int avail, maxDanger)
                 && avail >= 1;
         }
 
@@ -53,20 +54,21 @@ namespace StorageMechanism
             terminal = null;
             foodStack = null;
             takeCount = 0;
+            Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
             if (!IsPlayerWorker(pawn) || pawn.inventory == null || t is not Pawn patient || patient == pawn
-                || patient.Dead || !patient.Spawned || patient.Map != pawn.Map || patient.IsForbidden(pawn)
+                || patient.Dead || !patient.Spawned || patient.Map != pawn.Map || (!forced && patient.IsForbidden(pawn))
                 || patient.DevelopmentalStage.Baby() || (giver.def.feedHumanlikesOnly && !patient.RaceProps.Humanlike)
                 || (giver.def.feedAnimalsOnly && !patient.IsAnimal)
                 || (WardenFeedUtility.ShouldBeFed(patient) && !pawn.IsColonyMech)
                 || !FeedPatientUtility.IsHungry(patient) || !FeedPatientUtility.ShouldBeFed(patient)
-                || !pawn.CanReserveAndReach(patient, PathEndMode.ClosestTouch, Danger.Some, 1, -1, null, forced)) return false;
+                || !pawn.CanReserveAndReach(patient, PathEndMode.ClosestTouch, maxDanger, 1, -1, null, forced)) return false;
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             return pool != null && pool.AllowsAutoWithdraw
-                && TryFindFood(pool, pawn, patient, false, out terminal, out foodStack, out takeCount);
+                && TryFindFood(pool, pawn, patient, false, maxDanger, out terminal, out foodStack, out takeCount);
         }
 
-        private static bool TryFindFood(MapComponent_StoragePool pool, Pawn pawn, Pawn recipient, bool baby,
+        private static bool TryFindFood(MapComponent_StoragePool pool, Pawn pawn, Pawn recipient, bool baby, Danger maxDanger,
             out ISMTerminal terminal, out Thing foodStack, out int takeCount)
         {
             takeCount = 0;
@@ -80,7 +82,7 @@ namespace StorageMechanism
                     if (nutrition <= 0f) return float.NegativeInfinity;
                     return (int)stack.def.ingestible.preferability * 100f + nutrition
                         + (baby && stack.def == ThingDefOf.BabyFood ? 500f : 0f);
-                }, out terminal, out foodStack, out int avail)) return false;
+                }, out terminal, out foodStack, out int avail, maxDanger)) return false;
 
             float singleNut = FoodUtility.GetNutrition(recipient, foodStack, foodStack.def);
             takeCount = baby
@@ -91,17 +93,18 @@ namespace StorageMechanism
 
         public static Job PlanBottleFeed(Pawn pawn, Pawn baby, bool forced)
         {
+            Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
             if (!SMFeatureGate.Biotech || SMJobDefOf.SM_BottleFeedBabyFromPool == null
                 || !IsPlayerWorker(pawn) || !pawn.IsColonist || pawn.inventory == null
                 || baby == null || !baby.Spawned || baby.Map != pawn.Map || baby.needs?.food == null
                 || !ChildcareUtility.CanFeedBaby(pawn, baby, out _) || !ChildcareUtility.CanSuckle(baby, out _)
                 || !ChildcareUtility.CanSuckleNow(baby, out _) || !ChildcareUtility.CanHaulBaby(pawn, baby, out _)
                 || (!forced && !ChildcareUtility.WantsSuckle(baby, out _))
-                || !pawn.CanReserveAndReach(baby, PathEndMode.Touch, Danger.Some, 1, -1, null, forced)) return null;
+                || !pawn.CanReserveAndReach(baby, PathEndMode.Touch, maxDanger, 1, -1, null, forced)) return null;
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             if (pool == null || !pool.AllowsAutoWithdraw
-                || !TryFindFood(pool, pawn, baby, true, out ISMTerminal term, out Thing food, out int take)) return null;
+                || !TryFindFood(pool, pawn, baby, true, maxDanger, out ISMTerminal term, out Thing food, out int take)) return null;
             return MakeJob(SMJobDefOf.SM_BottleFeedBabyFromPool, term, baby, food, take);
         }
 
@@ -136,7 +139,10 @@ namespace StorageMechanism
         private static void Postfix(Pawn pawn, Thing t, bool forced, ref bool __result)
         {
             if (__result || SMJobDefOf.SM_FixBrokenDownFromPool == null) return;
-            try { __result = SMFixAndFeedPlanner.TryPlanFixFromPool(pawn, t, forced, out _, out _); }
+            try
+            {
+                if (SMFixAndFeedPlanner.TryPlanFixFromPool(pawn, t, forced, out _, out _)) { JobFailReason.Clear(); __result = true; }
+            }
             catch (Exception ex) { Bootstrap.ReportError("HasFixFromPool", ex); }
         }
     }
@@ -153,7 +159,10 @@ namespace StorageMechanism
             try
             {
                 if (SMFixAndFeedPlanner.TryPlanFixFromPool(pawn, t, forced, out ISMTerminal term, out Thing stack))
+                {
+                    JobFailReason.Clear();
                     __result = SMFixAndFeedPlanner.MakeJob(SMJobDefOf.SM_FixBrokenDownFromPool, term, t, stack, 1);
+                }
             }
             catch (Exception ex) { Bootstrap.ReportError("FixFromPool", ex); }
         }
@@ -165,7 +174,10 @@ namespace StorageMechanism
         private static void Postfix(WorkGiver_FeedPatient __instance, Pawn pawn, Thing t, bool forced, ref bool __result)
         {
             if (__result || SMJobDefOf.SM_FeedPatientFromPool == null) return;
-            try { __result = SMFixAndFeedPlanner.TryPlanFeedPatientFromPool(__instance, pawn, t, forced, out _, out _, out _); }
+            try
+            {
+                if (SMFixAndFeedPlanner.TryPlanFeedPatientFromPool(__instance, pawn, t, forced, out _, out _, out _)) { JobFailReason.Clear(); __result = true; }
+            }
             catch (Exception ex) { Bootstrap.ReportError("HasFeedPatientFromPool", ex); }
         }
     }
@@ -179,7 +191,10 @@ namespace StorageMechanism
             try
             {
                 if (SMFixAndFeedPlanner.TryPlanFeedPatientFromPool(__instance, pawn, t, forced, out ISMTerminal term, out Thing stack, out int count))
+                {
+                    JobFailReason.Clear();
                     __result = SMFixAndFeedPlanner.MakeJob(SMJobDefOf.SM_FeedPatientFromPool, term, t, stack, count);
+                }
             }
             catch (Exception ex) { Bootstrap.ReportError("FeedPatientFromPool", ex); }
         }
@@ -215,7 +230,8 @@ namespace StorageMechanism
                 if (!forced)
                     foreach (Pawn mother in ChildcareUtility.CanBreastfeedMothers(baby))
                         if (ChildcareUtility.CanMomAutoBreastfeedBabyNow(mother, baby, false, out _)) return;
-                __result = SMFixAndFeedPlanner.PlanBottleFeed(pawn, baby, forced);
+                Job babyJob = SMFixAndFeedPlanner.PlanBottleFeed(pawn, baby, forced);
+                if (babyJob != null) { JobFailReason.Clear(); __result = babyJob; }
             }
             catch (Exception ex) { Bootstrap.ReportError("BottleFeedFromPool", ex); }
         }

@@ -1,6 +1,11 @@
 # Changelog
 
 ## v1.0.4 (2026-12-24)
+- **Fix Right-Click Force-Build & Force-Work Orders**:
+  - Patched RimWorld 1.7's `GenConstruct.CanGetResources_NewTemp` (`SMConstructAndRightClickPatches.cs`) so blueprints and frames whose materials are stored in the Void Pool show right-click "Prioritize building / delivering" options (and allow autonomous construction).
+  - Removed the false `WorkTags.Hauling` block in `Patch_ConstructDeliverFromVault` so pure builders can deliver materials from terminals.
+  - Added `Toils_Goto.MoveOffTargetBlueprint` and player-forced continuation (`SM_DeliverConstruction` → remaining trips → `JobDefOf.FinishFrame`) so a single right-click force-build delivers from terminals and completes the building.
+  - Aligned forced right-click handling (`Danger.Deadly`, `JobFailReason.Clear()`, forbidden menu reporting, and standby refuel parity) across Construction, Workbenches (`DoBill` + `directWorkbenchSupply`), Refueling, Breakdown Repair, Tending, Patient/Baby Feeding, Core Upgrades, and Mech Mod Bay.
 - **Duplicate-Load Protection & Version Sync**: Added `Harmony.HasAnyPatches` double-load guard in `Bootstrap` and synced `StorageMechanismMod.Version` with `About.xml`.
 - **Full-Codebase Reliability Pass (34 C# files)**:
   - **Pod Loader Double-Decrement Fix**: Removed duplicate transfer-list decrement in `SMPodLoaderEngine` (vanilla container notifications already decrement once), added rollback restoration and mass-cache refresh.

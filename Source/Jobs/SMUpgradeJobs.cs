@@ -9,6 +9,7 @@ namespace StorageMechanism
     public sealed class WorkGiver_SMUpgradeDeliver : WorkGiver_Scanner
     {
         public override PathEndMode PathEndMode => PathEndMode.Touch;
+        public override Danger MaxPathDanger(Pawn pawn) => Danger.Deadly;
 
         public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn)
         {
@@ -22,12 +23,13 @@ namespace StorageMechanism
             Building_SMStorageUnit unit = t as Building_SMStorageUnit;
             if (pawn == null || pawn.Map == null || unit == null) return false;
             if (!unit.Spawned || unit.Destroyed || unit.Faction != pawn.Faction) return false;
-            if (unit.IsForbidden(pawn)) return false;
+            if (!forced && unit.IsForbidden(pawn)) return false;
             CompSMUpgradeInProgress comp = unit.GetComp<CompSMUpgradeInProgress>();
             if (comp == null || !comp.IsUpgrading || !comp.HasMissingMaterials()) return false;
             if (!pawn.CanReserve(unit, 1, -1, null, forced)) return false;
-            if (!pawn.CanReach(unit, PathEndMode.Touch, Danger.Some)) return false;
-            return CanFindAnyMaterial(pawn, comp, forced);
+            Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();
+            if (!pawn.CanReach(unit, PathEndMode.Touch, maxDanger)) return false;
+            return CanFindAnyMaterial(pawn, comp, forced, maxDanger);
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
@@ -48,7 +50,8 @@ namespace StorageMechanism
                 int space = pawn.carryTracker != null ? pawn.carryTracker.AvailableStackSpace(req.thingDef) : 0;
                 if (space <= 0) continue;
 
-                Thing found = FindGroundStack(pawn, req.thingDef, forced);
+                Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();
+                Thing found = FindGroundStack(pawn, req.thingDef, forced, maxDanger);
                 if (found != null)
                 {
                     int count = Math.Min(missing, Math.Min(found.stackCount, space));
@@ -57,7 +60,7 @@ namespace StorageMechanism
                     groundJob.count = count;
                     return groundJob;
                 }
-                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail)
+                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail, maxDanger)
                     && terminal != null && terminal.AsBuilding != null && stack != null && avail > 0)
                 {
                     int count = Math.Min(missing, Math.Min(avail, space));
@@ -70,7 +73,7 @@ namespace StorageMechanism
             return null;
         }
 
-        private static bool CanFindAnyMaterial(Pawn pawn, CompSMUpgradeInProgress comp, bool forced)
+        private static bool CanFindAnyMaterial(Pawn pawn, CompSMUpgradeInProgress comp, bool forced, Danger maxDanger)
         {
             IReadOnlyList<ThingDefCountClass> costs = comp.GetRequiredCosts();
             if (costs == null || pawn == null || pawn.Map == null) return false;
@@ -82,18 +85,18 @@ namespace StorageMechanism
                 if (comp.GetMissingCount(req.thingDef) <= 0) continue;
                 int space = pawn.carryTracker != null ? pawn.carryTracker.AvailableStackSpace(req.thingDef) : 0;
                 if (space <= 0) continue;
-                if (FindGroundStack(pawn, req.thingDef, forced) != null) return true;
-                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail)
+                if (FindGroundStack(pawn, req.thingDef, forced, maxDanger) != null) return true;
+                if (pool != null && pool.AllowsAutoWithdraw && pool.TryFindStackOfDef(pawn, req.thingDef, out ISMTerminal terminal, out Thing stack, out int avail, maxDanger)
                     && terminal != null && stack != null && avail > 0) return true;
             }
             return false;
         }
 
-        private static Thing FindGroundStack(Pawn pawn, ThingDef def, bool forced)
+        private static Thing FindGroundStack(Pawn pawn, ThingDef def, bool forced, Danger maxDanger)
         {
             if (pawn == null || pawn.Map == null || def == null) return null;
             return GenClosest.ClosestThingReachable(pawn.Position, pawn.Map, ThingRequest.ForDef(def),
-                PathEndMode.ClosestTouch, TraverseParms.For(pawn), 9999f,
+                PathEndMode.ClosestTouch, TraverseParms.For(pawn, maxDanger), 9999f,
                 x => x != null && !x.Destroyed && !x.IsForbidden(pawn) && pawn.CanReserve(x, 1, -1, null, forced));
         }
     }
@@ -101,6 +104,7 @@ namespace StorageMechanism
     public sealed class WorkGiver_SMUpgradeBuild : WorkGiver_Scanner
     {
         public override PathEndMode PathEndMode => PathEndMode.Touch;
+        public override Danger MaxPathDanger(Pawn pawn) => Danger.Deadly;
 
         public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn)
         {
@@ -114,11 +118,12 @@ namespace StorageMechanism
             Building_SMStorageUnit unit = t as Building_SMStorageUnit;
             if (pawn == null || pawn.Map == null || unit == null) return false;
             if (!unit.Spawned || unit.Destroyed || unit.Faction != pawn.Faction) return false;
-            if (unit.IsForbidden(pawn)) return false;
+            if (!forced && unit.IsForbidden(pawn)) return false;
             CompSMUpgradeInProgress comp = unit.GetComp<CompSMUpgradeInProgress>();
             if (comp == null || !comp.IsUpgrading || comp.HasMissingMaterials()) return false;
             if (!pawn.CanReserve(unit, 1, -1, null, forced)) return false;
-            return pawn.CanReach(unit, PathEndMode.Touch, Danger.Some);
+            Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();
+            return pawn.CanReach(unit, PathEndMode.Touch, maxDanger);
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)

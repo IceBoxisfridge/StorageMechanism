@@ -332,13 +332,13 @@ namespace StorageMechanism
             return Math.Max(0, stack.stackCount - otherRes);
         }
 
-        public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null)
-            => FindTerminal(pawn, fromCell, float.PositiveInfinity);
+        public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null, Danger maxDanger = Danger.Some)
+            => FindTerminal(pawn, fromCell, float.PositiveInfinity, maxDanger);
 
-        internal ISMTerminal FindBillTerminal(Pawn pawn, IntVec3 giver, float radius)
-            => FindTerminal(pawn, giver, radius);
+        internal ISMTerminal FindBillTerminal(Pawn pawn, IntVec3 giver, float radius, Danger maxDanger = Danger.Some)
+            => FindTerminal(pawn, giver, radius, maxDanger);
 
-        private ISMTerminal FindTerminal(Pawn pawn, IntVec3? fromCell, float radius)
+        private ISMTerminal FindTerminal(Pawn pawn, IntVec3? fromCell, float radius, Danger maxDanger = Danger.Some)
         {
             if (pawn == null || !pawn.Spawned || pawn.Map != map || terminals.Count == 0)
             {
@@ -365,8 +365,8 @@ namespace StorageMechanism
                     continue;
                 }
                 bool reachable = t.TerminalKind == SMTerminalKind.BulkheadPort
-                    ? pawn.CanReach(t.AccessCell, PathEndMode.OnCell, Danger.Some)
-                    : pawn.CanReach(t.AsBuilding, t.AccessPathMode, Danger.Some);
+                    ? pawn.CanReach(t.AccessCell, PathEndMode.OnCell, maxDanger)
+                    : pawn.CanReach(t.AsBuilding, t.AccessPathMode, maxDanger);
                 if (!reachable)
                 {
                     continue;
@@ -382,7 +382,8 @@ namespace StorageMechanism
             ThingDef def,
             out ISMTerminal terminal,
             out Thing foundStack,
-            out int foundAvail)
+            out int foundAvail,
+            Danger maxDanger = Danger.Some)
         {
             terminal = null;
             foundStack = null;
@@ -397,7 +398,7 @@ namespace StorageMechanism
             {
                 return false;
             }
-            ISMTerminal nearest = FindNearestTerminal(pawn);
+            ISMTerminal nearest = FindNearestTerminal(pawn, null, maxDanger);
             if (nearest == null)
             {
                 return false;
@@ -427,7 +428,8 @@ namespace StorageMechanism
             Func<Thing, float> scoreFunc,
             out ISMTerminal terminal,
             out Thing foundStack,
-            out int foundAvail)
+            out int foundAvail,
+            Danger maxDanger = Danger.Some)
         {
             terminal = null;
             foundStack = null;
@@ -442,7 +444,7 @@ namespace StorageMechanism
             {
                 return false;
             }
-            ISMTerminal nearest = FindNearestTerminal(pawn);
+            ISMTerminal nearest = FindNearestTerminal(pawn, null, maxDanger);
             if (nearest == null)
             {
                 return false;

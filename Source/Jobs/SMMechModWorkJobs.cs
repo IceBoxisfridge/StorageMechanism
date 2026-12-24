@@ -27,7 +27,7 @@ namespace StorageMechanism
             if (pawn == null || pawn.Map == null || bay == null) return false;
             if (!bay.CanWorkerServiceBay(pawn, forced, out _)) return false;
             if (!pawn.CanReserve(bay, 1, -1, null, forced)) return false;
-            return pawn.CanReach(bay.WorkCell, PathEndMode.OnCell, Danger.Some);
+            return pawn.CanReach(bay.WorkCell, PathEndMode.OnCell, forced ? Danger.Deadly : Danger.Some);
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)

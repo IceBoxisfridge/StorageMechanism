@@ -136,8 +136,71 @@ namespace StorageMechanism
 
     public sealed class JobDriver_SMDeliverConstruction : JobDriver_SMTerminalBase
     {
+        private bool finalizerRegistered;
+        private int neededBeforeDeposit = -1;
+
+        private void EnsureConstructFinalizer()
+        {
+            if (finalizerRegistered) return;
+            finalizerRegistered = true;
+            SetFinalizerJob(delegate(JobCondition condition)
+            {
+                if (condition != JobCondition.Succeeded || !job.playerForced || !withdrawn) return null;
+                if (!(job.targetB.Thing is Frame frame) || frame.Destroyed || !frame.Spawned || frame.Map != pawn.Map || frame.IsForbidden(pawn)) return null;
+                if (frame.IsCompleted())
+                {
+                    if (pawn.workSettings != null && pawn.workSettings.WorkIsActive(WorkTypeDefOf.Construction)
+                        && GenConstruct.CanConstruct(frame, pawn, true, true))
+                    {
+                        Job finish = JobMaker.MakeJob(JobDefOf.FinishFrame, frame);
+                        finish.playerForced = true;
+                        return finish;
+                    }
+                    return null;
+                }
+                int remainingNow = SumMissingMaterialCount(frame);
+                if (neededBeforeDeposit <= 0 || remainingNow >= neededBeforeDeposit) return null;
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+                if (pool == null || !pool.AllowsAutoWithdraw || pawn.carryTracker == null) return null;
+                List<ThingDefCountClass> cost = frame.TotalMaterialCost();
+                if (cost == null) return null;
+                for (int i = 0; i < cost.Count; i++)
+                {
+                    ThingDefCountClass entry = cost[i];
+                    if (entry?.thingDef == null) continue;
+                    int need = Patch_GenConstructCanGetResources.GetDeliverableNeed(frame, entry.thingDef, pawn);
+                    int space = need > 0 ? pawn.carryTracker.AvailableStackSpace(entry.thingDef) : 0;
+                    if (space <= 0) continue;
+                    if (pool.TryFindStackOfDef(pawn, entry.thingDef, out ISMTerminal term, out Thing stack, out int avail, Danger.Deadly))
+                    {
+                        int take = Math.Min(need, Math.Min(space, avail));
+                        if (take <= 0) continue;
+                        Job next = JobMaker.MakeJob(SMJobDefOf.SM_DeliverConstruction, term.AsBuilding, frame, stack);
+                        next.count = take;
+                        next.haulMode = HaulMode.ToContainer;
+                        next.playerForced = true;
+                        return next;
+                    }
+                }
+                return null;
+            });
+        }
+
+        private static int SumMissingMaterialCount(IConstructible c)
+        {
+            List<ThingDefCountClass> cost = c?.TotalMaterialCost();
+            if (cost == null) return 0;
+            int total = 0;
+            for (int i = 0; i < cost.Count; i++)
+            {
+                if (cost[i]?.thingDef != null) total += Math.Max(0, c.ThingCountNeeded(cost[i].thingDef));
+            }
+            return total;
+        }
+
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
+            EnsureConstructFinalizer();
             if (!pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed))
             {
                 return false;
@@ -148,6 +211,7 @@ namespace StorageMechanism
         protected override IEnumerable<Toil> MakeNewToils()
         {
             EnsureFinishAction();
+            EnsureConstructFinalizer();
             this.FailOnDestroyedOrNull(TargetIndex.A);
             this.FailOnDestroyedNullOrForbidden(TargetIndex.B);
 
@@ -163,7 +227,7 @@ namespace StorageMechanism
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                int needed = c.ThingCountNeeded(stack.def);
+                int needed = Patch_GenConstructCanGetResources.GetDeliverableNeed(c, stack.def, pawn);
                 if (needed <= 0)
                 {
                     EndJobWith(JobCondition.Succeeded);
@@ -181,7 +245,8 @@ namespace StorageMechanism
             withdraw.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return withdraw;
 
-            yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.Touch);
+            yield return Toils_Goto.GotoBuild(TargetIndex.B);
+            yield return Toils_Goto.MoveOffTargetBlueprint(TargetIndex.B);
 
             Toil makeFrame = ToilMaker.MakeToil("MakeSolidThingFromBlueprintIfNecessary");
             makeFrame.initAction = delegate
@@ -207,6 +272,7 @@ namespace StorageMechanism
                         EndJobWith(JobCondition.Incompletable);
                     }
                 }
+                if (job.targetB.Thing is IConstructible targetC) neededBeforeDeposit = SumMissingMaterialCount(targetC);
             };
             makeFrame.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return makeFrame;
