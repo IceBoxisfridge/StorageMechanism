@@ -81,7 +81,7 @@
   <SM_HopperCfgDisallowBiocoded>禁止吸收生物編碼武器（機兵重武器白名單自動豁免）</SM_HopperCfgDisallowBiocoded>
   <SM_HopperCfgQualityRange>允許品質區間</SM_HopperCfgQualityRange>
   <SM_HopperCfgHitPointsRange>允許耐久度區間</SM_HopperCfgHitPointsRange>
-  <SM_HopperCfgKeepStock>地面保留數量（Keep Stock）：{0}（範圍內同種物資 ≤ 此數時不吸走）</SM_HopperCfgKeepStock>
+  <SM_HopperCfgKeepStock>地面保留數量（Keep Stock）：{0}（範圍內同種物資 &lt;= 此數時不吸走）</SM_HopperCfgKeepStock>
   <SM_HopperCfgDiagHeader>目前範圍拒收診斷（最近掃描）：</SM_HopperCfgDiagHeader>
   <SM_HopperCfgDiagEmpty>範圍內暫無被拒收的物品。</SM_HopperCfgDiagEmpty>
   <SM_HopperCfgReset>恢復預設</SM_HopperCfgReset>
@@ -101,7 +101,7 @@
   <SM_RejectReabsorbLease>防回吸租約剩餘 {0}s</SM_RejectReabsorbLease>
   <SM_RejectCombatDefense>戰備防禦凍結範圍吸收</SM_RejectCombatDefense>
   <SM_RejectEmergencySilent>緊急靜默暫停</SM_RejectEmergencySilent>
-  <SM_RejectKeepStock>地面保留中（≤{0}）</SM_RejectKeepStock>
+  <SM_RejectKeepStock>地面保留中（&lt;={0}）</SM_RejectKeepStock>
   <SM_RejectPoolFull>虛空池槽位已滿</SM_RejectPoolFull>
   <SM_RejectForbidden>物品已被禁止</SM_RejectForbidden>
   <SM_RejectReserved>正被殖民者預留</SM_RejectReserved>
@@ -150,7 +150,7 @@
   <SM_AmmoPylonThresholdLabel>補彈閾值：{0}%</SM_AmmoPylonThresholdLabel>
   <SM_AmmoPylonThresholdDesc>點擊循環切換補彈觸發閾值（25%／50%／75%／90%）。當範圍內砲塔彈藥低於 {0}% 時自動從虛空池補彈。</SM_AmmoPylonThresholdDesc>
   <SM_AmmoPylonYieldPipeLabel>禮讓砲塔管道</SM_AmmoPylonYieldPipeLabel>
-  <SM_AmmoPylonYieldPipeDesc>開啟後，若砲塔已接入有餘量的砲塔供彈管道（如 Reel's Turret Pipeline）且剩餘彈藥 ≥15%，供彈樁將禮讓管道防搶彈；低於 15% 時仍會緊急兜底。</SM_AmmoPylonYieldPipeDesc>
+  <SM_AmmoPylonYieldPipeDesc>開啟後，若砲塔已接入有餘量的砲塔供彈管道（如 Reel's Turret Pipeline）且剩餘彈藥 &gt;=15%，供彈樁將禮讓管道防搶彈；低於 15% 時仍會緊急兜底。</SM_AmmoPylonYieldPipeDesc>
   <SM_AmmoPylonInspect>補彈閾值 {0}% ｜ 累計供彈 {1} 次 ｜ 上輪禮讓管道 {2} 座</SM_AmmoPylonInspect>
   <SM_AmmoPylonPausedSilent>緊急靜默模式：自動供彈已暫停</SM_AmmoPylonPausedSilent>
   <SM_DecoyBroadcastLabel>偽核誘敵廣播</SM_DecoyBroadcastLabel>
@@ -168,7 +168,7 @@
   <SM_InspectEmpOffline>EMP 干擾離線中：約 {0} 秒後恢復（物資安全鎖存）</SM_InspectEmpOffline>
   <SM_InspectEmShieldInherent>電磁遮蔽：階段 III+ 內建免疫 EMP</SM_InspectEmShieldInherent>
   <SM_InspectEmShieldCoated>電磁遮蔽：已加裝塗層（免疫 EMP）</SM_InspectEmShieldCoated>
-  <SM_SupercapInspectActive>⚡ 耀斑應急供電中：剩餘 {0}%（約 {1} 小時）</SM_SupercapInspectActive>
+  <SM_SupercapInspectActive>[應急] 耀斑超級電容供電中：剩餘 {0}%（約 {1} 小時）</SM_SupercapInspectActive>
   <SM_SupercapInspectDepleted>應急超級電容已耗盡（0%），待閃焰結束後自動回充</SM_SupercapInspectDepleted>
   <SM_SupercapInspectStandby>應急超級電容：{0}%（耀斑備用 {1} 小時）</SM_SupercapInspectStandby>
   <SM_InspectOverloadThrottle>虛空過載熱降頻中：剩餘 {0} 秒（已啟動唯一物保護）</SM_InspectOverloadThrottle>
@@ -522,7 +522,7 @@
   <SM_S34ResetLedBtn>恢復主題預設燈色</SM_S34ResetLedBtn>
   <SM_S34CustomLedAppliedMsg>已將自訂呼吸燈顏色套用至全部儲能機關建築。</SM_S34CustomLedAppliedMsg>
   <SM_S34CustomLedResetMsg>呼吸燈顏色已恢復為目前主題預設色。</SM_S34CustomLedResetMsg>
-  <SM_S34AppearanceNote>換膚與自訂燈色會套用於全部己方核心、貨櫃與終端並隨存檔持久化。槽位 ≥90% 或超級電容應急供電時仍會優先顯示琥珀警示呼吸。</SM_S34AppearanceNote>
+  <SM_S34AppearanceNote>換膚與自訂燈色會套用於全部己方核心、貨櫃與終端並隨存檔持久化。槽位 &gt;=90% 或超級電容應急供電時仍會優先顯示琥珀警示呼吸。</SM_S34AppearanceNote>
   <SM_S34CatAll>全部</SM_S34CatAll>
   <SM_S34CatResources>資源</SM_S34CatResources>
   <SM_S34CatFood>食物</SM_S34CatFood>

@@ -81,7 +81,7 @@
   <SM_HopperCfgDisallowBiocoded>禁止吸收生物编码武器（机兵重武器白名单自动豁免）</SM_HopperCfgDisallowBiocoded>
   <SM_HopperCfgQualityRange>允许品质区间</SM_HopperCfgQualityRange>
   <SM_HopperCfgHitPointsRange>允许耐久度区间</SM_HopperCfgHitPointsRange>
-  <SM_HopperCfgKeepStock>地面保留数量（Keep Stock）：{0}（范围内同种物资 ≤ 此数时不吸走）</SM_HopperCfgKeepStock>
+  <SM_HopperCfgKeepStock>地面保留数量（Keep Stock）：{0}（范围内同种物资 &lt;= 此数时不吸走）</SM_HopperCfgKeepStock>
   <SM_HopperCfgDiagHeader>当前范围拒收诊断（最近扫描）：</SM_HopperCfgDiagHeader>
   <SM_HopperCfgDiagEmpty>范围内暂无被拒收的物品。</SM_HopperCfgDiagEmpty>
   <SM_HopperCfgReset>恢复默认</SM_HopperCfgReset>
@@ -101,7 +101,7 @@
   <SM_RejectReabsorbLease>防回吸租约剩余 {0}s</SM_RejectReabsorbLease>
   <SM_RejectCombatDefense>战备防御冻结范围吸收</SM_RejectCombatDefense>
   <SM_RejectEmergencySilent>紧急静默暂停</SM_RejectEmergencySilent>
-  <SM_RejectKeepStock>地面保留中（≤{0}）</SM_RejectKeepStock>
+  <SM_RejectKeepStock>地面保留中（&lt;={0}）</SM_RejectKeepStock>
   <SM_RejectPoolFull>虚空池槽位已满</SM_RejectPoolFull>
   <SM_RejectForbidden>物品已被禁止</SM_RejectForbidden>
   <SM_RejectReserved>正被殖民者预留</SM_RejectReserved>
@@ -150,7 +150,7 @@
   <SM_AmmoPylonThresholdLabel>补弹阈值：{0}%</SM_AmmoPylonThresholdLabel>
   <SM_AmmoPylonThresholdDesc>点击循环切换补弹触发阈值（25%／50%／75%／90%）。当范围内炮塔弹药低于 {0}% 时自动从虚空池补弹。</SM_AmmoPylonThresholdDesc>
   <SM_AmmoPylonYieldPipeLabel>礼让炮塔管道</SM_AmmoPylonYieldPipeLabel>
-  <SM_AmmoPylonYieldPipeDesc>开启后，若炮塔已接入有余量的炮塔供弹管道（如 Reel's Turret Pipeline）且剩余弹药 ≥15%，供弹桩将礼让管道防抢弹；低于 15% 时仍会紧急兜底。</SM_AmmoPylonYieldPipeDesc>
+  <SM_AmmoPylonYieldPipeDesc>开启后，若炮塔已接入有余量的炮塔供弹管道（如 Reel's Turret Pipeline）且剩余弹药 &gt;=15%，供弹桩将礼让管道防抢弹；低于 15% 时仍会紧急兜底。</SM_AmmoPylonYieldPipeDesc>
   <SM_AmmoPylonInspect>补弹阈值 {0}% ｜ 累计供弹 {1} 次 ｜ 上轮礼让管道 {2} 座</SM_AmmoPylonInspect>
   <SM_AmmoPylonPausedSilent>紧急静默模式：自动供弹已暂停</SM_AmmoPylonPausedSilent>
   <SM_DecoyBroadcastLabel>伪核诱敌广播</SM_DecoyBroadcastLabel>
@@ -168,7 +168,7 @@
   <SM_InspectEmpOffline>EMP 干扰离线中：约 {0} 秒后恢复（物资安全锁存）</SM_InspectEmpOffline>
   <SM_InspectEmShieldInherent>电磁遮蔽：阶段 III+ 内建免疫 EMP</SM_InspectEmShieldInherent>
   <SM_InspectEmShieldCoated>电磁遮蔽：已加装涂层（免疫 EMP）</SM_InspectEmShieldCoated>
-  <SM_SupercapInspectActive>⚡ 耀斑应急供电中：剩余 {0}%（约 {1} 小时）</SM_SupercapInspectActive>
+  <SM_SupercapInspectActive>[应急] 耀斑超级电容供电中：剩余 {0}%（约 {1} 小时）</SM_SupercapInspectActive>
   <SM_SupercapInspectDepleted>应急超级电容已耗尽（0%），待闪焰结束后自动回充</SM_SupercapInspectDepleted>
   <SM_SupercapInspectStandby>应急超级电容：{0}%（耀斑备用 {1} 小时）</SM_SupercapInspectStandby>
   <SM_InspectOverloadThrottle>虚空过载热降频中：剩余 {0} 秒（已启动唯一物保护）</SM_InspectOverloadThrottle>
@@ -522,7 +522,7 @@
   <SM_S34ResetLedBtn>恢复主题默认灯色</SM_S34ResetLedBtn>
   <SM_S34CustomLedAppliedMsg>已将自定义呼吸灯颜色应用至全部储能机关建筑。</SM_S34CustomLedAppliedMsg>
   <SM_S34CustomLedResetMsg>呼吸灯颜色已恢复为当前主题默认色。</SM_S34CustomLedResetMsg>
-  <SM_S34AppearanceNote>换肤与自定义灯色会作用于全部己方核心、货柜与终端并随存档持久化。槽位 ≥90% 或超级电容应急供电时仍会优先显示琥珀警示呼吸。</SM_S34AppearanceNote>
+  <SM_S34AppearanceNote>换肤与自定义灯色会作用于全部己方核心、货柜与终端并随存档持久化。槽位 &gt;=90% 或超级电容应急供电时仍会优先显示琥珀警示呼吸。</SM_S34AppearanceNote>
   <SM_S34CatAll>全部</SM_S34CatAll>
   <SM_S34CatResources>资源</SM_S34CatResources>
   <SM_S34CatFood>食物</SM_S34CatFood>
