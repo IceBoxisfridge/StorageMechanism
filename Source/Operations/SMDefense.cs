@@ -182,6 +182,90 @@ namespace StorageMechanism
             return false;
         }
 
+        internal sealed class SMMissingGearEntry
+        {
+            public int ItemId;
+            public string Label;
+            public string ReasonKey;
+            public string HolderName;
+            public Thing LocateTarget;
+        }
+
+        internal List<SMMissingGearEntry> InspectMissingOriginals(Pawn p, SMOfficer m)
+        {
+            var result = new List<SMMissingGearEntry>();
+            if (p == null || m == null || !m.changed || m.original.Count == 0) return result;
+            var worn = Gear(p).ToList();
+            foreach (int id in m.original)
+            {
+                if (worn.Any(x => x.thingIDNumber == id)) continue;
+                Thing ground = map.listerThings.ThingsInGroup(ThingRequestGroup.HaulableEver)
+                    .FirstOrDefault(x => x.thingIDNumber == id);
+                if (ground != null)
+                {
+                    string reason = Pinned(ground) ? "SM_OMissLocked"
+                        : ground.IsForbidden(p) ? "SM_OMissForbidden"
+                        : HasSlotConflict(p, ground, worn, m.issued) ? "SM_OMissOccupied"
+                        : !SafeOrder(p) ? "SM_OMissBusy" : "SM_OMissGround";
+                    result.Add(new SMMissingGearEntry { ItemId = id, Label = ground.LabelCapNoCount, ReasonKey = reason, LocateTarget = ground });
+                    continue;
+                }
+                Thing inVault = GetIndexedStacks().Values.SelectMany(x => x).FirstOrDefault(x => x.thingIDNumber == id);
+                if (inVault != null)
+                {
+                    string reason = Pinned(inVault) ? "SM_OMissLocked"
+                        : HasSlotConflict(p, inVault, worn, m.issued) ? "SM_OMissOccupied"
+                        : !SafeOrder(p) ? "SM_OMissBusy" : "SM_OMissVault";
+                    result.Add(new SMMissingGearEntry { ItemId = id, Label = inVault.LabelCapNoCount, ReasonKey = reason });
+                    continue;
+                }
+                Pawn holder = FindItemHolderOnMap(id, out Thing heldItem);
+                if (holder != null && heldItem != null)
+                {
+                    result.Add(new SMMissingGearEntry
+                    {
+                        ItemId = id,
+                        Label = heldItem.LabelCapNoCount,
+                        ReasonKey = "SM_OMissHeldBy",
+                        HolderName = holder.LabelShort,
+                        LocateTarget = holder
+                    });
+                    continue;
+                }
+                result.Add(new SMMissingGearEntry { ItemId = id, Label = "#" + id, ReasonKey = "SM_OMissLost" });
+            }
+            return result;
+        }
+
+        private static bool HasSlotConflict(Pawn p, Thing original, List<Thing> worn, List<int> issued)
+        {
+            if (original is Apparel)
+                return worn.OfType<Apparel>().Any(a => !issued.Contains(a.thingIDNumber) &&
+                    !ApparelUtility.CanWearTogether(a.def, original.def, p.RaceProps.body));
+            return p.equipment?.Primary != null && !issued.Contains(p.equipment.Primary.thingIDNumber);
+        }
+
+        private Pawn FindItemHolderOnMap(int thingId, out Thing found)
+        {
+            found = null;
+            foreach (Pawn other in map.mapPawns.AllPawnsSpawned)
+            {
+                if (other == null) continue;
+                if (other.equipment?.Primary?.thingIDNumber == thingId) { found = other.equipment.Primary; return other; }
+                if (other.apparel != null)
+                {
+                    var ap = other.apparel.WornApparel.FirstOrDefault(a => a.thingIDNumber == thingId);
+                    if (ap != null) { found = ap; return other; }
+                }
+                if (other.inventory?.innerContainer != null)
+                {
+                    var inv = other.inventory.innerContainer.FirstOrDefault(t => t.thingIDNumber == thingId);
+                    if (inv != null) { found = inv; return other; }
+                }
+            }
+            return null;
+        }
+
         internal static float WeaponScore(Thing t, Pawn p, out float damage, out float range)
         {
             damage = range = 0f;

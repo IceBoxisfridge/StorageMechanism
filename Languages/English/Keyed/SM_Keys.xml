@@ -29,7 +29,7 @@
   <SM_SettingSlotMultiplier>Storage unit capacity multiplier: {0}x</SM_SettingSlotMultiplier>
   <SM_SettingSlotPreview>Effective slots per core: Stage I {0} / II {1} / III {2} / IV {3} / V {4} / VI {5}</SM_SettingSlotPreview>
   <SM_SettingHopperTicks>Hopper intake interval: {0} ticks</SM_SettingHopperTicks>
-  <SM_SettingDirectWorkbench>Direct wireless workbench supply (off: colonists walk to nearest terminal)</SM_SettingDirectWorkbench>
+  <SM_SettingDirectWorkbench>Direct wireless workbench supply (off: colonists walk to nearest core or terminal; enabling overlaps with Stage IV Direct-Link Chip)</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>Migrate VoidVault Items</SM_MigrateVVLabel>
   <SM_MigrateVVDesc>Atomically migrate stored items on this map from VoidVault into the Storage Mechanism pool. Stops safely if capacity runs out, leaving remaining items untouched in VoidVault with zero loss or duplication.</SM_MigrateVVDesc>
   <SM_MigrateVVDisabledNoActive>Cannot migrate: no powered, allowed Storage Mechanism unit on this map.</SM_MigrateVVDisabledNoActive>
@@ -169,7 +169,7 @@
   <SM_EmShieldAppliedMsg>EM shield coating applied to {0}; permanently immune to EMP disruption.</SM_EmShieldAppliedMsg>
   <SM_ApplyEmShieldLabel>Apply EM Shield Coating</SM_ApplyEmShieldLabel>
   <SM_ApplyEmShieldDesc>Consume Plasteel x{0} and Component x{1} from the void pool to coat this Tier I/II storage unit, granting permanent EMP immunity and reduced overload throttle duration.</SM_ApplyEmShieldDesc>
-  <SM_EmShieldNeedTier3>Requires Stage III research (Gravship Vault &amp; Life Support) to unlock EM shield coating.</SM_EmShieldNeedTier3>
+  <SM_EmShieldNeedTier3>Requires Stage II research (Folded Array Mechanism) to unlock EM shield coating.</SM_EmShieldNeedTier3>
   <SM_InspectEmpOffline>EMP offline: recovering in {0}s (items safely sealed)</SM_InspectEmpOffline>
   <SM_InspectEmShieldInherent>EM Shield: built-in Tier III+ EMP immunity</SM_InspectEmShieldInherent>
   <SM_InspectEmShieldCoated>EM Shield: coated (EMP immune)</SM_InspectEmShieldCoated>
@@ -749,7 +749,80 @@
   <SM_WhatsNewAuto>Show updates and help once per version when entering a colony</SM_WhatsNewAuto>
   <SM_WhatsNewNotes>What's new</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>Quick start</SM_WhatsNewGuide>
-  <!-- SM-release 1.5.1 -->
-  <SM_WhatsNewHighlights>This new window shows the current version. Choose Quick start for a tutorial. Press Esc or click the X to close.\nPress V and open Command center to check offline devices, supply shortages and stock movements.\nIn Wallet &amp; vault, set a silver reserve, preview spendable funds and lock valuable gear.\nChoose whether to stage building supplies, equip combat kits or collect gear after battle. Lock gear you want to keep before enabling automatic smelting.\nResearch expands chip packs. Carry an uninstalled direct link chip to use as a caravan supply beacon.</SM_WhatsNewHighlights>
-  <SM_WhatsNewSteps>Research Field Electromechanical Storage. Build a prototype sorting core and a standard intake hopper. Power both buildings.\nAllow steel in the hopper filter. After a hauler delivers the first stack, press V to check inventory. Use Shift+V if you have selected a device with a power switch.\nAfter Tier II research, place a powered standing supply terminal near a workbench. Keep the cell in front clear so colonists can fetch materials.\nTry a reserve. From inventory open Command center, then Wallet &amp; vault. Select Silver reserve. Starting with 200 available silver, setting aside 80 leaves 120 to spend.</SM_WhatsNewSteps>
+  <!-- SM-release 1.6.0 -->
+  <SM_WhatsNewHighlights>New unified Control Console merges Overview, Factory, Wallet &amp; Black Market, Defense &amp; Chips, Cross-Map Grid &amp; Field, and Skins/Audit into one sidebar window, slimming core and terminal Gizmos.\nInventory (V) now supports inline pin-to-top and lock buttons, right-click row quick menu, and sorting by available count, name, quality, market value, or HP.\nFixed orbital trade and workbench bill whole-stack lockout when Silver reserve or partial claims apply; optimized hopper capacity checks for large vaults.\nStage I cores now act as built-in touch terminals right away, EM shield coating unlocks at Stage II, and hoppers support Copy/Paste of advanced config and filters.\nAdded Black Market post-purchase balance preview, post-combat missing gear locator (locate only), and read-only cross-map transfer dry-run preview.</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>Research Field Electromechanical Storage, build a Prototype Sorting Core and a Standard Intake Hopper, and power both. The core itself acts as a built-in terminal from Stage I so colonists can auto-withdraw right away.\nConfigure the hopper filter and press V to open inventory (Shift+V when selecting a powered switch). Pin or lock any row inline, or right-click a row for quick actions.\nOpen Control Console from the inventory header or any core/terminal to access Overview, Factory, Wallet &amp; Black Market, Defense &amp; Chips, Cross-Map Grid &amp; Expeditions, and Skins/Audit in one sidebar window.\nAfter Stage II research, place remote terminals near workshops, copy/paste hopper settings, and apply EM shield coating to Stage I–II cores.</SM_WhatsNewSteps>
+  <SM_HopperEffectiveRuleHint>Effective intake = Map-Wide Intake Filter intersect Local Hopper Filter (both must allow).</SM_HopperEffectiveRuleHint>
+  <SM_HopperCopyLabel>Copy hopper config</SM_HopperCopyLabel>
+  <SM_HopperCopyDesc>Copy this hopper's absorb radius, quality/HP range, Keep-Stock count, and local item filter.</SM_HopperCopyDesc>
+  <SM_HopperCopiedMsg>Copied hopper advanced config and filter.</SM_HopperCopiedMsg>
+  <SM_HopperPasteLabel>Paste hopper config</SM_HopperPasteLabel>
+  <SM_HopperPasteDesc>Apply the copied hopper advanced config and item filter to this hopper.</SM_HopperPasteDesc>
+  <SM_HopperPastedMsg>Pasted hopper advanced config and filter.</SM_HopperPastedMsg>
+  <SM_HubTitle>Control Console</SM_HubTitle>
+  <SM_HubDesc>Unified sidebar console for overview, telemetry, production, wallet, black market, defense, chips, cross-map grid, expeditions, and skins.</SM_HubDesc>
+  <SM_HubSecOverview>Overview</SM_HubSecOverview>
+  <SM_HubSecProduction>Factory</SM_HubSecProduction>
+  <SM_HubSecEconomy>Wallet &amp; Market</SM_HubSecEconomy>
+  <SM_HubSecDefense>Defense &amp; Chips</SM_HubSecDefense>
+  <SM_HubSecLogistics>Grid &amp; Field</SM_HubSecLogistics>
+  <SM_HubSecSystem>Skins &amp; System</SM_HubSecSystem>
+  <SM_HubSubStatus>Colony Overview</SM_HubSubStatus>
+  <SM_HubSubForecast>Consumption</SM_HubSubForecast>
+  <SM_HubSubTelemetry>Telemetry Charts</SM_HubSubTelemetry>
+  <SM_HubSubFactory>Bills &amp; Staging</SM_HubSubFactory>
+  <SM_HubSubWallet>Wallet &amp; Rules</SM_HubSubWallet>
+  <SM_HubSubBlackMarket>Night Black Market</SM_HubSubBlackMarket>
+  <SM_HubSubCombat>Defense &amp; Gear</SM_HubSubCombat>
+  <SM_HubSubCrates>Crates &amp; Alerts</SM_HubSubCrates>
+  <SM_HubSubKits>Loadout Kits</SM_HubSubKits>
+  <SM_HubSubChips>Chip Policy</SM_HubSubChips>
+  <SM_HubSubGrid>Cross-Map Grid</SM_HubSubGrid>
+  <SM_HubSubRoutes>Routes &amp; Preview</SM_HubSubRoutes>
+  <SM_HubSubPacks>Void Packs</SM_HubSubPacks>
+  <SM_HubSubPods>Pods &amp; Caravans</SM_HubSubPods>
+  <SM_HubSubEvac>Evacuation</SM_HubSubEvac>
+  <SM_HubSubTech>Field &amp; Forge</SM_HubSubTech>
+  <SM_HubSubSkins>Milestones &amp; Skins</SM_HubSubSkins>
+  <SM_HubSubAudit>Audit Log</SM_HubSubAudit>
+  <SM_SortQuality>By quality</SM_SortQuality>
+  <SM_SortValue>By value</SM_SortValue>
+  <SM_SortHitPoints>By HP</SM_SortHitPoints>
+  <SM_SortMenuHint>Choose inventory sort order (pinned items always stay on top).</SM_SortMenuHint>
+  <SM_InvPinShort>Pin</SM_InvPinShort>
+  <SM_InvLockShort>Lock</SM_InvLockShort>
+  <SM_InvUnlockShort>Open</SM_InvUnlockShort>
+  <SM_InvMenuWithdraw>Withdraw amount...</SM_InvMenuWithdraw>
+  <SM_InvMenuLock>Lock (block use/trade)</SM_InvMenuLock>
+  <SM_InvMenuUnlock>Unlock</SM_InvMenuUnlock>
+  <SM_InvMenuPin>Pin to top</SM_InvMenuPin>
+  <SM_InvMenuUnpin>Unpin</SM_InvMenuUnpin>
+  <SM_InvMenuConfigHub>Configure in Control Console...</SM_InvMenuConfigHub>
+  <SM_OSilverShort>Silver</SM_OSilverShort>
+  <SM_OPointsShort>Pts</SM_OPointsShort>
+  <SM_BlackMarketBuyPreview>Cost: {0} silver | Spendable after: {1} -&gt; {2}</SM_BlackMarketBuyPreview>
+  <SM_BlackMarketReserveProtected>Wallet reserve protected: {0} silver</SM_BlackMarketReserveProtected>
+  <SM_OMissLocked>Locked (unlock to restore)</SM_OMissLocked>
+  <SM_OMissForbidden>Forbidden on ground</SM_OMissForbidden>
+  <SM_OMissOccupied>Slot occupied by other gear</SM_OMissOccupied>
+  <SM_OMissBusy>Waiting for colonist to become idle</SM_OMissBusy>
+  <SM_OMissGround>On ground, waiting to pick up</SM_OMissGround>
+  <SM_OMissVault>In void pool, waiting to dispense</SM_OMissVault>
+  <SM_OMissHeldBy>Held/worn by {0} (locate only, never stripped)</SM_OMissHeldBy>
+  <SM_OMissLost>Not found on map (destroyed or left map)</SM_OMissLost>
+  <SM_LogPreviewBtn>Dry-run</SM_LogPreviewBtn>
+  <SM_LogPreviewTitle>Cross-Map Transfer Dry-Run (read-only, no stock changed)</SM_LogPreviewTitle>
+  <SM_LogPreviewHint>Shows each linked colony's deficit, source map, transferable amount, and limiting reason.</SM_LogPreviewHint>
+  <SM_LogPreviewEmpty>No pending cross-map transfer deficits.</SM_LogPreviewEmpty>
+  <SM_LogPreviewNumbers>Need {0} / Send {1}</SM_LogPreviewNumbers>
+  <SM_PreviewDestOffline>Destination unlinked or offline</SM_PreviewDestOffline>
+  <SM_PreviewAutoOff>Auto-transfer disabled</SM_PreviewAutoOff>
+  <SM_PreviewEvacActive>Paused during evacuation</SM_PreviewEvacActive>
+  <SM_PreviewDestFull>No accepting storage slots at destination</SM_PreviewDestFull>
+  <SM_PreviewNoDonor>No donor map configured to send</SM_PreviewNoDonor>
+  <SM_PreviewDonorOffline>Donor unlinked or auto-transfer off</SM_PreviewDonorOffline>
+  <SM_PreviewDonorReadiness>Donor in combat/silent readiness mode</SM_PreviewDonorReadiness>
+  <SM_PreviewDonorReserve>Donor stock at or below reserve target</SM_PreviewDonorReserve>
+  <SM_PreviewDestBlocked>Destination filter rejects or full</SM_PreviewDestBlocked>
+  <SM_PreviewReady>Ready to transfer</SM_PreviewReady>
 </LanguageData>

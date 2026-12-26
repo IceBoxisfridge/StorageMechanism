@@ -16,7 +16,14 @@ namespace StorageMechanism
             {
                 return false;
             }
-            return stackCount > 0 && availToWithdraw >= stackCount;
+            return stackCount > 0 && availToWithdraw > 0;
+        }
+
+        public static int ComputeColonyHeldAdjustment(int rawStackCount, int availToWithdraw)
+        {
+            if (rawStackCount <= 0) return 0;
+            int clampedAvail = Math.Max(0, Math.Min(rawStackCount, availToWithdraw));
+            return rawStackCount - clampedAvail;
         }
 
         public static void ComputeDirectDepositSplit(
@@ -193,6 +200,79 @@ namespace StorageMechanism
                 }
             }
             return true;
+        }
+    }
+
+    // Cap Tradeable colony-held counts for vault stacks by AvailableToWithdraw so
+    // Silver reserves (keep) and active claims are honored accurately in the trade UI.
+    [HarmonyPatch(typeof(Tradeable), "CountHeldBy")]
+    internal static class SMOrbitalCountHeldPatch
+    {
+        private static void Postfix(Tradeable __instance, Transactor trans, ref int __result)
+        {
+            if (__result <= 0 || trans != Transactor.Colony || __instance?.thingsColony == null ||
+                !(TradeSession.trader is TradeShip)) return;
+            List<Thing> things = __instance.thingsColony;
+            int deduction = 0;
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing t = things[i];
+                if (t == null || t.Destroyed || t.Spawned ||
+                    !(t.holdingOwner?.Owner is Building_SMStorageUnit unit)) continue;
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
+                int avail = pool != null && pool.AllowsAutoWithdraw && pool.IsStackUsable(t, null)
+                    ? pool.AvailableToWithdraw(t, null) : 0;
+                deduction = SMCapacityMath.ClampToInt((long)deduction +
+                    SMOrbitalTradeLogic.ComputeColonyHeldAdjustment(t.stackCount, avail));
+            }
+            if (deduction > 0) __result = Math.Max(0, __result - deduction);
+        }
+    }
+
+    // When selling/paying from vault stacks with partial availability (e.g. Silver reserve),
+    // vanilla TransferNoSplit reads raw stackCount and can under-deliver. Walk exact available counts.
+    [HarmonyPatch(typeof(Tradeable), "ResolveTrade")]
+    internal static class SMOrbitalResolveTradePatch
+    {
+        private static bool Prefix(Tradeable __instance)
+        {
+            if (__instance == null || __instance.ActionToDo != TradeAction.PlayerSells ||
+                !(TradeSession.trader is TradeShip) || __instance.thingsColony == null) return true;
+            int remaining = __instance.CountToTransferToDestination;
+            if (remaining <= 0) return true;
+            bool hasPartialVault = false;
+            List<Thing> snap = new List<Thing>(__instance.thingsColony);
+            for (int i = 0; i < snap.Count; i++)
+            {
+                Thing t = snap[i];
+                if (t == null || t.Destroyed || t.Spawned ||
+                    !(t.holdingOwner?.Owner is Building_SMStorageUnit unit)) continue;
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
+                if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(t, null) ||
+                    pool.AvailableToWithdraw(t, null) < t.stackCount)
+                {
+                    hasPartialVault = true;
+                    break;
+                }
+            }
+            if (!hasPartialVault) return true;
+            for (int i = 0; i < snap.Count && remaining > 0; i++)
+            {
+                Thing t = snap[i];
+                if (t == null || t.Destroyed || t.stackCount <= 0) continue;
+                int cap = t.stackCount;
+                if (!t.Spawned && t.holdingOwner?.Owner is Building_SMStorageUnit unit)
+                {
+                    MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
+                    if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(t, null)) continue;
+                    cap = Math.Min(cap, pool.AvailableToWithdraw(t, null));
+                }
+                int take = Math.Min(remaining, cap);
+                if (take <= 0) continue;
+                TradeSession.trader.GiveSoldThingToTrader(t, take, TradeSession.playerNegotiator);
+                remaining -= take;
+            }
+            return false;
         }
     }
 

@@ -191,12 +191,12 @@ namespace StorageMechanism
             foreach(var row in sales)
             {
                 TextAt(6,y,354,row.stack.LabelCapNoCount+" x"+row.n);
-                TextAt(365,y,154,"Ag "+N((long)row.price*row.n),Accent);
+                TextAt(365,y,154,"SM_OSilverShort".Translate()+" "+N((long)row.price*row.n),Accent);
                 if(Button(530,195,T("Offer")))
                 {
                     var r=row.r;
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("ConfirmSale")+"\n"+row.stack.LabelCapNoCount+
-                        " x"+row.n+"  ->  Ag "+N((long)row.price*row.n),()=>
+                        " x"+row.n+"  ->  "+"SM_OSilverShort".Translate()+" "+N((long)row.price*row.n),()=>
                     {
                         int n=pool.Quote(r,out var s,out int price);
                         if(n<row.n || s!=row.stack || price!=row.price || !SMBlackMarketEngine.CheckAccess(M,true).Allowed)

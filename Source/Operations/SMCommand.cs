@@ -120,41 +120,64 @@ namespace StorageMechanism
         private void Leave()
         {
             Close();
+            Find.WindowStack.WindowOfType<Dialog_SMControlHub>()?.Close();
             Find.WindowStack.WindowOfType<Dialog_SMLogistics>()?.Close();
             Find.WindowStack.WindowOfType<Dialog_SMInventory>()?.Close();
         }
 
+        internal void SelectTab(int tab, ThingDef focusDef = null)
+        {
+            bool changed = false;
+            if (focusDef != null && selected != focusDef) { selected = focusDef; changed = true; }
+            if (Tab != tab) { result = ""; Tab = tab; scroll = Vector2.zero; height = 560; changed = true; }
+            if (changed) Refresh();
+        }
+
         protected override void DrawContents(Rect rect)
         {
-            if (M == null || M.Disposed || Find.CurrentMap != M) { Close(); return; }
-            Text.Font=GameFont.Medium;
-            TextAt(0,0,610,T("Center") + "   /   " + WorldComponent_SMGlobalGrid.FormatMapLabel(M));
-            Text.Font=GameFont.Small;
-            TextAt(622,2,267,"T" + pool.Tech + "   /   " + SMReadinessLogic.GetLabelKey(pool.ReadinessMode).Translate(),Accent);
-            for (int i=0;i<pages.Length;i++)
+            if (M == null || M.Disposed || Find.CurrentMap != M) { if (!EmbeddedMode) Close(); return; }
+            float contentX = EmbeddedMode ? 0f : 174f;
+            float contentW = EmbeddedMode ? rect.width : rect.width - 174f;
+            float topY = 0f;
+            if (!EmbeddedMode)
             {
-                if (SMDialogControls.Choice(new Rect(0,52+i*48,158,40),T(pages[i]),Tab==i)) Page(i);
+                Text.Font=GameFont.Medium;
+                TextAt(0,0,610,T("Center") + "   /   " + WorldComponent_SMGlobalGrid.FormatMapLabel(M));
+                Text.Font=GameFont.Small;
+                TextAt(622,2,267,"T" + pool.Tech + "   /   " + SMReadinessLogic.GetLabelKey(pool.ReadinessMode).Translate(),Accent);
+                for (int i=0;i<pages.Length;i++)
+                {
+                    if (SMDialogControls.Choice(new Rect(0,52+i*48,158,40),T(pages[i]),Tab==i)) Page(i);
+                }
+                if (Widgets.ButtonText(new Rect(0,451,158,32),"SM_LogTitle".Translate()))
+                {
+                    Close();
+                    if (Find.WindowStack.WindowOfType<Dialog_SMLogistics>() == null)
+                        Find.WindowStack.Add(new Dialog_SMLogistics(M));
+                    return;
+                }
+                RefreshCash();
+                TextAt(2,497,154,"SM_OSilverShort".Translate()+" "+N(cashFree),Muted);
+                TextAt(2,525,154,"SM_OPointsShort".Translate()+" "+N(O.credits),Muted);
+                topY = 50f;
             }
-            if (Widgets.ButtonText(new Rect(0,451,158,32),"SM_LogTitle".Translate()))
+            else
             {
-                Close();
-                if (Find.WindowStack.WindowOfType<Dialog_SMLogistics>() == null)
-                    Find.WindowStack.Add(new Dialog_SMLogistics(M));
-                return;
+                RefreshCash();
+                topY = 2f;
             }
-            RefreshCash();
-            TextAt(2,497,154,"Ag   "+N(cashFree),Muted);
-            TextAt(2,525,154,"pt   "+N(O.credits),Muted);
-            Widgets.ThingIcon(new Rect(176,50,32,32),selected);
-            if (Widgets.ButtonText(new Rect(215,50,235,31),selected.LabelCap.ToString().Truncate(212)+" v"))
+            Widgets.ThingIcon(new Rect(contentX + 2f,topY,32,32),selected);
+            if (Widgets.ButtonText(new Rect(contentX + 40f,topY,235,31),selected.LabelCap.ToString().Truncate(212)+" v"))
                 Find.WindowStack.Add(new Dialog_SMChooseDef(pool,SelectItem));
-            TextAt(459,51,206,T("Stored")+" "+N(pool.GetTotalCount(selected)),Muted);
-            if (Widgets.ButtonText(new Rect(667,50,115,31),"x "+amount))
+            TextAt(contentX + 284f,topY + 1f,206,T("Stored")+" "+N(pool.GetTotalCount(selected)),Muted);
+            if (Widgets.ButtonText(new Rect(contentX + 492f,topY,115,31),"x "+amount))
                 Number(amount,5000,n=>amount=n);
-            if (Widgets.ButtonText(new Rect(788,50,136,31),T("Refresh"))) Refresh();
-            var box=new Rect(174,93,764,rect.height-177);
+            if (Widgets.ButtonText(new Rect(contentX + 613f,topY,Mathf.Max(90f, contentW - 615f),31),T("Refresh"))) Refresh();
+            float boxY = topY + 41f;
+            float footerH = EmbeddedMode ? 32f : 84f;
+            var box=new Rect(contentX,boxY,contentW,Mathf.Max(120f, rect.height - boxY - footerH));
             Widgets.DrawBoxSolid(box,new Color(.015f,.035f,.06f,.5f));
-            Widgets.BeginScrollView(box,ref scroll,new Rect(0,0,744,height));
+            Widgets.BeginScrollView(box,ref scroll,new Rect(0,0,Mathf.Max(744f, box.width - 18f),height));
             y=3;
             try
             {
@@ -172,7 +195,7 @@ namespace StorageMechanism
                 height=Math.Max(box.height,y+10);
             }
             finally { Widgets.EndScrollView(); }
-            TextAt(175,rect.height-79,749,result.NullOrEmpty()?T("Hint"):result,result.NullOrEmpty()?Muted:Accent);
+            TextAt(contentX + 2f,rect.height - footerH + 4f,contentW - 4f,result.NullOrEmpty()?T("Hint"):result,result.NullOrEmpty()?Muted:Accent);
         }
 
         private void Overview()

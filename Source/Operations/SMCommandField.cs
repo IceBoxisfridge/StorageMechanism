@@ -44,6 +44,21 @@ namespace StorageMechanism
                 TextAt(5,y,480,T("Pending"),Coral);
                 if(Button(491,233,T("CancelRestore"))) {m.changed=false;m.original.Clear();m.issued.Clear();}
                 y+=35;
+                var missingGear = pool.InspectMissingOriginals(person, m);
+                foreach (var entry in missingGear)
+                {
+                    string reasonText = string.IsNullOrEmpty(entry.HolderName)
+                        ? entry.ReasonKey.Translate().ToString()
+                        : entry.ReasonKey.Translate(entry.HolderName).ToString();
+                    TextAt(12, y, 566, entry.Label + "  —  " + reasonText, Muted);
+                    if (entry.LocateTarget != null && Button(590, 140, T("Locate")))
+                    {
+                        Leave();
+                        CameraJumper.TryJumpAndSelect(entry.LocateTarget);
+                        return;
+                    }
+                    y += 30;
+                }
             }
             Head(T("Scores"));
             Hint(T("ScoreHint"));
@@ -168,7 +183,7 @@ namespace StorageMechanism
                 return;
             }
             TextAt(394,y,307,T("Wait")+"  "+Math.Max(0,O.readyField-pool.Clock)); y+=36;
-            Head(T("Forge")+"   /   "+N(O.credits)+" pt   /   "+SMEnergy.Cost(150,O.power)+" Wd");
+            Head(T("Forge")+"   /   "+N(O.credits)+" "+"SM_OPointsShort".Translate()+"   /   "+SMEnergy.Cost(150,O.power)+" Wd");
             Toggle("EnableForge",ref O.forge);
             Hint(T("ForgeHint"));
             foreach(string name in new[]{"WoodLog","Steel","Plasteel","Uranium","ComponentIndustrial"})

@@ -55,7 +55,13 @@ namespace StorageMechanism
                 Find.WindowStack.Add(new Dialog_SMStorageFilter(hopper.Map, hopper));
             if (Widgets.ButtonText(shared, SMDialogControls.MapFilterLabel(MapComponent_StoragePool.Get(hopper.Map))))
                 Find.WindowStack.Add(new Dialog_SMStorageFilter(hopper.Map));
-            y += 40f;
+            y += 34f;
+            GUI.color = new Color(0.68f, 0.86f, 0.86f);
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inRect.x, y, w, 20f), "SM_HopperEffectiveRuleHint".Translate());
+            Text.Font = GameFont.Small;
+            GUI.color = Color.white;
+            y += 22f;
 
             // 1. Absorb radius (0..5, gated by SM_Research_Tier2)
             bool tier2Unlocked = Building_SMHopper.IsRangeAbsorbUnlocked;
@@ -202,10 +208,16 @@ namespace StorageMechanism
 
             // 7. Footer buttons
             float fy = inRect.yMax - 32f;
-            if (Widgets.ButtonText(new Rect(inRect.x, fy, 130f, 30f), "SM_HopperCfgReset".Translate()))
+            if (Widgets.ButtonText(new Rect(inRect.x, fy, 118f, 30f), "SM_HopperCfgReset".Translate()))
             {
                 cfg.ResetToDefaults();
                 keepStockBuffer = cfg.keepStockCount.ToString();
+            }
+            if (Widgets.ButtonText(new Rect(inRect.x + 124f, fy, 132f, 30f), "SM_HopperCopyLabel".Translate()))
+                SMHopperClipboard.CopyFrom(hopper);
+            if (Widgets.ButtonText(new Rect(inRect.x + 262f, fy, 132f, 30f), "SM_HopperPasteLabel".Translate(), active: SMHopperClipboard.HasData))
+            {
+                if (SMHopperClipboard.PasteTo(hopper)) keepStockBuffer = cfg.keepStockCount.ToString();
             }
             if (Widgets.ButtonText(new Rect(inRect.xMax - 120f, fy, 120f, 30f), "SM_HopperCfgClose".Translate()))
             {

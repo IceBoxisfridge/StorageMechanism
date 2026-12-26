@@ -286,6 +286,14 @@ namespace StorageMechanism
             return new SMBlackMarketAccessCheck { Allowed = true, Reason = SMBlackMarketDenyReason.None };
         }
 
+        public static long ComputePostPurchaseSilver(long spendableSilver, int unitPrice, int qty)
+        {
+            if (spendableSilver <= 0L) return 0L;
+            if (unitPrice <= 0 || qty <= 0) return spendableSilver;
+            long totalCost = (long)unitPrice * qty;
+            return totalCost >= spendableSilver ? 0L : spendableSilver - totalCost;
+        }
+
         public static string GetHeatTierKey(SMBlackMarketHeatTier tier)
         {
             switch (tier)

@@ -71,26 +71,41 @@ namespace StorageMechanism
             return Widgets.ButtonText(r, label.Truncate(w - 8f), active: enabled);
         }
 
+        internal void SelectPage(int p)
+        {
+            int next = Mathf.Clamp(p, 0, 3);
+            if (page == next) return;
+            page = next;
+            catalog = null;
+            scroll = catalogScroll = Vector2.zero;
+            search = status = "";
+            GUI.FocusControl(null);
+        }
+
         protected override void DrawContents(Rect r)
         {
-            if (pool == null || map.Disposed || Find.CurrentMap != map) { Close(); return; }
-            Text.Font = GameFont.Medium;
-            SMDialogControls.Label(new Rect(0, 0, r.width - 402f, 33f),
-                "SM_LogTitle".Translate() + "   ·   " + WorldComponent_SMGlobalGrid.FormatMapLabel(map));
-            Text.Font = GameFont.Small;
-            if (Btn(r.width - 388f, 0, 170, "SM_OCenter")) Find.WindowStack.Add(new Dialog_SMCommand(pool));
-            Cell(r.width - 207f, 2, 166, SMReadinessLogic.GetLabelKey(pool.ReadinessMode).Translate(), Teal);
-            float step = r.width / tabs.Length;
-            for (int i = 0; i < tabs.Length; i++)
-                if (SMDialogControls.Choice(new Rect(i * step, 42, step - 4f, 32), tabs[i].Translate(), page == i) && page != i)
-                {
-                    page = i;
-                    catalog = null;
-                    scroll = catalogScroll = Vector2.zero;
-                    search = status = "";
-                    GUI.FocusControl(null);
-                }
-            Rect content = new Rect(0, 86, r.width, r.height - 134);
+            if (pool == null || map.Disposed || Find.CurrentMap != map) { if (!EmbeddedMode) Close(); return; }
+            Rect content;
+            if (!EmbeddedMode)
+            {
+                Text.Font = GameFont.Medium;
+                SMDialogControls.Label(new Rect(0, 0, r.width - 402f, 33f),
+                    "SM_LogTitle".Translate() + "   ·   " + WorldComponent_SMGlobalGrid.FormatMapLabel(map));
+                Text.Font = GameFont.Small;
+                if (Btn(r.width - 388f, 0, 170, "SM_OCenter")) Find.WindowStack.Add(new Dialog_SMCommand(pool));
+                Cell(r.width - 207f, 2, 166, SMReadinessLogic.GetLabelKey(pool.ReadinessMode).Translate(), Teal);
+                float step = r.width / tabs.Length;
+                for (int i = 0; i < tabs.Length; i++)
+                    if (SMDialogControls.Choice(new Rect(i * step, 42, step - 4f, 32), tabs[i].Translate(), page == i) && page != i)
+                    {
+                        SelectPage(i);
+                    }
+                content = new Rect(0, 86, r.width, r.height - 134);
+            }
+            else
+            {
+                content = new Rect(0, 2, r.width, r.height - 4);
+            }
             if (page == 0) DrawOverview(content);
             else if (page == 1) DrawCabinets(content);
             else DrawEditor(content, page == 2);

@@ -163,23 +163,25 @@ namespace StorageMechanism
                 {
                     return Position;
                 }
+                IntVec3 fallback = IntVec3.Invalid;
                 if (def != null && def.hasInteractionCell && InteractionCell.InBounds(Map) && InteractionCell.Standable(Map))
                 {
-                    return InteractionCell;
+                    if (!SMSafeDropResolver.IsCellInVacuum(Map, InteractionCell)) return InteractionCell;
+                    fallback = InteractionCell;
                 }
                 if (Position.InBounds(Map) && Position.Standable(Map))
                 {
-                    return Position;
+                    if (!SMSafeDropResolver.IsCellInVacuum(Map, Position)) return Position;
+                    if (!fallback.IsValid) fallback = Position;
                 }
                 for (int i = 0; i < GenAdj.CardinalDirections.Length; i++)
                 {
                     IntVec3 c = Position + GenAdj.CardinalDirections[i];
-                    if (c.InBounds(Map) && c.Standable(Map))
-                    {
-                        return c;
-                    }
+                    if (!c.InBounds(Map) || !c.Standable(Map)) continue;
+                    if (!SMSafeDropResolver.IsCellInVacuum(Map, c)) return c;
+                    if (!fallback.IsValid) fallback = c;
                 }
-                return Position;
+                return fallback.IsValid ? fallback : Position;
             }
         }
 
@@ -233,15 +235,7 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return CreateOpenVaultGizmo(Map, DropCell);
-                if (Map != null)
-                {
-                    yield return SMReadinessUI.CreateReadinessGizmo(Map);
-                    yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map);
-                    yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map);
-                    yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map);
-                    yield return Dialog_SMBlackMarket.CreateOpenBlackMarketGizmo(Map);
-                    yield return Dialog_SMMilestonesAndTools.CreateOpenS34Gizmo(Map, DropCell);
-                }
+                if (Map != null) yield return Dialog_SMControlHub.CreateOpenHubGizmo(Map, DropCell);
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
                 if (Map != null && pool != null && pool.HasCryoItems)
                 {

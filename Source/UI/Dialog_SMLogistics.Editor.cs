@@ -74,9 +74,11 @@ namespace StorageMechanism
                 Widgets.CheckboxLabeled(new Rect(0, y, 260, 27), "SM_LogAutoRoute".Translate(), ref Plan.autoBalance);
                 var grid = WorldComponent_SMGlobalGrid.Get();
                 var reason = grid?.GetMapLinkStatus(map) ?? SMGridOfflineReason.GlobalDisabled;
-                Cell(276, y, r.width - 481, reason == SMGridOfflineReason.None ?
+                Cell(276, y, r.width - 610, reason == SMGridOfflineReason.None ?
                     "SM_GlobalGridStatusOnline".Translate().ToString() : Dialog_SMGlobalGrid.FormatOfflineReasonPublic(reason),
                     reason == SMGridOfflineReason.None ? Teal : Muted);
+                if (Btn(r.width - 332, y, 132, "SM_LogPreviewBtn"))
+                    Find.WindowStack.Add(new Dialog_SMRoutePreview());
                 if (Btn(r.width - 196, y, 196, "SM_LogGrid")) Find.WindowStack.Add(new Dialog_SMGlobalGrid(map));
                 Widgets.Label(new Rect(0, y + 37, r.width, 53), "SM_LogRouteHelp".Translate());
                 entries = Plan.rules;
@@ -203,6 +205,47 @@ namespace StorageMechanism
             if (Widgets.ButtonText(new Rect(0, 72, 155, 30), "CancelButton".Translate())) Close();
             if (Widgets.ButtonText(new Rect(166, 72, r.width - 166, 30), "SM_LogApply".Translate(), active:
                 SMInventoryInput.TryAmount(buffer, max, out int value))) { rule.target = value; Close(); }
+        }
+    }
+
+    internal sealed class Dialog_SMRoutePreview : Window
+    {
+        private readonly List<SMGridBalance.SMGridPreviewRow> rows;
+        private Vector2 scroll;
+        public override Vector2 InitialSize => new Vector2(780f, 460f);
+        internal Dialog_SMRoutePreview()
+        {
+            doCloseX = doCloseButton = closeOnClickedOutside = absorbInputAroundWindow = true;
+            rows = SMGridBalance.PreviewTransfers(WorldComponent_SMGlobalGrid.Get());
+        }
+        public override void DoWindowContents(Rect r)
+        {
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(0, 0, r.width, 32f), "SM_LogPreviewTitle".Translate());
+            Text.Font = GameFont.Small;
+            Widgets.Label(new Rect(0, 34f, r.width, 24f), "SM_LogPreviewHint".Translate());
+            Rect box = new Rect(0, 64f, r.width, r.height - 110f);
+            if (rows.Count == 0)
+            {
+                Widgets.Label(box, "SM_LogPreviewEmpty".Translate());
+                return;
+            }
+            Rect view = new Rect(0, 0, box.width - 18f, rows.Count * 32f);
+            Widgets.BeginScrollView(box, ref scroll, view);
+            try
+            {
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    float y = i * 32f;
+                    if (i % 2 == 0) Widgets.DrawLightHighlight(new Rect(0, y, view.width, 30f));
+                    SMDialogControls.Label(new Rect(4, y + 4, 210, 24), row.SourceLabel + " -> " + row.DestLabel);
+                    SMDialogControls.Label(new Rect(218, y + 4, 180, 24), row.ItemLabel);
+                    SMDialogControls.Label(new Rect(402, y + 4, 150, 24), "SM_LogPreviewNumbers".Translate(row.Deficit, row.Transferable));
+                    SMDialogControls.Label(new Rect(556, y + 4, view.width - 560, 24), row.StatusKey.Translate());
+                }
+            }
+            finally { Widgets.EndScrollView(); }
         }
     }
 }

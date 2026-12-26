@@ -58,6 +58,19 @@ namespace StorageMechanism
         public bool hidePoolWealth = false;
         public bool orbitalTradeDirectDeposit = true;
         public string customDefaultIntakePresetXml = string.Empty;
+        public List<string> favoriteDefs = new List<string>();
+
+        public bool IsFavorite(string defName)
+            => !string.IsNullOrEmpty(defName) && favoriteDefs != null && favoriteDefs.Contains(defName);
+
+        public bool ToggleFavorite(string defName)
+        {
+            if (string.IsNullOrEmpty(defName)) return false;
+            if (favoriteDefs == null) favoriteDefs = new List<string>();
+            if (favoriteDefs.Remove(defName)) return false;
+            favoriteDefs.Add(defName);
+            return true;
+        }
 
         public override void ExposeData()
         {
@@ -70,6 +83,8 @@ namespace StorageMechanism
             Scribe_Values.Look(ref hidePoolWealth, "hidePoolWealth", false);
             Scribe_Values.Look(ref orbitalTradeDirectDeposit, "orbitalTradeDirectDeposit", true);
             Scribe_Values.Look(ref customDefaultIntakePresetXml, "customDefaultIntakePresetXml", string.Empty);
+            Scribe_Collections.Look(ref favoriteDefs, "smFavoriteDefs", LookMode.Value);
+            favoriteDefs ??= new List<string>();
             slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
             hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(hopperIntervalTicks);
         }
@@ -80,7 +95,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "1.5.1";
+        public const string Version = "1.6.0";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }

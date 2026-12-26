@@ -184,7 +184,7 @@ namespace StorageMechanism
 
         public static bool IsEmShieldResearched()
         {
-            ResearchProjectDef proj = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("SM_Research_Tier3");
+            ResearchProjectDef proj = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("SM_Research_Tier2");
             return proj != null && proj.IsFinished;
         }
     }

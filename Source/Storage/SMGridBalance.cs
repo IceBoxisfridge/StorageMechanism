@@ -45,6 +45,68 @@ namespace StorageMechanism
                 }
             return free;
         }
+        internal sealed class SMGridPreviewRow
+        {
+            public string DestLabel;
+            public string SourceLabel;
+            public string ItemLabel;
+            public int Deficit;
+            public int Transferable;
+            public string StatusKey;
+        }
+
+        // Pure read-only dry-run of automatic cross-map transfers (zero inventory mutation).
+        internal static List<SMGridPreviewRow> PreviewTransfers(WorldComponent_SMGlobalGrid grid)
+        {
+            var rows = new List<SMGridPreviewRow>();
+            if (grid == null) return rows;
+            var nodes = new List<SMGridNodeSnapshot>();
+            grid.CollectNodeSnapshots(nodes);
+            foreach (var dst in nodes)
+            {
+                if (dst?.Pool == null) continue;
+                foreach (var wanted in dst.Pool.Logistics.rules)
+                {
+                    if (!wanted.receive) continue;
+                    ThingDef def = wanted.Def;
+                    if (!WorldComponent_SMGlobalGrid.IsValidSupplyCrateDef(def)) continue;
+                    long stored = dst.Pool.GetTotalCount(def);
+                    int deficit = SMCapacityMath.ClampToInt(Math.Max(0L, wanted.target - stored));
+                    if (deficit <= 0) continue;
+                    string reason = !dst.IsLinked ? "SM_PreviewDestOffline"
+                        : !dst.Pool.Logistics.autoBalance ? "SM_PreviewAutoOff"
+                        : dst.Pool.Ops.planTarget >= 0 ? "SM_PreviewEvacActive"
+                        : !dst.Facts.HasAcceptingUnits ? "SM_PreviewDestFull" : null;
+                    if (reason != null)
+                    {
+                        rows.Add(new SMGridPreviewRow { DestLabel = dst.MapLabel, SourceLabel = "—", ItemLabel = def.LabelCap, Deficit = deficit, Transferable = 0, StatusKey = reason });
+                        continue;
+                    }
+                    int bestSend = 0;
+                    string bestSrc = "—";
+                    string blockKey = "SM_PreviewNoDonor";
+                    foreach (var src in nodes)
+                    {
+                        if (src == dst || src?.Pool == null) continue;
+                        var offer = src.Pool.Logistics.rules.Find(r => r.item == wanted.item && r.send);
+                        if (offer == null) continue;
+                        bestSrc = src.MapLabel;
+                        if (!src.IsLinked || !src.Pool.Logistics.autoBalance) { blockKey = "SM_PreviewDonorOffline"; continue; }
+                        if (src.Pool.ReadinessMode != SMReadinessMode.Normal || !src.Pool.AllowsAutoWithdraw) { blockKey = "SM_PreviewDonorReadiness"; continue; }
+                        if (src.Pool.Ops.planTarget >= 0) { blockKey = "SM_PreviewEvacActive"; continue; }
+                        long avail = Free(src.Pool, def, (long)offer.target + def.stackLimit);
+                        int ask = Quota(avail, offer, stored, wanted, def.stackLimit);
+                        if (ask > 0) ask = Math.Min(ask, src.Pool.Surplus(def));
+                        if (ask <= 0) { blockKey = "SM_PreviewDonorReserve"; continue; }
+                        if (Pick(src.Pool, def, dst.Pool, out int free) == null) { blockKey = "SM_PreviewDestBlocked"; continue; }
+                        int can = Math.Min(free, ask);
+                        if (can > bestSend) { bestSend = can; bestSrc = src.MapLabel; blockKey = "SM_PreviewReady"; }
+                    }
+                    rows.Add(new SMGridPreviewRow { DestLabel = dst.MapLabel, SourceLabel = bestSrc, ItemLabel = def.LabelCap, Deficit = deficit, Transferable = bestSend, StatusKey = blockKey });
+                }
+            }
+            return rows;
+        }
     }
 
     public sealed partial class WorldComponent_SMGlobalGrid

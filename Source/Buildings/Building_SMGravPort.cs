@@ -8,21 +8,19 @@ namespace StorageMechanism
     // Stage III shipboard airtight bulkhead port: acts simultaneously as a mini shipboard
     // storage core (+512 slots, isCore=true so gravships in space never lock out without a
     // 2x2 master core) and a touch-accessible withdrawal terminal for nearby crew.
-    public sealed class Building_SMGravPort : Building_SMStorageUnit, ISMTerminal
+    public sealed class Building_SMGravPort : Building_SMStorageUnit
     {
-        public Building AsBuilding => this;
-
-        public SMTerminalKind TerminalKind =>
+        public override SMTerminalKind TerminalKind =>
             def?.GetModExtension<SMTerminalExtension>()?.terminalKind ?? SMTerminalKind.BulkheadPort;
 
-        public PathEndMode AccessPathMode =>
+        public override PathEndMode AccessPathMode =>
             SMTerminalRoutingLogic.ResolvePathEndMode(TerminalKind, def != null && def.hasInteractionCell);
 
-        public IntVec3 AccessCell => DropCell;
+        public override IntVec3 AccessCell => DropCell;
 
         protected override IntVec3 VaultDropCell => DropCell.IsValid ? DropCell : Position;
 
-        public bool IsAccessUsable
+        public override bool IsAccessUsable
         {
             get
             {
@@ -38,7 +36,7 @@ namespace StorageMechanism
             }
         }
 
-        public IntVec3 DropCell
+        public override IntVec3 DropCell
         {
             get
             {
@@ -61,18 +59,6 @@ namespace StorageMechanism
                 int chosen = SMTerminalRoutingLogic.SelectBulkheadDropIndex(standable, inVacuum);
                 return chosen >= 0 ? Position + GenAdj.CardinalDirections[chosen] : IntVec3.Invalid;
             }
-        }
-
-        public override void SpawnSetup(Map map, bool respawningAfterLoad)
-        {
-            base.SpawnSetup(map, respawningAfterLoad);
-            MapComponent_StoragePool.Get(map)?.RegisterTerminal(this);
-        }
-
-        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
-        {
-            MapComponent_StoragePool.Get(Map)?.UnregisterTerminal(this);
-            base.DeSpawn(mode);
         }
 
         public override string GetInspectString()

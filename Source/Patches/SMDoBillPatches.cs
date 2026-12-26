@@ -202,6 +202,7 @@ namespace StorageMechanism
                 }
 
                 List<Thing> vaultCandidates = new List<Thing>(32);
+                Dictionary<Thing, int> partialCaps = null;
                 foreach (KeyValuePair<ThingDef, List<Thing>> kv in pool.GetIndexedStacks())
                 {
                     if (!bill.IsFixedOrAllowedIngredient(kv.Key))
@@ -212,12 +213,16 @@ namespace StorageMechanism
                     for (int i = 0; i < bucket.Count; i++)
                     {
                         Thing s = bucket[i];
-                        // Require unreserved full stack visibility so vanilla TryFindBestBillIngredientsInSet reads accurate stackCount.
-                        if (pool.IsStackUsable(s, pawn)
-                            && pool.AvailableToWithdraw(s, null) == s.stackCount
-                            && AllowsBillIngredient(bill, s))
+                        if (!pool.IsStackUsable(s, pawn)) continue;
+                        int avail = pool.AvailableToWithdraw(s, null);
+                        if (avail > 0 && AllowsBillIngredient(bill, s))
                         {
                             vaultCandidates.Add(s);
+                            if (avail < s.stackCount)
+                            {
+                                if (partialCaps == null) partialCaps = new Dictionary<Thing, int>(4);
+                                partialCaps[s] = avail;
+                            }
                         }
                     }
                 }
@@ -267,13 +272,18 @@ namespace StorageMechanism
                 }
 
                 chosen.Clear();
-                __result = selectIngredientsDel(
-                    combined,
-                    bill,
-                    chosen,
-                    __state.RootCell.IsValid ? __state.RootCell : billGiver.Position,
-                    billGiver is Pawn,
-                    missingIngredients);
+                IntVec3 root = __state.RootCell.IsValid ? __state.RootCell : billGiver.Position;
+                __result = selectIngredientsDel(combined, bill, chosen, root, billGiver is Pawn, missingIngredients);
+                if (__result && partialCaps != null && !CheckPartialCaps(chosen, partialCaps, out HashSet<Thing> exceeded))
+                {
+                    // Vanilla requested more than AvailableToWithdraw from a capped stack (e.g. Silver reserve);
+                    // retry once without exceeded stacks so reserved amounts are never violated.
+                    combined.RemoveAll(t => exceeded.Contains(t));
+                    chosen.Clear();
+                    __result = combined.Count > 0 && selectIngredientsDel(combined, bill, chosen, root, billGiver is Pawn, missingIngredients)
+                        && CheckPartialCaps(chosen, partialCaps, out _);
+                    if (!__result) chosen.Clear();
+                }
                 if (__result)
                 {
                     missingIngredients?.Clear();
@@ -284,6 +294,31 @@ namespace StorageMechanism
             {
                 Bootstrap.ReportError("DoBillFallback", ex);
             }
+        }
+
+        internal static bool CheckPartialCaps(List<ThingCount> chosen, Dictionary<Thing, int> caps, out HashSet<Thing> exceeded)
+        {
+            exceeded = null;
+            if (chosen == null || caps == null || caps.Count == 0) return true;
+            Dictionary<Thing, int> requested = null;
+            for (int i = 0; i < chosen.Count; i++)
+            {
+                Thing t = chosen[i].Thing;
+                if (t == null || !caps.ContainsKey(t)) continue;
+                if (requested == null) requested = new Dictionary<Thing, int>(4);
+                requested.TryGetValue(t, out int prev);
+                requested[t] = prev + chosen[i].Count;
+            }
+            if (requested == null) return true;
+            foreach (KeyValuePair<Thing, int> kv in requested)
+            {
+                if (kv.Value > caps[kv.Key])
+                {
+                    if (exceeded == null) exceeded = new HashSet<Thing>();
+                    exceeded.Add(kv.Key);
+                }
+            }
+            return exceeded == null;
         }
 
         public static bool IsVaultStoredThing(Thing t)

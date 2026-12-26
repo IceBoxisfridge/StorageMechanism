@@ -16,7 +16,7 @@ try {
         return
     }
     Copy-Item -LiteralPath Assemblies\StorageMechanism.dll -Destination "$scratch\StorageMechanism.dll" -Force
-    foreach($name in @('TestD0Ledger','TestS33BlackMarket','TestS34MilestonesAndEject','TestS35ApiAndEndpoint','TestSM105','TestSMCompat105','TestSM110','TestSM150','TestSM151')){
+    foreach($name in @('TestD0Ledger','TestS33BlackMarket','TestS34MilestonesAndEject','TestS35ApiAndEndpoint','TestSM105','TestSMCompat105','TestSM110','TestSM150','TestSM151','TestSM160')){
         $exe = Join-Path $scratch ($name+'.exe')
         Copy-Item -LiteralPath "$PSScriptRoot\TestD0Ledger.runtimeconfig.json" -Destination "$scratch\$name.runtimeconfig.json" -Force
         $inputs = @("$PSScriptRoot\$name.cs")

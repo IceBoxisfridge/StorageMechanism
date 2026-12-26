@@ -433,6 +433,8 @@ namespace StorageMechanism
                         Find.WindowStack.Add(new Dialog_SMHopperConfig(this));
                     }
                 };
+                yield return SMHopperClipboard.CreateCopyGizmo(this);
+                if (SMHopperClipboard.HasData) yield return SMHopperClipboard.CreatePasteGizmo(this);
             }
         }
 

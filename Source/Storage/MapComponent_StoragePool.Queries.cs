@@ -227,6 +227,7 @@ namespace StorageMechanism
             bool unique = SMThingLedgerItemOps.IsUniqueInstance(item);
             long capacity = 0L;
 
+            // Fast O(units) pass: infinite cores or free slots satisfy almost all checks without scanning stacks.
             for (int i = 0; i < units.Count && capacity < need; i++)
             {
                 Building_SMStorageUnit u = units[i];
@@ -238,35 +239,33 @@ namespace StorageMechanism
                 {
                     return need;
                 }
-                if (!unique && limit > 1)
-                {
-                    ThingOwner<Thing> cont = u.InnerContainer;
-                    for (int j = 0; j < cont.Count && capacity < need; j++)
-                    {
-                        Thing existing = cont[j];
-                        if (existing == null || existing.Destroyed || SMThingLedgerItemOps.IsUniqueInstance(existing))
-                        {
-                            continue;
-                        }
-                        int existingLimit = existing.def != null && existing.def.stackLimit > 0 ? existing.def.stackLimit : 1;
-                        int space = existingLimit - existing.stackCount;
-                        if (space > 0 && existing.CanStackWith(item))
-                        {
-                            capacity += space;
-                        }
-                    }
-                }
                 int freeSlots = u.SlotCapacity - u.UsedSlots;
                 if (freeSlots > 0)
                 {
                     long slotCap = (long)freeSlots * limit;
-                    long remain = need - capacity;
-                    if (slotCap >= remain)
+                    if (slotCap >= need - capacity)
                     {
-                        capacity = need;
-                        break;
+                        return need;
                     }
                     capacity += slotCap;
+                }
+            }
+
+            // Pool is nearly full: only inspect the matching ThingDef bucket instead of every container item.
+            if (!unique && limit > 1 && capacity < need)
+            {
+                EnsureIndex();
+                if (stacksByDef.TryGetValue(item.def, out List<Thing> bucket))
+                {
+                    for (int j = 0; j < bucket.Count && capacity < need; j++)
+                    {
+                        Thing existing = bucket[j];
+                        if (existing == null || existing.Destroyed || SMThingLedgerItemOps.IsUniqueInstance(existing)) continue;
+                        if (!(existing.holdingOwner?.Owner is Building_SMStorageUnit u) || !u.IsActive || u.IsForbidden(Faction.OfPlayer)) continue;
+                        int existingLimit = existing.def != null && existing.def.stackLimit > 0 ? existing.def.stackLimit : 1;
+                        int space = existingLimit - existing.stackCount;
+                        if (space > 0 && existing.CanStackWith(item)) capacity += space;
+                    }
                 }
             }
             if (unique && capacity < need) return 0;

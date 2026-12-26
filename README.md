@@ -10,6 +10,20 @@
 
 ---
 
+## 1.6.0 機關總控台、V 鍵升級與核心體驗優化
+
+- **統一「機關總控台」**：按 `V` 開庫存後點右上角「機關總控台」，或選取核心／終端一鍵開啟。單一側欄視窗整合總覽遙測、生產工地、錢袋黑市、戰備晶片、跨圖遠征與換膚稽核，大幅精簡核心與終端底部 Gizmo 按鈕。
+- **V 鍵庫存進化**：每行右側可直接置頂與鎖定／解鎖，右鍵行內開啟快捷選單，支援按可用量、名稱、品質、價值、耐久排序（置頂物資跨檔記憶）。
+- **開荒期無縫銜接**：階段 I 初代核心自帶基礎取物終端能力（無需等到階段 II 也能自動取料）；電磁遮蔽塗層提前至階段 II 解鎖；漏斗支援進階配置複製貼上。
+- **交易／效能／預覽補強**：修復白銀保底與部分預留導致軌道交易及工作台整堆被擋的問題；優化大倉庫漏斗槽位掃描效能；新增黑市購後餘額預覽、戰後缺裝定位清單（不強拆）與跨圖調度唯讀試算。
+
+## 1.6.0 Control Console & UX Overhaul
+
+- **Unified Control Console**: Open from the inventory header (`V`) or any core/terminal. Consolidates Overview/Telemetry, Factory, Wallet & Black Market, Defense & Chips, Cross-Map Grid & Field, and Skins/Audit into one clean sidebar window, slimming core & terminal Gizmos.
+- **Inventory (`V`) Upgrade**: Inline pin-to-top and lock buttons on every row, right-click quick actions, and multi-mode sorting (Available / Name / Quality / Value / HP).
+- **Early-Game & Hopper Polish**: Stage I cores now act as built-in touch terminals right away; EM shield coating unlocks at Stage II; hoppers support Copy/Paste of advanced settings and filters.
+- **Fixes & Previews**: Fixed orbital trade and workbench whole-stack lockout with Silver reserves/partial claims; optimized hopper capacity checks via per-def buckets; added Black Market balance preview, post-combat missing gear locator, and read-only cross-map transfer dry-run.
+
 ## 更新與教學
 
 每版首次進入殖民地會自動顯示。切換更新和教學分頁，按 X 或 Esc 關閉。可從庫存左下角重看，也能在模組設定關閉自動顯示。安裝後可執行 `.\SM.cmd SyncCheck` 比對兩份模組。
@@ -67,8 +81,8 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 
 | 階段 | 核心名稱 | 容量（槽位） | 耗電 / HP | 特色解鎖 |
 |---|---|---:|---:|---|
-| **Stage I** | 初代分揀中樞 `SM_ProtoCore` | **512** | 150W / 600 | 無線虛空存取、食物永久保鮮、制式吞吐漏斗 |
-| **Stage II** | 陣列主控機關 `SM_ArrayCore` | **2,500** | 350W / 1,200 | 立式／嵌牆／10W 地坪終端、漏斗範圍吸收、機兵改裝架*、誘餌偽核、夜間黑市 |
+| **Stage I** | 初代分揀中樞 `SM_ProtoCore` | **512** | 150W / 600 | 無線虛空存取（內建基礎取物終端）、食物永久保鮮、制式吞吐漏斗 |
+| **Stage II** | 陣列主控機關 `SM_ArrayCore` | **2,500** | 350W / 1,200 | 立式／嵌牆／10W 地坪遠端終端、漏斗範圍吸收、EMP 遮蔽塗層、機兵改裝架*、誘餌偽核、夜間黑市 |
 | **Stage III** | 高密相位矩陣 `SM_PhaseMatrix` | **12,000** | 750W / 2,200 | EMP 免疫、太陽閃焰 8h 超級電容、陣地供彈樁、反重力船組件*、維生／營養晶片、空投裝填器 |
 | **Stage IV** | 奇點折疊核心倉 `SM_Singularity` | **60,000** | 1,400W / 3,600 | 跨地圖並網樞紐、免電定時補給箱、工匠／醫官直連晶片 |
 | **Stage V** | 視界坍縮核心 `SM_HorizonCore` | **250,000** | 2,500W / 6,000 | 完全免疫虛空過載事件與 EMP |
@@ -102,8 +116,8 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 
 | Stage | Core Name | Capacity | Power / HP | Key Unlocks |
 |---|---|---:|---:|---|
-| **Stage I** | Prototype Sorting Core (`SM_ProtoCore`) | **512** | 150W / 600 | Wireless void pool, permanent freshness, Standard Intake Hopper |
-| **Stage II** | Array Master Core (`SM_ArrayCore`) | **2,500** | 350W / 1,200 | Standing/Wall/Floor terminals, ranged hopper intake, Mech Mod Bay*, Decoy Core, Black Market |
+| **Stage I** | Prototype Sorting Core (`SM_ProtoCore`) | **512** | 150W / 600 | Wireless void pool (built-in touch terminal), permanent freshness, Standard Intake Hopper |
+| **Stage II** | Array Master Core (`SM_ArrayCore`) | **2,500** | 350W / 1,200 | Remote Standing/Wall/Floor terminals, ranged hopper, EM shield coating, Mech Mod Bay*, Decoy Core, Black Market |
 | **Stage III** | High-Density Phase Matrix (`SM_PhaseMatrix`) | **12,000** | 750W / 2,200 | EMP immunity, 8h solar-flare supercapacitor, Ammo Pylon, Gravship bulkheads*, Life/Nutrition chips, Pod Loader |
 | **Stage IV** | Singularity Fold Core (`SM_Singularity`) | **60,000** | 1,400W / 3,600 | Cross-Map Void Grid hub, power-free Supply Crates, Direct-Link chip |
 | **Stage V** | Horizon Collapse Core (`SM_HorizonCore`) | **250,000** | 2,500W / 6,000 | Full immunity to Void Overload incidents & EMP |

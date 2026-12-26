@@ -6,7 +6,7 @@ using Verse;
 
 namespace StorageMechanism
 {
-    public sealed class Dialog_SMInventory : SMScrollableWindow
+    public sealed partial class Dialog_SMInventory : SMScrollableWindow
     {
         private sealed class DisplayRow
         {
@@ -17,6 +17,9 @@ namespace StorageMechanism
             public long TotalCount;
             public long AvailableTotal;
             public int AvailableStackCount;
+            public float BestQuality = -1f;
+            public float MaxMarketValue;
+            public float BestHitPoints = 2f;
         }
 
         private const float RowHeight = 34f;
@@ -26,7 +29,7 @@ namespace StorageMechanism
         private string searchText = "";
         private Vector2 scrollPos;
         private SMBatchEjectCategory category;
-        private bool sortByName;
+        private SMInventorySortMode sortMode = SMInventorySortMode.Available;
         private bool separateStacks;
         internal Map InventoryMap => map;
         private long cachedReservations = -1;
@@ -56,7 +59,7 @@ namespace StorageMechanism
                 if (cachedReservations == pool.ReservationRevision) return;
                 cachedReservations = pool.ReservationRevision;
                 foreach (DisplayRow row in rows) UpdateRowAvailability(pool, row);
-                if (!sortByName) SortRows();
+                if (sortMode == SMInventorySortMode.Available) SortRows();
                 return;
             }
             cachedReservations = pool.ReservationRevision;
@@ -95,6 +98,18 @@ namespace StorageMechanism
                     }
                     match.Stacks.Add(item);
                     match.TotalCount += item.stackCount;
+                    if (sortMode == SMInventorySortMode.Quality || sortMode == SMInventorySortMode.MarketValue)
+                    {
+                        float q = ComputeQualityScore(item);
+                        if (q > match.BestQuality) match.BestQuality = q;
+                        float mv = SafeMarketValue(item);
+                        if (mv > match.MaxMarketValue) match.MaxMarketValue = mv;
+                    }
+                    else if (sortMode == SMInventorySortMode.HitPoints)
+                    {
+                        float hp = ComputeHitPointsFraction(item);
+                        if (match.Stacks.Count == 1 || hp < match.BestHitPoints) match.BestHitPoints = hp;
+                    }
                     int avail = pool.AvailableToWithdraw(item, null);
                     if (avail > 0)
                     {
@@ -111,10 +126,25 @@ namespace StorageMechanism
         {
             rows.Sort((a, b) =>
             {
-                int cmp = sortByName ? 0 : b.AvailableTotal.CompareTo(a.AvailableTotal);
-                if (cmp == 0 && !sortByName)
+                bool fa = IsRowFavorite(a), fb = IsRowFavorite(b);
+                if (fa != fb) return fb.CompareTo(fa);
+                int cmp = 0;
+                switch (sortMode)
                 {
-                    cmp = b.TotalCount.CompareTo(a.TotalCount);
+                    case SMInventorySortMode.Available:
+                        cmp = b.AvailableTotal.CompareTo(a.AvailableTotal);
+                        if (cmp == 0) cmp = b.TotalCount.CompareTo(a.TotalCount);
+                        break;
+                    case SMInventorySortMode.Quality:
+                        cmp = b.BestQuality.CompareTo(a.BestQuality);
+                        if (cmp == 0) cmp = b.MaxMarketValue.CompareTo(a.MaxMarketValue);
+                        break;
+                    case SMInventorySortMode.MarketValue:
+                        cmp = b.MaxMarketValue.CompareTo(a.MaxMarketValue);
+                        break;
+                    case SMInventorySortMode.HitPoints:
+                        cmp = a.BestHitPoints.CompareTo(b.BestHitPoints);
+                        break;
                 }
                 if (cmp == 0) cmp = string.Compare(a.Label, b.Label, StringComparison.CurrentCultureIgnoreCase);
                 return cmp != 0 ? cmp : a.Representative.thingIDNumber.CompareTo(b.Representative.thingIDNumber);
@@ -158,7 +188,7 @@ namespace StorageMechanism
             Text.Font = GameFont.Medium;
             try
             {
-                SMDialogControls.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 376f), 32f),
+                SMDialogControls.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 230f), 32f),
                     "SM_WindowTitle".Translate(
                         SMFormat.Exact(usedSlots),
                         SMFormat.Capacity(totalSlots, pool.HasInfiniteCapacity),
@@ -169,10 +199,8 @@ namespace StorageMechanism
                 Text.Font = GameFont.Small;
             }
 
-            if (Widgets.ButtonText(new Rect(inRect.xMax - 369f, inRect.y, 149f, 30f), "SM_OCenter".Translate()))
-                Find.WindowStack.Add(new Dialog_SMCommand(pool));
-            if (Widgets.ButtonText(new Rect(inRect.xMax - 214f, inRect.y, 175f, 30f), "SM_LogTitle".Translate()))
-                Find.WindowStack.Add(new Dialog_SMLogistics(map));
+            if (Widgets.ButtonText(new Rect(inRect.xMax - 224f, inRect.y, 188f, 30f), "SM_HubTitle".Translate()))
+                Dialog_SMControlHub.Open(map, dropCell);
             float searchY = inRect.y + 38f;
             float w = inRect.width;
             float right = inRect.xMax;
@@ -215,11 +243,9 @@ namespace StorageMechanism
                 }
             }
             if (SMDialogControls.Choice(new Rect(inRect.xMax - 126f, tabY, 126f, 28f),
-                (sortByName ? "SM_SortName" : "SM_SortAvailable").Translate(), sortByName))
+                GetSortKey(sortMode).Translate(), sortMode != SMInventorySortMode.Available, "SM_SortMenuHint".Translate()))
             {
-                sortByName = !sortByName;
-                cachedRevision = -1;
-                scrollPos = Vector2.zero;
+                OpenSortMenu();
             }
             Rect listOutRect = new Rect(inRect.x, tabY + 36f, w, inRect.yMax - tabY - 84f);
             if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - 38f, 188f, 30f), "SM_WhatsNewTitle".Translate()))
@@ -278,9 +304,15 @@ namespace StorageMechanism
                     Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, rep);
 
                     Text.Anchor = TextAnchor.MiddleLeft;
-                    float countX = Mathf.Max(rowRect.x + 62f, rowRect.xMax - 258f);
-                    float countW = Mathf.Max(0f, rowRect.xMax - 72f - countX);
+                    float countX = Mathf.Max(rowRect.x + 62f, rowRect.xMax - 336f);
+                    float countW = Mathf.Max(0f, rowRect.xMax - 158f - countX);
                     float rowLabelW = Mathf.Max(0f, countX - (rowRect.x + 66f));
+                    Rect labelHit = new Rect(rowRect.x + 62f, rowRect.y, Mathf.Max(0f, rowRect.xMax - 158f - (rowRect.x + 62f)), rowRect.height);
+                    if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && Mouse.IsOver(labelHit))
+                    {
+                        Event.current.Use();
+                        OpenRowContextMenu(pool, row);
+                    }
                     if (rowLabelW > 4f)
                     {
                         SMDialogControls.Label(new Rect(rowRect.x + 62f, rowRect.y, rowLabelW, rowRect.height), row.Label);
@@ -298,6 +330,7 @@ namespace StorageMechanism
                         }
                     }
                     Text.Anchor = TextAnchor.UpperLeft;
+                    DrawRowInlineActions(pool, row, rowRect, ref refreshNeeded);
 
                     Rect dumpRect = new Rect(rowRect.xMax - 68f, rowRect.y + 3f, 66f, 26f);
                     TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());

@@ -8,7 +8,7 @@ using Verse;
 
 namespace StorageMechanism
 {
-    public class Building_SMStorageUnit : Building, IThingHolder
+    public partial class Building_SMStorageUnit : Building, IThingHolder
     {
         private const int CurrentSchemaVersion = 1;
 
@@ -93,7 +93,7 @@ namespace StorageMechanism
 
         private static int CurrentTick() => Find.TickManager != null ? Find.TickManager.TicksGame : 0;
 
-        protected virtual IntVec3 VaultDropCell => Position;
+        protected virtual IntVec3 VaultDropCell => DropCell.IsValid ? DropCell : Position;
 
         public Building_SMStorageUnit()
         {
@@ -127,7 +127,6 @@ namespace StorageMechanism
 
         public override void PreSwapMap() { if (!relocatingAcrossMaps) { relocatingAcrossMaps = true; activeRelocatingUnitCount++; } base.PreSwapMap(); }
         public override void PostSwapMap() { base.PostSwapMap(); if (relocatingAcrossMaps) { relocatingAcrossMaps = false; if (activeRelocatingUnitCount > 0) activeRelocatingUnitCount--; } }
-
         internal static bool IsGeneratingGravship()
         {
             if (!SMFeatureGate.Odyssey) return false;
@@ -137,35 +136,18 @@ namespace StorageMechanism
                 try
                 {
                     Type util = typeof(Map).Assembly.GetType("RimWorld.GravshipUtility", false);
-                    if (util != null)
+                    generatingGravshipField = util?.GetField("generatingGravship", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                    if (generatingGravshipField != null && generatingGravshipField.FieldType != typeof(bool))
                     {
-                        generatingGravshipField = util.GetField("generatingGravship",
-                            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-                        if (generatingGravshipField == null || generatingGravshipField.FieldType != typeof(bool))
-                        {
-                            generatingGravshipField = null;
-                            Log.WarningOnce("[StorageMechanism] GravshipUtility.generatingGravship field not found or non-bool; relying on PreSwapMap/PostSwapMap.", 8821703);
-                        }
+                        generatingGravshipField = null;
+                        Log.WarningOnce("[StorageMechanism] GravshipUtility.generatingGravship field not found or non-bool; relying on PreSwapMap/PostSwapMap.", 8821703);
                     }
                 }
-                catch
-                {
-                    generatingGravshipField = null;
-                }
+                catch { generatingGravshipField = null; }
             }
-            if (generatingGravshipField == null)
-            {
-                return false;
-            }
-            try
-            {
-                object val = generatingGravshipField.GetValue(null);
-                return val is bool b && b;
-            }
-            catch
-            {
-                return false;
-            }
+            if (generatingGravshipField == null) return false;
+            try { return generatingGravshipField.GetValue(null) is bool b && b; }
+            catch { return false; }
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -178,8 +160,9 @@ namespace StorageMechanism
             {
                 innerContainer.dontTickContents = true;
             }
-            MapComponent_StoragePool.Get(map)?.RegisterUnit(this);
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            pool?.RegisterUnit(this);
+            if (IsCore) pool?.RegisterTerminal(this);
             if (!respawningAfterLoad && IsCore && Faction == Faction.OfPlayer && pool != null && !pool.OnboardingShown) { pool.MarkOnboardingShown(); Find.LetterStack.ReceiveLetter("SM_OnboardingTitle".Translate(), "SM_OnboardingBody".Translate(), LetterDefOf.PositiveEvent, this); }
         }
 
@@ -195,6 +178,7 @@ namespace StorageMechanism
                 {
                     pool.ReleaseClaimsForUnit(this);
                 }
+                if (IsCore) pool.UnregisterTerminal(this);
                 pool.UnregisterUnit(this);
                 if (!preserveForTransfer)
                 {
@@ -423,12 +407,13 @@ namespace StorageMechanism
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, VaultDropCell);
-                if (IsCore && Map != null) yield return Dialog_SMLogistics.OpenCommand(Map);
-                if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map); if (SMPodLoaderLogic.IsPodConsoleUnlocked(Map)) yield return Dialog_SMPodAndCaravanLoad.CreateOpenDialogGizmo(Map, VaultDropCell); yield return Dialog_SMBlackMarket.CreateOpenBlackMarketGizmo(Map); yield return Dialog_SMMilestonesAndTools.CreateOpenS34Gizmo(Map, VaultDropCell); }
-                if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
+                if (IsCore && Map != null)
                 {
-                    yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
+                    yield return Dialog_SMControlHub.CreateOpenHubGizmo(Map, VaultDropCell);
+                    yield return SMReadinessUI.CreateReadinessGizmo(Map);
                 }
+                if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
+                    yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
                 if (Map != null && pool != null && pool.HasCryoItems) yield return SMCryoVault.CreateThawGizmo(Map);
                 if (Map != null && Tier < SMResilienceLogic.EmShieldInherentTier && !emShieldCoated) yield return CreateEmShieldGizmo();

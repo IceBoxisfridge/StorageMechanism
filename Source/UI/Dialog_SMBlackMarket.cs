@@ -263,16 +263,27 @@ namespace StorageMechanism
                 SMDialogControls.Label(new Rect(row.x + 420f, row.y + 8f, 95f, 24f), "SM_BlackMarketStockCol".Translate(offer.stockRemaining));
 
                 int maxBuy = SMBlackMarketLogic.ComputeMaxAffordable(silver, offer.unitPrice, offer.stockRemaining);
+                int reserve = pool.Ops?.Get("Silver")?.keep ?? 0;
                 float btnX = row.xMax - 222f;
-                DrawBuyButton(new Rect(btnX, row.y + 5f, 64f, 28f), "×1", offer, 1, maxBuy >= 1);
-                DrawBuyButton(new Rect(btnX + 70f, row.y + 5f, 64f, 28f), "×5", offer, 5, maxBuy >= 5);
-                DrawBuyButton(new Rect(btnX + 140f, row.y + 5f, 78f, 28f), "SM_BlackMarketMaxBtn".Translate(), offer, maxBuy, maxBuy >= 1);
+                DrawBuyButton(new Rect(btnX, row.y + 5f, 64f, 28f), "×1", offer, 1, maxBuy >= 1, silver, reserve);
+                DrawBuyButton(new Rect(btnX + 70f, row.y + 5f, 64f, 28f), "×5", offer, 5, maxBuy >= 5, silver, reserve);
+                DrawBuyButton(new Rect(btnX + 140f, row.y + 5f, 78f, 28f), "SM_BlackMarketMaxBtn".Translate(), offer, maxBuy, maxBuy >= 1, silver, reserve);
             }
             Widgets.EndScrollView();
         }
 
-        private void DrawBuyButton(Rect rect, string label, SMBlackMarketOffer offer, int qty, bool enabled)
+        private void DrawBuyButton(Rect rect, string label, SMBlackMarketOffer offer, int qty, bool enabled, long spendableSilver, int silverReserve)
         {
+            if (qty > 0 && offer != null)
+            {
+                long totalCost = (long)offer.unitPrice * qty;
+                long after = SMBlackMarketLogic.ComputePostPurchaseSilver(spendableSilver, offer.unitPrice, qty);
+                string tip = "SM_BlackMarketBuyPreview".Translate(
+                    SMFormat.Exact(totalCost), SMFormat.Exact(spendableSilver), SMFormat.Exact(after)).ToString();
+                if (silverReserve > 0)
+                    tip += "\n" + "SM_BlackMarketReserveProtected".Translate(SMFormat.Exact(silverReserve));
+                TooltipHandler.TipRegion(rect, tip);
+            }
             bool prev = GUI.enabled;
             GUI.enabled = enabled && qty > 0;
             try

@@ -20,3 +20,6 @@
 | 2026-12-26 | 重構選到小堆就失敗 | 第一堆數量不足就中止 | SMExpedition.Forge 選擇足額且允許使用的單堆。 |
 | 2026-12-26 | 工作區有舊測試或缺機兵條件 | 舊流程依賴 scratch 的 EXE | VerifySM105 重編全部測試，S34 由 TestSM105 的模擬機兵環境執行。 |
 | 2026-12-26 | 不同存檔重複提示與雙目錄版本差異 | 按地圖記錄容易重複，只對照 DLL 會漏掉 XML 和圖檔 | SMReleaseNotice 用本機設定記住最後讀過的版本。安裝程序以 SyncCheck 核對遊戲使用的全部檔案。 |
+| 2026-12-26 | 設定白銀保底或部分預留後，軌道交易與工作台看不到整堆白銀／原料 | `SMOrbitalTradeLogic.CanExposePoolItemForTrade` 與 `SMDoBillPatches` 要求 `AvailableToWithdraw >= stackCount`（整堆全額可取），扣完保底整堆即被排除 | 改為 `avail > 0` 曝光，補上 `Tradeable.CountHeldBy` 扣除不可用額與 `Tradeable.ResolveTrade` 按可用量分批出貨；工作台改為 `CheckPartialCaps` 事後校驗超額堆並安全重試（`SMOrbitalTradePatch.cs`、`SMDoBillPatches.cs`） |
+| 2026-12-26 | T1–T5 大倉庫多漏斗定期掃描可能造成 TPS 下降 | `ComputeAcceptableCount` 對每個候選物品線性遍歷所有儲能單位 `InnerContainer` 全部物品 | 改為先做 `O(units)` 空槽與無限容量短路，近滿槽時只掃描 `stacksByDef[item.def]` 單桶（`MapComponent_StoragePool.Queries.cs`） |
+| 2026-12-26 | 階段 I 開荒無終端可用、EMP 塗層解鎖過晚（T3 已天生免疫）、底部 Gizmo 過載 | 所有終端鎖在階段 II、EMP 塗層需 T3、核心／終端各自塞滿 8–12 個管理按鈕 | 讓 `Building_SMStorageUnit` 實作 `ISMTerminal`（核心內建觸及取物終端）、EMP 塗層改於階段 II 解鎖、整合 `Dialog_SMControlHub` 並大幅精簡核心與終端 Gizmo |

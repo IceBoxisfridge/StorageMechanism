@@ -86,6 +86,29 @@ namespace StorageMechanism
     public abstract class SMScrollableWindow : Window
     {
         private Vector2 viewport;
+        internal bool EmbeddedMode;
+
+        internal void DrawEmbedded(Rect rect)
+        {
+            EmbeddedMode = true;
+            GUI.BeginGroup(rect);
+            try
+            {
+                Rect inner = new Rect(0f, 0f, rect.width, rect.height);
+                Vector2 minimum = InitialSize - new Vector2(Margin * 2f, Margin * 2f);
+                if (rect.width >= minimum.x - 180f && rect.height >= minimum.y - 120f)
+                {
+                    DrawContents(inner);
+                    return;
+                }
+                Rect view = new Rect(0f, 0f, Mathf.Max(minimum.x - 180f, rect.width - 18f),
+                    Mathf.Max(minimum.y - 120f, rect.height - 18f));
+                Widgets.BeginScrollView(inner, ref viewport, view);
+                try { DrawContents(view); }
+                finally { Widgets.EndScrollView(); }
+            }
+            finally { GUI.EndGroup(); }
+        }
 
         public sealed override void DoWindowContents(Rect rect)
         {

@@ -29,7 +29,7 @@
   <SM_SettingSlotMultiplier>存儲單元容量倍率：{0}x</SM_SettingSlotMultiplier>
   <SM_SettingSlotPreview>目前倍率下各階核心容量預覽：I {0} / II {1} / III {2} / IV {3} / V {4} / VI {5} 槽</SM_SettingSlotPreview>
   <SM_SettingHopperTicks>進料斗吞料間隔：{0} ticks</SM_SettingHopperTicks>
-  <SM_SettingDirectWorkbench>普通工作台無線直供（關閉時：小人走到最近的取物終端抱原料去工作台）</SM_SettingDirectWorkbench>
+  <SM_SettingDirectWorkbench>普通工作台無線直供（關閉時：小人走到最近的核心或終端取料；開啟後會部分替代階段 IV 直連晶片效果）</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>一鍵遷移 VoidVault 物資</SM_MigrateVVLabel>
   <SM_MigrateVVDesc>將本地圖 VoidVault 舊庫中的全部物資逐件原子遷入儲能機關庫存池。若剩餘槽位不足會安全停止，未遷移物資原樣保留在舊庫中，絕不丟失或複製。</SM_MigrateVVDesc>
   <SM_MigrateVVDisabledNoActive>無法遷移：本地圖目前沒有通電且允許使用的儲能機關單元。</SM_MigrateVVDisabledNoActive>
@@ -169,7 +169,7 @@
   <SM_EmShieldAppliedMsg>{0} 已加裝電磁遮蔽塗層，永久免疫 EMP 離線。</SM_EmShieldAppliedMsg>
   <SM_ApplyEmShieldLabel>加裝電磁遮蔽塗層</SM_ApplyEmShieldLabel>
   <SM_ApplyEmShieldDesc>從虛空池消耗玻璃鋼 ×{0}、工業零件 ×{1}，為此階段 I／II 儲能建築加裝電磁遮蔽塗層，永久免疫 EMP 干擾離線並縮短過載降頻時間。</SM_ApplyEmShieldDesc>
-  <SM_EmShieldNeedTier3>需完成階段 III 科技「艦載重裝與維生」解鎖電磁遮蔽塗層</SM_EmShieldNeedTier3>
+  <SM_EmShieldNeedTier3>需完成階段 II 科技「折疊陣列機關」解鎖電磁遮蔽塗層</SM_EmShieldNeedTier3>
   <SM_InspectEmpOffline>EMP 干擾離線中：約 {0} 秒後恢復（物資安全鎖存）</SM_InspectEmpOffline>
   <SM_InspectEmShieldInherent>電磁遮蔽：階段 III+ 內建免疫 EMP</SM_InspectEmShieldInherent>
   <SM_InspectEmShieldCoated>電磁遮蔽：已加裝塗層（免疫 EMP）</SM_InspectEmShieldCoated>
@@ -749,7 +749,80 @@
   <SM_WhatsNewAuto>每次更新後，首次進入殖民地時顯示更新與教學</SM_WhatsNewAuto>
   <SM_WhatsNewNotes>更新重點</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>快速教學</SM_WhatsNewGuide>
-  <!-- SM-release 1.5.1 -->
-  <SM_WhatsNewHighlights>新增版本視窗。切到「快速教學」看入門步驟，按右上角的 X 或 Esc 即可關閉。\n按 V 開啟庫存，進入「指揮中心」查看離線設備、補給缺口與物資流向。\n「錢袋與保險庫」可設定白銀保底、預覽可用額，還能鎖定珍貴裝備。\n可選擇開啟工地備料、戰備配裝與戰後回收。啟用自動熔煉前，請先鎖定要保留的裝備。\n晶片背包可隨研究進度擴充。遠行時，讓商隊攜帶未安裝的直連晶片作為補給信標。</SM_WhatsNewHighlights>
-  <SM_WhatsNewSteps>完成第一階研究「野戰機電集裝」，建造「初代分揀中樞」和「制式吞吐漏斗」，讓兩座建築通電。\n選取漏斗，允許收納鋼鐵。等搬運工送入第一批鋼鐵，再按 V 查看庫存。選到有電源開關的設備時，改按 Shift+V。\n完成第二階研究後，在工作台旁建造「立式配給終端」並通電。留出正面的格子讓殖民者前來取料。\n試試白銀保底。在庫存選「指揮中心」，進入「錢袋與保險庫」，按「保留白銀」。若原有 200 可用，保留 80 後可用額會變成 120。</SM_WhatsNewSteps>
+  <!-- SM-release 1.6.0 -->
+  <SM_WhatsNewHighlights>全新「機關總控台」整合總覽遙測、生產工地、錢袋黑市、戰備晶片、跨圖遠征與換膚退庫，並大幅精簡核心與終端底部按鈕。\nV 鍵庫存支援每行直接置頂與鎖定、右鍵快捷選單，以及按可用量／名稱／品質／價值／耐久排序。\n修復白銀保底與部分預留導致軌道交易及工作台整堆不可見的衝突；優化漏斗大倉庫掃描效能。\n階段 I 初代核心現自帶基礎取物終端能力（開荒期免等二階），電磁遮蔽塗層提前至階段 II 解鎖，並新增漏斗進階配置複製貼上。\n新增黑市購買後可用餘額預覽、戰後缺裝定位清單（僅定位不強拆）與跨圖自動調度唯讀試算。</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>完成第一階研究「野戰機電集裝」，建造「初代分揀中樞」和「制式吞吐漏斗」並通電。核心本身即可充當基礎取物終端，無需等到二階就能自動供料。\n選取漏斗調整篩選並接收物資，按 V 開啟庫存（選到開關設備時按 Shift+V）。每行右側可直接置頂、鎖定，右鍵可選快捷操作。\n開啟庫存右上角或核心上的「機關總控台」，在單一側欄視窗中統一管理總覽遙測、生產工地、錢袋黑市、戰備晶片、跨圖遠征與換膚退庫。\n完成二階研究後，可在工作台、餐廳與病房佈置遠端終端，也可在漏斗上複製貼上進階配置，並為核心塗裝電磁遮蔽塗層。</SM_WhatsNewSteps>
+  <SM_HopperEffectiveRuleHint>實際生效規則 ＝ 全圖入庫規則 ∩ 本漏斗過濾設定（兩者皆允許才會吸入）</SM_HopperEffectiveRuleHint>
+  <SM_HopperCopyLabel>複製漏斗配置</SM_HopperCopyLabel>
+  <SM_HopperCopyDesc>複製此漏斗的吸收半徑、品質／耐久範圍、地面保留數與本漏斗物資過濾清單。</SM_HopperCopyDesc>
+  <SM_HopperCopiedMsg>已複製此漏斗的進階配置與過濾清單。</SM_HopperCopiedMsg>
+  <SM_HopperPasteLabel>貼上漏斗配置</SM_HopperPasteLabel>
+  <SM_HopperPasteDesc>將已複製的漏斗進階配置與過濾清單套用到此漏斗。</SM_HopperPasteDesc>
+  <SM_HopperPastedMsg>已貼上漏斗進階配置與過濾清單。</SM_HopperPastedMsg>
+  <SM_HubTitle>機關總控台</SM_HubTitle>
+  <SM_HubDesc>統一管理總覽遙測、生產與工地、錢袋與黑市、戰備與晶片、跨圖並網與遠征，以及外觀與系統工具。</SM_HubDesc>
+  <SM_HubSecOverview>總覽與遙測</SM_HubSecOverview>
+  <SM_HubSecProduction>生產與工地</SM_HubSecProduction>
+  <SM_HubSecEconomy>資產與黑市</SM_HubSecEconomy>
+  <SM_HubSecDefense>戰備與維生</SM_HubSecDefense>
+  <SM_HubSecLogistics>跨圖與遠征</SM_HubSecLogistics>
+  <SM_HubSecSystem>外觀與系統</SM_HubSecSystem>
+  <SM_HubSubStatus>殖民地總覽</SM_HubSubStatus>
+  <SM_HubSubForecast>消耗與預測</SM_HubSubForecast>
+  <SM_HubSubTelemetry>折線遙測圖</SM_HubSubTelemetry>
+  <SM_HubSubFactory>生產・回收・備料</SM_HubSubFactory>
+  <SM_HubSubWallet>錢袋與規則</SM_HubSubWallet>
+  <SM_HubSubBlackMarket>夜間黑市電台</SM_HubSubBlackMarket>
+  <SM_HubSubCombat>戰備與缺裝定位</SM_HubSubCombat>
+  <SM_HubSubCrates>補給箱與警報</SM_HubSubCrates>
+  <SM_HubSubKits>裝備套組</SM_HubSubKits>
+  <SM_HubSubChips>自律晶片方針</SM_HubSubChips>
+  <SM_HubSubGrid>跨圖並網拉料</SM_HubSubGrid>
+  <SM_HubSubRoutes>跨圖調度與試算</SM_HubSubRoutes>
+  <SM_HubSubPacks>個人虛空背包</SM_HubSubPacks>
+  <SM_HubSubPods>空投與旅隊</SM_HubSubPods>
+  <SM_HubSubEvac>物資撤離</SM_HubSubEvac>
+  <SM_HubSubTech>投射與重構</SM_HubSubTech>
+  <SM_HubSubSkins>里程碑・換膚・退庫</SM_HubSubSkins>
+  <SM_HubSubAudit>稽核日誌</SM_HubSubAudit>
+  <SM_SortQuality>按品質</SM_SortQuality>
+  <SM_SortValue>按價值</SM_SortValue>
+  <SM_SortHitPoints>按耐久</SM_SortHitPoints>
+  <SM_SortMenuHint>點擊切換庫存排序方式（置頂物資始終排在最前）</SM_SortMenuHint>
+  <SM_InvPinShort>頂</SM_InvPinShort>
+  <SM_InvLockShort>鎖</SM_InvLockShort>
+  <SM_InvUnlockShort>開</SM_InvUnlockShort>
+  <SM_InvMenuWithdraw>取出指定數量...</SM_InvMenuWithdraw>
+  <SM_InvMenuLock>鎖定（禁止消耗／交易）</SM_InvMenuLock>
+  <SM_InvMenuUnlock>解除鎖定</SM_InvMenuUnlock>
+  <SM_InvMenuPin>置頂此類物資</SM_InvMenuPin>
+  <SM_InvMenuUnpin>取消置頂</SM_InvMenuUnpin>
+  <SM_InvMenuConfigHub>在機關總控台設定規則...</SM_InvMenuConfigHub>
+  <SM_OSilverShort>白銀</SM_OSilverShort>
+  <SM_OPointsShort>重構點</SM_OPointsShort>
+  <SM_BlackMarketBuyPreview>本次花費：{0} 白銀 | 購買後可用白銀：{1} -> {2}</SM_BlackMarketBuyPreview>
+  <SM_BlackMarketReserveProtected>已保護錢袋白銀保底：{0}（不受此筆交易影響）</SM_BlackMarketReserveProtected>
+  <SM_OMissLocked>已鎖定（解鎖後才會還原）</SM_OMissLocked>
+  <SM_OMissForbidden>地面已禁止互動</SM_OMissForbidden>
+  <SM_OMissOccupied>原槽位已被其他非配發裝備佔用</SM_OMissOccupied>
+  <SM_OMissBusy>等待殖民者空閒且解除徵召後還原</SM_OMissBusy>
+  <SM_OMissGround>位於地面，等待自動拾回</SM_OMissGround>
+  <SM_OMissVault>位於虛空庫中，等待發放還原</SM_OMissVault>
+  <SM_OMissHeldBy>目前由 {0} 持有或穿戴（僅定位不強拆）</SM_OMissHeldBy>
+  <SM_OMissLost>本圖未找到（可能已損毀或帶離地圖）</SM_OMissLost>
+  <SM_LogPreviewBtn>跨圖試算</SM_LogPreviewBtn>
+  <SM_LogPreviewTitle>跨圖自動調度試算（唯讀預覽，不改動庫存）</SM_LogPreviewTitle>
+  <SM_LogPreviewHint>列出各地圖目前接收規則的缺口、供貨來源、可調度量與受限原因。</SM_LogPreviewHint>
+  <SM_LogPreviewEmpty>目前沒有待調度的跨圖物資缺口。</SM_LogPreviewEmpty>
+  <SM_LogPreviewNumbers>缺口 {0} / 可調 {1}</SM_LogPreviewNumbers>
+  <SM_PreviewDestOffline>接收地未並網或離線</SM_PreviewDestOffline>
+  <SM_PreviewAutoOff>未開啟自動調度</SM_PreviewAutoOff>
+  <SM_PreviewEvacActive>撤離作業中暫停調度</SM_PreviewEvacActive>
+  <SM_PreviewDestFull>接收地無可用儲槽</SM_PreviewDestFull>
+  <SM_PreviewNoDonor>無其他已開啟發送的供貨地</SM_PreviewNoDonor>
+  <SM_PreviewDonorOffline>供貨地未並網或未開自動調度</SM_PreviewDonorOffline>
+  <SM_PreviewDonorReadiness>供貨地處於戰備／靜默模式</SM_PreviewDonorReadiness>
+  <SM_PreviewDonorReserve>供貨地可用量未超過保留目標</SM_PreviewDonorReserve>
+  <SM_PreviewDestBlocked>接收地入庫篩選拒收或已滿</SM_PreviewDestBlocked>
+  <SM_PreviewReady>可正常自動調度</SM_PreviewReady>
 </LanguageData>
