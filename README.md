@@ -10,6 +10,18 @@
 
 ---
 
+## 1.7.0 全日常閉環、極寒低溫機房、軌道靜默博弈與 CE 實裝
+
+- **日常最後一公里全打通**：地面商隊／訪客／徵稅官交易接入虛空池；新增獄卒送飯、馴獸訓練領料、前中期原版藥物策略、工作台成品直接回庫、V 鍵打包建築一鍵安裝，以及營養膏機、生長槽、血袋與生物塑形艙直連。
+- **極寒低溫機房與軌道查緝博弈**：運作中的核心會吸收室溫降溫至極寒（T1 `-4°C` 至 T6 `-35°C`，可開關）；高黑市熱度將觸發軌道電磁查緝預警，及時切入「應急靜默」即可規避並降溫。
+- **清場、反重力船與生態升級**：新增「虛空框選回收」拖曳指令與 `SM_GravPort` 起飛前一鍵收艙；已研究高階核心支援分基地直建；實裝 Combat Extended 砲塔供彈橋接；模組設定提供「硬核／標準／極簡」三檔平衡預設。
+
+## 1.7.0 Full Colony Loops, Cryo Cooling, Orbital Scan & CE Bridge
+
+- **Complete Colony Workflows**: Ground caravan/visitor/tribute trading, warden prisoner meals, animal taming/training feed, vanilla drug policies, direct workbench product deposit, 1-click minified building reinstall, plus Nutrient Paste Dispenser, Growth Vat, Hemogen, and Biosculpter Pod integration.
+- **Cryogenic Core Cooling & Silent Evasion**: Active cores absorb room heat for sub-zero vaults (`-4°C` at T1 down to `-35°C` at T6, toggleable); high Black Market heat triggers Orbital EM Trace Scans that can be evaded via Emergency Silent mode.
+- **Tools, Gravship & Ecosystem**: Drag-box Void Area Sweep designator, GravPort one-click pre-launch cabin sweep, direct sub-base building of researched high-tier cores, isolated Combat Extended turret ammo bridge, and Hardcore/Standard/Casual settings presets.
+
 ## 1.6.0 機關總控台、V 鍵升級與核心體驗優化
 
 - **統一「機關總控台」**：按 `V` 開庫存後點右上角「機關總控台」，或選取核心／終端一鍵開啟。單一側欄視窗整合總覽遙測、生產工地、錢袋黑市、戰備晶片、跨圖遠征與換膚稽核，大幅精簡核心與終端底部 Gizmo 按鈕。

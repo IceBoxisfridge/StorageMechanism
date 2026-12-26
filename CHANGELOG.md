@@ -2,6 +2,18 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
+## v1.7.0 地面商隊與囚犯牧場藥物全閉環，新增低溫極寒機房、軌道查緝靜默博弈、框選回收、CE供彈與三檔平衡預設（2026-12-26）
+
+- **日常玩法全閉環（地面交易／監獄／牧場／藥物／成品／DLC 設施）**：
+  - 新增 `SMGroundTradePatch.cs`：地面商隊、訪客與帝國徵稅官交易全面接入 D0 虛空池（尊重白銀保底、鎖定與應急靜默，購入物資可自動直存）。
+  - 新增 `SMDailyWorkPatches.cs` 與 `JobDriver_SMDailyJobs.cs`：支援獄卒給囚犯送飯（`WorkGiver_Warden_DeliverFood`）、馴獸與訓練領飼料（`WorkGiver_InteractAnimal`）、前中期原版藥物策略（`JobGiver_TakeDrugsForDrugPolicy`）。
+  - 新增 `SMFacilityAndProductPatches.cs`：工作台成品直接回存虛空池（設定開關或階段 IV 直連晶片自動生效，尊重「放地上」帳單）；V 鍵庫存右鍵打包建築（`MinifiedThing`）可一鍵取出並立刻進入安裝藍圖模式；支援原版營養膏合成機鄰近終端直供、Biotech 生長槽營養與血族血袋取用、Ideology 生物塑形艙營養填料。
+- **核心低溫極寒機房（`SMCryoCooling.cs`）**：運作中的儲能核心會吸收室溫維持相控低溫（陸地核心 T1 `-4°C` 至 T6 `-35°C`，艦載配給口 `-6°C`，設定可開關），兼具冷凍庫／散熱機房玩法與世界觀自洽。
+- **黑市熱度 ↔ 應急靜默策略聯動（`SMOrbitalScan.cs`）**：新增 `SM_OrbitalScan` 事件，黑市熱度 ≥ 45 時發出 2.5 小時軌道電磁查緝預警，及時切入「應急靜默」即可規避並大降熱度，否則扣繳可用白銀罰金並增溫。
+- **戰場與反重力船爽點工具**：建築選單新增「虛空框選回收（`Designator_SMVoidSweep`）」拖曳回收戰場散落物；`SM_GravPort` 新增「起飛前一鍵收艙」與「遠征補給」快捷鈕；研究解鎖後的 T2–T6 高階核心支援於分基地直接建造（同時保留原地無損升階）。
+- **生態與設定升級**：正式實裝完全隔離的 `Compat_CombatExtended.cs`（透過 `SMAmmoCompatRegistry` 支援 CE 砲塔彈匣與彈藥庫 D0 自動補彈）；模組設定頂部新增「硬核工業／標準推薦／爽遊極簡」三檔一鍵平衡預設。
+- **相容性與驗證**：保留全部既有 `defName` 與存檔鍵，新增設定與掃描欄位舊檔自動安全預設；新增 `TestSM170` 並通過全套 11 組無頭回歸測試與 `check.ps1 -Strict`。
+
 ## v1.6.1 修正嵌牆終端貼牆方向與偏移，反重力船艙壁與配給口鎖定船體地基並升級為專屬站立格存取一體（2026-12-26）
 
 - **修正嵌牆配給終端（`SM_WallTerminal`）貼牆顯示**：對調四向基礎貼圖與 `_light` 呼吸燈遮罩（修正原先與 `Placeworker_AttachedToWall` 反轉 180° 的問題），加入 `drawOffsetNorth/South/East/West` 緊貼牆面，並於 `CompSMBreathingLight.PostDraw` 套用 `DrawOffsetForRot` 對齊發光層；同步修正 `_dev/tools/GenerateTextures.ps1`。

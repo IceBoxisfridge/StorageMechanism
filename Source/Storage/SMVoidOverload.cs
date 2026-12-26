@@ -346,6 +346,7 @@ namespace StorageMechanism
         internal void ExposeResilienceData()
         {
             Scribe_Values.Look(ref overloadThrottleUntilTick, "overloadThrottleUntilTick", 0);
+            ExposeOrbitalScanData();
             ExposeChipPolicyData();
             ExposeTelemetryData();
             ExposeGlobalGridData();
@@ -365,9 +366,10 @@ namespace StorageMechanism
             for (int i = 0; i < units.Count; i++)
             {
                 Building_SMStorageUnit u = units[i];
-                if (u != null && u.Spawned && !u.Destroyed && u.TickResilience(tick, delta, solarFlare))
+                if (u != null && u.Spawned && !u.Destroyed)
                 {
-                    anyChanged = true;
+                    if (u.TickResilience(tick, delta, solarFlare)) anyChanged = true;
+                    SMCryoCoolingLogic.TickUnitCooling(u);
                 }
             }
 
@@ -398,6 +400,7 @@ namespace StorageMechanism
             TickChipPolicyMonitor(tick);
             TickTelemetrySampling(tick);
             TickBlackMarketHeat(tick);
+            TickOrbitalScan(tick);
         }
     }
 }

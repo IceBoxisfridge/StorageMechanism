@@ -8,6 +8,7 @@
     <specialDesignatorClasses>
       <li>Designator_Cancel</li>
       <li>Designator_Deconstruct</li>
+      <li>StorageMechanism.Designator_SMVoidSweep</li>
     </specialDesignatorClasses>
   </DesignationCategoryDef>
 </Defs>

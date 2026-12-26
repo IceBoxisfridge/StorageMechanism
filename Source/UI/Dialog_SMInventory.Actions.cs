@@ -111,6 +111,10 @@ namespace StorageMechanism
             if (row.AvailableTotal > 0)
             {
                 opts.Add(new FloatMenuOption("SM_InvMenuWithdraw".Translate(), () => OpenDumpSlider(pool, row)));
+                if (row.Representative is MinifiedThing)
+                {
+                    opts.Add(new FloatMenuOption("SM_InvMenuInstall".Translate(), () => WithdrawAndInstallMinified(pool, row)));
+                }
             }
             bool locked = IsRowLocked(pool, row);
             opts.Add(new FloatMenuOption((locked ? "SM_InvMenuUnlock" : "SM_InvMenuLock").Translate(),
@@ -123,6 +127,40 @@ namespace StorageMechanism
                 Dialog_SMControlHub.Open(map, dropCell, SMHubSection.Economy, 0, row.Def);
             }));
             Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        private void WithdrawAndInstallMinified(MapComponent_StoragePool pool, DisplayRow row)
+        {
+            if (pool == null || row == null) return;
+            Thing target = null;
+            for (int i = 0; i < row.Stacks.Count; i++)
+            {
+                if (row.Stacks[i] is MinifiedThing mt && !mt.Destroyed && pool.IsStackUsable(mt, null) && pool.AvailableToWithdraw(mt, null) > 0)
+                {
+                    target = mt;
+                    break;
+                }
+            }
+            if (target == null) return;
+            if (!SMSafeDropResolver.TryResolveDropCell(map, dropCell, target, out IntVec3 safeCell, out string failKey))
+            {
+                Messages.Message((failKey ?? "SM_DumpErrNoSafeCell").Translate(), MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            if (!pool.TryWithdrawToGround(target, 1, safeCell, out Thing spawned, "install", ThingPlaceMode.Near) || spawned == null)
+            {
+                Messages.Message("SM_DumpErrReserved".Translate(), MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            pool.GrantReabsorbLease(spawned, 3600);
+            Close();
+            Find.Selector.ClearSelection();
+            Find.Selector.Select(spawned, playSound: true, forceDesignatorDeselect: true);
+            Designator_Install install = new Designator_Install();
+            if (install.CanDesignateThing(spawned).Accepted)
+            {
+                Find.DesignatorManager.Select(install);
+            }
         }
 
         private void DrawRowInlineActions(MapComponent_StoragePool pool, DisplayRow row, Rect rowRect, ref bool refreshNeeded)

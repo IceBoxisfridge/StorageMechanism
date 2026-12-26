@@ -749,8 +749,8 @@
   <SM_WhatsNewAuto>每次更新後，首次進入殖民地時顯示更新與教學</SM_WhatsNewAuto>
   <SM_WhatsNewNotes>更新重點</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>快速教學</SM_WhatsNewGuide>
-  <!-- SM-release 1.6.1 -->
-  <SM_WhatsNewHighlights>修正「嵌牆配給終端」貼圖四向反轉與缺少偏移的問題，現在會緊貼於牆面，通電呼吸燈亦同步對齊。\n反重力船「儲能艙壁」與「艙壁配給口」現強制錨定於船體甲板（Substructure）並納入重力輕板與 BasicGravtech 科技線，避免取代陸地大核心。\n艦載平衡調整：艙壁與配給口調整為 900 HP、384／256 槽、40W／80W，且艦載配給口不內建 8 小時太陽閃焰超級電容。\n「艦載艙壁配給口」升級為可旋轉定向＋專屬艙內站立格（防建築與儲物區覆蓋），支援船員與搬運機在站立格上直接取料與手遞入庫不落地。</SM_WhatsNewHighlights>
+  <!-- SM-release 1.7.0 -->
+  <SM_WhatsNewHighlights>日常全閉環：接入地面商隊／訪客／徵稅官交易（尊重白銀保底）、獄卒送飯、馴獸訓練、前中期原版藥物策略、工作台成品直存、打包建築庫內直裝，以及營養膏機、生長槽、血袋與生物塑形艙。\n極寒低溫機房：運作中的儲能核心會吸收室溫維持相控低溫（T1 -4°C 至 T6 -35°C，設定可開關），可用於冷凍庫或沙漠基地降溫。\n黑市熱度聯動「軌道電磁查緝掃描」事件：倒數內切換核心至「應急靜默」即可規避掃描並大降熱度。\n新增建築選單「虛空框選回收」拖曳指令、艦載配給口「起飛前一鍵收艙／遠征補給」，以及研究後於分基地直建高階核心。\n正式實裝 Combat Extended 砲塔自動供彈橋接，並於模組設定新增「硬核工業／標準推薦／爽遊極簡」三檔一鍵平衡預設。</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>完成第一階研究「野戰機電集裝」，建造「初代分揀中樞」和「制式吞吐漏斗」並通電。核心本身即可充當基礎取物終端，無需等到二階就能自動供料。\n選取漏斗調整篩選並接收物資，按 V 開啟庫存（選到開關設備時按 Shift+V）。每行右側可直接置頂、鎖定，右鍵可選快捷操作。\n開啟庫存右上角或核心上的「機關總控台」，在單一側欄視窗中統一管理總覽遙測、生產工地、錢袋黑市、戰備晶片、跨圖遠征與換膚退庫。\n完成二階研究後，可在工作台、餐廳與病房佈置遠端終端，也可在漏斗上複製貼上進階配置，並為核心塗裝電磁遮蔽塗層。</SM_WhatsNewSteps>
   <SM_HopperEffectiveRuleHint>實際生效規則 ＝ 全圖入庫規則 ∩ 本漏斗過濾設定（兩者皆允許才會吸入）</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>複製漏斗配置</SM_HopperCopyLabel>
@@ -831,4 +831,30 @@
   <SM_GravPortIntakeDesc>開啟時，船員與搬運機可將散落物資直接手遞至站立格吞入虛空池（不落地堆積），並自動清場站立格上的散落物。</SM_GravPortIntakeDesc>
   <SM_GravPortIntakeOn>自動收納：開啟</SM_GravPortIntakeOn>
   <SM_GravPortIntakeOff>自動收納：關閉</SM_GravPortIntakeOff>
+  <SM_PresetHardcore>硬核工業預設</SM_PresetHardcore>
+  <SM_PresetStandard>標準推薦預設</SM_PresetStandard>
+  <SM_PresetCasual>爽遊極簡預設</SM_PresetCasual>
+  <SM_SettingDirectProduct>工作台成品直接回存虛空池（階段 IV 直連晶片配戴者自動生效；尊重「放地上」帳單）</SM_SettingDirectProduct>
+  <SM_SettingGroundTrade>地面商隊／訪客／徵稅官交易接入虛空庫存池（尊重白銀保底與鎖定）</SM_SettingGroundTrade>
+  <SM_SettingCryoCooling>啟用核心低溫相控吸熱（核心運轉會吸收室溫維持極寒機房，T1 -4°C 至 T6 -35°C）</SM_SettingCryoCooling>
+  <SM_InvMenuInstall>取出並立即安裝此建築...</SM_InvMenuInstall>
+  <SM_InspectCryoCooling>低溫相控吸熱：機房目標 {0}°C</SM_InspectCryoCooling>
+  <SM_InspectOrbitalScan>軌道查緝掃描倒數：{0} 小時（切換「應急靜默」可規避）</SM_InspectOrbitalScan>
+  <SM_ScanWarnTitle>軌道電磁查緝預警</SM_ScanWarnTitle>
+  <SM_ScanWarnBody>黑市通訊熱度過高，軌道執法衛星已鎖定本殖民地頻段，將於 {0} 小時後完成掃描！\n\n在倒數結束前將儲能核心切換至「應急靜默」模式即可完全規避掃描並大幅清除熱度；若持續運作將遭罰沒白銀並增加追查熱度。</SM_ScanWarnBody>
+  <SM_ScanEvadedTitle>已規避軌道查緝</SM_ScanEvadedTitle>
+  <SM_ScanEvadedBody>儲能核心及時進入「應急靜默」，軌道查緝衛星未能捕獲電磁特徵。黑市追查熱度降低 {0}（目前：{1}）。</SM_ScanEvadedBody>
+  <SM_ScanDetectedTitle>軌道查緝截獲訊號</SM_ScanDetectedTitle>
+  <SM_ScanDetectedBody>掃描完成時儲能核心仍在運作！執法衛星強制扣繳 {0} 白銀罰金（已保護錢袋保底），黑市追查熱度升至 {1}。</SM_ScanDetectedBody>
+  <SM_SweepDesignatorLabel>虛空框選回收</SM_SweepDesignatorLabel>
+  <SM_SweepDesignatorDesc>拖曳框選戰場或地面散落物資，經由 D0 原子事務直接吸入虛空庫存池（遵守全圖入庫篩選，跳過儲存區與已預約物品）。</SM_SweepDesignatorDesc>
+  <SM_SweepErrOffline>需要通電運作中的儲能核心（且非靜默模式）才能執行虛空框選回收。</SM_SweepErrOffline>
+  <SM_SweepCooldownMsg>虛空回收冷卻中，請等待 {0} 秒。</SM_SweepCooldownMsg>
+  <SM_SweepDoneMsg>虛空回收完成：已吸入 {0} 堆（共 {1} 件）物資。</SM_SweepDoneMsg>
+  <SM_SweepNothingMsg>範圍內沒有符合入庫條件的可回收散落物。</SM_SweepNothingMsg>
+  <SM_GravPortSweepLabel>收攏艙內散落物</SM_GravPortSweepLabel>
+  <SM_GravPortSweepDesc>起飛前將反重力船甲板（Substructure）上所有未禁止且符合篩選的散落物資一鍵吸入艦載虛空池。</SM_GravPortSweepDesc>
+  <SM_GravPortSweepDoneMsg>艦載收艙完成：已吸入 {0} 堆（共 {1} 件）船艙散落物。</SM_GravPortSweepDoneMsg>
+  <SM_GravPortSupplyLabel>遠征補給／並網調貨</SM_GravPortSupplyLabel>
+  <SM_GravPortSupplyDesc>快速開啟機關總控台的跨圖並網與遠征調度介面，進行停靠補貨或物資移交。</SM_GravPortSupplyDesc>
 </LanguageData>

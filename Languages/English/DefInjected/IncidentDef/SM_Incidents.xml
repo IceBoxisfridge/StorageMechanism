@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_VoidOverload.label>void overload warning</SM_VoidOverload.label>
+  <SM_OrbitalScan.label>orbital EM trace scan</SM_OrbitalScan.label>
 </LanguageData>

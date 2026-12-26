@@ -471,6 +471,16 @@ namespace StorageMechanism
                 sb.AppendLine();
                 sb.Append("SM_InspectOverloadThrottle".Translate(OverloadThrottleSecondsRemaining));
             }
+            if (IsCore && IsActive && (StorageMechanismMod.Settings == null || StorageMechanismMod.Settings.enableCoreCryoCooling))
+            {
+                sb.AppendLine();
+                sb.Append("SM_InspectCryoCooling".Translate(Mathf.RoundToInt(SMCryoCoolingLogic.TargetCryoTempC(Tier, IsShipboard))));
+            }
+            if (IsCore && pool != null && pool.IsOrbitalScanActive)
+            {
+                sb.AppendLine();
+                sb.Append("SM_InspectOrbitalScan".Translate(pool.OrbitalScanHoursRemaining.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)));
+            }
             if (IsCore && pool != null && pool.BlackMarket.Heat >= 1f)
             {
                 float bmHeat = pool.BlackMarket.Heat;

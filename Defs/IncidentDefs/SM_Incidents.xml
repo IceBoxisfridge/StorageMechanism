@@ -12,4 +12,17 @@
     <minRefireDays>15</minRefireDays>
     <earliestDay>15</earliestDay>
   </IncidentDef>
+
+  <IncidentDef>
+    <defName>SM_OrbitalScan</defName>
+    <label>轨道电磁查缉扫描</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>StorageMechanism.IncidentWorker_SMOrbitalScan</workerClass>
+    <baseChance>0.9</baseChance>
+    <minRefireDays>10</minRefireDays>
+    <earliestDay>10</earliestDay>
+  </IncidentDef>
 </Defs>

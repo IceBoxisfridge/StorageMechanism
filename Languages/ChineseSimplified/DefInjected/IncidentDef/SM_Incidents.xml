@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_VoidOverload.label>虚空过载告警</SM_VoidOverload.label>
+  <SM_OrbitalScan.label>轨道电磁查缉扫描</SM_OrbitalScan.label>
 </LanguageData>

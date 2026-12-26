@@ -55,6 +55,12 @@ namespace StorageMechanism
             return Math.Min(Math.Min(countToGive, stackCount), availToWithdraw);
         }
 
+        internal static bool IsSupportedTrader(ITrader trader)
+        {
+            if (trader is TradeShip) return true;
+            return trader is Pawn && (StorageMechanismMod.Settings == null || StorageMechanismMod.Settings.groundTradeVaultAccess);
+        }
+
         internal static bool CanExposeStack(MapComponent_StoragePool pool, Thing item)
         {
             return pool.IsStackUsable(item, null) && CanExposePoolItemForTrade(
@@ -125,7 +131,7 @@ namespace StorageMechanism
         private static void Postfix(Thing t, ref string reason, ref bool __result)
         {
             if (__result || t == null || t.Destroyed || t.Spawned ||
-                !(TradeSession.trader is TradeShip) ||
+                !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader) ||
                 !(t.holdingOwner?.Owner is Building_SMStorageUnit unit))
             {
                 return;
@@ -146,7 +152,7 @@ namespace StorageMechanism
     {
         private static bool Prefix(TradeDeal __instance, ref bool actuallyTraded, ref bool __result)
         {
-            if (__instance == null || !(TradeSession.trader is TradeShip))
+            if (__instance == null || !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader))
             {
                 return true;
             }
@@ -211,7 +217,7 @@ namespace StorageMechanism
         private static void Postfix(Tradeable __instance, Transactor trans, ref int __result)
         {
             if (__result <= 0 || trans != Transactor.Colony || __instance?.thingsColony == null ||
-                !(TradeSession.trader is TradeShip)) return;
+                !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader)) return;
             List<Thing> things = __instance.thingsColony;
             int deduction = 0;
             for (int i = 0; i < things.Count; i++)
@@ -237,7 +243,7 @@ namespace StorageMechanism
         private static bool Prefix(Tradeable __instance)
         {
             if (__instance == null || __instance.ActionToDo != TradeAction.PlayerSells ||
-                !(TradeSession.trader is TradeShip) || __instance.thingsColony == null) return true;
+                !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader) || __instance.thingsColony == null) return true;
             int remaining = __instance.CountToTransferToDestination;
             if (remaining <= 0) return true;
             bool hasPartialVault = false;

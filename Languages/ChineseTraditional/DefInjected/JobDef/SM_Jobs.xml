@@ -14,5 +14,9 @@
   <SM_BottleFeedBabyFromPool.reportString MayRequire="ludeon.rimworld.biotech">正從虛空終端領取嬰兒食品餵給 TargetB。</SM_BottleFeedBabyFromPool.reportString>
   <SM_EnterMechModBay.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">正在停靠至 TargetA 進行機兵整備。</SM_EnterMechModBay.reportString>
   <SM_DoMechModWork.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">正在 TargetA 為停靠機兵執行原子改裝。</SM_DoMechModWork.reportString>
+  <SM_DeliverPrisonerFoodFromPool.reportString>正從虛空終端領取餐食送給囚犯 TargetB。</SM_DeliverPrisonerFoodFromPool.reportString>
+  <SM_TakeAnimalFoodFromPool.reportString>正從虛空終端領取飼料準備照料動物。</SM_TakeAnimalFoodFromPool.reportString>
+  <SM_TakeDrugFromPool.reportString>正從虛空終端領取藥品或補給。</SM_TakeDrugFromPool.reportString>
+  <SM_DeliverFacilityNutritionFromPool.reportString>正從虛空終端領取營養送往 TargetB。</SM_DeliverFacilityNutritionFromPool.reportString>
   <SM_DepositToGravPort.reportString MayRequire="ludeon.rimworld.odyssey">正將 TargetA 送入艦載配給口 TargetB。</SM_DepositToGravPort.reportString>
 </LanguageData>

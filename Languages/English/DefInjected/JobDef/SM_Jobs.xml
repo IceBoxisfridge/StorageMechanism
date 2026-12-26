@@ -14,5 +14,9 @@
   <SM_BottleFeedBabyFromPool.reportString MayRequire="ludeon.rimworld.biotech">taking baby food from the void terminal to feed TargetB.</SM_BottleFeedBabyFromPool.reportString>
   <SM_EnterMechModBay.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">docking at TargetA for mechanoid servicing.</SM_EnterMechModBay.reportString>
   <SM_DoMechModWork.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">performing atomic mechanoid modification at TargetA.</SM_DoMechModWork.reportString>
+  <SM_DeliverPrisonerFoodFromPool.reportString>taking food from the void terminal to prisoner TargetB.</SM_DeliverPrisonerFoodFromPool.reportString>
+  <SM_TakeAnimalFoodFromPool.reportString>taking animal feed from the void terminal.</SM_TakeAnimalFoodFromPool.reportString>
+  <SM_TakeDrugFromPool.reportString>taking drugs or supplies from the void terminal.</SM_TakeDrugFromPool.reportString>
+  <SM_DeliverFacilityNutritionFromPool.reportString>taking nutrition from the void terminal to TargetB.</SM_DeliverFacilityNutritionFromPool.reportString>
   <SM_DepositToGravPort.reportString MayRequire="ludeon.rimworld.odyssey">depositing TargetA into gravship port TargetB.</SM_DepositToGravPort.reportString>
 </LanguageData>

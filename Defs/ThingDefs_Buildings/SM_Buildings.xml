@@ -427,10 +427,9 @@
     <uiOrder>320</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 II：阵列主控机关 (2x2, 1200HP, 350W, 2,500 槽；仅由 T1 原地升级获得) -->
+  <!-- 阶段 II：阵列主控机关 (2x2, 1200HP, 350W, 2,500 槽；可由 T1 原地升级或研究后于分基地直接建造) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_ArrayCore</defName>
-    <designationCategory IsNull="True" />
     <label>阵列主控机关</label>
     <description>阶段 II 储能主控核心，由初代分拣中枢原地升级而成。通电后为本图虚空库存池提供 2,500 个堆叠槽位，兼具更高结构耐久与稳定吞吐能力。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
@@ -656,10 +655,9 @@
     <uiOrder>610</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 III：高密相位矩阵 (2x2, 2200HP, 750W, 12,000 槽；仅由 T2 原地升级获得) -->
+  <!-- 阶段 III：高密相位矩阵 (2x2, 2200HP, 750W, 12,000 槽；可原地升级或研究后直接建造) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_PhaseMatrix</defName>
-    <designationCategory IsNull="True" />
     <label>高密相位矩阵</label>
     <description>阶段 III 宇航级相位储能核心，以精密相位折叠晶格大幅压缩存储空间。通电后提供 12,000 个堆叠槽位，内建 EMP 免疫与太阳闪焰应急超级电容。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
@@ -1066,10 +1064,9 @@
     </comps>
   </ThingDef>
 
-  <!-- 阶段 IV：奇点折叠核心仓 (2x2, 3600HP, 1400W, 60,000 槽；仅由 T3 原地升级获得) -->
+  <!-- 阶段 IV：奇点折叠核心仓 (2x2, 3600HP, 1400W, 60,000 槽；可原地升级或研究后直接建造) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_Singularity</defName>
-    <designationCategory IsNull="True" />
     <label>奇点折叠核心仓</label>
     <description>阶段 IV 宏观奇点核心，在 2×2 电磁约束腔内维持受控折叠奇点。提供 60,000 个堆叠槽位并作为跨地图并网主枢纽，可继续升级至阶段 V 视界坍缩核心。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
@@ -1131,10 +1128,9 @@
     <uiOrder>130</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 V：视界坍缩核心 (2x2, 6000HP, 2500W, 250,000 槽；免疫虚空过载；仅由 T4 原地升级获得) -->
+  <!-- 阶段 V：视界坍缩核心 (2x2, 6000HP, 2500W, 250,000 槽；免疫虚空过载；可原地升级或研究后直接建造) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_HorizonCore</defName>
-    <designationCategory IsNull="True" />
     <label>视界坍缩核心</label>
     <description>阶段 V 局部事件视界储能核心，由奇点折叠核心仓原地升级而成。单台提供 250,000 个堆叠槽位、完全免疫虚空过载与 EMP，可继续升华为阶段 VI 无限容量永恒虚空核心。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
@@ -1196,10 +1192,9 @@
     <uiOrder>140</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 VI：永恒虚空核心 (2x2, 10000HP, 4000W, ∞ 无限容量；仅由 T5 原地升级获得) -->
+  <!-- 阶段 VI：永恒虚空核心 (2x2, 10000HP, 4000W, ∞ 无限容量；可原地升级或研究后直接建造) -->
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_EternityCore</defName>
-    <designationCategory IsNull="True" />
     <label>永恒虚空核心</label>
     <description>阶段 VI 终极无上限储能核心，由视界坍缩核心投入巨量战略材料原地升华而成。提供真正无限（∞）堆叠槽位、10,000HP 堡垒级无损装甲、永久免疫 EMP 与虚空过载，是失能机关物流体系的终局奇观。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>

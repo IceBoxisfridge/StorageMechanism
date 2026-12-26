@@ -99,6 +99,34 @@
     <reportString>正在 TargetA 为停靠机兵执行原子改装。</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
+  <JobDef>
+    <defName>SM_DeliverPrisonerFoodFromPool</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDeliverPrisonerFoodFromPool</driverClass>
+    <reportString>正从虚空终端领取餐食送给囚犯 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_TakeAnimalFoodFromPool</defName>
+    <driverClass>StorageMechanism.JobDriver_SMTakeAnimalFoodFromPool</driverClass>
+    <reportString>正从虚空终端领取饲料准备照料动物。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_TakeDrugFromPool</defName>
+    <driverClass>StorageMechanism.JobDriver_SMTakeDrugFromPool</driverClass>
+    <reportString>正从虚空终端领取药品或补给。</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>SM_DeliverFacilityNutritionFromPool</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDeliverFacilityNutritionFromPool</driverClass>
+    <reportString>正从虚空终端领取营养送往 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
+
   <JobDef MayRequire="ludeon.rimworld.odyssey">
     <defName>SM_DepositToGravPort</defName>
     <driverClass>StorageMechanism.JobDriver_SMDepositToGravPort</driverClass>

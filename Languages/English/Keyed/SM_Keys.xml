@@ -749,8 +749,8 @@
   <SM_WhatsNewAuto>Show updates and help once per version when entering a colony</SM_WhatsNewAuto>
   <SM_WhatsNewNotes>What's new</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>Quick start</SM_WhatsNewGuide>
-  <!-- SM-release 1.6.1 -->
-  <SM_WhatsNewHighlights>Fixed Wall Supply Terminal 180-degree reversed orientation and missing wall-mount drawOffset; breathing LED glow now aligns pixel-for-pixel on the wall face.\nGravship Storage Bulkheads and Bulkhead Supply Ports now require gravship Substructure, BasicGravtech research, and Gravlite Panels so they stay dedicated to ships rather than replacing 2x2 land cores.\nBalanced shipboard stats: 900 HP, 384 / 256 slots, 40W / 80W, and shipboard ports no longer carry the 8-hour solar-flare supercapacitor.\nBulkhead Supply Port is now rotatable with a protected interior standing cell (blocked from overlapping buildings and stockpiles) supporting both auto-withdrawal and direct hand-off deposits with zero floor clutter.</SM_WhatsNewHighlights>
+  <!-- SM-release 1.7.0 -->
+  <SM_WhatsNewHighlights>Full daily colony loops: ground caravan/visitor/tribute trading (honoring Silver reserves), warden prisoner meals, animal taming/training feed, vanilla drug policies, direct workbench product deposit, 1-click minified building reinstall, plus Nutrient Paste Dispenser, Growth Vat, Hemogen, and Biosculpter Pod support.\nCryogenic Core Cooling: active cores absorb room heat to maintain sub-zero stasis rooms (-4°C at T1 down to -35°C at T6; toggleable in settings).\nBlack Market Heat now triggers Orbital EM Trace Scan warnings: switch your core to Emergency Silent in time to evade and purge heat.\nAdded Void Area Sweep drag-box designator, GravPort one-click pre-launch cabin sweep and expedition supply shortcut, and direct sub-base building of researched high-tier cores.\nImplemented real Combat Extended turret ammo bridge inside SM_AmmoPylon and added Hardcore / Standard / Casual one-click balance presets in Mod Settings.</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>Research Field Electromechanical Storage, build a Prototype Sorting Core and a Standard Intake Hopper, and power both. The core itself acts as a built-in terminal from Stage I so colonists can auto-withdraw right away.\nConfigure the hopper filter and press V to open inventory (Shift+V when selecting a powered switch). Pin or lock any row inline, or right-click a row for quick actions.\nOpen Control Console from the inventory header or any core/terminal to access Overview, Factory, Wallet &amp; Black Market, Defense &amp; Chips, Cross-Map Grid &amp; Expeditions, and Skins/Audit in one sidebar window.\nAfter Stage II research, place remote terminals near workshops, copy/paste hopper settings, and apply EM shield coating to Stage I–II cores.</SM_WhatsNewSteps>
   <SM_HopperEffectiveRuleHint>Effective intake = Map-Wide Intake Filter intersect Local Hopper Filter (both must allow).</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>Copy hopper config</SM_HopperCopyLabel>
@@ -831,4 +831,30 @@
   <SM_GravPortIntakeDesc>When enabled, crew and lifter mechs hand-deliver loose items straight into the void pool from the standing cell with zero floor clutter.</SM_GravPortIntakeDesc>
   <SM_GravPortIntakeOn>Auto-intake: On</SM_GravPortIntakeOn>
   <SM_GravPortIntakeOff>Auto-intake: Off</SM_GravPortIntakeOff>
+  <SM_PresetHardcore>Hardcore Industrial</SM_PresetHardcore>
+  <SM_PresetStandard>Standard (Recommended)</SM_PresetStandard>
+  <SM_PresetCasual>Casual Minimalist</SM_PresetCasual>
+  <SM_SettingDirectProduct>Direct workbench product deposit to void pool (automatic for Stage IV Direct-Link Chip; respects Drop on Floor)</SM_SettingDirectProduct>
+  <SM_SettingGroundTrade>Ground caravan / visitor / tribute trader vault access (honors Silver reserves and item locks)</SM_SettingGroundTrade>
+  <SM_SettingCryoCooling>Core cryogenic phase cooling (active cores absorb room heat for sub-zero core vaults, -4°C at T1 down to -35°C at T6)</SM_SettingCryoCooling>
+  <SM_InvMenuInstall>Withdraw and install building...</SM_InvMenuInstall>
+  <SM_InspectCryoCooling>Cryogenic phase cooling: target {0}°C</SM_InspectCryoCooling>
+  <SM_InspectOrbitalScan>Orbital EM trace scan in {0}h (switch to Emergency Silent to evade)</SM_InspectOrbitalScan>
+  <SM_ScanWarnTitle>Orbital EM trace scan incoming</SM_ScanWarnTitle>
+  <SM_ScanWarnBody>High Black Market radio heat has drawn an orbital enforcement sweep. Scan completes in {0} hours.\n\nSwitch your core to Emergency Silent mode before the timer expires to evade detection and purge heat, or risk a silver fine and increased trace heat.</SM_ScanWarnBody>
+  <SM_ScanEvadedTitle>Orbital scan evaded</SM_ScanEvadedTitle>
+  <SM_ScanEvadedBody>Your core went Emergency Silent in time. The enforcement satellite lost the signal and Black Market heat dropped by {0} (now {1}).</SM_ScanEvadedBody>
+  <SM_ScanDetectedTitle>Orbital scan detected signal</SM_ScanDetectedTitle>
+  <SM_ScanDetectedBody>Your core was still broadcasting when the sweep finished! Deducted {0} spendable silver as a fine (wallet reserve protected) and heat rose to {1}.</SM_ScanDetectedBody>
+  <SM_SweepDesignatorLabel>Void area sweep</SM_SweepDesignatorLabel>
+  <SM_SweepDesignatorDesc>Drag a box over loose battlefield or ground items to vacuum eligible stacks directly into the D0 void pool (skips stockpiles and reserved items).</SM_SweepDesignatorDesc>
+  <SM_SweepErrOffline>An active powered storage core (not in Emergency Silent mode) is required for void area sweep.</SM_SweepErrOffline>
+  <SM_SweepCooldownMsg>Void sweep cooling down ({0}s remaining).</SM_SweepCooldownMsg>
+  <SM_SweepDoneMsg>Void sweep stored {0} stacks ({1} items).</SM_SweepDoneMsg>
+  <SM_SweepNothingMsg>No eligible loose items found in selection.</SM_SweepNothingMsg>
+  <SM_GravPortSweepLabel>Sweep ship cabin</SM_GravPortSweepLabel>
+  <SM_GravPortSweepDesc>One-click pre-launch sweep: vacuums all eligible loose items resting on gravship Substructure into the shipboard void pool.</SM_GravPortSweepDesc>
+  <SM_GravPortSweepDoneMsg>Ship cabin sweep stored {0} stacks ({1} items).</SM_GravPortSweepDoneMsg>
+  <SM_GravPortSupplyLabel>Grid &amp; expedition supply</SM_GravPortSupplyLabel>
+  <SM_GravPortSupplyDesc>Open Control Console directly to Cross-Map Grid &amp; Logistics for docked resupply or loot offload.</SM_GravPortSupplyDesc>
 </LanguageData>

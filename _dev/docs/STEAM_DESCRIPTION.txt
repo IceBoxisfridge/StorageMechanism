@@ -24,7 +24,7 @@
 [list]
 [*][b]D0 原子帳本[/b]：保留原始物品（基因包／皮質棧／改裝武器）；被毀轉[b]安全冷凍層[/b]一鍵解凍、幽靈自癒、500 筆稽核。
 [*][b]10 大自動取料[/b]：立式／嵌牆／地坪終端支援建造、製作、醫療、手術、進食、換衣、補燃料、修機器、餵病患／嬰兒*、免信標交易（[b]V[/b] 鍵）。
-[*][b]機關總控台與 V 鍵庫存（v1.6.0）[/b]：側欄總控台整合總覽遙測、生產工地、錢袋黑市、戰備晶片、跨圖遠征與換膚稽核；V 鍵支援行內置頂鎖定、右鍵選單與五種排序；漏斗配置可複製貼上。
+[*][b]機關總控台與全閉環（v1.7.0）[/b]：側欄總控台＋V 鍵置頂鎖定直裝；地面商隊／囚犯／牧場／藥物／營養膏／生長槽／血袋／塑形艙接入；極寒機房降溫、軌道查緝靜默、框選回收、CE 供彈與三檔預設。
 [*][b]智慧漏斗與預設[/b]：接觸／1–5 格吸取、品質／耐久／死人衣／生物編碼過濾、地面保留；全圖篩選一鍵「載入／存為預設」。
 [*][b]反重力船*與防禦[/b]：Odyssey 氣密艙壁／配給口／黑匣子；供彈樁、誘餌偽核、三態閘門、EMP 塗層、8h 超容、零銷毀過載保護。
 [*][b]晶片與機兵架*[/b]：維生／營養／直連晶片與方針面板；機兵改裝架單幀換裝（Biotech/DMS/Exosuit）。
@@ -56,7 +56,7 @@
 [list]
 [*][b]D0 Ledger[/b]: Exact Thing identity; destroyed cores seal into [b]Cryo Vault[/b] (1-click thaw), Ghost Self-Healing & 500-entry Audit Log.
 [*][b]10 Auto-Withdrawals[/b]: Standing/Wall/Floor terminals supply construction, bills, tending, surgery, meals, apparel, fuel, repair, patient/baby* feeding & orbital trade ([b]V[/b]).
-[*][b]Control Console & V-Vault (v1.6.0)[/b]: Unified sidebar hub for overview, factory, wallet/market, defense/chips, grid & skins; inline pin/lock, right-click menu & 5 sort modes; hopper copy/paste config.
+[*][b]Control Console & Full Loops (v1.7.0)[/b]: Unified hub, inline pin/lock & minified install; ground trade, warden/animal/drug/paste/vat/hemogen/pod links; cryo core cooling, orbital scan silent evasion, area sweep, CE ammo bridge & 3 presets.
 [*][b]Hopper & Presets[/b]: Contact/1–5 tile intake, quality/HP/tainted/biocoded/Keep-Stock filters; Map-Wide Save/Load Preset.
 [*][b]Gravship* & Defense[/b]: Odyssey Bulkheads/Ports/Blackbox; Ammo Pylons, Decoy, 3-State Gate, EMP Coating, 8h Cap & zero-loss Overload shield.
 [*][b]Chips & Mech Bay*[/b]: Life/Nutrition/Direct-Link chips & Policy Panel; atomic Mech Bay (Biotech/DMS/Exosuit).

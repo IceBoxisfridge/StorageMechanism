@@ -6,6 +6,6 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v1.6.1 修正嵌牆終端貼牆方向與偏移，反重力船艙壁與配給口鎖定船體地基並升級為專屬站立格存取一體"
+	"changenote"		"v1.7.0 地面商隊與囚犯牧場藥物全閉環，新增低溫極寒機房、軌道查緝靜默博弈、框選回收、CE供彈與三檔平衡預設"
 }
 

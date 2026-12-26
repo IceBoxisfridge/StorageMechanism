@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using RimWorld;
@@ -50,6 +51,7 @@ namespace StorageMechanism
     public sealed class Building_SMGravPort : Building_SMStorageUnit
     {
         private bool intakeEnabled = true;
+        private int lastCabinSweepTick = -10000;
 
         public bool IntakeEnabled => intakeEnabled;
 
@@ -154,6 +156,64 @@ namespace StorageMechanism
                     isActive = () => intakeEnabled,
                     toggleAction = () => { intakeEnabled = !intakeEnabled; }
                 };
+                yield return new Command_Action
+                {
+                    defaultLabel = "SM_GravPortSweepLabel".Translate(),
+                    defaultDesc = "SM_GravPortSweepDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_GravPort", false) ?? BaseContent.BadTex,
+                    action = SweepShipCabin
+                };
+                if (Map != null)
+                {
+                    yield return new Command_Action
+                    {
+                        defaultLabel = "SM_GravPortSupplyLabel".Translate(),
+                        defaultDesc = "SM_GravPortSupplyDesc".Translate(),
+                        icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_SupplyCrate", false) ?? BaseContent.BadTex,
+                        action = () => Dialog_SMControlHub.Open(Map, VaultDropCell, SMHubSection.Logistics, 0)
+                    };
+                }
+            }
+        }
+
+        private void SweepShipCabin()
+        {
+            if (Map == null || !IsActive) return;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+            if (pool == null || !pool.AllowsHopperContactAbsorb) return;
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (now - lastCabinSweepTick < 300 && now >= lastCabinSweepTick)
+            {
+                Messages.Message("SM_SweepCooldownMsg".Translate(Math.Max(1, (300 - (now - lastCabinSweepTick) + 59) / 60)), this, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            TerrainAffordanceDef sub = DefDatabase<TerrainAffordanceDef>.GetNamedSilentFail("Substructure");
+            int stacks = 0, items = 0;
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(Position, 32f, true))
+            {
+                if (!c.InBounds(Map) || c.Fogged(Map)) continue;
+                if (sub != null)
+                {
+                    TerrainDef terr = c.GetTerrain(Map);
+                    if (terr?.affordances == null || !terr.affordances.Contains(sub)) continue;
+                }
+                List<Thing> things = c.GetThingList(Map);
+                for (int i = things.Count - 1; i >= 0; i--)
+                {
+                    Thing t = things[i];
+                    if (!Designator_SMVoidSweep.IsSweepable(t, Map, pool)) continue;
+                    int moved = pool.TryStoreSpawned(t);
+                    if (moved > 0) { stacks++; items += moved; }
+                }
+            }
+            if (stacks > 0)
+            {
+                lastCabinSweepTick = now;
+                Messages.Message("SM_GravPortSweepDoneMsg".Translate(stacks, SMFormat.Exact(items)), this, MessageTypeDefOf.PositiveEvent, false);
+            }
+            else
+            {
+                Messages.Message("SM_SweepNothingMsg".Translate(), this, MessageTypeDefOf.RejectInput, false);
             }
         }
 

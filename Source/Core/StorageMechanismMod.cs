@@ -32,6 +32,10 @@ namespace StorageMechanism
         public static JobDef SM_FixBrokenDownFromPool;
         public static JobDef SM_FeedPatientFromPool;
         [MayRequireBiotech] public static JobDef SM_BottleFeedBabyFromPool;
+        public static JobDef SM_DeliverPrisonerFoodFromPool;
+        public static JobDef SM_TakeAnimalFoodFromPool;
+        public static JobDef SM_TakeDrugFromPool;
+        public static JobDef SM_DeliverFacilityNutritionFromPool;
 
         static SMJobDefOf()
         {
@@ -55,10 +59,48 @@ namespace StorageMechanism
         public bool showReleaseNotes = true;
         public string lastReleaseSeen = string.Empty;
         public bool directWorkbenchSupply = false;
+        public bool directProductDeposit = false;
         public bool hidePoolWealth = false;
         public bool orbitalTradeDirectDeposit = true;
+        public bool groundTradeVaultAccess = true;
+        public bool enableCoreCryoCooling = true;
         public string customDefaultIntakePresetXml = string.Empty;
         public List<string> favoriteDefs = new List<string>();
+
+        public void ApplyBalancePreset(int presetIndex)
+        {
+            if (presetIndex == 0) // Hardcore Industrial
+            {
+                slotMultiplier = 0.5f;
+                directWorkbenchSupply = false;
+                directProductDeposit = false;
+                hidePoolWealth = false;
+                orbitalTradeDirectDeposit = false;
+                groundTradeVaultAccess = true;
+                enableCoreCryoCooling = true;
+            }
+            else if (presetIndex == 2) // Casual Minimalist
+            {
+                slotMultiplier = 3.0f;
+                directWorkbenchSupply = true;
+                directProductDeposit = true;
+                hidePoolWealth = true;
+                orbitalTradeDirectDeposit = true;
+                groundTradeVaultAccess = true;
+                enableCoreCryoCooling = false;
+            }
+            else // Standard Recommended
+            {
+                slotMultiplier = 1.0f;
+                directWorkbenchSupply = false;
+                directProductDeposit = false;
+                hidePoolWealth = false;
+                orbitalTradeDirectDeposit = true;
+                groundTradeVaultAccess = true;
+                enableCoreCryoCooling = true;
+            }
+            slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
+        }
 
         public bool IsFavorite(string defName)
             => !string.IsNullOrEmpty(defName) && favoriteDefs != null && favoriteDefs.Contains(defName);
@@ -80,8 +122,11 @@ namespace StorageMechanism
             Scribe_Values.Look(ref slotMultiplier, "slotMultiplier", SMCapacityMath.DefaultMultiplier);
             Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", SMCapacityMath.DefaultHopperTicks);
             Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
+            Scribe_Values.Look(ref directProductDeposit, "smDirectProductDeposit", false);
             Scribe_Values.Look(ref hidePoolWealth, "hidePoolWealth", false);
             Scribe_Values.Look(ref orbitalTradeDirectDeposit, "orbitalTradeDirectDeposit", true);
+            Scribe_Values.Look(ref groundTradeVaultAccess, "smGroundTradeVaultAccess", true);
+            Scribe_Values.Look(ref enableCoreCryoCooling, "smEnableCoreCryoCooling", true);
             Scribe_Values.Look(ref customDefaultIntakePresetXml, "customDefaultIntakePresetXml", string.Empty);
             Scribe_Collections.Look(ref favoriteDefs, "smFavoriteDefs", LookMode.Value);
             favoriteDefs ??= new List<string>();
@@ -95,7 +140,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "1.6.1";
+        public const string Version = "1.7.0";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }
@@ -119,6 +164,12 @@ namespace StorageMechanism
             Settings.slotMultiplier = current;
             Listing_Standard ls = new Listing_Standard();
             ls.Begin(inRect);
+            Rect presetRow = ls.GetRect(30f);
+            float pw = (presetRow.width - 12f) / 3f;
+            if (Widgets.ButtonText(new Rect(presetRow.x, presetRow.y, pw, 28f), "SM_PresetHardcore".Translate())) Settings.ApplyBalancePreset(0);
+            if (Widgets.ButtonText(new Rect(presetRow.x + pw + 6f, presetRow.y, pw, 28f), "SM_PresetStandard".Translate())) Settings.ApplyBalancePreset(1);
+            if (Widgets.ButtonText(new Rect(presetRow.x + (pw + 6f) * 2f, presetRow.y, pw, 28f), "SM_PresetCasual".Translate())) Settings.ApplyBalancePreset(2);
+            ls.Gap(6f);
             ls.Label("SM_SettingSlotMultiplier".Translate(current.ToString("0.0", CultureInfo.InvariantCulture)));
             Settings.slotMultiplier = SMCapacityMath.ClampMultiplier(
                 ls.Slider(current, SMCapacityMath.MinMultiplier, SMCapacityMath.MaxMultiplier));
@@ -129,18 +180,18 @@ namespace StorageMechanism
                 SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(60000, Settings.slotMultiplier)),
                 SMFormat.Exact(SMCapacityMath.ComputeUnitSlots(250000, Settings.slotMultiplier)),
                 SMFormat.Capacity(0L, true)));
-            ls.Gap(8f);
+            ls.Gap(6f);
             Settings.hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(Settings.hopperIntervalTicks);
             ls.Label("SM_SettingHopperTicks".Translate(Settings.hopperIntervalTicks));
             Settings.hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(
                 Mathf.RoundToInt(ls.Slider(Settings.hopperIntervalTicks, SMCapacityMath.MinHopperTicks, SMCapacityMath.MaxHopperTicks)));
-            ls.Gap(8f);
+            ls.Gap(6f);
             ls.CheckboxLabeled("SM_SettingDirectWorkbench".Translate(), ref Settings.directWorkbenchSupply);
-            ls.Gap(8f);
+            ls.CheckboxLabeled("SM_SettingDirectProduct".Translate(), ref Settings.directProductDeposit);
             ls.CheckboxLabeled("SM_SettingHidePoolWealth".Translate(), ref Settings.hidePoolWealth);
-            ls.Gap(8f);
             ls.CheckboxLabeled("SM_SettingOrbitalTradeDirectDeposit".Translate(), ref Settings.orbitalTradeDirectDeposit);
-            ls.Gap(8f);
+            ls.CheckboxLabeled("SM_SettingGroundTrade".Translate(), ref Settings.groundTradeVaultAccess);
+            ls.CheckboxLabeled("SM_SettingCryoCooling".Translate(), ref Settings.enableCoreCryoCooling);
             ls.CheckboxLabeled("SM_WhatsNewAuto".Translate(), ref Settings.showReleaseNotes);
             if (ls.ButtonText("SM_WhatsNewTitle".Translate() + "   v" + Version)) SMReleaseNotice.Open();
             ls.End();
