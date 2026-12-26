@@ -28,10 +28,10 @@
   <SM_PhaseMatrix.description>阶段 III 宇航级相位储能核心，由阵列主控机关原地升级而成。通电后提供 12,000 个堆叠槽位，内建 EMP 免疫与太阳闪焰应急超级电容。</SM_PhaseMatrix.description>
 
   <SM_GravWall.label MayRequire="ludeon.rimworld.odyssey">舰载重装储能舱壁</SM_GravWall.label>
-  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">阶段 III 反重力船专用气密重装舱壁，遵循原版墙体气密契约（防太空真空、可承重屋顶、自带墙内输电并兼容暗管与原位替换）。每格零船舱额外占地提供 1,800HP 装甲与 1,024 个虚空堆叠槽位，随舰起降不丢物。</SM_GravWall.description>
+  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">阶段 III 反重力船专用气密重装舱壁，必须锚定于反重力船甲板（Substructure）上建造，自带墙内输电并防太空真空。每格零船舱占地提供 900HP 装甲与 384 个虚空堆叠槽位，随舰起降不丢物。</SM_GravWall.description>
 
   <SM_GravPort.label MayRequire="ludeon.rimworld.odyssey">舰载舱壁配给口</SM_GravPort.label>
-  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">阶段 III 一体化气密舱壁配给口，兼具 1,800HP 防真空舱壁、512 槽储能仓、微型舰载主控权限与零配置取物终端四重功能。反重力船在太空不带 2×2 大主控也能独立稳定运行，船员可直接在舱内墙边取料且倾倒物资永不落入真空。</SM_GravPort.description>
+  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">阶段 III 反重力船专属气密存取一体舱壁（仅限船体 Substructure 建造，900HP，80W，256 槽，不含 8h 超级电容）。可旋转指定舱内专属站立格（防建筑与堆物覆盖），船员站于该格既可自动取料，也可直接手递入库不落地。</SM_GravPort.description>
 
   <SM_BlackboxPod.label MayRequire="ludeon.rimworld.odyssey">迫降黑匣子救生舱</SM_BlackboxPod.label>
   <SM_BlackboxPod.description MayRequire="ludeon.rimworld.odyssey">舰载储能舱壁或最后一座储能核心在战斗、真空事故或迫降中损毁时自动弹射的高耐久黑匣子救生舱（3,000HP，完全耐火、耐真空、内部物资永久保鲜）。选中后可一键回收至虚空库存池或在加压室内安全卸出。</SM_BlackboxPod.description>

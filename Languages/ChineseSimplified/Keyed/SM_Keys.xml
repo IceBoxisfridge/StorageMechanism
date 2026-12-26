@@ -749,8 +749,8 @@
   <SM_WhatsNewAuto>每次更新后，首次进入殖民地时显示更新与教学</SM_WhatsNewAuto>
   <SM_WhatsNewNotes>更新重点</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>快速教程</SM_WhatsNewGuide>
-  <!-- SM-release 1.6.0 -->
-  <SM_WhatsNewHighlights>全新「机关总控台」整合总览遥测、生产工地、钱袋黑市、战备芯片、跨图远征与换肤退库，并大幅精简核心与终端底部按钮。\nV 键库存支持每行直接置顶与锁定、右键快捷菜单，以及按可用量／名称／品质／价值／耐久排序。\n修复白银保底与部分预留导致轨道交易及工作台整堆不可见的冲突；优化漏斗大仓库扫描性能。\n阶段 I 初代核心现自带基础取物终端能力（开荒期免等二阶），电磁遮蔽涂层提前至阶段 II 解锁，并新增漏斗高级配置复制粘贴。\n新增黑市购买后可用余额预览、战后缺装定位清单（仅定位不强拆）与跨图自动调度只读试算。</SM_WhatsNewHighlights>
+  <!-- SM-release 1.6.1 -->
+  <SM_WhatsNewHighlights>修正「嵌墙配给终端」贴图四向反转与缺少偏移的问题，现在会紧贴于墙面，通电呼吸灯亦同步对齐。\n反重力船「储能舱壁」与「舱壁配给口」现强制锚定于船体甲板（Substructure）并纳入重力轻板与 BasicGravtech 科技线，避免取代陆地大核心。\n舰载平衡调整：舱壁与配给口调整为 900 HP、384／256 槽、40W／80W，且舰载配给口不内建 8 小时太阳闪焰超级电容。\n「舰载舱壁配给口」升级为可旋转定向＋专属舱内站立格（防建筑与储物区覆盖），支持船员与搬运机在站立格上直接取料与手递入库不落地。</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>完成第一阶研究「野战机电集装」，建造「初代分拣中枢」和「制式吞吐漏斗」并通电。核心本身即可充当基础取物终端，无需等到二阶就能自动供料。\n选中漏斗调整筛选并接收物资，按 V 打开库存（选中带电源开关的设备时改按 Shift+V）。每行右侧可直接置顶、锁定，右键可选快捷操作。\n打开库存右上角或核心上的「机关总控台」，在单一侧栏窗口中统一管理总览遥测、生产工地、钱袋黑市、战备芯片、跨图远征与换肤退库。\n完成二阶研究后，可在工作台、餐厅与病房布置远程终端，也可在漏斗上复制粘贴高级配置，并为核心涂装电磁遮蔽涂层。</SM_WhatsNewSteps>
   <SM_HopperEffectiveRuleHint>实际生效规则 ＝ 全图入库规则 ∩ 本漏斗过滤设置（两者都允许才会吸入）</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>复制漏斗配置</SM_HopperCopyLabel>
@@ -825,4 +825,10 @@
   <SM_PreviewDonorReserve>供货地可用量未超过保留目标</SM_PreviewDonorReserve>
   <SM_PreviewDestBlocked>接收地入库筛选拒收或已满</SM_PreviewDestBlocked>
   <SM_PreviewReady>可正常自动调度</SM_PreviewReady>
+  <SM_GravPortSpotBlocked>舰载配给口的舱内站立格被阻挡或超出地图范围。</SM_GravPortSpotBlocked>
+  <SM_GravPortSpotMustBeShipInterior>舰载配给口的站立格必须朝向反重力船甲板（Substructure）内侧。</SM_GravPortSpotMustBeShipInterior>
+  <SM_GravPortIntakeLabel>舱内自动收纳</SM_GravPortIntakeLabel>
+  <SM_GravPortIntakeDesc>开启时，船员与搬运机可将散落物资直接手递至站立格吞入虚空池（不落地堆积），并自动清场站立格上的散落物。</SM_GravPortIntakeDesc>
+  <SM_GravPortIntakeOn>自动收纳：开启</SM_GravPortIntakeOn>
+  <SM_GravPortIntakeOff>自动收纳：关闭</SM_GravPortIntakeOff>
 </LanguageData>

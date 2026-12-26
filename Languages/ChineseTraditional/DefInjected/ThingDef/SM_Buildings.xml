@@ -28,10 +28,10 @@
   <SM_PhaseMatrix.description>階段 III 宇航級相位儲能核心，由陣列主控機關原地升級而成。通電後提供 12,000 個堆疊槽位，內建 EMP 免疫與太陽閃焰應急超級電容。</SM_PhaseMatrix.description>
 
   <SM_GravWall.label MayRequire="ludeon.rimworld.odyssey">艦載重裝儲能艙壁</SM_GravWall.label>
-  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">階段 III 反重力船專用氣密重裝艙壁，遵循原版牆體氣密契約（防太空真空、可承重屋頂、自帶牆內輸電並相容暗管與原位替換）。每格零船艙額外佔地提供 1,800HP 裝甲與 1,024 個虛空堆疊槽位，隨艦起降不丟物。</SM_GravWall.description>
+  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">階段 III 反重力船專用氣密重裝艙壁，必須錨定於反重力船甲板（Substructure）上建造，自帶牆內輸電並防太空真空。每格零船艙佔地提供 900HP 裝甲與 384 個虛空堆疊槽位，隨艦起降不丟物。</SM_GravWall.description>
 
   <SM_GravPort.label MayRequire="ludeon.rimworld.odyssey">艦載艙壁配給口</SM_GravPort.label>
-  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">階段 III 一體化氣密艙壁配給口，兼具 1,800HP 防真空艙壁、512 槽儲能倉、微型艦載主控權限與零配置取物終端四重功能。反重力船在太空不帶 2×2 大主控也能獨立穩定運行，船員可直接在艙內牆邊取料且傾倒物資永不落入真空。</SM_GravPort.description>
+  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">階段 III 反重力船專屬氣密存取一體艙壁（僅限船體 Substructure 建造，900HP，80W，256 槽，不含 8h 超級電容）。可旋轉指定艙內專屬站立格（防建築與堆物覆蓋），船員站於該格既可自動取料，也可直接手遞入庫不落地。</SM_GravPort.description>
 
   <SM_BlackboxPod.label MayRequire="ludeon.rimworld.odyssey">迫降黑匣子救生艙</SM_BlackboxPod.label>
   <SM_BlackboxPod.description MayRequire="ludeon.rimworld.odyssey">艦載儲能艙壁或最後一座儲能核心在戰鬥、真空事故或迫降中損毀時自動彈射的高耐久黑匣子救生艙（3,000HP，完全耐火、耐真空、內部物資永久保鮮）。選中後可一鍵回收至虛空庫存池或在加壓室內安全卸出。</SM_BlackboxPod.description>

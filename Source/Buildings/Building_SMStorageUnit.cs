@@ -60,7 +60,7 @@ namespace StorageMechanism
 
         public int EmpOfflineSecondsRemaining => IsEmpOffline ? Math.Max(1, (empOfflineUntilTick - CurrentTick() + 59) / 60) : 0;
 
-        public bool HasSupercapacitor => SMResilienceLogic.HasSupercapacitor(IsCore, Tier);
+        public bool HasSupercapacitor => SMResilienceLogic.HasSupercapacitor(IsCore, Tier, IsShipboard);
 
         public int SupercapTicks => HasSupercapacitor ? SMResilienceLogic.ClampSupercapTicks(supercapTicks) : 0;
 

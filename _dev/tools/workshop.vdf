@@ -6,6 +6,6 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v1.6.0 整合機關總控台與精簡按鈕，修復白銀保底交易衝突、漏斗效能與前期終端體驗"
+	"changenote"		"v1.6.1 修正嵌牆終端貼牆方向與偏移，反重力船艙壁與配給口鎖定船體地基並升級為專屬站立格存取一體"
 }
 

@@ -1,15 +1,58 @@
+using System.Collections.Generic;
 using System.Text;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
 namespace StorageMechanism
 {
-    // Stage III shipboard airtight bulkhead port: acts simultaneously as a mini shipboard
-    // storage core (+512 slots, isCore=true so gravships in space never lock out without a
-    // 2x2 master core) and a touch-accessible withdrawal terminal for nearby crew.
+    // Ensures SM_GravPort's dedicated interior standing cell sits on ship Substructure
+    // and is not covered by an impassable building or blueprint.
+    public sealed class PlaceWorker_SMGravPortInterior : PlaceWorker
+    {
+        public override AcceptanceReport AllowsPlacing(BuildableDef checkingDef, IntVec3 loc, Rot4 rot, Map map, Thing thingToIgnore = null, Thing thing = null)
+        {
+            ThingDef def = checkingDef as ThingDef;
+            if (def == null || !def.hasInteractionCell || map == null) return true;
+            IntVec3 spot = ThingUtility.InteractionCellWhenAt(def, loc, rot, map);
+            if (!spot.InBounds(map)) return "SM_GravPortSpotBlocked".Translate();
+
+            List<Thing> things = spot.GetThingList(map);
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing t = things[i];
+                if (t == null || t == thingToIgnore || t == thing) continue;
+                ThingDef built = GenConstruct.BuiltDefOf(t.def) as ThingDef;
+                if (built != null && built.category == ThingCategory.Building &&
+                    (built.passability == Traversability.Impassable || built.Fillage == FillCategory.Full))
+                {
+                    return "SM_GravPortSpotBlocked".Translate();
+                }
+            }
+
+            TerrainAffordanceDef sub = DefDatabase<TerrainAffordanceDef>.GetNamedSilentFail("Substructure");
+            if (sub != null)
+            {
+                TerrainDef terrain = spot.GetTerrain(map);
+                if (terrain == null || terrain.affordances == null || !terrain.affordances.Contains(sub))
+                {
+                    return "SM_GravPortSpotMustBeShipInterior".Translate();
+                }
+            }
+            return true;
+        }
+    }
+
+    // Stage III shipboard airtight bulkhead port (Substructure-only, 900 HP, 80W, 256 slots, no 8h supercap):
+    // acts simultaneously as a mini shipboard core, a directional withdrawal terminal, and a zero-clutter
+    // hand-off intake chute using a dedicated interior standing cell.
     public sealed class Building_SMGravPort : Building_SMStorageUnit
     {
+        private bool intakeEnabled = true;
+
+        public bool IntakeEnabled => intakeEnabled;
+
         public override SMTerminalKind TerminalKind =>
             def?.GetModExtension<SMTerminalExtension>()?.terminalKind ?? SMTerminalKind.BulkheadPort;
 
@@ -24,15 +67,11 @@ namespace StorageMechanism
         {
             get
             {
-                if (!Spawned || Map == null)
-                {
-                    return false;
-                }
+                if (!Spawned || Map == null) return false;
                 bool hasInter = def != null && def.hasInteractionCell;
                 bool interOk = hasInter && InteractionCell.InBounds(Map) && InteractionCell.Standable(Map);
                 bool posOk = Position.InBounds(Map) && Position.Standable(Map);
-                bool hasPressurizedAdj = DropCell.IsValid;
-                return SMTerminalRoutingLogic.IsAccessUsable(TerminalKind, hasInter, interOk, posOk, hasPressurizedAdj);
+                return SMTerminalRoutingLogic.IsAccessUsable(TerminalKind, hasInter, interOk, posOk, DropCell.IsValid);
             }
         }
 
@@ -40,9 +79,12 @@ namespace StorageMechanism
         {
             get
             {
-                if (!Spawned || Map == null)
+                if (!Spawned || Map == null) return IntVec3.Invalid;
+                if (def != null && def.hasInteractionCell)
                 {
-                    return IntVec3.Invalid;
+                    IntVec3 spot = InteractionCell;
+                    return spot.InBounds(Map) && spot.Standable(Map) && !SMSafeDropResolver.IsCellInVacuum(Map, spot)
+                        ? spot : IntVec3.Invalid;
                 }
                 int len = GenAdj.CardinalDirections.Length;
                 bool[] standable = new bool[len];
@@ -61,15 +103,68 @@ namespace StorageMechanism
             }
         }
 
+        public bool AllowsDepositItem(Thing item, MapComponent_StoragePool pool)
+        {
+            if (!IsActive || !intakeEnabled || !IsAccessUsable || pool == null) return false;
+            if (!pool.AllowsHopperContactAbsorb) return false;
+            if (item == null || item.Destroyed || !item.Spawned || item.stackCount <= 0) return false;
+            if (item.def == null || item.def.category != ThingCategory.Item || item is Pawn || item is Corpse) return false;
+            if (item.IsForbidden(Faction.OfPlayer) || item.IsBurning()) return false;
+            if (!pool.AllowsIntake(item) || pool.IsProtectedFromReabsorb(item)) return false;
+            return pool.CanAcceptAnyOf(item);
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            if (!IsActive || !intakeEnabled || !IsAccessUsable || !this.IsHashIntervalTick(60)) return;
+            IntVec3 spot = DropCell;
+            if (!spot.IsValid || Map == null) return;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
+            if (pool == null || !pool.AllowsHopperContactAbsorb) return;
+
+            // Keep the dedicated standing cell spotless by sweeping unreserved, unleased stray items.
+            List<Thing> things = spot.GetThingList(Map);
+            for (int i = things.Count - 1; i >= 0; i--)
+            {
+                Thing t = things[i];
+                if (!AllowsDepositItem(t, pool)) continue;
+                if (Map.reservationManager != null && Map.reservationManager.IsReservedByAnyoneOf(t, Faction.OfPlayer)) continue;
+                if (Map.physicalInteractionReservationManager != null && Map.physicalInteractionReservationManager.IsReserved(t)) continue;
+                pool.TryStoreSpawned(t);
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref intakeEnabled, "smGravIntakeEnabled", true);
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo g in base.GetGizmos()) yield return g;
+            if (Faction == Faction.OfPlayer)
+            {
+                yield return new Command_Toggle
+                {
+                    defaultLabel = "SM_GravPortIntakeLabel".Translate(),
+                    defaultDesc = "SM_GravPortIntakeDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_Hopper", false) ?? BaseContent.BadTex,
+                    isActive = () => intakeEnabled,
+                    toggleAction = () => { intakeEnabled = !intakeEnabled; }
+                };
+            }
+        }
+
         public override string GetInspectString()
         {
             StringBuilder sb = new StringBuilder();
             string baseStr = base.GetInspectString();
-            if (!string.IsNullOrEmpty(baseStr))
-            {
-                sb.AppendLine(baseStr);
-            }
+            if (!string.IsNullOrEmpty(baseStr)) sb.AppendLine(baseStr);
             sb.Append("SM_InspectGravPortRole".Translate());
+            sb.Append(" | ");
+            sb.Append((intakeEnabled ? "SM_GravPortIntakeOn" : "SM_GravPortIntakeOff").Translate());
             if (IsActive && !IsAccessUsable)
             {
                 sb.AppendLine();

@@ -131,5 +131,14 @@ internal static class TestSM160
             string key = Dialog_SMInventory.GetSortKey((SMInventorySortMode)i);
             Check(!string.IsNullOrEmpty(key) && key.StartsWith("SM_Sort"), "sort key " + i);
         }
+
+        // 8. v1.6.1 GravPort A+B balance, supercap exclusion, rotatable standing cell & deposit types
+        Check(SMResilienceLogic.HasSupercapacitor(true, 3, false), "land T3 core has supercap");
+        Check(!SMResilienceLogic.HasSupercapacitor(true, 3, true), "shipboard GravPort has no 8h supercap");
+        Check(SMTerminalRoutingLogic.ResolvePathEndMode(SMTerminalKind.BulkheadPort, true) == Verse.AI.PathEndMode.InteractionCell, "rotatable GravPort uses InteractionCell");
+        Check(SMTerminalRoutingLogic.ResolvePathEndMode(SMTerminalKind.BulkheadPort, false) == Verse.AI.PathEndMode.Touch, "legacy BulkheadPort uses Touch");
+        Check(typeof(PlaceWorker).IsAssignableFrom(typeof(PlaceWorker_SMGravPortInterior)), "PlaceWorker_SMGravPortInterior registered");
+        Check(typeof(WorkGiver_Scanner).IsAssignableFrom(typeof(WorkGiver_SMGravPortDeposit)), "WorkGiver_SMGravPortDeposit registered");
+        Check(typeof(Verse.AI.JobDriver).IsAssignableFrom(typeof(JobDriver_SMDepositToGravPort)), "JobDriver_SMDepositToGravPort registered");
     }
 }

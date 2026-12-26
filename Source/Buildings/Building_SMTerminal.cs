@@ -56,7 +56,7 @@ namespace StorageMechanism
             {
                 return PathEndMode.OnCell;
             }
-            if (hasInteractionCell && kind == SMTerminalKind.Standing)
+            if (hasInteractionCell && (kind == SMTerminalKind.Standing || kind == SMTerminalKind.BulkheadPort))
             {
                 return PathEndMode.InteractionCell;
             }

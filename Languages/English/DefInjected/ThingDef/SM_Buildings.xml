@@ -28,10 +28,10 @@
   <SM_PhaseMatrix.description>Stage III spacer-grade phase storage core upgraded in-place from the Array Master Core. Provides 12,000 stack slots, built-in EMP immunity, and a solar-flare emergency supercapacitor.</SM_PhaseMatrix.description>
 
   <SM_GravWall.label MayRequire="ludeon.rimworld.odyssey">gravship storage bulkhead</SM_GravWall.label>
-  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">Stage III airtight armored bulkhead wall built to the vanilla Wall contract (vacuum-sealed, roof-supporting, power-transmitting, and compatible with concealed conduits and Replace Stuff). Adds 1,800 HP hull armor and +1,024 void slots per tile with zero interior deck footprint.</SM_GravWall.description>
+  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">Stage III gravship-only airtight armored bulkhead anchored directly to ship Substructure (vacuum-sealed, roof-supporting, power-transmitting). Adds 900 HP hull armor and +384 void slots per tile with zero deck footprint.</SM_GravWall.description>
 
   <SM_GravPort.label MayRequire="ludeon.rimworld.odyssey">gravship bulkhead supply port</SM_GravPort.label>
-  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">Stage III all-in-one airtight bulkhead combining a 1,800 HP vacuum-sealed wall, +512 void slots, compact shipboard core authority, and a zero-config supply terminal. Keeps gravship storage operational in space without a 2x2 master core while letting crew withdraw from the pressurized side.</SM_GravPort.description>
+  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">Stage III gravship-only airtight intake &amp; withdrawal bulkhead (Substructure-only, 900 HP, 80W, +256 slots, no 8h supercapacitor). Rotatable with a protected interior standing cell where crew both auto-withdraw supplies and hand-deliver items straight into the void pool with zero floor clutter.</SM_GravPort.description>
 
   <SM_BlackboxPod.label MayRequire="ludeon.rimworld.odyssey">crash-landing blackbox escape pod</SM_BlackboxPod.label>
   <SM_BlackboxPod.description MayRequire="ludeon.rimworld.odyssey">Armored 3,000 HP fireproof and vacuum-proof blackbox escape pod automatically ejected when a shipboard storage unit or the last storage core on a map is destroyed. Preserves original items indefinitely; select to recover directly into the void pool or safely unload indoors.</SM_BlackboxPod.description>

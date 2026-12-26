@@ -2,6 +2,13 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
+## v1.6.1 修正嵌牆終端貼牆方向與偏移，反重力船艙壁與配給口鎖定船體地基並升級為專屬站立格存取一體（2026-12-26）
+
+- **修正嵌牆配給終端（`SM_WallTerminal`）貼牆顯示**：對調四向基礎貼圖與 `_light` 呼吸燈遮罩（修正原先與 `Placeworker_AttachedToWall` 反轉 180° 的問題），加入 `drawOffsetNorth/South/East/West` 緊貼牆面，並於 `CompSMBreathingLight.PostDraw` 套用 `DrawOffsetForRot` 對齊發光層；同步修正 `_dev/tools/GenerateTextures.ps1`。
+- **反重力船艙壁與配給口平衡（方案 A + B）**：`SM_GravWallBase` 改為強制要求船體甲板 `Substructure`、前置研究追加 `BasicGravtech`、造價納入 `GravlitePanel`（重力輕板）；血量調整為 900 HP、`SM_GravWall` 384 槽 / 40W、`SM_GravPort` 256 槽 / 80W；艦載核心不內建 8 小時太陽閃焰超級電容，與陸地 2×2 核心明確分工。
+- **艦載配給口（`SM_GravPort`）專屬站立格與存取一體**：改為可旋轉定向＋專屬艙內交互格（`hasInteractionCell`），透過 `PlaceWorker_PreventInteractionSpotOverlap`、`PlaceWorker_SMGravPortInterior` 與 `StoreUtility.IsGoodStoreCell` 防止建築與儲物區覆蓋站立格；新增可切換「艙內自動收納」與 `WorkGiver_SMGravPortDeposit` / `JobDriver_SMDepositToGravPort`，船員與搬運機站於站立格即可直接手遞入庫不落地，並定時清場散落物。
+- **相容性與驗證**：新增 `smGravIntakeEnabled` 欄位（舊檔預設 `true`），舊檔既建於陸地之建築不會消失；`TestSM160` 補齊艦載平衡與入庫工作驗證並通過全部 10 組回歸測試。
+
 ## v1.6.0 整合機關總控台與精簡按鈕，修復白銀保底交易衝突、漏斗效能與前期終端體驗（2026-12-26）
 
 - **統一機關總控台 & Gizmo 大瘦身**：新增單一側欄視窗 `Dialog_SMControlHub` 整合總覽與遙測、生產與工地、資產與黑市、戰備與維生、跨圖與遠征、外觀與系統六大模組；核心與終端底部按鈕精簡為 2–4 個高頻入口。

@@ -80,7 +80,12 @@ namespace StorageMechanism
 
         public static bool HasSupercapacitor(bool isCore, int tier)
         {
-            return isCore && tier >= EmShieldInherentTier;
+            return HasSupercapacitor(isCore, tier, false);
+        }
+
+        public static bool HasSupercapacitor(bool isCore, int tier, bool isShipboard)
+        {
+            return isCore && !isShipboard && tier >= EmShieldInherentTier;
         }
 
         public static int ClampSupercapTicks(int ticks)

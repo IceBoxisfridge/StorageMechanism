@@ -320,12 +320,17 @@
       <texPath>StorageMechanism/Buildings/SM_WallTerminal</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(1.0,1.0)</drawSize>
+      <drawOffsetNorth>(0,0,0.34)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0,-0.22)</drawOffsetSouth>
+      <drawOffsetEast>(0.24,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.24,0,0)</drawOffsetWest>
       <drawRotated>false</drawRotated>
       <allowFlip>false</allowFlip>
       <damageData>
         <enabled>false</enabled>
       </damageData>
     </graphicData>
+    <overrideMinifiedRot>North</overrideMinifiedRot>
     <uiIconPath>StorageMechanism/UI/SM_WallTerminal</uiIconPath>
     <costList>
       <Steel>40</Steel>
@@ -731,7 +736,8 @@
     <canOverlapZones>false</canOverlapZones>
     <fertility>0</fertility>
     <noRightClickDraftAttack>true</noRightClickDraftAttack>
-    <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+    <terrainAffordanceNeeded>Substructure</terrainAffordanceNeeded>
+    <useStuffTerrainAffordance>false</useStuffTerrainAffordance>
     <designationCategory>SM_Category</designationCategory>
     <constructEffect>ConstructMetal</constructEffect>
     <repairEffect>Repair</repairEffect>
@@ -742,7 +748,7 @@
       <li>Wall</li>
     </replaceTags>
     <statBases>
-      <MaxHitPoints>1800</MaxHitPoints>
+      <MaxHitPoints>900</MaxHitPoints>
       <Flammability>0</Flammability>
     </statBases>
     <building>
@@ -755,17 +761,17 @@
     </building>
   </ThingDef>
 
-  <!-- 阶段 III-2：舰载重装储能舱壁 (1x1 气密墙, 1800HP, 20W, +1024 槽/格) -->
+  <!-- 阶段 III-2：舰载重装储能舱壁 (1x1 气密墙, 仅限船体Substructure, 900HP, 40W, +384 槽/格) -->
   <ThingDef ParentName="SM_GravWallBase" MayRequire="ludeon.rimworld.odyssey">
     <defName>SM_GravWall</defName>
     <label>舰载重装储能舱壁</label>
-    <description>阶段 III 反重力船专用气密重装舱壁，遵循原版墙体气密契约（防太空真空、可承重屋顶、自带墙内输电并兼容暗管与原位替换）。每格零船舱额外占地提供 1,800HP 装甲与 1,024 个虚空堆叠槽位，随舰起降不丢物。</description>
+    <description>阶段 III 反重力船专用气密重装舱壁，必须锚定于反重力船甲板（Substructure）上建造，自带墙内输电并防太空真空。每格零船舱占地提供 900HP 装甲与 384 个虚空堆叠槽位，随舰起降不丢物。</description>
     <thingClass>StorageMechanism.Building_SMStorageUnit</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <statBases>
-      <MaxHitPoints>1800</MaxHitPoints>
+      <MaxHitPoints>900</MaxHitPoints>
       <WorkToBuild>950</WorkToBuild>
       <Flammability>0</Flammability>
     </statBases>
@@ -795,17 +801,19 @@
     </graphicData>
     <uiIconPath>StorageMechanism/UI/SM_GravWall</uiIconPath>
     <costList>
-      <Steel>45</Steel>
-      <Plasteel>25</Plasteel>
+      <Steel>35</Steel>
+      <Plasteel>20</Plasteel>
+      <GravlitePanel>10</GravlitePanel>
       <ComponentIndustrial>2</ComponentIndustrial>
     </costList>
     <researchPrerequisites>
       <li>SM_Research_Tier3</li>
+      <li>BasicGravtech</li>
     </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>20</basePowerConsumption>
+        <basePowerConsumption>40</basePowerConsumption>
         <transmitsPower>true</transmitsPower>
       </li>
       <li Class="CompProperties_Flickable" />
@@ -820,7 +828,7 @@
     </comps>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>1024</slotCapacity>
+        <slotCapacity>384</slotCapacity>
         <isCore>false</isCore>
         <tier>3</tier>
         <isShipboard>true</isShipboard>
@@ -829,17 +837,20 @@
     <uiOrder>500</uiOrder>
   </ThingDef>
 
-  <!-- 阶段 III-3：舰载舱壁配给口 (1x1 气密墙, 1800HP, 35W, +512 槽 + 微型舰载主控 + 终端) -->
+  <!-- 阶段 III-3：舰载舱壁配给口 (1x1 可旋转气密墙, 仅限Substructure, 900HP, 80W, +256 槽 + 微型舰载主控 + 专属站立格存取一体) -->
   <ThingDef ParentName="SM_GravWallBase" MayRequire="ludeon.rimworld.odyssey">
     <defName>SM_GravPort</defName>
     <label>舰载舱壁配给口</label>
-    <description>阶段 III 一体化气密舱壁配给口，兼具 1,800HP 防真空舱壁、512 槽储能仓、微型舰载主控权限与零配置取物终端四重功能。反重力船在太空不带 2×2 大主控也能独立稳定运行，船员可直接在舱内墙边取料且倾倒物资永不落入真空。</description>
+    <description>阶段 III 反重力船专属气密存取一体舱壁（仅限船体 Substructure 建造，900HP，80W，256 槽，不含 8h 超级电容）。可旋转指定舱内专属站立格（防建筑覆盖），船员站在该格既可自动取料，也可直接手递入库不落地。</description>
     <thingClass>StorageMechanism.Building_SMGravPort</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
     <size>(1,1)</size>
-    <rotatable>false</rotatable>
+    <rotatable>true</rotatable>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <statBases>
-      <MaxHitPoints>1800</MaxHitPoints>
+      <MaxHitPoints>900</MaxHitPoints>
       <WorkToBuild>1400</WorkToBuild>
       <Flammability>0</Flammability>
     </statBases>
@@ -847,24 +858,27 @@
       <texPath>StorageMechanism/Buildings/SM_GravPort</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1.0,1.0)</drawSize>
+      <drawRotated>false</drawRotated>
       <linkFlags>
         <li>Wall</li>
       </linkFlags>
     </graphicData>
     <uiIconPath>StorageMechanism/UI/SM_GravPort</uiIconPath>
     <costList>
-      <Steel>60</Steel>
-      <Plasteel>35</Plasteel>
+      <Steel>50</Steel>
+      <Plasteel>30</Plasteel>
+      <GravlitePanel>15</GravlitePanel>
       <ComponentIndustrial>4</ComponentIndustrial>
       <ComponentSpacer>1</ComponentSpacer>
     </costList>
     <researchPrerequisites>
       <li>SM_Research_Tier3</li>
+      <li>BasicGravtech</li>
     </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>35</basePowerConsumption>
+        <basePowerConsumption>80</basePowerConsumption>
         <transmitsPower>true</transmitsPower>
       </li>
       <li Class="CompProperties_Flickable" />
@@ -877,9 +891,13 @@
         <normalColor>(0.30, 0.94, 0.96, 1)</normalColor>
       </li>
     </comps>
+    <placeWorkers>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+      <li>StorageMechanism.PlaceWorker_SMGravPortInterior</li>
+    </placeWorkers>
     <modExtensions>
       <li Class="StorageMechanism.SMUnitExtension">
-        <slotCapacity>512</slotCapacity>
+        <slotCapacity>256</slotCapacity>
         <isCore>true</isCore>
         <tier>3</tier>
         <isShipboard>true</isShipboard>

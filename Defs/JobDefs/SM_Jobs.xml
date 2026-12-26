@@ -99,4 +99,10 @@
     <reportString>正在 TargetA 为停靠机兵执行原子改装。</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
+  <JobDef MayRequire="ludeon.rimworld.odyssey">
+    <defName>SM_DepositToGravPort</defName>
+    <driverClass>StorageMechanism.JobDriver_SMDepositToGravPort</driverClass>
+    <reportString>正将 TargetA 送入舰载配给口 TargetB。</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+  </JobDef>
 </Defs>

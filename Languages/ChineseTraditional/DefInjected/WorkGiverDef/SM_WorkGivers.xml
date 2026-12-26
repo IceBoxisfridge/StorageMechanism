@@ -12,4 +12,7 @@
   <SM_WorkGiver_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">改裝停靠機兵</SM_WorkGiver_MechModBay.label>
   <SM_WorkGiver_MechModBay.verb MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">改裝</SM_WorkGiver_MechModBay.verb>
   <SM_WorkGiver_MechModBay.gerund MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">改裝中</SM_WorkGiver_MechModBay.gerund>
+  <SM_WorkGiver_GravPortDeposit.label MayRequire="ludeon.rimworld.odyssey">存入艦載艙壁配給口</SM_WorkGiver_GravPortDeposit.label>
+  <SM_WorkGiver_GravPortDeposit.verb MayRequire="ludeon.rimworld.odyssey">存入</SM_WorkGiver_GravPortDeposit.verb>
+  <SM_WorkGiver_GravPortDeposit.gerund MayRequire="ludeon.rimworld.odyssey">存入中</SM_WorkGiver_GravPortDeposit.gerund>
 </LanguageData>

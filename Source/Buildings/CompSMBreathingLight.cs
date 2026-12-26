@@ -236,6 +236,7 @@ namespace StorageMechanism
 
                 Mesh mesh = MeshPool.GridPlane(size);
                 Vector3 drawPos = parent.DrawPos;
+                if (parent.def?.graphicData != null) drawPos += parent.def.graphicData.DrawOffsetForRot(parent.Rotation);
                 drawPos.y += Props.altitudeOffset;
                 Matrix4x4 matrix = Matrix4x4.TRS(drawPos, Quaternion.identity, Vector3.one);
                 Graphics.DrawMesh(mesh, matrix, mat, 0);

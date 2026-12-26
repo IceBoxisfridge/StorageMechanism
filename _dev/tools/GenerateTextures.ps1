@@ -70,7 +70,9 @@ public sealed class SMFoundry {
             Save(icon,key,128,128,true);
         }
         if(!iconOnly && name!="GravWall") {
-            foreach(string suffix in rotate?new[]{"_south","_east","_north","_west"}:new[]{""}) {
+            string[] suffixes = !rotate ? new[]{""}
+                : (name=="WallTerminal" ? new[]{"_north","_west","_south","_east"} : new[]{"_south","_east","_north","_west"});
+            foreach(string suffix in suffixes) {
                 int w=tall?288:size,h=tall?544:size;
                 if(tall && body.Width>body.Height) { w=544; h=288; }
                 Save(body,key+suffix,w,h); Save(lamp,key+suffix+"_light",w,h);
