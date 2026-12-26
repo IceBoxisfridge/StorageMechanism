@@ -10,6 +10,40 @@
 
 ---
 
+## 更新與教學
+
+每版首次進入殖民地會自動顯示。切換更新和教學分頁，按 X 或 Esc 關閉。可從庫存左下角重看，也能在模組設定關閉自動顯示。安裝後可執行 `.\SM.cmd SyncCheck` 比對兩份模組。
+
+## 指揮中心與本機更新
+
+V 開啟庫存，再選指揮中心。選取有開關的設備時用 Shift+V。從錢袋設定白銀保留額，再決定個別物品是否鎖定。生產、戰備、背包、遠征等自動功能按需開啟。更新前保留存檔副本。詳情見 [歷版重點](CHANGELOG.md)。
+
+開發從 [AGENTS.md](AGENTS.md) 和 `.\SM.cmd Status` 開始。查 [工具位置和隔離升級流程](_dev/TOOLS.md)。
+
+## 1.1.0 物流中心
+
+按 V 開庫存，再點「物流中心」。也可選取儲能核心直接開啟。更新後建議另存殖民地再試用，既有定時補給箱會沿用原排程。
+
+- **殖民地總覽**列出各地可用物資、昨日與今日出庫，以及 3 天和 7 天的加權趨勢。出庫包含調度和補給。
+- **補給與戰備**沿用階段 IV 跨圖戰術補給箱。醫院可設「本地常備」30 份藥品，廚房設 50 份料理。按綠色品名可指定數量領出。箱中物品須先領出供地面使用。
+- **一鍵戰備**會啟用戰備防禦並補充設為「戰備專用」且允許自動補給的箱子。勾選敵情自動戰備才會自動切換。手動戰備請按「正常模式」解除。
+- **裝備套組**可自訂主武器、衣甲和藥品，選人後下令到終端領裝。一般武器和衣甲可能換下，請先確認。中途取消工作時，請到終端旁檢查已取出的物品。
+- **跨圖調度**需在供需兩地分別加入同種物資並啟用。例：主基地鋼材 100 開送，分基地鋼材 50 開收。自動調度只取主基地超過 100 的可用量，將分基地補至最多 50。此保留量只適用於自動調度。
+
+## Command center
+
+Open the inventory with V (Shift+V when selecting a powered device), then choose Command center. Set a silver reserve in Wallet & vault. Enable workbench, combat, pack and field features individually. Keep a pre-upgrade save for rollback.
+
+## 1.1.0 Logistics
+
+Open the vault with V and select Logistics, or use a storage core. Keep a pre-update save. Existing crates keep their original schedule.
+
+- View loaded vaults, outgoing items including transfers, and depletion estimates from 3- and 7-day trends.
+- Set Stage IV crates to local stock or defense reserve. Click a stocked item to withdraw an amount for use on the ground.
+- Mobilize to fill enabled defense crates. Automatic alerts are optional. Manually activated defense stays on until changed.
+- Create a loadout with a primary weapon, apparel and medicine. Select a colonist and issue orders via a reachable terminal. Existing gear can be replaced.
+- Enable transfers and configure the same resource on both linked maps. Set Out on the source and In on the destination. Targets protect the sender's reserve and cap incoming shipments for automatic transfers.
+
 ## 示意圖與全套貼圖預覽 / Schematics & Texture Showcase
 
 ### 六階單核心原地無損升級路線 / 6-Tier Single-Core Upgrade Progression
@@ -44,7 +78,7 @@
 
 ## 二、完整支援系統清單
 - **D0 兩階段原子帳本與資料安全**：`Prepare → Commit / Rollback`，全程保留原始 `Thing` 引用（皮質棧、基因包、改裝裝備絕不降級）；建築被毀自動轉入**局部安全冷凍層**並支援一鍵解凍；讀檔自動執行四級幽靈自癒；內建 500 筆唯讀稽核日誌與開發者診斷面板。
-- **全自動殖民地取料（10 大場景）**：透過立式／嵌牆／10W 地坪錨點終端，自動支援建造選材、工作台製作、醫療救治、手術、進食、自動換衣、設備補燃料、修理故障機器拿零件、餵病患／嬰兒（需 Biotech）、免信標軌道電台交易（按 `V` 鍵速開全庫）。
+- **全自動殖民地取料（10 大場景）**：透過立式／嵌牆／10W 地坪錨點終端，自動支援建造選材、工作台製作、醫療救治、手術、進食、自動換衣、設備補燃料、修理故障機器拿零件、餵病患／嬰兒（需 Biotech）、免信標軌道電台交易（按 `V` 開庫存。若與電源鍵共用，選取開關設備時按 `Shift+V`。右鍵取出可輸入數量，開啟「逐堆顯示」可挑選單件裝備）。
 - **智慧漏斗與全圖自訂收納預設**：支援接觸／1–5 格範圍吸收、品質／耐久／死人衣／生物編碼（含機兵重武白名單）過濾、地面保留 N 個、拒收診斷；全圖入庫篩選支援一鍵「載入預設 / 存為預設」，開新檔預設排除腐爛物、屍體、死人衣與生物編碼武器。
 - **反重力船（Odyssey，未啟用自動封存）與戰備防禦**：氣密儲能艙壁（1,800HP）、艦載配給口與迫降黑匣子救生艙（起降全程守恆）；陣地供彈樁（砲塔／迫擊砲秒補彈）；28 格海盜誘餌偽核；戰備三態總閘門、EMP 遮蔽塗層、太陽閃焰 8h 超級電容與零銷毀虛空過載保護。
 - **三大自律晶片與機兵改裝架**：自律維生晶片（成癮／基因依賴／預防／戰鬥急救）、營養晶片（昏迷／臥床／太空直輸）、工匠／醫官直連晶片與分群方針面板；`SM_MechModBay` 單幀原子機兵與外骨骼改裝架（無 Biotech / DMS / Exosuit 時自動封存）。
@@ -79,7 +113,7 @@
 
 ## 2. Complete Supported Systems
 - **D0 Two-Phase Atomic Ledger & Safety**: `Prepare → Commit / Rollback` preserving exact Thing identity (genepacks, cortical stacks, upgraded weapons, quest items never degrade). Destroyed units seal contents into a **Localized Cryo Vault** with 1-click thaw; load-time 4-stage Ghost Self-Healing; 500-entry read-only Audit Log & Dev Diagnostics.
-- **Full Colony Auto-Withdrawal (10 Workflows)**: Standing, Wall, and 10W walkable Floor Anchors supply construction & stuff selection, workbench bills, tending, surgery, meals, apparel optimization, refueling, breakdown component repair, patient & baby feeding (Biotech), and zero-beacon orbital trading. Press `V` anytime to open the vault UI.
+- **Full Colony Auto-Withdrawal (10 Workflows)**: Standing, Wall, and 10W walkable Floor Anchors supply construction & stuff selection, workbench bills, tending, surgery, meals, apparel optimization, refueling, breakdown component repair, patient & baby feeding (Biotech), and zero-beacon orbital trading. Press `V` to open inventory. Use `Shift+V` if a selected building uses the same key for power. Right-click Withdraw to enter an amount. Use Split stacks to inspect individual gear.
 - **Smart Hopper & Default Intake Presets**: Contact or 1–5 tile ranged intake; quality, HP, tainted, biocoded (with mech heavy-weapon whitelist), and Keep-Stock filters; rejection diagnostics; **Map-Wide Intake Filter** with 1-click Save/Load Preset (default preset excludes rotten items, corpses, tainted apparel, and biocoded weapons).
 - **Gravship (Odyssey, auto-sealed if absent) & Defense Resilience**: Airtight Storage Bulkheads (1,800 HP), Shipboard Supply Ports, and crash-proof Blackbox Pods (3,000 HP, launch/landing conservation checks); Auto Ammo Pylons; 28-tile Pirate Decoy Core; 3-State Readiness Gate, EMP Shield Coating, 8h Solar-Flare Supercapacitor, and zero-destruction Void Overload protection.
 - **3 Autonomic Chips & Mech Mod Bay**: Autonomic Life Chip (addictions, Biotech dependencies, preventive care, combat hemostasis & stimulants), Nutrition Chip (unconscious/bedrest/vacuum feeding), Direct-Link Chip (locked crafting/tending supply), and per-group Policy Panel; `SM_MechModBay` for single-frame atomic mech/exosuit refitting (auto-sealed if Biotech/DMS/Exosuit are absent).

@@ -1,10 +1,17 @@
 [h1]儲能機關 The Storage Mechanism（RimWorld 1.7）[/h1]
+[h2]v1.5.1｜更新與教學[/h2]
+每版首次進入殖民地會顯示更新重點與快速教學。按 X 或 Esc 關閉，從模組設定可重看或關閉提示。
+按 V 開庫存，選「指揮中心」設定白銀保底、工地備料與戰備配裝。選到電源設備時用 Shift+V。升級前請另存備份。
+
+[b]v1.5.1 | What's new[/b]
+Open the guide again in Mod Settings. Press V for inventory and Command center, or Shift+V with a powered device selected. Set a silver reserve and plan supplies. Keep a pre-update save.
+
 [quote][b]上半部：繁體中文完整介紹 ｜ Scroll down for the English Guide below.[/b][/quote]
 
 [img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/01_CoreProgression.png[/img]
 
 [h1]【繁體中文完整指南】[/h1]
-[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、戰備物流、自律晶片與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製）、[b]92 張 DMS 貼圖[/b]；未啟用之 DLC／模組功能[b]自動封存隔離[/b]，支援[b]繁中／簡中／EN[/b]。
+[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、戰備物流、自律晶片與機兵整備模組。[b]D0 原子帳本[/b]、[b]92 張 DMS 貼圖[/b]；未啟用之 DLC／模組功能[b]自動封存隔離[/b]，支援[b]繁中／簡中／EN[/b]。
 
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
 [strike]獨立儲存櫃／野戰料架[/strike]（已移除），僅留 [b]Stage I 初代分揀中樞[/b]，原地保物升級並一鍵拉料：
@@ -56,7 +63,7 @@
 [*][b]D0 Ledger[/b]: Exact Thing identity; destroyed cores seal into [b]Cryo Vault[/b] (1-click thaw), Ghost Self-Healing & 500-entry Audit Log.
 [*][b]10 Auto-Withdrawals[/b]: Standing/Wall/Floor terminals supply construction, bills, tending, surgery, meals, apparel, fuel, repair, patient/baby* feeding & orbital trade ([b]V[/b]).
 [*][b]Hopper & Presets[/b]: Contact/1–5 tile intake, quality/HP/tainted/biocoded/Keep-Stock filters; Map-Wide Save/Load Preset.
-[*][b]Gravship* & Defense[/b]: Odyssey Bulkheads/Ports/Blackbox; Ammo Pylons, Decoy, 3-State Gate, EMP Coating, 8h Cap & zero-loss Overload shield.
+[*][b]Gravship* & Defense[/b]: Odyssey Bulkheads/Ports/Blackbox; Ammo Pylons, Decoy, 3-State Gate, EMP Coating, 8h Cap & Overload shield.
 [*][b]Chips & Mech Bay*[/b]: Life/Nutrition/Direct-Link chips & Policy Panel; atomic Mech Bay (Biotech/DMS/Exosuit).
 [*][b]Late-Game & Skins[/b]: Depletion charts, Cross-Map Grid, Supply Crates, Pod/Shuttle/Caravan Loader, Night Black Market, 8 milestones, 8 skins, RGB glow, batch-eject & wealth hiding.
 [*][b]API & Compat[/b]: [b]StorageMechanismAPI v1.0.0[/b] + 1-line XML. Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat: Odyssey, Biotech, Royalty, Ideology, VVE, VFE Factories, CeleTech, PUAH, DMS/Exosuit, VoidVault, Common Sense, Replace Stuff, TradeHelper, Reel's Turret Pipeline, CE.

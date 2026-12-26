@@ -8,12 +8,17 @@
   <SM_InspectOffline>未通電或已禁用（暫停虛空讀寫）</SM_InspectOffline>
   <SM_InspectHopperReady>運行中：放入物資即自動吸入虛空池</SM_InspectHopperReady>
   <SM_InspectHopperFull>虛空池槽位已滿：請增建虛空存儲單元</SM_InspectHopperFull>
-  <SM_WindowTitle>儲能機關 — 全圖庫存（槽位 {0} / {1}，共 {2} 種物資）</SM_WindowTitle>
+  <SM_WindowTitle>儲能機關 — 全圖庫存（槽位 {0} / {1}，顯示 {2} 列）</SM_WindowTitle>
   <SM_SearchPlaceholder>搜尋名稱或 DefName：</SM_SearchPlaceholder>
   <SM_ClearSearch>清空</SM_ClearSearch>
   <SM_InventoryRowCount>×{0}（可用 {1}）</SM_InventoryRowCount>
   <SM_DumpButton>取出</SM_DumpButton>
-  <SM_DumpButtonTooltip>安全傾倒到地面（單擊：1 整組，Ctrl+單擊：1 個，右鍵：精確數量，Shift+單擊：全部堆疊）。絕不吐入太空真空或漏斗格。</SM_DumpButtonTooltip>
+  <SM_SeparateStacks>逐堆顯示</SM_SeparateStacks>
+  <SM_SeparateStacksHint>同名物品分開列出。點資訊卡檢查單件裝備，再取出該列。</SM_SeparateStacksHint>
+  <SM_OneStack>一整堆</SM_OneStack>
+  <SM_AmountBounds>請輸入 1 到 {0} 的整數。</SM_AmountBounds>
+  <SM_PartialWithdraw>{0} 只取出了 {1} / {2} 件。請檢查預留量和可用落點。</SM_PartialWithdraw>
+  <SM_DumpButtonTooltip>點擊取一堆，Ctrl 點擊取一件，右鍵輸入數量，Shift 點擊取出本列全部可用物品。</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>傾倒 {0} — 選擇數量（可用 {1}）</SM_DumpSliderTitle>
   <SM_DumpConfirmBatch>確定傾倒全部可用的 {0}？（共 {1} 組 / {2} 個）</SM_DumpConfirmBatch>
   <SM_DumpErrNotCurrentMap>無法傾倒：儲能池不在當前啟用的地圖上。</SM_DumpErrNotCurrentMap>
@@ -114,7 +119,7 @@
   <SM_CryoInspectBanner>局部冷凍層封存中：{0} 組（{1} 件）</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>財富隱匿：虛空庫存池與冷凍層內物資不計入殖民地財富</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>儲能機關已上線</SM_OnboardingTitle>
-  <SM_OnboardingBody>你已建成首座《儲能機關》核心！\n\n• 存入：建造「制式吞吐漏斗」並通電，搬運工或 1～5 格範圍吸收會自動將物資納入虛空池並永久保鮮。\n• 取用：研究階段 II 解鎖配給終端後，殖民者建造／製作／醫療／進食會自動取料；隨時按 V 鍵（可在按鍵設定修改）開啟虛空庫存面板。\n• 安全：單個貨櫃被毀時，其內部物資會自動封入「局部安全冷凍層」不連坐其他建築；來襲時可一鍵切換「戰備防禦」凍結漏斗掃地。</SM_OnboardingBody>
+  <SM_OnboardingBody>你已建成首座《儲能機關》核心！\n\n• 存入：建造「制式吞吐漏斗」並通電，搬運工或 1～5 格範圍吸收會自動將物資納入虛空池並永久保鮮。\n• 取用：研究階段 II 解鎖配給終端後，殖民者建造／製作／醫療／進食會自動取料；按 V 開啟庫存（可改鍵）。選中電源開關設備時，按 Shift+V 開啟庫存。\n• 安全：單個貨櫃被毀時，其內部物資會自動封入「局部安全冷凍層」不連坐其他建築；來襲時可一鍵切換「戰備防禦」凍結漏斗掃地。</SM_OnboardingBody>
   <SM_DevDiagTitle>儲能機關 · 開發者診斷與 500 筆稽核日誌</SM_DevDiagTitle>
   <SM_DevDiagTabOverview>總覽與自癒</SM_DevDiagTabOverview>
   <SM_DevDiagTabAudit>稽核日誌 ({0}/500)</SM_DevDiagTabAudit>
@@ -558,4 +563,193 @@
   <SM_FilterLoadPreset>載入預設</SM_FilterLoadPreset>
   <SM_FilterSavePreset>存為預設</SM_FilterSavePreset>
   <SM_FilterPresetSavedMsg>已將目前收納配置（允許 {0} 種物品）儲存為全域預設值。</SM_FilterPresetSavedMsg>
+  <SM_LogTitle>物流中心</SM_LogTitle>
+  <SM_LogIntro>查看各地庫存、管理補給與戰備、發放裝備套組和設定跨圖調度。</SM_LogIntro>
+  <SM_LogOverview>殖民地總覽</SM_LogOverview>
+  <SM_LogCabinets>補給與戰備</SM_LogCabinets>
+  <SM_LogKits>裝備套組</SM_LogKits>
+  <SM_LogRoutes>跨圖調度</SM_LogRoutes>
+  <SM_LogYesterday>昨日出庫</SM_LogYesterday>
+  <SM_LogToday>今日出庫</SM_LogToday>
+  <SM_LogForecastHint>顯示已載入地圖的儲能庫存。出庫量含轉運和補給，從更新後開始記錄。預計耗盡天數依近 3 天與 7 天的庫存淨變化估算。</SM_LogForecastHint>
+  <SM_LogAutoAlert>偵測到敵情時自動戰備</SM_LogAutoAlert>
+  <SM_LogPrepare>一鍵戰備</SM_LogPrepare>
+  <SM_LogAlarmHint>「一鍵戰備」切換本圖至戰備防禦，並依配額補充已開啟自動補給的戰備箱。按「正常模式」可解除。自動戰備在敵情解除後恢復原狀。可設定迫擊砲彈、藥品與鋼材等物資，點箱內品名可按量領取。</SM_LogAlarmHint>
+  <SM_LogNoCrate>本圖還沒有補給箱。完成階段 IV 研究並建造跨圖戰術補給箱，再選擇本地常備或戰備專用。</SM_LogNoCrate>
+  <SM_LogKeep>本地常備</SM_LogKeep>
+  <SM_LogDefense>戰備專用</SM_LogDefense>
+  <SM_LogTimed>定時並網</SM_LogTimed>
+  <SM_LogAuto>自動補給</SM_LogAuto>
+  <SM_LogKeepHint>從本圖自動補足配額。點下方品名可按量領取。</SM_LogKeepHint>
+  <SM_LogDefenseHint>戰備防禦時從本圖補足配額，平時可手動補給。</SM_LogDefenseHint>
+  <SM_LogDispensed>補給箱已取出 {0} / {1} 件。</SM_LogDispensed>
+  <SM_LogDispenseHint>點品名領取</SM_LogDispenseHint>
+  <SM_LogMobilized>{0} 進入戰備。啟用 {1} 個戰備箱，立即補入 {2} 件。</SM_LogMobilized>
+  <SM_LogNewKit>新增套組</SM_LogNewKit>
+  <SM_LogName>套組 {0}</SM_LogName>
+  <SM_LogRemove>刪除</SM_LogRemove>
+  <SM_LogDeleteKit>確定要刪除「{0}」套組嗎？已發放的裝備不受影響。</SM_LogDeleteKit>
+  <SM_LogPawn>選擇殖民者</SM_LogPawn>
+  <SM_LogIssue>一鍵領裝</SM_LogIssue>
+  <SM_LogKitHelp>建立套組後，從右側加入主武器、衣甲與藥品，點數量設定藥品目標。選擇殖民者並領裝，系統會安排到終端取用，原有武器或衣甲可能被替換。</SM_LogKitHelp>
+  <SM_LogKitNote>優先選擇品質與耐久較高的裝備。已穿戴、受保護或無法使用的項目會略過。</SM_LogKitNote>
+  <SM_LogKitResult>已排入 {0} 項工作，已備妥 {1} 項，未補齊 {2} 項。</SM_LogKitResult>
+  <SM_LogKitUnavailable>請確認殖民者能行動、套組有內容，且本圖未啟用緊急靜默。</SM_LogKitUnavailable>
+  <SM_LogQueued>已有領裝或排隊中的工作，完成後再試。</SM_LogQueued>
+  <SM_LogNoTerminal>找不到可到達的運作中終端。請先建造或開啟本圖的存取終端。</SM_LogNoTerminal>
+  <SM_LogOneWeapon>每個套組限一把主武器，請先移除現有武器。</SM_LogOneWeapon>
+  <SM_LogItems>套組物品 × 庫存</SM_LogItems>
+  <SM_LogAutoRoute>本圖啟用自動調度</SM_LogAutoRoute>
+  <SM_LogGrid>並網管理</SM_LogGrid>
+  <SM_LogRouteHelp>兩張地圖都要並網、啟用調度並加入同一物資。點目標量修改數字，再點收、送。供應地只送出超過目標的可用量，接收地只補至目標。戰備中暫停送出。</SM_LogRouteHelp>
+  <SM_LogRouteNote>亮色底線代表已啟用。新規則預設不收不送，緊急靜默會暫停調度。</SM_LogRouteNote>
+  <SM_LogStock>物資 × 庫存</SM_LogStock>
+  <SM_LogTarget>目標量</SM_LogTarget>
+  <SM_LogDirection>調度方向</SM_LogDirection>
+  <SM_LogIn>收</SM_LogIn>
+  <SM_LogOut>送</SM_LogOut>
+  <SM_LogApply>套用</SM_LogApply>
+  <SM_OCenter>指揮中心</SM_OCenter>
+  <SM_OAdviser>管家與設備</SM_OAdviser>
+  <SM_OFactory>生產與工程</SM_OFactory>
+  <SM_OWallet>錢袋與保險庫</SM_OWallet>
+  <SM_OCombat>戰備與評分</SM_OCombat>
+  <SM_OBag>背包與信標</SM_OBag>
+  <SM_OTechnology>投射與重構</SM_OTechnology>
+  <SM_OEvac>緊急撤離</SM_OEvac>
+  <SM_OAudit>流向紀錄</SM_OAudit>
+  <SM_ORefresh>刷新</SM_ORefresh>
+  <SM_OStored>實存</SM_OStored>
+  <SM_OSpend>可用</SM_OSpend>
+  <SM_OHint>上方可選擇物資與單次操作數量。將滑鼠移至文字上可查看完整內容。</SM_OHint>
+  <SM_ONotify>啟用每日管家提醒（有風險時才通知）</SM_ONotify>
+  <SM_OReport>目前需要注意的事</SM_OReport>
+  <SM_ONormal>目前沒有庫存、武器或設備提醒。</SM_ONormal>
+  <SM_OUnarmed>{0} 人未配主武器</SM_OUnarmed>
+  <SM_OOutside>{0} 人在投射範圍外</SM_OOutside>
+  <SM_OOffline>{0} 座儲能設備離線</SM_OOffline>
+  <SM_OMap>切換物流地圖</SM_OMap>
+  <SM_ONetwork>設備狀態與位置</SM_ONetwork>
+  <SM_OMapHint>青圈顯示投射範圍，黃圈顯示漏斗範圍，紅圈標記離線設備或圈外人員。連線表示與核心的關係。最多顯示 32 個範圍圈。再按一次可關閉。</SM_OMapHint>
+  <SM_OOnline>運作中</SM_OOnline>
+  <SM_OOff>離線</SM_OOff>
+  <SM_OLocate>定位設備</SM_OLocate>
+  <SM_OPriority>資源優先順序</SM_OPriority>
+  <SM_OPriorityHint>箭頭可調整同一輪中各項自動工作取料或安排生產的先後。已預約的物資仍留給原工作。</SM_OPriorityHint>
+  <SM_OMedic>緊急醫療補給</SM_OMedic>
+  <SM_ODress>空閒時自動換裝及戰後復裝</SM_ODress>
+  <SM_OProjects>工程備料</SM_OProjects>
+  <SM_OProduce>智慧生產</SM_OProduce>
+  <SM_OActivity>最近物流事件</SM_OActivity>
+  <SM_OFilter>只看上方選定物品</SM_OFilter>
+  <SM_OIn>入庫</SM_OIn>
+  <SM_OOut>出庫</SM_OOut>
+  <SM_OStockOnly>只看庫存</SM_OStockOnly>
+  <SM_OSelect>選取</SM_OSelect>
+  <SM_ONeed>待備</SM_ONeed>
+  <SM_OTarget>目標</SM_OTarget>
+  <SM_OFactoryHint>選物品後設定目標，選擇可用的配方。系統會在本圖工作台建立原版「製作直到」訂單。刪除或暫停的訂單不會自動重建。</SM_OFactoryHint>
+  <SM_OSetTarget>設定生產目標</SM_OSetTarget>
+  <SM_OStopBill>暫停管理的訂單</SM_OStopBill>
+  <SM_ORecycle>裝備自動熔煉</SM_ORecycle>
+  <SM_ORecycleHint>只適用於選定種類中可熔煉且未受保護的物品，包含地面物品。熔煉會消耗原件，請先鎖定要保留的裝備。</SM_ORecycleHint>
+  <SM_OLowHP>耐久 35% 以下</SM_OLowHP>
+  <SM_OLowQ>品質差或極差</SM_OLowQ>
+  <SM_OBuildToggle>自動備料並保留工程需求，避免售出及自動外送</SM_OBuildToggle>
+  <SM_OBuildHint>計算藍圖及框架需求，扣除地面庫存。每輪最多向終端 30 格內的工地投送一堆，施工由殖民者完成。</SM_OBuildHint>
+  <SM_OBuildNow>立即備一堆</SM_OBuildNow>
+  <SM_OMoved>本次移動 {0} 件或堆。</SM_OMoved>
+  <SM_ONoRecipe>找不到合適的已解鎖配方或有空位的工作台。</SM_ONoRecipe>
+  <SM_ODuplicate>已有同配方目標訂單，請先查看工作台。</SM_ODuplicate>
+  <SM_OBillOK>訂單已設定，可在工作台查看。</SM_OBillOK>
+  <SM_OCash>保留白銀</SM_OCash>
+  <SM_OHeld>實際保留</SM_OHeld>
+  <SM_OUnavailable>預約或無法動用</SM_OUnavailable>
+  <SM_OWalletHint>直接使用庫內白銀，不另存餘額。可用額扣除預約及保留。降低保留金才能動用受保護的部分。</SM_OWalletHint>
+  <SM_ORules>物資規則</SM_ORules>
+  <SM_OLock>鎖定</SM_OLock>
+  <SM_OUnlock>解除鎖定</SM_OUnlock>
+  <SM_OEssential>優先撤離</SM_OEssential>
+  <SM_OKeep>保留</SM_OKeep>
+  <SM_OSell>加入待售</SM_OSell>
+  <SM_OPrice>每件最低銀價</SM_OPrice>
+  <SM_OFree>可調度餘量</SM_OFree>
+  <SM_OSaleHint>待售清單自動列出超額且達底價的一堆。開啟有效夜間黑市交易後才可確認成交。保留量限制自動調度及本頁待售，鎖定可阻止庫內取用。</SM_OSaleHint>
+  <SM_OSales>自動待售清單</SM_OSales>
+  <SM_OOffer>確認出售</SM_OOffer>
+  <SM_OConfirmSale>確認以此價格出售？黑市交易會累積熱度，可能引來襲擊。</SM_OConfirmSale>
+  <SM_OSession>報價或庫存已變更，或黑市交易尚未開啟。</SM_OSession>
+  <SM_OSpecific>個別裝備保險庫</SM_OSpecific>
+  <SM_OSweep>戰後回收範圍內允許收納的裝備與彈藥</SM_OSweep>
+  <SM_OAlert>偵測敵情後自動進入戰備</SM_OAlert>
+  <SM_OSweepNow>立即回收一批</SM_OSweepNow>
+  <SM_OWarHint>醫療補給只向重傷者附近可工作的醫生提供合規藥品。回收跳過禁用、預約和已儲存物品。自動換裝只對本圖已指定套組的空閒人員生效，請先開啟戰備。</SM_OWarHint>
+  <SM_OAssign>指定人員與戰備套組</SM_OAssign>
+  <SM_OPick>選擇人員</SM_OPick>
+  <SM_OChooseKit>指派套組</SM_OChooseKit>
+  <SM_OClear>移除</SM_OClear>
+  <SM_OEdit>編輯</SM_OEdit>
+  <SM_OPending>戰備原件追蹤中，戰後等待原件及人員可用。</SM_OPending>
+  <SM_OCancelRestore>放棄復裝</SM_OCancelRestore>
+  <SM_OScores>主武器推薦</SM_OScores>
+  <SM_OScoreHint>依技能、傷害、射程、品質與耐久估分。遠程傷害按單發，近戰參考每秒傷害。模組特殊效果可能影響實戰結果。</SM_OScoreHint>
+  <SM_ODamage>傷害</SM_ODamage>
+  <SM_ORange>射程</SM_ORange>
+  <SM_OAidSent>已向 {0} 提供一份醫藥，可供救治 {1}。</SM_OAidSent>
+  <SM_OSlots>格</SM_OSlots>
+  <SM_OEnableBag>本圖開放個人虛空背包</SM_OEnableBag>
+  <SM_OBagHint>任一儲能晶片可接入。研究 III／IV／V 開放 5／15／30 格。IV 自動補貨，V 旅途中可領取，VI 可向商隊遠端補貨。連結後設定配額，每次充填消耗電池。</SM_OBagHint>
+  <SM_OLink>連結至本圖</SM_OLink>
+  <SM_OWait>剩餘刻數</SM_OWait>
+  <SM_OFill>存入</SM_OFill>
+  <SM_OSaveQuota>設為補給目標</SM_OSaveQuota>
+  <SM_ORefill>自動補入背包</SM_ORefill>
+  <SM_OTake>領取</SM_OTake>
+  <SM_OReturn>退回庫存</SM_OReturn>
+  <SM_ORecovery>背包回庫</SM_ORecovery>
+  <SM_ORecoveryHint>人員失聯或移除晶片後仍可從連結基地回收。回庫會停用自動補貨。降版前請先清空所有背包。</SM_ORecoveryHint>
+  <SM_OReturnAll>回收全部</SM_OReturnAll>
+  <SM_OConfirmReturn>確定將此背包物資退回庫存？剩餘物品將留在背包。</SM_OConfirmReturn>
+  <SM_OBeacon>遠征補給信標</SM_OBeacon>
+  <SM_OEnableBeacon>啟用前線信標補給</SM_OEnableBeacon>
+  <SM_OBeaconHint>商隊帶一枚未植入的直連晶片當信標。從已並網的階段 IV 基地選物資並發送，受負重、電量和冷卻限制。</SM_OBeaconHint>
+  <SM_OBeam>傳送</SM_OBeam>
+  <SM_OEnergy>耗電與冷卻設定</SM_OEnergy>
+  <SM_OPower>耗電倍率</SM_OPower>
+  <SM_OCooldown>冷卻刻數</SM_OCooldown>
+  <SM_OEnergyHint>按鈕可循環切換。電池基礎耗電為本地背包 8、遠程背包 100、信標 80、物資投射 30、重構 150 Wd。冷卻套用於遠端補貨、信標、投射與重構。</SM_OEnergyHint>
+  <SM_OField>戰場物資投射</SM_OField>
+  <SM_OEnableField>啟用戰場投射</SM_OEnableField>
+  <SM_OFieldHint>階段 III 以上。選物資與數量，再指定核心或終端 30 格內的已探索地點，將至多一堆物資送到附近安全地格。</SM_OFieldHint>
+  <SM_OTargetCell>指定位置</SM_OTargetCell>
+  <SM_OForge>虛空物質重構器</SM_OForge>
+  <SM_OEnableForge>啟用階段 VI 重構器</SM_OEnableForge>
+  <SM_OForgeHint>僅處理列出的普通原料。分解回收 60% 點數，向下取整。製造零件另需完成精密製造研究。點數留在本圖。</SM_OForgeHint>
+  <SM_OConvert>分解</SM_OConvert>
+  <SM_OMake>重構</SM_OMake>
+  <SM_OConfirmConvert>此操作會永久消耗原料，確定分解？</SM_OConfirmConvert>
+  <SM_OEnableEvac>允許本圖緊急撤離物資</SM_OEnableEvac>
+  <SM_OEvacHint>先送標為優先的物資，再送藥品和成品餐。已並網的飛船排在目的地前列。開始後每批最多四堆，缺貨或滿倉時等待。人員與起飛仍由你決定。</SM_OEvacHint>
+  <SM_OCaravan>商隊與空投裝填</SM_OCaravan>
+  <SM_OStopEvac>停止撤離</SM_OStopEvac>
+  <SM_ODestination>選擇接收基地</SM_ODestination>
+  <SM_ONoDest>沒有可用的並網接收地，請檢查電力、連線與容量。</SM_ONoDest>
+  <SM_OShip>飛船</SM_OShip>
+  <SM_OStart>開始撤離</SM_OStart>
+  <SM_OConfirmEvac>確定向下列目的地轉移物資？取消不會撤回已送出的物資。</SM_OConfirmEvac>
+  <SM_OEvacDone>物資撤離完成，已轉移 {0} 件。</SM_OEvacDone>
+  <SM_OEmpty>目前沒有符合條件的項目或可用餘量。</SM_OEmpty>
+  <SM_OBlocked>請檢查功能開關、階段、冷卻、負重、保留量與安全落點。</SM_OBlocked>
+  <SM_OPowerFail>缺少運作中核心或相連電池儲量不足。</SM_OPowerFail>
+  <SM_ODone>已完成。</SM_ODone>
+  <SM_OSwitch>切換電源</SM_OSwitch>
+  <SM_OCancelFlick>取消切換</SM_OCancelFlick>
+  <SM_OHome>請先至原基地清空背包，再更換連結。</SM_OHome>
+  <SM_WhatsNewTitle>更新與教學</SM_WhatsNewTitle>
+  <SM_WhatsNewAuto>每次更新後，首次進入殖民地時顯示更新與教學</SM_WhatsNewAuto>
+  <SM_WhatsNewNotes>更新重點</SM_WhatsNewNotes>
+  <SM_WhatsNewGuide>快速教學</SM_WhatsNewGuide>
+  <!-- SM-release 1.5.1 -->
+  <SM_WhatsNewHighlights>新增版本視窗。切到「快速教學」看入門步驟，按右上角的 X 或 Esc 即可關閉。\n按 V 開啟庫存，進入「指揮中心」查看離線設備、補給缺口與物資流向。\n「錢袋與保險庫」可設定白銀保底、預覽可用額，還能鎖定珍貴裝備。\n可選擇開啟工地備料、戰備配裝與戰後回收。啟用自動熔煉前，請先鎖定要保留的裝備。\n晶片背包可隨研究進度擴充。遠行時，讓商隊攜帶未安裝的直連晶片作為補給信標。</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>完成第一階研究「野戰機電集裝」，建造「初代分揀中樞」和「制式吞吐漏斗」，讓兩座建築通電。\n選取漏斗，允許收納鋼鐵。等搬運工送入第一批鋼鐵，再按 V 查看庫存。選到有電源開關的設備時，改按 Shift+V。\n完成第二階研究後，在工作台旁建造「立式配給終端」並通電。留出正面的格子讓殖民者前來取料。\n試試白銀保底。在庫存選「指揮中心」，進入「錢袋與保險庫」，按「保留白銀」。若原有 200 可用，保留 80 後可用額會變成 120。</SM_WhatsNewSteps>
 </LanguageData>

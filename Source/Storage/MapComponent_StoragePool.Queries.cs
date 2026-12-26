@@ -280,6 +280,7 @@ namespace StorageMechanism
 
         public bool IsStackUsable(Thing stack, Pawn pawn)
         {
+            if (Pinned(stack)) return false;
             if (stack == null || stack.Destroyed || stack.stackCount <= 0)
             {
                 return false;
@@ -329,7 +330,7 @@ namespace StorageMechanism
                 }
             }
             int otherRes = Math.Max(0, totalRes - ownRes);
-            return Math.Max(0, stack.stackCount - otherRes);
+            return Spendable(stack, Math.Max(0, stack.stackCount - otherRes));
         }
 
         public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null, Danger maxDanger = Danger.Some)

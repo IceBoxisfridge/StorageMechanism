@@ -1,6 +1,45 @@
-# Changelog
+# 儲能機關版本紀錄
 
-## v1.0.4 (2026-12-24)
+依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
+
+## v1.5.1 新版首次進入殖民地顯示更新與教學，新增兩份模組同步檢查（2026-12-26）
+
+- 每版首次進入殖民地，等待其他對話框關閉後暫停遊戲。分頁顯示「更新重點」與「快速教學」，按 X 或 Esc 關閉，庫存左下及模組設定可重看。
+- 自動提示可關閉，閱讀狀態跟隨本機模組設定。保留 1.5.0 前的舊存檔作為降版備份。
+- Version 同步三語更新文字和歷程。Install.cmd 完成前會比對桌面和遊戲的執行檔案，若有差異會回復本次變更。可用 SM.cmd SyncCheck 重新檢查。
+
+## v1.5.0 指揮中心、錢袋保底、戰備遠征與跨對話維護（2026-12-26）
+
+- V 開庫存，選「指揮中心」。可看每日建議、設備與覆蓋範圍，調整四類自動工作檢查順序，追蹤最近 500 筆流向。選到有電源鍵的設備可用 Shift+V。
+- 錢袋直接統計庫內白銀。調整保底前可預覽可用額的變化。保留額按堆分配，扣除已預約份額，個別裝備和整類物品可鎖定。超額待售依底價列單，在有效的夜間黑市逐筆確認。
+- 生產目標使用工作台帳單。可開啟工地備料，或選定種類後明確允許低品質或低耐久裝備熔煉。啟用前檢查地面物品，避免熔掉珍品。
+- 戰備支援配裝、原裝備追蹤、武器評分、急救送藥與戰後回收。保留玩家工作優先權，待裝備可用才嘗試復原。
+- 晶片背包按研究階段開放 5、15、30 格，可設定補貨。商隊攜帶未安裝的直連晶片可充當信標。投射和重構各自耗電並有冷卻，重構回收上限 60%。
+- 撤離只移送物資，隊員與起飛需手動處理。暫停可續傳，取消不追回已送物資。
+- 新增兩層 AGENTS.md、SM.cmd、主題索引、版本同步、隔離建包及可重建的回歸測試。保留 1.0.4 的兩種中文字型修正。
+- 更新前另存舊檔。新增 smOperations150、實物背包及專用回收帳單，降版請用升級前的存檔。測試範圍和實機待辦見 _dev/NEXT.md。
+
+## v1.1.0 物流中心（2026-12-25）
+
+- 按 V → 物流中心，或從儲能核心開啟。各地圖統計分為昨日與今日出庫、每日淨變化和耗盡預測。
+- 階段 IV 戰術補給箱可選擇定時並網、本地常備、戰備專用。點有庫存的品名可按量領取。
+- 新增一鍵戰備及可選的敵情偵測。手動模式優先，緊急靜默不會被自動解除。
+- 自訂裝備套組，讓指定殖民者透過終端安排裝備、穿戴、領藥工作。
+- 新增雙方選擇開啟的跨圖調度。僅運送超出目標的可用庫存，戰備期間停止自動外送。
+- 舊存檔採用原本的補給方式。新增 smLogistics110 與 smSupplyMode 欄位。更新前請保留原存檔。
+- 在開發目錄執行 build.ps1 -NoDeploy、check.ps1 -Strict 後，使用 _dev/tools/VerifySM105.ps1 執行含 TestSM110 的回歸測試。
+
+## v1.0.5 本機修正版 (2026-12-25)
+
+- 庫存按物品名稱和品質分列，新增逐堆顯示。右鍵可輸入整數，取出時鎖定選取範圍，部分成功會顯示實際件數。
+- 快捷鍵和原版電源鍵相同時，選取有開關的設備會保留原版操作。按 Shift 加庫存鍵仍可開啟庫存。
+- 依 RimWorld 1.7 的 VacuumUtility 判定各格氣壓，修正加壓艙取料及強制製作的落點選擇。
+- 更新低庫存補單、打包成品計數、供電與火勢變更後的庫存刷新，以及無安全落點時的分批回收。
+- 軌道交易先完成原版購入通知，再按實際容量入庫，剩餘部分走原版空投。
+- 補上兩個主執行緒資產載入標記。無既有存檔欄位、物件識別碼、研究成本或容量調整。
+- 先執行 build.ps1 -NoDeploy 和 check.ps1 -Strict，再執行 _dev/tools/VerifySM105.ps1 進行回歸測試。機兵及太空功能的無頭測試採用模擬開關。
+
+## v1.0.4 右鍵強制工作、裝填與雙載修正，補中文缺字 (2026-12-24)
 - **Fix Right-Click Force-Build & Force-Work Orders**:
   - Patched RimWorld 1.7's `GenConstruct.CanGetResources_NewTemp` (`SMConstructAndRightClickPatches.cs`) so blueprints and frames whose materials are stored in the Void Pool show right-click "Prioritize building / delivering" options (and allow autonomous construction).
   - Removed the false `WorkTags.Hauling` block in `Patch_ConstructDeliverFromVault` so pure builders can deliver materials from terminals.
@@ -14,21 +53,21 @@
   - **Hopper & Preset Hardening**: Preserved per-hopper custom filters during map-wide sync, fixed KeepStock forbidden-item & overflow edge cases, expanded ranged-hopper exclusion for workbenches/terminal drop cells/3rd-party storage, and preserved explicit empty allowlists & Anomaly book filters.
   - **Ledger, Black Market, Caravan, Orbital Trade & UI**: Fixed ghost self-healer ownership detection, caravan rollback ownership checks, black-market refund reentrancy, nested orbital trade suppression, T6 `∞` display in Global Grid & Telemetry dialogs, `build.ps1` `robocopy ERROR 5` + SHA-256 deploy check, and RimWorld 1.7 `Logs\Player.log` detection in `check.ps1`.
 
-## v1.0.3 (2026-12-23)
+## v1.0.3 製作取料防回吸、漏斗同步篩選 (2026-12-23)
 - **Fix Crafting Fetch-to-Hopper Loop**: Granted a 60-second anti-reabsorb lease (`GrantReabsorbLease`) to all ingredients dispensed by `JobDriver_SMFetchForBill`, preserved `haulMode`, and coalesced duplicate merged stack entries in `targetQueueB` across both `JobDriver_SMFetchForBill` and `SMDirectLinkChip` so `JobDriver_DoBill` no longer fails pre-toil reservation and bounces ingredients back into hoppers.
 - **Fix Intake Hopper ↔ Terminal Sync**: Added `pool.AllowsIntake(item)` enforcement to `SMHopperHaulGuard.AllowsHaulItem`, patched `Building_Storage.Accepts(Thing)` via `Patch_HopperAcceptsGuard`, and automatically synced all map hoppers' `StorageSettings` whenever the Terminal's Map-Wide Intake Filter is applied or a new hopper is built.
 - **Repo Cleanup**: Consolidated internal dev tools, specs, logs, and scratch artifacts into `_dev/`.
 
-## v1.0.2 (2026-12-22)
+## v1.0.2 DLC 與選配模組隔離、封面與文件 (2026-12-22)
 - **Complete DLC & Optional-Mod Auto-Sealing**: Added centralized `SMFeatureGate` and XML `MayRequire` / `MayRequireAnyOf` guards across Odyssey, Biotech, Royalty, Ideology, Anomaly, DMS/Exosuit, Vehicle Framework/VVE, VFE Factories/PipeSystem, CeleTech, Pick Up And Haul, VoidVault, Reel's Turret Pipeline, and Combat Extended so inactive DLC/mod features are cleanly sealed with zero errors.
 - **Cover Art & Documentation**: Added DMS-styled 16:9 `About/Preview.png`, schematic diagrams, scrapped-rack markers in `docs/images/03_TextureGallery.png`, bilingual Steam/GitHub guides, and Harmony Workshop dependency.
 
-## v1.0.1 (2026-12-22)
+## v1.0.1 六階核心、貼圖與補燃料修正 (2026-12-22)
 - **DMS Texture Overhaul**: Redesigned all 92 textures (35 building bases, 35 `_light.png` breathing glow masks, 22 UI icons) in Dead Man's Switch industrial-military style, plus Steam Workshop `About/Preview.png`.
 - **6-Tier Single-Core Progression (`512 → ∞`)**: Removed cluttered storage racks from the build menu (old saves remain compatible), kept T1 `SM_ProtoCore` as the sole buildable core, and added in-place upgrades up to T5 `SM_HorizonCore` (250,000 slots) and T6 `SM_EternityCore` (∞ infinite capacity).
 - **Default Intake Filter Preset & UI Polish**: Added customizable map-wide intake filter (`Dialog_SMStorageFilter`) with one-click Save/Load Preset (`Presets/DefaultIntakeFilter.xml`), plus layout, sorting, search-clear, and infinite-capacity `∞` display improvements across all dialogs.
 - **Refuel Standing Bug Fix**: Fixed vanilla `RefuelWorkGiverUtility.RefuelJob` returning an invalid `targetB` when ground fuel is absent, eliminating the 250-tick colonist standing loop.
 - **3-Model Security & Reliability Audit Fixes**: Fixed T6 black-market capacity overflow, black-market purchase reentrancy, self-healer authoritative-owner ordering, bill dispense `try/finally` staging cleanup, ground withdrawal post-commit isolation, unique-item pre-split protection, VE vehicle refuel rollback, and trilingual wording parity.
 
-## v1.0.0 (2026-12-22)
+## v1.0.0 首版帳本、終端、黑市與相容功能 (2026-12-22)
 - Initial full-feature release (S0–S36): D0 two-phase atomic ledger, 4-tier cores, terminals, hoppers, gravship bulkheads & blackbox pods, ammo pylons, decoy core, EMP shielding & supercapacitors, autonomic/nutrition/direct-link chips, mech modification bay, telemetry & forecasting, cross-map void grid & supply crates, pod/caravan instant loading, night black market, milestones & skins, frozen `StorageMechanismAPI` v1.0.0, one-line XML endpoint, and compatibility bridges for VE Vehicles/Factories, CeleTech, Pick Up And Haul, and Biotech Gene Assembler.

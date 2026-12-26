@@ -58,7 +58,8 @@ namespace StorageMechanism
                     {
                         continue;
                     }
-                    counts[item.def] = (int)Math.Min(int.MaxValue, (long)cur + item.stackCount);
+                    long multiplicity = cont[i] is MinifiedThing ? cont[i].stackCount : 1;
+                    counts[item.def] = SMCapacityMath.ClampToInt(cur + multiplicity * item.stackCount);
                 }
             }
         }
@@ -98,26 +99,18 @@ namespace StorageMechanism
             {
                 return;
             }
-            List<Thing> stacks = pool.GetStacksOfDef(prod);
-            if (stacks == null || stacks.Count == 0)
-            {
-                return;
-            }
-
             long add = 0;
-            for (int i = 0; i < stacks.Count; i++)
+            List<Thing> stacks = pool.GetStacksOfDef(prod);
+            if (stacks != null) add += CountStored(__instance, bill, prod, stacks, false);
+            if (prod.Minifiable)
             {
-                Thing t = stacks[i];
-                if (t == null || t.Destroyed || !MatchesBillFilter(bill, prod, t))
+                // Minified buildings are indexed by the package definition, not by the product.
+                foreach (var bucket in pool.GetIndexedStacks())
                 {
-                    continue;
+                    if (bucket.Key == prod || bucket.Key?.thingClass == null ||
+                        !typeof(MinifiedThing).IsAssignableFrom(bucket.Key.thingClass)) continue;
+                    add += CountStored(__instance, bill, prod, bucket.Value, true);
                 }
-                Building_SMStorageUnit u = t.holdingOwner?.Owner as Building_SMStorageUnit;
-                if (u == null || !u.IsActive || u.Position.Fogged(bill.Map))
-                {
-                    continue;
-                }
-                add += t.stackCount;
             }
             if (add > 0)
             {
@@ -125,26 +118,23 @@ namespace StorageMechanism
             }
         }
 
-        private static bool MatchesBillFilter(Bill_Production bill, ThingDef prod, Thing t)
+        private static long CountStored(RecipeWorkerCounter counter, Bill_Production bill, ThingDef prod,
+            List<Thing> stacks, bool unpack)
         {
-            if (!bill.includeTainted && prod.IsApparel && t is Apparel ap && ap.WornByCorpse)
+            long sum = 0;
+            foreach (Thing t in stacks)
             {
-                return false;
+                if (t == null || t.Destroyed || t.stackCount <= 0 ||
+                    !(t.holdingOwner?.Owner is Building_SMStorageUnit u) ||
+                    !u.IsActive || u.Map != bill.Map || u.Position.Fogged(bill.Map)) continue;
+                Thing product = unpack ? (t as MinifiedThing)?.InnerThing : t;
+                if (product == null || product.Destroyed || product.def != prod ||
+                    (bill.limitToAllowedStuff && bill.ingredientFilter == null) ||
+                    !counter.CountValidThing(product, bill, prod)) continue;
+                sum += (long)product.stackCount * (unpack ? t.stackCount : 1);
+                if (sum >= int.MaxValue) return int.MaxValue;
             }
-            if (prod.useHitPoints && !bill.hpRange.IncludesEpsilon((float)t.HitPoints / t.MaxHitPoints))
-            {
-                return false;
-            }
-            CompQuality cq = t.TryGetComp<CompQuality>();
-            if (cq != null && !bill.qualityRange.Includes(cq.Quality))
-            {
-                return false;
-            }
-            if (bill.limitToAllowedStuff && (bill.ingredientFilter == null || !bill.ingredientFilter.Allows(t.Stuff)))
-            {
-                return false;
-            }
-            return true;
+            return sum;
         }
     }
 

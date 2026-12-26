@@ -106,6 +106,7 @@ namespace StorageMechanism
 
             if (ActiveUnitCount <= 0)
             {
+                Array.Clear(cachedCategoryStocks, 0, cachedCategoryStocks.Length);
                 cachedLowStockFlags[0] = cachedLowStockFlags[1] = cachedLowStockFlags[2] = false;
                 return;
             }
@@ -135,7 +136,7 @@ namespace StorageMechanism
                         Thing s = bucket[i];
                         if (s != null && !s.Destroyed && s.stackCount > 0 && IsStackUsable(s, null))
                         {
-                            sum += s.stackCount;
+                            sum += AvailableToWithdraw(s);
                         }
                     }
                     if (isMed) medStock += sum;
@@ -186,7 +187,7 @@ namespace StorageMechanism
                 for (int b = 0; b < st.Count; b++)
                 {
                     if (st[b] is Bill_Production ap && !(ap is Bill_Autonomous) && !ap.DeletedOrDereferenced && !ap.suspended &&
-                        SMChipPolicyHelper.MatchesCategory(ap.recipe?.ProducedThingDef, cat))
+                        SMChipPolicyHelper.MatchesCategory(ap.recipe?.ProducedThingDef, cat) && NeedsProduction(ap))
                     {
                         return false;
                     }
@@ -204,10 +205,8 @@ namespace StorageMechanism
                     ThingDef prod = bp.recipe?.ProducedThingDef;
                     if (!SMChipPolicyHelper.MatchesCategory(prod, cat)) continue;
 
-                    bool needsProd = (bp.repeatMode == BillRepeatModeDefOf.TargetCount && bp.targetCount > stock) ||
-                        (bp.repeatMode == BillRepeatModeDefOf.RepeatCount && bp.repeatCount > 0) ||
-                        bp.repeatMode == BillRepeatModeDefOf.Forever;
-
+                    if (!bp.suspended || Ops.rules.Exists(r => r.billID == bp.GetUniqueLoadID())) continue;
+                    bool needsProd = NeedsProduction(bp);
                     if (!SMChipPolicyLogic.ShouldWakeupPausedBill(true, bp.suspended, needsProd, stock, thresh, now, lastBillWakeupTicks[(int)cat]))
                     {
                         continue;
@@ -221,6 +220,31 @@ namespace StorageMechanism
                 }
             }
             return false;
+        }
+
+        // Compare each bill against its own product, quality, stockpile and pause settings.
+        // Do not toggle suspended just to query ShouldDoNow, which mutates paused.
+        internal static bool TargetNeedsWork(int products, int target, bool pauseWhenSatisfied, bool paused, int resumeAt)
+            => products < target && (!pauseWhenSatisfied || !paused || products <= resumeAt);
+
+        private static bool NeedsProduction(Bill_Production bill)
+        {
+            if (bill.repeatMode == BillRepeatModeDefOf.Forever) return true;
+            if (bill.repeatMode == BillRepeatModeDefOf.RepeatCount) return bill.repeatCount > 0;
+            if (bill.repeatMode != BillRepeatModeDefOf.TargetCount || bill.recipe == null) return false;
+            try
+            {
+                var counter = bill.recipe.WorkerCounter;
+                return counter != null && counter.CanCountProducts(bill)
+                    && TargetNeedsWork(counter.CountProducts(bill), bill.targetCount, bill.pauseWhenSatisfied,
+                        bill.paused, bill.unpauseWhenYouHave);
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("Stock monitor product count", ex);
+                // Avoid starting a second bill when a modded counter cannot tell us its state.
+                return !bill.suspended;
+            }
         }
 
         private static bool IsOperationalWorkTable(Building b, out Building_WorkTable table)

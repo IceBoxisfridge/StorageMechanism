@@ -429,7 +429,7 @@ namespace StorageMechanism
             return "SM_TelemetryRatePerDay".Translate(sign + rate.ToString("0.0", CultureInfo.InvariantCulture));
         }
 
-        private static string FormatDepletionDays(SMDepletionForecastResult f)
+        internal static string FormatDepletionDays(SMDepletionForecastResult f)
         {
             if (f.Severity == SMForecastSeverity.Depleted) return "SM_TelemetryDaysZero".Translate();
             if (f.Severity == SMForecastSeverity.Stable) return "SM_TelemetryDaysStable".Translate();
@@ -437,7 +437,7 @@ namespace StorageMechanism
             return "SM_TelemetryDaysValue".Translate(f.EstimatedDaysRemaining.ToString("0.0", CultureInfo.InvariantCulture));
         }
 
-        private static string GetMetricLabel(SMTelemetryMetric metric)
+        internal static string GetMetricLabel(SMTelemetryMetric metric)
         {
             switch (metric)
             {
@@ -465,7 +465,7 @@ namespace StorageMechanism
             }
         }
 
-        private static string GetSeverityLabel(SMForecastSeverity sev)
+        internal static string GetSeverityLabel(SMForecastSeverity sev)
         {
             switch (sev)
             {
@@ -478,7 +478,7 @@ namespace StorageMechanism
             }
         }
 
-        private static Color GetSeverityColor(SMForecastSeverity sev)
+        internal static Color GetSeverityColor(SMForecastSeverity sev)
         {
             if (sev == SMForecastSeverity.Depleted || sev == SMForecastSeverity.Critical) return ColCritical;
             if (sev == SMForecastSeverity.Warning) return ColWarning;

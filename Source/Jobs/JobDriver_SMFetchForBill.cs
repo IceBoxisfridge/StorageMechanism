@@ -205,7 +205,7 @@ namespace StorageMechanism
                 if (!c.InHorDistOf(giver.Position, radius) || c.IsForbidden(pawn)) return false;
                 foreach (Thing t in c.GetThingList(map))
                     if (t.def.category == ThingCategory.Item && (t.IsForbidden(pawn) || !pawn.CanReserve(t))) return false;
-                return pawn.CanReach(c, PathEndMode.ClosestTouch, Danger.Some);
+                return pawn.CanReach(c, PathEndMode.ClosestTouch, job.playerForced ? Danger.Deadly : Danger.Some);
             }
             var targets = new List<LocalTargetInfo>(job.targetQueueB);
             var counts = new List<int>(job.countQueue);

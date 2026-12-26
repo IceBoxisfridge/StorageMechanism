@@ -21,6 +21,7 @@ namespace StorageMechanism
     // In-place, non-disruptive upgrade: materials are delivered into the unit, work is performed
     // on the existing building, then the building is atomically swapped for its target def while
     // every stored item keeps its original Thing identity (no DTO rebuild, no duplication).
+    [StaticConstructorOnStartup]
     public sealed partial class CompSMUpgradeInProgress : ThingComp, IThingHolder
     {
         private const int CurrentSchemaVersion = 1;

@@ -62,17 +62,28 @@ namespace StorageMechanism
 
             WorldComponent_SMGlobalGrid grid = WorldComponent_SMGlobalGrid.Get();
             SMGridOfflineReason reason = grid != null ? grid.GetSupplyCrateLinkStatus(crate) : SMGridOfflineReason.GlobalDisabled;
-            bool online = reason == SMGridOfflineReason.None;
+            bool online = (crate.SupplyMode == 0 ? reason : crate.LocalStatus()) == SMGridOfflineReason.None;
             DrawLabel(new Rect(inRect.xMax - 205f, y + 4f, 174f, 24f),
                 (online ? "SM_GlobalGridStatusOnline" : "SM_GlobalGridStatusOffline").Translate(),
                 online ? ColOnline : ColOffline, TextAnchor.MiddleRight);
             y += 36f;
 
+            float modeW = (inRect.width - 8f) / 3f;
+            for (int i = 0; i < 3; i++)
+                if (SMDialogControls.Choice(new Rect(inRect.x + i * (modeW + 4f), y, modeW, 28f),
+                    Building_SMSupplyCrate.SupplyKey(i).Translate(), crate.SupplyMode == i))
+                    crate.SetSupplyMode(i);
+            y += 34f;
             // Schedule & toggle bar
             bool autoOn = crate.AutoResupplyEnabled;
-            Widgets.CheckboxLabeled(new Rect(inRect.x, y, 200f, 26f), "SM_SupplyCrateAutoToggleLabel".Translate(), ref autoOn);
+            Widgets.CheckboxLabeled(new Rect(inRect.x, y, 200f, 26f), "SM_LogAuto".Translate(), ref autoOn);
             if (autoOn != crate.AutoResupplyEnabled) crate.SetAutoResupply(autoOn);
 
+            if (crate.SupplyMode != 0)
+                Widgets.Label(new Rect(inRect.x + 216f, y + 2f, inRect.width - 216f, 28f),
+                    (crate.SupplyMode == 1 ? "SM_LogKeepHint" : "SM_LogDefenseHint").Translate());
+            else
+            {
             Widgets.Label(new Rect(inRect.x + 216f, y + 2f, 110f, 24f), "SM_SupplyCrateIntervalLabel".Translate());
             float ix = inRect.x + 328f;
             for (int i = 0; i < IntervalPresets.Length; i++)
@@ -84,8 +95,8 @@ namespace StorageMechanism
                     crate.SetIntervalDays(days);
                 }
             }
+            }
             y += 34f;
-
             // Quick presets row
             Widgets.Label(new Rect(inRect.x, y + 2f, 96f, 24f), "SM_SupplyCrateQuickAddLabel".Translate());
             float qx = inRect.x + 100f;
@@ -116,8 +127,9 @@ namespace StorageMechanism
 
         private void DrawQuotaList(Rect rect)
         {
-            Widgets.Label(new Rect(rect.x, rect.y, rect.width, 22f),
-                "SM_SupplyCrateQuotaHeader".Translate(crate.Quotas.Count, SMSupplyCrateScheduleLogic.MaxQuotaEntries));
+            SMDialogControls.Label(new Rect(rect.x, rect.y, rect.width, 22f),
+                "SM_SupplyCrateQuotaHeader".Translate(crate.Quotas.Count, SMSupplyCrateScheduleLogic.MaxQuotaEntries)
+                + "   ·   " + "SM_LogDispenseHint".Translate());
             Rect box = new Rect(rect.x, rect.y + 24f, rect.width, rect.height - 24f);
             Widgets.DrawBoxSolid(box, BgPanel);
             GUI.color = BorderCol;
@@ -149,8 +161,11 @@ namespace StorageMechanism
                 float bx = view.width - 150f;
                 Rect name = new Rect(32f, row.y, bx - 143f, rowH);
                 string amount = stored + " / " + q.TargetCount;
-                DrawLabel(name, label.Truncate(name.width), Color.white, TextAnchor.MiddleLeft);
-                TooltipHandler.TipRegion(name, label + "  " + amount);
+                DrawLabel(name, label.Truncate(name.width), stored > 0 ? ColOnline : Color.white, TextAnchor.MiddleLeft);
+                TooltipHandler.TipRegion(name, label + "  " + amount + "\n" + "SM_LogDispenseHint".Translate());
+                if (stored > 0 && Widgets.ButtonInvisible(name))
+                    Find.WindowStack.Add(new Dialog_SMWithdrawAmount(label, stored, Math.Min(stored, d.stackLimit),
+                        n => crate.Dispense(d, n)));
                 DrawLabel(new Rect(bx - 106f, row.y, 100f, rowH), amount.Truncate(100f),
                     stored >= q.TargetCount ? ColOnline : Color.white, TextAnchor.MiddleRight);
                 if (Widgets.ButtonText(new Rect(bx, row.y + 3f, 34f, 26f), "-10")) crate.SetOrAddQuota(q.DefName, Math.Max(1, q.TargetCount - 10));

@@ -27,6 +27,7 @@ namespace StorageMechanism
         private int supercapTicks = SMResilienceLogic.SupercapMaxTicks;
         private int overloadThrottleUntilTick;
         private int lastEmpResistMoteTick = -600;
+        private bool? lastActive;
 
         public override Color DrawColor => SMVisualThemeService.ResolveBuildingTint(this, base.DrawColor);
         public ThingOwner<Thing> InnerContainer => innerContainer;
@@ -317,6 +318,10 @@ namespace StorageMechanism
                     changed = true;
                 }
             }
+            // Fire, ownership changes and backup power do not always send a power signal.
+            bool active = IsActive;
+            changed |= lastActive != active;
+            lastActive = active;
             return changed;
         }
 
@@ -414,13 +419,11 @@ namespace StorageMechanism
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
-            foreach (Gizmo g in base.GetGizmos())
-            {
-                yield return g;
-            }
+            foreach (Gizmo g in base.GetGizmos()) yield return g;
             if (Faction == Faction.OfPlayer)
             {
                 yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, VaultDropCell);
+                if (IsCore && Map != null) yield return Dialog_SMLogistics.OpenCommand(Map);
                 if (IsCore && Map != null) { yield return SMReadinessUI.CreateReadinessGizmo(Map); yield return Dialog_SMChipPolicy.CreateOpenPolicyGizmo(Map); yield return Dialog_SMTelemetryReport.CreateOpenTelemetryGizmo(Map); yield return Dialog_SMGlobalGrid.CreateOpenGridGizmo(Map); if (SMPodLoaderLogic.IsPodConsoleUnlocked(Map)) yield return Dialog_SMPodAndCaravanLoad.CreateOpenDialogGizmo(Map, VaultDropCell); yield return Dialog_SMBlackMarket.CreateOpenBlackMarketGizmo(Map); yield return Dialog_SMMilestonesAndTools.CreateOpenS34Gizmo(Map, VaultDropCell); }
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                 {

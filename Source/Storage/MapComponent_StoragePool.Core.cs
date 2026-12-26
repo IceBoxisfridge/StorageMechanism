@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -63,6 +62,7 @@ namespace StorageMechanism
 
         public int SetReadinessMode(SMReadinessMode next)
         {
+            logistics.automaticMode = false;
             readinessMode = SMReadinessLogic.Clamp((int)next);
             int released = readinessMode == SMReadinessMode.EmergencySilent ? ReleaseAllOutgoing() : 0;
             MarkDirty();
@@ -153,6 +153,8 @@ namespace StorageMechanism
             Scribe_Deep.Look(ref lastSelfHealReport, "lastSelfHealReport");
             if (lastSelfHealReport == null) lastSelfHealReport = new SMSelfHealReport();
             Scribe_Values.Look(ref onboardingShown, "onboardingShown", false); ExposeResilienceData();
+            ExposeLogistics();
+            ExposeOps();
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 schemaVersion = CurrentSchemaVersion;
@@ -172,14 +174,8 @@ namespace StorageMechanism
         public override void MapComponentOnGUI()
         {
             base.MapComponentOnGUI();
-            UnityEngine.Event ev = UnityEngine.Event.current;
-            if (ev == null || ev.type != UnityEngine.EventType.KeyDown || ev.control || ev.alt || ev.command) return;
-            if (Find.CurrentMap != map || SMKeyBindingDefOf.SM_OpenVaultHotkey == null) return;
-            if (UnityEngine.GUIUtility.keyboardControl != 0 || (Find.WindowStack != null && Find.WindowStack.WindowsForcePause)) return;
-            if (!SMKeyBindingDefOf.SM_OpenVaultHotkey.KeyDownEvent) return;
-            Dialog_SMInventory open = Find.WindowStack.Windows.OfType<Dialog_SMInventory>().FirstOrDefault();
-            if (open != null) { open.Close(); ev.Use(); return; }
-            if (ActiveUnitCount > 0 || ActiveTerminalCount > 0 || HasCryoItems) { Find.WindowStack.Add(new Dialog_SMInventory(map, GetFallbackDropCell())); ev.Use(); }
+            if (Find.CurrentMap == map && SMInventoryInput.ShouldHandle())
+                SMInventoryInput.Toggle(this, GetFallbackDropCell());
         }
 
         public void RecordAudit(SMAuditKind kind, string defName, int count, string detail)
@@ -345,22 +341,8 @@ namespace StorageMechanism
             {
                 return;
             }
-            item.holdingOwner?.Remove(item);
-            if (preferredCell.IsValid)
-            {
-                lastEvacuateCell = preferredCell;
-            }
-            if (recoveryContainer.TryAdd(item, false))
-            {
-                return;
-            }
-            IntVec3 cell = preferredCell.IsValid && map != null && preferredCell.InBounds(map)
-                ? preferredCell
-                : GetFallbackDropCell();
-            if (map != null && SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _))
-            {
-                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct, LeasePlacement);
-            }
+            if (!TryRescueOrphan(item, preferredCell))
+                Log.ErrorOnce("[StorageMechanism] Recovery could not secure " + item.ThingID, 8821070);
         }
 
         public void RescueAllFromTempOwner(ThingOwner temp, IntVec3 preferredCell)
@@ -372,7 +354,6 @@ namespace StorageMechanism
             for (int i = temp.Count - 1; i >= 0; i--)
             {
                 Thing t = temp[i];
-                temp.Remove(t);
                 RescueOrphan(t, preferredCell);
             }
         }

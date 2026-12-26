@@ -11,7 +11,7 @@ namespace StorageMechanism
     // Pulls configured stackable supply quotas from linked Stage IV Singularity hubs via D0
     // atomic withdrawal on a fixed day interval, with unloaded-map offline accounting and
     // absolute-timestamp idempotent anti-re-spawn protection.
-    public sealed class Building_SMSupplyCrate : Building, IThingHolder
+    public sealed partial class Building_SMSupplyCrate : Building, IThingHolder
     {
         private const int CheckIntervalTicks = 120;
 
@@ -131,6 +131,8 @@ namespace StorageMechanism
             }
             innerContainer.dontTickContents = true;
 
+            Scribe_Values.Look(ref supplyMode, "smSupplyMode", 0);
+            if (supplyMode < 0 || supplyMode > 2) supplyMode = 0;
             Scribe_Values.Look(ref intervalDays, "intervalDays", SMSupplyCrateScheduleLogic.DefaultIntervalDays);
             Scribe_Values.Look(ref autoResupplyEnabled, "autoResupplyEnabled", true);
             Scribe_Values.Look(ref lastDeliveredTick, "lastDeliveredTick", -1);
@@ -174,7 +176,10 @@ namespace StorageMechanism
             base.Tick();
             if (!Spawned || Destroyed || Map == null || Faction != Faction.OfPlayer) return;
             if (!this.IsHashIntervalTick(CheckIntervalTicks)) return;
-            TryRunScheduledSettlement();
+            if (supplyMode == 0) TryRunScheduledSettlement();
+            else if (autoResupplyEnabled && this.IsHashIntervalTick(600) &&
+                (supplyMode == 1 || MapComponent_StoragePool.Get(Map)?.ReadinessMode == SMReadinessMode.CombatDefense))
+                FillLocal(4);
         }
 
         private void TryRunScheduledSettlement()
@@ -206,6 +211,7 @@ namespace StorageMechanism
 
         public int TryManualResupply(out SMGridOfflineReason offlineReason)
         {
+            if (supplyMode != 0) { offlineReason = LocalStatus(); return FillLocal(32); }
             offlineReason = SMGridOfflineReason.None;
             WorldComponent_SMGlobalGrid grid = WorldComponent_SMGlobalGrid.Get();
             if (grid == null)
@@ -356,8 +362,8 @@ namespace StorageMechanism
 
             yield return new Command_Toggle
             {
-                defaultLabel = "SM_SupplyCrateAutoToggleLabel".Translate(),
-                defaultDesc = "SM_SupplyCrateAutoToggleDesc".Translate(),
+                defaultLabel = "SM_LogAuto".Translate(),
+                defaultDesc = (supplyMode == 0 ? "SM_SupplyCrateAutoToggleDesc" : supplyMode == 1 ? "SM_LogKeepHint" : "SM_LogDefenseHint").Translate(),
                 icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_Singularity", false) ?? BaseContent.BadTex,
                 isActive = () => autoResupplyEnabled,
                 toggleAction = delegate { SetAutoResupply(!autoResupplyEnabled); }
@@ -421,6 +427,13 @@ namespace StorageMechanism
                 SMSupplyCrateScheduleLogic.MaxCrateStacks,
                 SMFormat.Exact(TotalStoredItems())));
 
+            if (supplyMode != 0)
+            {
+                sb.Append(SupplyKey(supplyMode).Translate()).Append("  ")
+                  .Append((autoResupplyEnabled ? "SM_SupplyCrateAutoOn" : "SM_SupplyCrateAutoOff").Translate());
+                if (LocalStatus() != SMGridOfflineReason.None) sb.Append("  ").Append("SM_GlobalGridStatusOffline".Translate());
+                return sb.ToString().TrimEnd();
+            }
             int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
             float hrs = SMSupplyCrateScheduleLogic.TicksUntilNextDue(now, nextDueTick, intervalDays) / 2500f;
             sb.AppendLine("SM_SupplyCrateInspectSchedule".Translate(

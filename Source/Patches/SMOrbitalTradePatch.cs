@@ -233,36 +233,73 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(TradeShip), "GiveSoldThingToPlayer")]
     internal static class SMOrbitalBuyPatch
     {
-        private static bool Prefix(TradeShip __instance, Thing toGive, ref int countToGive, Pawn playerNegotiator)
+        // Route the already purchased piece, after vanilla SplitOff and PreTraded.
+        // A prefix on the whole sale skips PrePreTraded on item components and can
+        // accidentally send a replacement stack from the ship when storage is full.
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            if (toGive == null || toGive.Destroyed || countToGive <= 0 || playerNegotiator?.Map == null)
+            var original = AccessTools.Method(typeof(TradeUtility), nameof(TradeUtility.SpawnDropPod),
+                new[] { typeof(IntVec3), typeof(Map), typeof(Thing) });
+            var replacement = AccessTools.Method(typeof(SMOrbitalBuyPatch), nameof(DeliverPurchased));
+            bool routed = false;
+            foreach (var op in instructions)
             {
-                return true;
+                if (original != null && op.Calls(original))
+                {
+                    op.operand = replacement;
+                    routed = true;
+                }
+                yield return op;
             }
-            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(playerNegotiator.Map);
-            bool enabled = StorageMechanismMod.Settings == null || StorageMechanismMod.Settings.orbitalTradeDirectDeposit;
-            int acceptable = pool != null && enabled && pool.AllowsAutoWithdraw ? pool.ComputeAcceptableCount(toGive) : 0;
-            SMOrbitalTradeLogic.ComputeDirectDepositSplit(toGive is Pawn || toGive is Corpse, enabled,
-                pool != null && pool.AllowsAutoWithdraw, countToGive, acceptable, out int directCount, out _);
-            if (directCount <= 0)
+            if (!routed)
+                Log.WarningOnce("[StorageMechanism] Trade delivery hook unavailable, using normal drop pods.", 8821072);
+        }
+
+        private static void DeliverPurchased(IntVec3 dropSpot, Map map, Thing item)
+            => DeliverToPool(dropSpot, map, item, MapComponent_StoragePool.Get(map));
+
+        private static void DeliverToPool(IntVec3 dropSpot, Map map, Thing item, MapComponent_StoragePool pool)
+        {
+            if (item == null || item.Destroyed || item.stackCount <= 0) return;
+            ThingOwner<Thing> pending = null;
+            try
             {
-                return true;
+                if (pool != null && pool.AllowsAutoWithdraw && !(item is Pawn) && !(item is Corpse)
+                    && StorageMechanismMod.Settings?.orbitalTradeDirectDeposit != false
+                    && !item.Spawned && item.holdingOwner == null)
+                {
+                    int accepted = pool.ComputeAcceptableCount(item);
+                    if (accepted > 0)
+                    {
+                        pending = new ThingOwner<Thing>(pool, false, LookMode.Deep);
+                        if (pending.TryAdd(item, false)) pool.TryStoreFromOwner(pending, item, accepted);
+                    }
+                }
             }
-            ThingOwner shipOwner = __instance.GetDirectlyHeldThings();
-            if (shipOwner == null || !shipOwner.Contains(toGive))
+            catch (Exception ex)
             {
-                return true;
+                Bootstrap.ReportError("Orbital delivery", ex);
             }
-            int stored = pool.TryStoreFromOwner(shipOwner, toGive, directCount);
-            if (stored > 0)
+
+            // Ownership, rather than an estimated count, decides what still needs a pod.
+            if (pending == null)
             {
-                countToGive -= stored;
+                TradeUtility.SpawnDropPod(dropSpot, map, item);
+                return;
             }
-            if (countToGive <= 0 || toGive.Destroyed || !shipOwner.Contains(toGive))
+            if (pending.Count != 0)
             {
-                return false;
+                for (int i = pending.Count - 1; i >= 0; i--)
+                {
+                    Thing remainder = pending[i];
+                    if (pending.Remove(remainder) && !remainder.Destroyed && remainder.stackCount > 0)
+                        TradeUtility.SpawnDropPod(dropSpot, map, remainder);
+                }
             }
-            return true;
+            else if (!item.Destroyed && item.stackCount > 0 && !item.Spawned && item.holdingOwner == null)
+            {
+                TradeUtility.SpawnDropPod(dropSpot, map, item);
+            }
         }
     }
 

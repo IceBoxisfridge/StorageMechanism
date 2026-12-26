@@ -1,0 +1,7 @@
+@echo off
+setlocal
+set "PSModulePath="
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Update.ps1" -Restore
+set "SMResult=%ERRORLEVEL%"
+pause
+exit /b %SMResult%

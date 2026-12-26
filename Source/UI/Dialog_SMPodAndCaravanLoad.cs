@@ -10,6 +10,7 @@ namespace StorageMechanism
 {
     // Tactical Pod/Shuttle instant-load and Caravan instant-dispatch console.
     // Displays live 100% real original Mass pre-validation and hard-blocks overweight loading.
+    [StaticConstructorOnStartup]
     public sealed partial class Dialog_SMPodAndCaravanLoad : SMScrollableWindow
     {
         private enum ConsoleTab { Pods = 0, Caravan = 1 }

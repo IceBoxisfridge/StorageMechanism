@@ -27,6 +27,8 @@ namespace StorageMechanism
         private Vector2 scrollPos;
         private SMBatchEjectCategory category;
         private bool sortByName;
+        private bool separateStacks;
+        internal Map InventoryMap => map;
         private long cachedReservations = -1;
         private long cachedRevision = -1;
         private string cachedSearch = null;
@@ -48,8 +50,13 @@ namespace StorageMechanism
 
         private void RebuildRowsIfNeeded(MapComponent_StoragePool pool)
         {
-            if (pool == null || (cachedRevision == pool.Revision && cachedReservations == pool.ReservationRevision && cachedSearch == searchText))
+            if (pool == null) return;
+            if (cachedRevision == pool.Revision && cachedSearch == searchText)
             {
+                if (cachedReservations == pool.ReservationRevision) return;
+                cachedReservations = pool.ReservationRevision;
+                foreach (DisplayRow row in rows) UpdateRowAvailability(pool, row);
+                if (!sortByName) SortRows();
                 return;
             }
             cachedReservations = pool.ReservationRevision;
@@ -57,9 +64,9 @@ namespace StorageMechanism
             cachedSearch = searchText;
             rows.Clear();
 
-            string needle = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim().ToLowerInvariant();
+            string needle = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim();
             IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
-            Dictionary<ThingDef, DisplayRow> byDef = new Dictionary<ThingDef, DisplayRow>();
+            var byLabel = new Dictionary<string, DisplayRow>(StringComparer.Ordinal);
             foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
             {
                 ThingDef def = kv.Key;
@@ -67,6 +74,7 @@ namespace StorageMechanism
                 {
                     continue;
                 }
+                byLabel.Clear();
                 List<Thing> bucket = kv.Value;
                 for (int i = 0; i < bucket.Count; i++)
                 {
@@ -77,21 +85,12 @@ namespace StorageMechanism
                     }
                     if (category != SMBatchEjectCategory.All && SMBatchEjectEngine.ClassifyItem(item) != category)
                         continue;
-                    if (!byDef.TryGetValue(def, out DisplayRow match))
+                    string label = item.LabelCapNoCount;
+                    if (!SMInventoryInput.Matches(label, def.defName, needle)) continue;
+                    if (separateStacks || !byLabel.TryGetValue(label, out DisplayRow match))
                     {
-                        string label = item.LabelCapNoCount;
-                        string key = (label + " " + def.defName).ToLowerInvariant();
-                        if (needle != null && !key.Contains(needle))
-                        {
-                            continue;
-                        }
-                        match = new DisplayRow
-                        {
-                            Representative = item,
-                            Def = def,
-                            Label = label
-                        };
-                        byDef.Add(def, match);
+                        match = new DisplayRow { Representative = item, Def = def, Label = label };
+                        if (!separateStacks) byLabel.Add(label, match);
                         rows.Add(match);
                     }
                     match.Stacks.Add(item);
@@ -105,15 +104,20 @@ namespace StorageMechanism
                 }
             }
 
+            SortRows();
+        }
+
+        private void SortRows()
+        {
             rows.Sort((a, b) =>
             {
-                if (sortByName) return string.Compare(a.Label, b.Label, StringComparison.CurrentCultureIgnoreCase);
-                int cmp = b.AvailableTotal.CompareTo(a.AvailableTotal);
-                if (cmp == 0)
+                int cmp = sortByName ? 0 : b.AvailableTotal.CompareTo(a.AvailableTotal);
+                if (cmp == 0 && !sortByName)
                 {
                     cmp = b.TotalCount.CompareTo(a.TotalCount);
                 }
-                return cmp != 0 ? cmp : string.Compare(a.Label, b.Label, StringComparison.CurrentCultureIgnoreCase);
+                if (cmp == 0) cmp = string.Compare(a.Label, b.Label, StringComparison.CurrentCultureIgnoreCase);
+                return cmp != 0 ? cmp : a.Representative.thingIDNumber.CompareTo(b.Representative.thingIDNumber);
             });
         }
 
@@ -141,6 +145,7 @@ namespace StorageMechanism
 
         protected override void DrawContents(Rect inRect)
         {
+            if (map == null || map.Disposed || map != Find.CurrentMap) { Close(); return; }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             if (pool == null)
             {
@@ -153,7 +158,7 @@ namespace StorageMechanism
             Text.Font = GameFont.Medium;
             try
             {
-                SMDialogControls.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 40f), 32f),
+                SMDialogControls.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 376f), 32f),
                     "SM_WindowTitle".Translate(
                         SMFormat.Exact(usedSlots),
                         SMFormat.Capacity(totalSlots, pool.HasInfiniteCapacity),
@@ -164,6 +169,10 @@ namespace StorageMechanism
                 Text.Font = GameFont.Small;
             }
 
+            if (Widgets.ButtonText(new Rect(inRect.xMax - 369f, inRect.y, 149f, 30f), "SM_OCenter".Translate()))
+                Find.WindowStack.Add(new Dialog_SMCommand(pool));
+            if (Widgets.ButtonText(new Rect(inRect.xMax - 214f, inRect.y, 175f, 30f), "SM_LogTitle".Translate()))
+                Find.WindowStack.Add(new Dialog_SMLogistics(map));
             float searchY = inRect.y + 38f;
             float w = inRect.width;
             float right = inRect.xMax;
@@ -182,6 +191,14 @@ namespace StorageMechanism
                 right -= 112f;
                 if (Widgets.ButtonText(new Rect(right, searchY, 106f, 28f), "SM_DevDiagOpenBtn".Translate()))
                     Find.WindowStack.Add(new Dialog_SMDevDiagnostics(map));
+            }
+            right -= 118f;
+            if (SMDialogControls.Choice(new Rect(right, searchY, 112f, 28f),
+                "SM_SeparateStacks".Translate(), separateStacks, "SM_SeparateStacksHint".Translate()))
+            {
+                separateStacks = !separateStacks;
+                cachedRevision = -1;
+                scrollPos = Vector2.zero;
             }
             searchText = SMDialogControls.Search(new Rect(inRect.x, searchY, right - inRect.x, 28f), searchText, ref scrollPos);
             float tabY = searchY + 35f;
@@ -205,6 +222,8 @@ namespace StorageMechanism
                 scrollPos = Vector2.zero;
             }
             Rect listOutRect = new Rect(inRect.x, tabY + 36f, w, inRect.yMax - tabY - 84f);
+            if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - 38f, 188f, 30f), "SM_WhatsNewTitle".Translate()))
+                SMReleaseNotice.Open();
             if (rows.Count == 0)
             {
                 Widgets.Label(new Rect(listOutRect.x + 8f, listOutRect.y + 12f, listOutRect.width - 16f, 40f),
@@ -222,15 +241,12 @@ namespace StorageMechanism
             Widgets.BeginScrollView(listOutRect, ref scrollPos, viewRect);
             try
             {
-                for (int i = 0; i < rows.Count; i++)
+                int start = Mathf.Max(0, Mathf.FloorToInt(scrollPos.y / RowHeight));
+                int end = Mathf.Min(rows.Count, Mathf.CeilToInt((scrollPos.y + listOutRect.height) / RowHeight) + 1);
+                for (int i = start; i < end; i++)
                 {
                     float y = i * RowHeight;
-                    if (y + RowHeight < scrollPos.y || y > scrollPos.y + listOutRect.height)
-                    {
-                        continue;
-                    }
                     DisplayRow row = rows[i];
-                    UpdateRowAvailability(pool, row);
                     Thing rep = row.Representative;
                     if (rep == null || rep.Destroyed || rep.stackCount <= 0)
                     {
@@ -335,10 +351,8 @@ namespace StorageMechanism
             string label = row.Label;
             int start = Mathf.Clamp(def.stackLimit > 0 ? def.stackLimit : 1, 1, max);
             string title = "SM_DumpSliderTitle".Translate(label, SMFormat.Exact(max)).ToString();
-            Find.WindowStack.Add(new Dialog_Slider(title, 1, max, delegate(int chosen)
-            {
-                ExecuteBatchDump(pool, def, chosen, label);
-            }, start));
+            Find.WindowStack.Add(new Dialog_SMWithdrawAmount(title, max, start,
+                chosen => ExecuteBatchDump(pool, row, chosen)));
         }
 
         private void HandleDumpClick(MapComponent_StoragePool pool, DisplayRow row)
@@ -358,7 +372,7 @@ namespace StorageMechanism
             }
             if (ctrl)
             {
-                ExecuteBatchDump(pool, def, 1, label);
+                ExecuteBatchDump(pool, row, 1);
                 return;
             }
             if (shift)
@@ -369,34 +383,39 @@ namespace StorageMechanism
                     string text = "SM_DumpConfirmBatch".Translate(label, stackCount, SMFormat.Exact(row.AvailableTotal)).ToString();
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, delegate
                     {
-                        ExecuteBatchDump(pool, def, total, label);
+                        ExecuteBatchDump(pool, row, total);
                     }));
                 }
                 else
                 {
-                    ExecuteBatchDump(pool, def, total, label);
+                    ExecuteBatchDump(pool, row, total);
                 }
                 return;
             }
             int requested = Mathf.Min(Mathf.Max(1, def.stackLimit), total);
-            ExecuteBatchDump(pool, def, requested, label);
+            ExecuteBatchDump(pool, row, requested);
         }
 
-        private int ExecuteBatchDump(MapComponent_StoragePool pool, ThingDef def, int count, string label)
+        private int ExecuteBatchDump(MapComponent_StoragePool pool, DisplayRow row, int count)
         {
-            if (pool == null || def == null || count <= 0)
+            if (pool == null || row?.Def == null || count <= 0 || map == null || map.Disposed || map != Find.CurrentMap)
             {
                 return 0;
             }
-            int dumped = pool.TryBatchDumpDef(def, count, dropCell, out string failKey);
+            // Delayed confirmations must use exactly the stacks displayed when the dialog opened.
+            int dumped = pool.TryDumpSnapshot(row.Def, row.Stacks, count, dropCell, out string failKey, 1800, row.Label);
+            cachedRevision = -1;
             if (dumped <= 0)
             {
                 string key = !string.IsNullOrEmpty(failKey) ? failKey : "SM_DumpErrReserved";
                 Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
                 return 0;
             }
-            Messages.Message("SM_DumpSuccess".Translate(SMFormat.Exact(dumped), label), MessageTypeDefOf.PositiveEvent, false);
-            cachedRevision = -1;
+            if (dumped < count)
+                Messages.Message("SM_PartialWithdraw".Translate(row.Label, SMFormat.Exact(dumped), SMFormat.Exact(count)),
+                    MessageTypeDefOf.CautionInput, false);
+            else
+                Messages.Message("SM_DumpSuccess".Translate(SMFormat.Exact(dumped), row.Label), MessageTypeDefOf.PositiveEvent, false);
             return dumped;
         }
     }

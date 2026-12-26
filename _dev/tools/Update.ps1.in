@@ -1,0 +1,153 @@
+﻿[CmdletBinding()]
+param([switch]$Restore, [switch]$CheckOnly, [string]$TestRoot)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+if ($TestRoot) {
+    $root = (Resolve-Path -LiteralPath $TestRoot).Path
+    if (!(Test-Path -LiteralPath (Join-Path $root 'SM-test-only.txt'))) {throw 'Test directory missing marker'}
+    $devBase=Join-Path $root 'Desktop\StorageMechanism_Mod'
+    $game=Join-Path $root 'Game\Mods\StorageMechanism'
+} else {
+    $devBase=Join-Path $env:USERPROFILE 'Desktop\StorageMechanism_Mod'
+    $game='C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism'
+}
+$repo=Join-Path $devBase 'StorageMechanism'
+$backup=Join-Path $devBase 'Backups\SM-before-@@VERSION@@'
+$payload=Join-Path $PSScriptRoot 'Payload'
+$plan = New-Object System.Collections.ArrayList
+function Get-SMFileDigest([string]$FilePath) {
+    if (!(Test-Path -LiteralPath $FilePath)) { return 'ABSENT' }
+    if (!(Test-Path -LiteralPath $FilePath -PathType Leaf)) { throw "不是檔案 $FilePath" }
+
+    $hash=[Security.Cryptography.SHA256]::Create()
+    $stream=[IO.File]::OpenRead($FilePath)
+    try {return [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-','')}
+    finally {$stream.Dispose();$hash.Dispose()}
+}
+function Confirm-SMGameClosed {
+    if (!$CheckOnly -and !$TestRoot -and (Get-Process -Name RimWorld,RimWorldWin64 -ErrorAction SilentlyContinue)) {
+        throw '請先關閉 RimWorld，再重新執行。'
+    }
+}
+function Copy-SMChecked([string]$From,[string]$To,[string]$Digest) {
+    if ((Get-SMFileDigest $From) -ne $Digest) {throw "來源內容有變更 $From"}
+    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($To)) | Out-Null
+    $temp=$To+'.smtemp.'+[Guid]::NewGuid().ToString('N')
+    try {
+        [IO.File]::Copy($From,$temp,$false)
+        if ((Get-SMFileDigest $temp) -ne $Digest) {throw "暫存檔校驗失敗 $To"}
+        if ([IO.File]::Exists($To)) {[IO.File]::Replace($temp,$To,[System.Management.Automation.Language.NullString]::Value)}
+        else {[IO.File]::Move($temp,$To)}
+    } finally {
+        if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
+    }
+}
+function Set-SMFileState($Entry,[bool]$Old) {
+    if ($Old -and $Entry.Before -eq 'ABSENT') {
+        # Move only our own unchanged, newly created files into the backup folder.
+        if ((Get-SMFileDigest $Entry.Path) -ne $Entry.After) {throw "檔案有變更 $($Entry.Path)"}
+        $archived=Join-Path $backup ('Retired\'+[Guid]::NewGuid().ToString('N')+'-'+[IO.Path]::GetFileName($Entry.Path))
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($archived)) | Out-Null
+        [IO.File]::Move($Entry.Path,$archived)
+    } elseif ($Old) { Copy-SMChecked $Entry.Saved $Entry.Path $Entry.Before }
+    else { Copy-SMChecked $Entry.NewFile $Entry.Path $Entry.After }
+}
+try {
+    Confirm-SMGameClosed
+    $manifestFile=Join-Path $PSScriptRoot 'files.json'
+    if ((Get-SMFileDigest $manifestFile) -ne '@@HASH@@') {throw '更新清單不完整，請重新解壓縮。'}
+    $manifest=Get-Content -LiteralPath $manifestFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $checker=Join-Path $PSScriptRoot 'SyncCheck.ps1'
+    if ((Get-SMFileDigest $checker) -ne '@@SYNC@@') { throw '同步檢查工具損壞，請重新解壓。' }
+    foreach ($area in @('Game','Project')) {
+        if ($area -eq 'Game') {$target=$game} else {$target=$repo}
+        if (!(Test-Path -LiteralPath (Join-Path $target 'About\About.xml'))) {throw "找不到儲能機關 $target"}
+        $meta=$manifest | Where-Object { $_.Path -eq 'About\About.xml' }
+        $start=Get-SMFileDigest (Join-Path $target 'About\About.xml')
+        $backupMeta=Get-SMFileDigest (Join-Path (Join-Path $backup $area) 'About\About.xml')
+        if ($start -eq $meta.After) { $start=$backupMeta }
+        if ($start -ne $meta.Before -and $start -ne $meta.From105 -and $start -ne $meta.From110 -and $start -ne $meta.From150) {throw "找不到相符的版本與備份，請檢查 $target"}
+        $is105=$start -eq $meta.From105
+        $is110=$start -eq $meta.From110
+        $is150=$start -eq $meta.From150
+        if ($backupMeta -ne 'ABSENT' -and $backupMeta -ne $start) { throw "已存在另一個版本的備份，請保留並移開 $backup" }
+        foreach($file in $manifest) {
+            $initial=$file.Before
+            if($is105) { $initial=$file.From105 }
+            if($is110) { $initial=$file.From110 }
+            if($is150) { $initial=$file.From150 }
+            $rel=[string]$file.Path
+            if($area -eq 'Game' -and !$file.Game){continue}
+            if ($rel -match '(^[\\/]|:|\.\.)') {throw '無效路徑'}
+            $dest=Join-Path $target $rel
+            $src=Join-Path $payload $rel
+            $saved=Join-Path (Join-Path $backup $area) $rel
+            if ($file.Root) {
+                $dest=Join-Path $devBase $rel
+                $src=Join-Path (Join-Path $PSScriptRoot 'Root') $rel
+                $saved=Join-Path (Join-Path $backup 'Root') $rel
+            }
+            if ((Get-SMFileDigest $src) -ne $file.After) {throw "更新檔損壞 $rel"}
+            $digest=Get-SMFileDigest $dest
+            $from=$initial
+            $to=$file.After
+            if ($Restore) { $from=$file.After; $to=$initial }
+            if ($digest -eq $to) {
+                if (!$Restore -and $initial -ne 'ABSENT' -and $initial -ne $to -and (Get-SMFileDigest $saved) -ne $initial) {
+                    throw "目標已更新但缺少正確的備份 $saved"
+                }
+                continue
+            }
+            if ($digest -ne $from) { throw "現有檔案已修改或版本不同，為了保留你的修改已停止。 $dest" }
+            if ($initial -ne 'ABSENT') {
+                $check=Get-SMFileDigest $saved
+                if (($Restore -or $check -ne 'ABSENT') -and $check -ne $initial) {throw "原始備份不存在或有變更 $saved"}
+            }
+            [void]$plan.Add([pscustomobject]@{Path=$dest; Saved=$saved; NewFile=$src; Before=$initial; After=$file.After; From=$from; To=$to})
+        }
+    }
+    if (!$Restore -and (!$plan.Count -or $CheckOnly)) {
+        if (!$plan.Count) { & $checker -Project $repo -Game $game -Strict }
+        else { & $checker -Project $repo -Game $game }
+    }
+    if ($CheckOnly) {Write-Host "CHECK OK  $($plan.Count)"; exit 0}
+    if (!$plan.Count) {Write-Host '檔案已符合目標版本，無需變更。';exit 0}
+    if (!$Restore) {
+        foreach ($entry in $plan) {
+            if ($entry.Before -ne 'ABSENT' -and (Get-SMFileDigest $entry.Saved) -eq 'ABSENT') {
+                Copy-SMChecked $entry.Path $entry.Saved $entry.Before
+            }
+        }
+    }
+    Confirm-SMGameClosed
+    $changed=New-Object System.Collections.ArrayList
+    try {
+        foreach ($entry in $plan) {
+            if ((Get-SMFileDigest $entry.Path) -ne $entry.From) {throw "檔案在更新期間改變 $($entry.Path)"}
+            Set-SMFileState $entry ([bool]$Restore)
+            [void]$changed.Add($entry)
+            if ((Get-SMFileDigest $entry.Path) -ne $entry.To) {throw "驗證失敗 $($entry.Path)"}
+        }
+        if (!$Restore) { & $checker -Project $repo -Game $game -Strict }
+    } catch {
+        $cause=$_.Exception.Message
+        for ($i=$changed.Count-1;$i -ge 0;$i--) {
+            $entry=$changed[$i]
+            try {
+                if ((Get-SMFileDigest $entry.Path) -ne $entry.To) {throw "更新後檔案有變更，請檢查 $($entry.Path)"}
+                Set-SMFileState $entry (!$Restore)
+            } catch {Write-Warning $_.Exception.Message}
+        }
+        throw $cause
+    }
+    if ($Restore) {Write-Host '已還原更新前的本機模組與桌面原始碼。' -ForegroundColor Green}
+    else {Write-Host '已更新本機模組 @@VERSION@@ 與桌面專案。請重新啟動 RimWorld。' -ForegroundColor Green}
+    Write-Host "已驗證 $($changed.Count) 個檔案。備份位置 $backup"
+} catch {
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    Write-Host '若 Steam 資料夾拒絕寫入，請先檢查目錄權限。備份與安裝說明見 README.txt。'
+    exit 1
+}
+exit 0
+
+

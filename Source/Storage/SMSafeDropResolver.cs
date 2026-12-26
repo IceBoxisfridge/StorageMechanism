@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using RimWorld;
 using Verse;
 
@@ -10,9 +9,6 @@ namespace StorageMechanism
     {
         private const float SearchRadius = 12f;
         private const float VacuumThreshold = 0.05f;
-        private static bool vacuumProbed;
-        private static bool vacuumProbeFaulted;
-        private static MethodInfo vacuumMethod;
 
         public static bool TryResolveDropCell(Map map, IntVec3 preferredOrigin, Thing sampleItem, out IntVec3 cell, out string failReasonKey, bool requireCurrentMap = true)
             => TryResolveDropCell(map, preferredOrigin, sampleItem, out cell, out failReasonKey, requireCurrentMap, null);
@@ -124,56 +120,23 @@ namespace StorageMechanism
             return itemCount < maxItems;
         }
 
+        // Check the room, since an orbital biome also contains pressurized cabins.
+        internal static bool UnsafePressure(float vacuum)
+            => !(vacuum >= 0f && vacuum <= VacuumThreshold);
+
         internal static bool IsCellInVacuum(Map map, IntVec3 c)
         {
             if (!SMFeatureGate.Odyssey) return false;
-            EnsureVacuumProbe();
-            if (vacuumProbeFaulted)
-            {
-                return true; // Fail-closed whenever vacuum detection is unreliable.
-            }
-            if (vacuumMethod != null)
-            {
-                try
-                {
-                    object result = vacuumMethod.Invoke(null, new object[] { c, map });
-                    if (result is bool b) return b;
-                    if (result != null) return Convert.ToSingle(result) > VacuumThreshold;
-                    return true; // Fail-closed on unexpected null return.
-                }
-                catch (Exception ex)
-                {
-                    Log.WarningOnce("[StorageMechanism] Vacuum probe failed; failing closed for safe drops: " + ex.Message, 8821041);
-                    vacuumProbeFaulted = true;
-                    vacuumMethod = null;
-                    return true;
-                }
-            }
-            if (map != null && map.Biome != null && map.Biome.inVacuum)
-            {
-                return true;
-            }
-            return false;
-        }
-
-        private static void EnsureVacuumProbe()
-        {
-            if (vacuumProbed) return;
-            vacuumProbed = true;
+            if (map == null || map.Disposed || !c.IsValid || !c.InBounds(map)) return true;
             try
             {
-                Type gridType = typeof(IntVec3).Assembly.GetType("Verse.GridsUtility", false);
-                if (gridType != null)
-                {
-                    vacuumMethod = gridType.GetMethod("GetVacuum", BindingFlags.Public | BindingFlags.Static,
-                        null, new[] { typeof(IntVec3), typeof(Map) }, null);
-                }
+                return UnsafePressure(VacuumUtility.GetVacuum(c, map));
             }
             catch (Exception ex)
             {
-                Log.WarningOnce("[StorageMechanism] Failed to reflect GridsUtility.GetVacuum: " + ex.Message, 8821042);
-                vacuumProbeFaulted = true;
-                vacuumMethod = null;
+                // Fail closed for this cell only. A loading map must not disable every colony.
+                Log.WarningOnce("[StorageMechanism] Cannot check cell pressure: " + ex.Message, 8821041);
+                return true;
             }
         }
     }

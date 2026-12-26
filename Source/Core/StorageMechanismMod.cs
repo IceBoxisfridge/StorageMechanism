@@ -52,6 +52,8 @@ namespace StorageMechanism
     {
         public float slotMultiplier = 1f;
         public int hopperIntervalTicks = 30;
+        public bool showReleaseNotes = true;
+        public string lastReleaseSeen = string.Empty;
         public bool directWorkbenchSupply = false;
         public bool hidePoolWealth = false;
         public bool orbitalTradeDirectDeposit = true;
@@ -60,6 +62,8 @@ namespace StorageMechanism
         public override void ExposeData()
         {
             base.ExposeData();
+            Scribe_Values.Look(ref showReleaseNotes, "smShowReleaseNotes", true);
+            Scribe_Values.Look(ref lastReleaseSeen, "smLastReleaseSeen", string.Empty);
             Scribe_Values.Look(ref slotMultiplier, "slotMultiplier", SMCapacityMath.DefaultMultiplier);
             Scribe_Values.Look(ref hopperIntervalTicks, "hopperIntervalTicks", SMCapacityMath.DefaultHopperTicks);
             Scribe_Values.Look(ref directWorkbenchSupply, "directWorkbenchSupply", false);
@@ -76,7 +80,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "1.0.4";
+        public const string Version = "1.5.1";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }
@@ -121,6 +125,9 @@ namespace StorageMechanism
             ls.CheckboxLabeled("SM_SettingHidePoolWealth".Translate(), ref Settings.hidePoolWealth);
             ls.Gap(8f);
             ls.CheckboxLabeled("SM_SettingOrbitalTradeDirectDeposit".Translate(), ref Settings.orbitalTradeDirectDeposit);
+            ls.Gap(8f);
+            ls.CheckboxLabeled("SM_WhatsNewAuto".Translate(), ref Settings.showReleaseNotes);
+            if (ls.ButtonText("SM_WhatsNewTitle".Translate() + "   v" + Version)) SMReleaseNotice.Open();
             ls.End();
         }
 

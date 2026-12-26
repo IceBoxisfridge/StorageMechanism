@@ -6,5 +6,6 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v1.0.4: Duplicate-load Harmony guard, Pod Loader double-decrement fix, DMS Mech Storage WhiteGiver namespace fix, and 34-file reliability & anti-reabsorb hardening pass."
+	"changenote"		"v1.5.1 新版首次進入殖民地顯示更新與教學，新增兩份模組同步檢查"
 }
+

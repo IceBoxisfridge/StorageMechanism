@@ -69,23 +69,33 @@ namespace StorageMechanism
                 FlushRecoveryBatch();
             }
             TickResilienceMaintenance(tick);
+            TickAlert(tick);
+            OperationsTick(tick);
         }
+
+        // A sealed ship or a crowded colony can have no available drop cells. Bound
+        // attempts (including failures) and rotate so blocked items cannot starve others.
+        private int recoveryCursor = -1;
+        internal static int NextRecoveryIndex(int cursor, int count)
+            => count <= 0 ? -1 : (cursor < 0 || cursor >= count ? count - 1 : cursor);
 
         private void FlushRecoveryBatch()
         {
-            int processed = 0;
-            for (int i = recoveryContainer.Count - 1; i >= 0 && processed < RecoveryDropBatchSize; i--)
+            int budget = Math.Min(RecoveryDropBatchSize, recoveryContainer.Count);
+            while (budget-- > 0 && recoveryContainer.Count > 0)
             {
+                int i = NextRecoveryIndex(recoveryCursor, recoveryContainer.Count);
+                recoveryCursor = i - 1;
                 Thing item = recoveryContainer[i];
                 if (item == null || item.Destroyed)
                 {
-                    recoveryContainer.Remove(item);
+                    if (item == null) recoveryContainer.InnerListForReading.RemoveAt(i);
+                    else recoveryContainer.Remove(item);
                     continue;
                 }
                 // First try re-absorbing into remaining active units.
                 if (TryStoreFromOwner(recoveryContainer, item, item.stackCount) > 0 && (item.Destroyed || !recoveryContainer.Contains(item)))
                 {
-                    processed++;
                     continue;
                 }
                 IntVec3 preferred = lastEvacuateCell.IsValid && lastEvacuateCell.InBounds(map)
@@ -94,7 +104,6 @@ namespace StorageMechanism
                 if (SMSafeDropResolver.TryResolveDropCell(map, preferred, item, out IntVec3 safeCell, out _, requireCurrentMap: false))
                 {
                     recoveryContainer.TryDrop(item, safeCell, map, ThingPlaceMode.Direct, out _, LeasePlacement);
-                    processed++;
                 }
             }
         }
@@ -288,7 +297,8 @@ namespace StorageMechanism
                 try
                 {
                     ReleaseOwnedClaim(owner, stack);
-                    RecordAudit(SMAuditKind.Withdraw, delivered.def?.defName, deliveredCount, "container");
+                    RecordAudit(SMAuditKind.Withdraw, delivered.def?.defName, deliveredCount, Actor(owner, "container"));
+                    if (SMTelemetryClassifier.TryClassifyResource(delivered.def, out var metric)) logistics.history.Add(NowTick(), metric, deliveredCount);
                     MarkDirty();
                     map?.resourceCounter?.UpdateResourceCounts();
                 }
@@ -363,7 +373,8 @@ namespace StorageMechanism
                     try
                     {
                         ReleaseOwnedClaim(owner, stack);
-                        RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, take, "ground");
+                        RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, take, Actor(owner, "ground"));
+                        if (SMTelemetryClassifier.TryClassifyResource(dropped.def, out var metric)) logistics.history.Add(NowTick(), metric, take);
                         MarkDirty();
                         map?.resourceCounter?.UpdateResourceCounts();
                     }
@@ -437,6 +448,13 @@ namespace StorageMechanism
             }
             List<Thing> indexed = GetStacksOfDef(def);
             List<Thing> snapshot = indexed != null ? new List<Thing>(indexed) : new List<Thing>();
+            return TryDumpSnapshot(def, snapshot, maxTotalCount, preferredOrigin, out failReasonKey, leaseTicks, null);
+        }
+
+        internal int TryDumpSnapshot(ThingDef def, IReadOnlyList<Thing> snapshot, int maxTotalCount, IntVec3 preferredOrigin,
+            out string failReasonKey, int leaseTicks, string expectedLabel)
+        {
+            failReasonKey = null;
             int dumpedTotal = 0;
             for (int i = 0; i < snapshot.Count; i++)
             {
@@ -445,7 +463,8 @@ namespace StorageMechanism
                     break;
                 }
                 Thing s = snapshot[i];
-                if (s == null || s.Destroyed)
+                if (s == null || s.Destroyed || s.def != def || s.stackCount <= 0 ||
+                    (expectedLabel != null && !string.Equals(s.LabelCapNoCount, expectedLabel, StringComparison.Ordinal)))
                 {
                     continue;
                 }

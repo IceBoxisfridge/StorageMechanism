@@ -179,7 +179,7 @@ namespace StorageMechanism
 
             if (crate.Map != null) entry.MapId = crate.Map.uniqueID;
             entry.IntervalDays = SMSupplyCrateScheduleLogic.ClampIntervalDays(crate.IntervalDays);
-            entry.AutoResupplyEnabled = crate.AutoResupplyEnabled;
+            entry.AutoResupplyEnabled = crate.AutoResupplyEnabled && crate.SupplyMode == 0;
             if (crate.LastDeliveredTick > entry.LastDeliveredTick)
             {
                 entry.LastDeliveredTick = crate.LastDeliveredTick;
@@ -265,6 +265,11 @@ namespace StorageMechanism
         // `crate.InnerContainer` via D0 atomic TryWithdrawToContainer (zero duplication).
         public int TryFulfillSupplyCrate(Building_SMSupplyCrate crate, out SMGridOfflineReason offlineReason)
         {
+            if (crate != null && crate.SupplyMode != 0)
+            {
+                offlineReason = crate.LocalStatus();
+                return crate.FillLocal(32);
+            }
             offlineReason = GetSupplyCrateLinkStatus(crate);
             if (offlineReason != SMGridOfflineReason.None) return 0;
 

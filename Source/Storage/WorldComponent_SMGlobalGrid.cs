@@ -32,15 +32,12 @@ namespace StorageMechanism
         private long totalCrossMapItems;
         private long gridRevision = 1;
         private bool transferInProgress;
-
         public bool GlobalGridEnabled => globalGridEnabled;
         public long TotalCrossMapTransfers => totalCrossMapTransfers;
         public long TotalCrossMapItems => totalCrossMapItems;
         public long GridRevision => gridRevision;
 
-        public WorldComponent_SMGlobalGrid(World world) : base(world)
-        {
-        }
+        public WorldComponent_SMGlobalGrid(World world) : base(world) { }
 
         public static WorldComponent_SMGlobalGrid Get()
         {
@@ -110,12 +107,16 @@ namespace StorageMechanism
             Scribe_Values.Look(ref totalCrossMapItems, "totalCrossMapItems", 0L);
             ExposeSupplyCrateLedgerData();
             ExposeMilestoneData();
+            ExposePockets();
         }
 
         public override void WorldComponentTick()
         {
             base.WorldComponentTick();
             TickSupplyCrateOfflineLedger();
+            TickBalance();
+            try { TickPockets(); }
+            catch (Exception ex) { Bootstrap.ReportError("TickPockets", ex); }
         }
 
         public void CollectNodeSnapshots(List<SMGridNodeSnapshot> dest)

@@ -1,0 +1,22 @@
+錢袋 钱袋 白銀 白银 保底 鎖定 锁定 保險庫 保险库 wallet silver|Operations/SMCommandRules.cs Operations/SMOperations.cs Storage/MapComponent_StoragePool.Queries.cs Storage/SMBlackMarketService.cs
+交易 買賣 买卖 出售 黑市 軌道 轨道 交易所 trade market|Storage/SMBlackMarket*.cs Operations/SMEconomy.cs Patches/SMOrbitalTradePatch.cs UI/Dialog_SMBlackMarket.cs
+進料斗 进料斗 漏斗 篩選 筛选 回吸 hopper|Buildings/Building_SMHopper.cs Buildings/SMHopperFilterCore.cs Patches/SMResourceAndStorePatches.cs Storage/SMReabsorbLeaseTable.cs UI/Dialog_SMStorageFilter.cs
+工作台 取料 製作 制作 熔煉 熔炼 生產 生产 回收 bill|Jobs/JobDriver_SMFetchForBill.cs Patches/SMDoBillPatches.cs Chips/SMDirectLinkChip.cs Operations/SMEconomy.cs
+建造 備料 备料 補燃料 补燃料 站著 站着 卡住 餵食 喂食 工程 standing|Patches/SMColonistWorkPatches.cs Patches/SMFixAndFeedPatches.cs Jobs/JobDriver_SMTerminalBase.cs Operations/SMEconomy.cs
+丟物 丢物 複製 复制 預留 预留 帳本 账本 冷凍 冷冻 自癒 自愈 ledger|Storage/MapComponent_StoragePool.*.cs Storage/SMLedgerEngine*.cs Storage/SMCryoVault.cs Storage/SMGhostSelfHealer.cs
+指揮中心 指挥中心 管家 介面 界面 設備 设备 流向 優先 优先 command|Operations/SMCommand*.cs Operations/SMOperations.cs Storage/SMAuditLog.cs
+戰備 战备 武器 裝備 装备 套組 套组 評分 评分 急救 醫療 医疗 戰後 战后 defense|Operations/SMDefense.cs Jobs/SMKitIssue.cs Storage/SMLogisticsPlan.cs UI/Dialog_SMLogistics*.cs
+背包 信標 信标 遠征 远征 商隊 商队 pack beacon|Operations/SMVoidPack.cs Operations/SMCommandField.cs Storage/WorldComponent_SMGlobalGrid.cs Storage/SMCaravanDispatchEngine.cs
+投射 重構 重构 電力 电力 撤離 撤离 forge|Operations/SMExpedition.cs Operations/SMCommandField.cs Operations/SMOperations.cs
+物流 跨圖 跨图 調度 调度 補給 补给 供應 供应 供給 供给 grid|Storage/SMGridBalance.cs Storage/WorldComponent_SMGlobalGrid.cs Buildings/Building_SMSupplyCrate.cs UI/Dialog_SMLogistics*.cs Storage/SMDispatchHistory.cs
+晶片 芯片 方針 方针 維生 维生 營養 营养 直連 直连 chip|Chips/*.cs UI/Dialog_SMChipPolicy.cs
+庫存 库存 快捷鍵 快捷键 取出 清單 清单 inventory|UI/Dialog_SMInventory.cs UI/SMInventoryInput.cs Storage/MapComponent_StoragePool.Withdraw.cs
+太空 船 黑匣 氣密 气密 氣壓 气压 真空 odyssey|Patches/SMGravshipLifecyclePatch.cs Buildings/Building_SMBlackboxPod.cs Buildings/Building_SMGravPort.cs Storage/SMSafeDropResolver.cs
+機兵 机兵 外骨骼 改裝 改装 mech|Buildings/Building_SMMechModBay*.cs Buildings/SMMechModSwapEngine.cs Compat/SMMechModSoftBridge.cs
+相容 兼容 紅字 红字 黃字 黄字 dlc ce mod|Core/SMFeatureGate.cs Compat/*.cs ../Defs ../Languages
+核心 容量 升級 升级 core|Buildings/Building_SMStorageUnit.cs Buildings/CompSMUpgradeInProgress.cs Jobs/SMUpgradeJobs.cs
+空投 裝填 装填 pod|UI/Dialog_SMPodAndCaravanLoad.cs Storage/SMPodLoaderEngine.cs
+翻譯 翻译 語言 语言 字型 字体 xml|../Languages/*/Keyed/SM_Keys.xml ../Languages/*/DefInjected ../Defs
+版本 交接 工具 打包 測試 测试 version|../SM.ps1 ../_dev/TOOLS.md ../_dev/tools/VerifySM105.ps1 ../_dev/tools/Bundle.ps1
+更新視窗 更新窗口 教學 教学 彈窗 弹窗 版本说明 notice tutorial|UI/Dialog_SMWhatsNew.cs Core/SMReleaseNotice.cs Core/StorageMechanismMod.cs ../Languages/*/Keyed/SM_Keys.xml ../_dev/tools/TestSM151.cs
+同步 核對 核对 比對 比对 sync|../SM.ps1 ../_dev/tools/SyncCheck.ps1 ../_dev/tools/Bundle.ps1 ../_dev/tools/Update.ps1.in

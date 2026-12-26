@@ -8,12 +8,17 @@
   <SM_InspectOffline>Unpowered or disabled (void I/O paused)</SM_InspectOffline>
   <SM_InspectHopperReady>Active: deposited items are automatically absorbed into the void pool</SM_InspectHopperReady>
   <SM_InspectHopperFull>Void pool full: build additional storage units</SM_InspectHopperFull>
-  <SM_WindowTitle>Storage Mechanism — Map Pool (Slots {0} / {1}, {2} item types)</SM_WindowTitle>
+  <SM_WindowTitle>Storage Mechanism — Map inventory ({0} / {1} slots, {2} rows)</SM_WindowTitle>
   <SM_SearchPlaceholder>Search name or defName:</SM_SearchPlaceholder>
   <SM_ClearSearch>Clear</SM_ClearSearch>
   <SM_InventoryRowCount>x{0} ({1} free)</SM_InventoryRowCount>
   <SM_DumpButton>Drop</SM_DumpButton>
-  <SM_DumpButtonTooltip>Dump items safely to the ground (Click: 1 stack, Ctrl+Click: 1 item, Right-click: exact amount, Shift+Click: all stacks). Never dumps into vacuum or onto hoppers.</SM_DumpButtonTooltip>
+  <SM_SeparateStacks>Split stacks</SM_SeparateStacks>
+  <SM_SeparateStacksHint>Show each stack separately. Inspect individual gear with its info card before taking it.</SM_SeparateStacksHint>
+  <SM_OneStack>One stack</SM_OneStack>
+  <SM_AmountBounds>Enter a whole number from 1 to {0}.</SM_AmountBounds>
+  <SM_PartialWithdraw>Withdrew {1} of {2} × {0}. Check reservations and free drop cells.</SM_PartialWithdraw>
+  <SM_DumpButtonTooltip>Click for one stack, Ctrl-click for one item, right-click to enter an amount, or Shift-click for all available items in this row.</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>Dump {0} — choose amount (available {1})</SM_DumpSliderTitle>
   <SM_DumpConfirmBatch>Dump all available {0}? ({1} stacks, {2} items total)</SM_DumpConfirmBatch>
   <SM_DumpErrNotCurrentMap>Cannot dump: the storage pool is not on the currently active map.</SM_DumpErrNotCurrentMap>
@@ -114,7 +119,7 @@
   <SM_CryoInspectBanner>Cryo-vault holding: {0} stack(s) ({1} items)</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>Wealth concealment: exclude void pool &amp; cryo-vault items from colony wealth</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>Storage Mechanism Online</SM_OnboardingTitle>
-  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby (1–5 cells at Tier II) items into the void pool with permanent freshness.\n• Withdraw: Unlock Distribution Terminals at Tier II so colonists automatically fetch materials for building, crafting, medicine, and meals. Press V anytime (rebindable in Controls) to open the Void Pool.\n• Safety: Destroyed units seal their contents into a local Cryo-Vault without affecting intact units; switch the Readiness Gate to Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
+  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby (1–5 cells at Tier II) items into the void pool with permanent freshness.\n• Withdraw: Unlock Distribution Terminals at Tier II so colonists automatically fetch materials for building, crafting, medicine, and meals. Press V to open inventory (rebindable). Use Shift+V when a power switch is selected.\n• Safety: Destroyed units seal their contents into a local Cryo-Vault without affecting intact units; switch the Readiness Gate to Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
   <SM_DevDiagTitle>Storage Mechanism — Dev Diagnostics &amp; 500-Entry Audit Log</SM_DevDiagTitle>
   <SM_DevDiagTabOverview>Overview &amp; Self-Heal</SM_DevDiagTabOverview>
   <SM_DevDiagTabAudit>Audit Log ({0}/500)</SM_DevDiagTabAudit>
@@ -558,4 +563,193 @@
   <SM_FilterLoadPreset>Load preset</SM_FilterLoadPreset>
   <SM_FilterSavePreset>Save as preset</SM_FilterSavePreset>
   <SM_FilterPresetSavedMsg>Saved current intake filter ({0} item types) as the default preset for new maps.</SM_FilterPresetSavedMsg>
+  <SM_LogTitle>Logistics</SM_LogTitle>
+  <SM_LogIntro>Review stocks, manage supply and defense, issue gear and set automatic transfers.</SM_LogIntro>
+  <SM_LogOverview>Colony overview</SM_LogOverview>
+  <SM_LogCabinets>Supply and defense</SM_LogCabinets>
+  <SM_LogKits>Loadouts</SM_LogKits>
+  <SM_LogRoutes>Map transfers</SM_LogRoutes>
+  <SM_LogYesterday>Out yesterday</SM_LogYesterday>
+  <SM_LogToday>Out today</SM_LogToday>
+  <SM_LogForecastHint>Loaded vaults only. Outgoing counts include transfers and supplies since the update. Days left use 3- and 7-day net stock trends.</SM_LogForecastHint>
+  <SM_LogAutoAlert>Mobilize on hostile threats</SM_LogAutoAlert>
+  <SM_LogPrepare>Mobilize now</SM_LogPrepare>
+  <SM_LogAlarmHint>Mobilize starts combat defense and fills enabled defense crates. Return to normal manually, or let automatic alerts end when threats clear. Set quotas for shells, medicine or steel. Click a stocked item in crate settings to withdraw.</SM_LogAlarmHint>
+  <SM_LogNoCrate>Build a Stage IV tactical supply crate on this map, then select local stock or defense mode.</SM_LogNoCrate>
+  <SM_LogKeep>Local stock</SM_LogKeep>
+  <SM_LogDefense>Defense reserve</SM_LogDefense>
+  <SM_LogTimed>Scheduled grid</SM_LogTimed>
+  <SM_LogAuto>Auto resupply</SM_LogAuto>
+  <SM_LogKeepHint>Maintain quotas locally. Click a stocked item below to withdraw.</SM_LogKeepHint>
+  <SM_LogDefenseHint>Local top-ups during combat defense. Manual refills anytime.</SM_LogDefenseHint>
+  <SM_LogDispensed>Withdrew {0} of {1} from the crate.</SM_LogDispensed>
+  <SM_LogDispenseHint>Click name to take</SM_LogDispenseHint>
+  <SM_LogMobilized>{0} mobilized. {1} defense crates enabled, {2} items supplied now.</SM_LogMobilized>
+  <SM_LogNewKit>New loadout</SM_LogNewKit>
+  <SM_LogName>Loadout {0}</SM_LogName>
+  <SM_LogRemove>Delete</SM_LogRemove>
+  <SM_LogDeleteKit>Delete loadout “{0}”? Previously issued gear will be kept.</SM_LogDeleteKit>
+  <SM_LogPawn>Choose colonist</SM_LogPawn>
+  <SM_LogIssue>Issue loadout</SM_LogIssue>
+  <SM_LogKitHelp>Create a loadout. Add a primary weapon, apparel and medicine on the right. Click amounts to edit. Pick a colonist and issue orders at a terminal. Current gear may be replaced.</SM_LogKitHelp>
+  <SM_LogKitNote>Prefers quality, then condition. Skips equipped, protected or incompatible gear.</SM_LogKitNote>
+  <SM_LogKitResult>{0} jobs ordered, {1} already supplied, {2} incomplete.</SM_LogKitResult>
+  <SM_LogKitUnavailable>Check colonist availability, loadout contents and emergency silence.</SM_LogKitUnavailable>
+  <SM_LogQueued>Finish existing pickup or queued orders first.</SM_LogQueued>
+  <SM_LogNoTerminal>No reachable active terminal. Build or power a storage terminal on this map.</SM_LogNoTerminal>
+  <SM_LogOneWeapon>Only one primary weapon per loadout. Remove the old weapon first.</SM_LogOneWeapon>
+  <SM_LogItems>Gear × stock</SM_LogItems>
+  <SM_LogAutoRoute>Enable automatic transfers</SM_LogAutoRoute>
+  <SM_LogGrid>Grid settings</SM_LogGrid>
+  <SM_LogRouteHelp>Enable transfers and add the same item on both linked maps. Click the target and toggle In or Out. Senders retain their target, receivers fill to theirs. Defense pauses exports.</SM_LogRouteHelp>
+  <SM_LogRouteNote>Underlined directions are active. New rules start disabled. Emergency silence pauses transfers.</SM_LogRouteNote>
+  <SM_LogStock>Item × stock</SM_LogStock>
+  <SM_LogTarget>Target</SM_LogTarget>
+  <SM_LogDirection>Direction</SM_LogDirection>
+  <SM_LogIn>In</SM_LogIn>
+  <SM_LogOut>Out</SM_LogOut>
+  <SM_LogApply>Apply</SM_LogApply>
+  <SM_OCenter>Command center</SM_OCenter>
+  <SM_OAdviser>Adviser &amp; devices</SM_OAdviser>
+  <SM_OFactory>Workshop</SM_OFactory>
+  <SM_OWallet>Wallet &amp; vault</SM_OWallet>
+  <SM_OCombat>Combat &amp; ratings</SM_OCombat>
+  <SM_OBag>Packs &amp; beacon</SM_OBag>
+  <SM_OTechnology>Projection &amp; forge</SM_OTechnology>
+  <SM_OEvac>Evacuation</SM_OEvac>
+  <SM_OAudit>Activity</SM_OAudit>
+  <SM_ORefresh>Refresh</SM_ORefresh>
+  <SM_OStored>Stored</SM_OStored>
+  <SM_OSpend>Spendable</SM_OSpend>
+  <SM_OHint>Choose an item and quantity above. Hover over a row for full details.</SM_OHint>
+  <SM_ONotify>Daily adviser alerts when risks are detected</SM_ONotify>
+  <SM_OReport>Needs attention</SM_OReport>
+  <SM_ONormal>No stock, weapon or device alerts right now.</SM_ONormal>
+  <SM_OUnarmed>{0} colonists lack a weapon</SM_OUnarmed>
+  <SM_OOutside>{0} colonists outside coverage</SM_OOutside>
+  <SM_OOffline>{0} vaults offline</SM_OOffline>
+  <SM_OMap>Toggle overlay</SM_OMap>
+  <SM_ONetwork>Device status and locations</SM_ONetwork>
+  <SM_OMapHint>Cyan rings mark projection range, yellow marks hoppers and red marks offline or uncovered targets. Lines link to the core. Up to 32 range rings. Toggle again to hide.</SM_OMapHint>
+  <SM_OOnline>Online</SM_OOnline>
+  <SM_OOff>Offline</SM_OOff>
+  <SM_OLocate>Locate device</SM_OLocate>
+  <SM_OPriority>Resource priority</SM_OPriority>
+  <SM_OPriorityHint>Arrows change the order in which automatic tasks use stock each cycle. Current reservations are respected.</SM_OPriorityHint>
+  <SM_OMedic>Emergency medical supplies</SM_OMedic>
+  <SM_ODress>Auto-equip when idle and restore after combat</SM_ODress>
+  <SM_OProjects>Construction supplies</SM_OProjects>
+  <SM_OProduce>Production</SM_OProduce>
+  <SM_OActivity>Recent activity</SM_OActivity>
+  <SM_OFilter>Filter by selected item</SM_OFilter>
+  <SM_OIn>In</SM_OIn>
+  <SM_OOut>Out</SM_OOut>
+  <SM_OStockOnly>In stock</SM_OStockOnly>
+  <SM_OSelect>Select</SM_OSelect>
+  <SM_ONeed>Outstanding</SM_ONeed>
+  <SM_OTarget>Target</SM_OTarget>
+  <SM_OFactoryHint>Select an item, choose an available recipe and set a target. A local bench receives a native make-until bill. Deleted or suspended bills are not recreated automatically.</SM_OFactoryHint>
+  <SM_OSetTarget>Set production target</SM_OSetTarget>
+  <SM_OStopBill>Pause managed bill</SM_OStopBill>
+  <SM_ORecycle>Automatic smelting</SM_ORecycle>
+  <SM_ORecycleHint>Applies to eligible unprotected gear of this type, including items on the ground. Smelting consumes the original. Lock gear you want to keep first.</SM_ORecycleHint>
+  <SM_OLowHP>Condition &lt;= 35%</SM_OLowHP>
+  <SM_OLowQ>Poor or awful</SM_OLowQ>
+  <SM_OBuildToggle>Stage supplies and protect project stock from surplus sales and dispatch</SM_OBuildToggle>
+  <SM_OBuildHint>Blueprints and frames minus available ground stock. Stages one stack per cycle near sites within 30 tiles of a terminal. Builders finish construction.</SM_OBuildHint>
+  <SM_OBuildNow>Stage one stack</SM_OBuildNow>
+  <SM_OMoved>Moved {0} items or stacks.</SM_OMoved>
+  <SM_ONoRecipe>No eligible unlocked recipe or free bill slot on this map.</SM_ONoRecipe>
+  <SM_ODuplicate>A target bill already exists for this recipe. Check the workbench.</SM_ODuplicate>
+  <SM_OBillOK>Bill configured. Check the workbench.</SM_OBillOK>
+  <SM_OCash>Silver reserve</SM_OCash>
+  <SM_OHeld>Reserve held</SM_OHeld>
+  <SM_OUnavailable>Reserved or unavailable</SM_OUnavailable>
+  <SM_OWalletHint>Balances use real vault silver. Spendable silver excludes reservations and the reserve. Lower the reserve to release funds.</SM_OWalletHint>
+  <SM_ORules>Stock rules</SM_ORules>
+  <SM_OLock>Lock</SM_OLock>
+  <SM_OUnlock>Unlock</SM_OUnlock>
+  <SM_OEssential>Evacuate first</SM_OEssential>
+  <SM_OKeep>Retain</SM_OKeep>
+  <SM_OSell>List surplus</SM_OSell>
+  <SM_OPrice>Minimum silver per item</SM_OPrice>
+  <SM_OFree>Available surplus</SM_OFree>
+  <SM_OSaleHint>Lists one eligible surplus stack per rule at or above your minimum. Confirm during an active night market session. Reserves constrain dispatch and these listings. Locks block vault withdrawals.</SM_OSaleHint>
+  <SM_OSales>Automatic sale queue</SM_OSales>
+  <SM_OOffer>Review sale</SM_OOffer>
+  <SM_OConfirmSale>Sell at this price? Black market heat may attract a raid.</SM_OConfirmSale>
+  <SM_OSession>Offer changed or no active market session.</SM_OSession>
+  <SM_OSpecific>Individual gear locks</SM_OSpecific>
+  <SM_OSweep>Recover permitted equipment and ammo after combat</SM_OSweep>
+  <SM_OAlert>Mobilize on hostile threats</SM_OAlert>
+  <SM_OSweepNow>Recover a batch</SM_OSweepNow>
+  <SM_OWarHint>Medicine goes to available doctors near bleeding patients. Recovery skips forbidden, reserved or stored items. Mobilization outfits idle assigned colonists on the current map.</SM_OWarHint>
+  <SM_OAssign>Assign combat loadouts</SM_OAssign>
+  <SM_OPick>Choose colonist</SM_OPick>
+  <SM_OChooseKit>Assign loadout</SM_OChooseKit>
+  <SM_OClear>Remove</SM_OClear>
+  <SM_OEdit>Edit</SM_OEdit>
+  <SM_OPending>Tracking original gear. Restoration waits for the pawn and items.</SM_OPending>
+  <SM_OCancelRestore>Cancel restoration</SM_OCancelRestore>
+  <SM_OScores>Weapon recommendations</SM_OScores>
+  <SM_OScoreHint>Estimates use skill, damage, range, quality and condition. Damage is per shot or melee DPS. Special effects may change results.</SM_OScoreHint>
+  <SM_ODamage>Damage</SM_ODamage>
+  <SM_ORange>Range</SM_ORange>
+  <SM_OAidSent>Sent medicine to {0} for {1}.</SM_OAidSent>
+  <SM_OSlots>slots</SM_OSlots>
+  <SM_OEnableBag>Enable personal packs on this map</SM_OEnableBag>
+  <SM_OBagHint>Any storage implant enables access. Research III/IV/V grants 5/15/30 slots. IV enables refill, V allows caravan withdrawals, VI allows remote refill. Link a base, then set quotas. Filling consumes battery charge.</SM_OBagHint>
+  <SM_OLink>Link to this map</SM_OLink>
+  <SM_OWait>Ticks left</SM_OWait>
+  <SM_OFill>Pack</SM_OFill>
+  <SM_OSaveQuota>Save quota</SM_OSaveQuota>
+  <SM_ORefill>Auto refill</SM_ORefill>
+  <SM_OTake>Take</SM_OTake>
+  <SM_OReturn>Return</SM_OReturn>
+  <SM_ORecovery>Recover packs</SM_ORecovery>
+  <SM_ORecoveryHint>Recover from the linked base even after losing a pawn or implant. Returning all disables refill. Empty all packs before downgrading.</SM_ORecoveryHint>
+  <SM_OReturnAll>Return all</SM_OReturnAll>
+  <SM_OConfirmReturn>Return this pack to storage? Any excess stays in the pack.</SM_OConfirmReturn>
+  <SM_OBeacon>Expedition beacon</SM_OBeacon>
+  <SM_OEnableBeacon>Enable expedition supplies</SM_OEnableBeacon>
+  <SM_OBeaconHint>Carry an uninstalled direct-link chip as a beacon. Send supplies from a linked Stage IV base. Limited by weight, charge and cooldown.</SM_OBeaconHint>
+  <SM_OBeam>Send</SM_OBeam>
+  <SM_OEnergy>Energy and cooldown</SM_OEnergy>
+  <SM_OPower>Energy cost</SM_OPower>
+  <SM_OCooldown>Cooldown ticks</SM_OCooldown>
+  <SM_OEnergyHint>Cycle settings. Base battery costs in Wd are local pack 8, remote pack 100, beacon 80, projection 30 and forge 150. Cooldown applies to all except local pack filling.</SM_OEnergyHint>
+  <SM_OField>Field projection</SM_OField>
+  <SM_OEnableField>Enable projection</SM_OEnableField>
+  <SM_OFieldHint>Stage III+. Select a supply and amount, then target explored ground within 30 tiles of a core or terminal. Stages up to one stack nearby.</SM_OFieldHint>
+  <SM_OTargetCell>Choose location</SM_OTargetCell>
+  <SM_OForge>Matter forge</SM_OForge>
+  <SM_OEnableForge>Enable Stage VI forge</SM_OEnableForge>
+  <SM_OForgeHint>Only listed resources qualify. Conversion returns 60% of points, rounded down. Components require Fabrication research. Points stay on this map.</SM_OForgeHint>
+  <SM_OConvert>Convert</SM_OConvert>
+  <SM_OMake>Create</SM_OMake>
+  <SM_OConfirmConvert>Conversion permanently consumes the input. Proceed?</SM_OConfirmConvert>
+  <SM_OEnableEvac>Enable evacuation from this map</SM_OEnableEvac>
+  <SM_OEvacHint>Priority items go first, then medicine and prepared meals. Linked ships appear first. Up to four stacks per pass. Shortages or full storage pause delivery. You control departures and crew.</SM_OEvacHint>
+  <SM_OCaravan>Caravan and pod loading</SM_OCaravan>
+  <SM_OStopEvac>Stop evacuation</SM_OStopEvac>
+  <SM_ODestination>Receiving base</SM_ODestination>
+  <SM_ONoDest>No linked destination. Check power, grid and capacity.</SM_ONoDest>
+  <SM_OShip>Ship</SM_OShip>
+  <SM_OStart>Start evacuation</SM_OStart>
+  <SM_OConfirmEvac>Transfer supplies to this destination? Stopping leaves completed shipments in place.</SM_OConfirmEvac>
+  <SM_OEvacDone>Evacuation complete. Transferred {0} items.</SM_OEvacDone>
+  <SM_OEmpty>No eligible items or surplus.</SM_OEmpty>
+  <SM_OBlocked>Check toggles, tier, cooldown, weight, reserves and safe drop cells.</SM_OBlocked>
+  <SM_OPowerFail>No active core or insufficient connected battery charge.</SM_OPowerFail>
+  <SM_ODone>Done.</SM_ODone>
+  <SM_OSwitch>Toggle power</SM_OSwitch>
+  <SM_OCancelFlick>Cancel toggle</SM_OCancelFlick>
+  <SM_OHome>Empty the pack at its original base before relinking.</SM_OHome>
+  <SM_WhatsNewTitle>What's new &amp; help</SM_WhatsNewTitle>
+  <SM_WhatsNewAuto>Show updates and help once per version when entering a colony</SM_WhatsNewAuto>
+  <SM_WhatsNewNotes>What's new</SM_WhatsNewNotes>
+  <SM_WhatsNewGuide>Quick start</SM_WhatsNewGuide>
+  <!-- SM-release 1.5.1 -->
+  <SM_WhatsNewHighlights>This new window shows the current version. Choose Quick start for a tutorial. Press Esc or click the X to close.\nPress V and open Command center to check offline devices, supply shortages and stock movements.\nIn Wallet &amp; vault, set a silver reserve, preview spendable funds and lock valuable gear.\nChoose whether to stage building supplies, equip combat kits or collect gear after battle. Lock gear you want to keep before enabling automatic smelting.\nResearch expands chip packs. Carry an uninstalled direct link chip to use as a caravan supply beacon.</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>Research Field Electromechanical Storage. Build a prototype sorting core and a standard intake hopper. Power both buildings.\nAllow steel in the hopper filter. After a hauler delivers the first stack, press V to check inventory. Use Shift+V if you have selected a device with a power switch.\nAfter Tier II research, place a powered standing supply terminal near a workbench. Keep the cell in front clear so colonists can fetch materials.\nTry a reserve. From inventory open Command center, then Wallet &amp; vault. Select Silver reserve. Starting with 200 available silver, setting aside 80 leaves 120 to spend.</SM_WhatsNewSteps>
 </LanguageData>
