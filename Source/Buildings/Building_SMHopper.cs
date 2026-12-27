@@ -52,20 +52,19 @@ namespace StorageMechanism
         public bool AllowsHaulItem(Thing item, MapComponent_StoragePool pool)
             => SMHopperHaulGuard.AllowsHaulItem(this, filterConfig, item, pool);
 
-        internal bool FollowsMapFilter(ThingFilter previous)
-        {
-            ThingFilter local = GetStoreSettings()?.filter;
-            ThingFilter baseline = previous ?? GetParentStoreSettings()?.filter;
-            return SMHopperFilterEvaluator.SameAllowances(local, baseline)
-                || (previous == null && SMHopperFilterEvaluator.SameAllowances(local, def.building.defaultStorageSettings?.filter));
-        }
-
         public void SyncFromMapFilter(ThingFilter mapFilter)
         {
             StorageSettings ss = GetStoreSettings();
             if (ss?.filter == null) return;
-            ThingFilter src = mapFilter ?? GetParentStoreSettings()?.filter;
-            if (src != null && !ReferenceEquals(src, ss.filter)) ss.filter.CopyAllowancesFrom(src);
+            if (mapFilter == null) ss.filter.SetAllowAll(GetParentStoreSettings()?.filter);
+            else if (!ReferenceEquals(mapFilter, ss.filter)) ss.filter.CopyAllowancesFrom(mapFilter);
+            if (Spawned && Map != null) Notify_SettingsChanged();
+        }
+
+        public void SyncPriorityFromMap(StoragePriority priority)
+        {
+            StorageSettings ss = GetStoreSettings();
+            if (ss != null && ss.Priority != priority) ss.Priority = priority;
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -77,8 +76,11 @@ namespace StorageMechanism
             filterConfig.Clamp();
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
             pool?.RegisterHopper(this);
-            if (!respawningAfterLoad && pool?.IntakeFilter != null && FollowsMapFilter(null))
+            if (pool != null)
+            {
                 SyncFromMapFilter(pool.IntakeFilter);
+                SyncPriorityFromMap(pool.HopperPriority);
+            }
         }
 
         public override void ExposeData()
@@ -235,7 +237,7 @@ namespace StorageMechanism
             bool usesHp = item.def.useHitPoints && item.MaxHitPoints > 0;
             float hpPct = usesHp ? (float)item.HitPoints / item.MaxHitPoints : 1f;
 
-            bool allowedByStore = storeSettings == null || storeSettings.AllowedToAccept(item);
+            bool allowedByStore = storeSettings == null || storeSettings.AllowedToAccept(item) || (isBiocodedWhitelisted && pool.AllowsIntake(item) && (GetParentStoreSettings()?.AllowedToAccept(item) ?? true));
             bool hasLease = pool.IsProtectedFromReabsorb(item);
             int leaseSec = hasLease ? Mathf.CeilToInt(pool.GetReabsorbLeaseSeconds(item)) : 0;
 
@@ -268,7 +270,8 @@ namespace StorageMechanism
                 PoolAcceptableCount = item.stackCount
             };
 
-            SMHopperEvalResult preEval = SMHopperFilterEvaluator.Evaluate(filterConfig, mode, facts);
+            SMHopperFilterConfig effectiveCfg = filterConfig.ForCoreDelegation();
+            SMHopperEvalResult preEval = SMHopperFilterEvaluator.Evaluate(effectiveCfg, mode, facts);
             if (!preEval.Accepted)
             {
                 RecordRejection(item, cell, preEval.Reason, preEval.DetailInt);
@@ -281,7 +284,7 @@ namespace StorageMechanism
                 return;
             }
             facts.PoolAcceptableCount = pool.ComputeAcceptableCount(item);
-            SMHopperEvalResult eval = SMHopperFilterEvaluator.Evaluate(filterConfig, mode, facts);
+            SMHopperEvalResult eval = SMHopperFilterEvaluator.Evaluate(effectiveCfg, mode, facts);
             if (!eval.Accepted)
             {
                 RecordRejection(item, cell, eval.Reason, eval.DetailInt);
@@ -402,40 +405,35 @@ namespace StorageMechanism
                     Find.WindowStack.Add(new FloatMenu(opts));
                 }
             };
-            if (!unlocked)
-            {
-                cmd.Disable("SM_HopperRangeNeedTier2".Translate());
-            }
+            if (!unlocked) cmd.Disable("SM_HopperRangeNeedTier2".Translate());
             return cmd;
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
+            string copyZoneLabel = "CommandCopyZoneSettingsLabel".Translate();
+            string pasteZoneLabel = "CommandPasteZoneSettingsLabel".Translate();
+            Texture2D copyTex = ContentFinder<Texture2D>.Get("UI/Commands/CopySettings", false);
+            Texture2D pasteTex = ContentFinder<Texture2D>.Get("UI/Commands/PasteSettings", false);
             foreach (Gizmo g in base.GetGizmos())
             {
+                if (g is Command_Action ca && (ca.defaultLabel == copyZoneLabel || ca.defaultLabel == pasteZoneLabel || (copyTex != null && ca.icon == copyTex) || (pasteTex != null && ca.icon == pasteTex))) continue;
                 yield return g;
             }
-            if (Faction == Faction.OfPlayer)
+            if (Faction != Faction.OfPlayer) yield break;
+            yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, Position);
+            if (Map != null) yield return SMReadinessUI.CreateReadinessGizmo(Map);
+            yield return CreateRangeGizmo();
+            yield return Dialog_SMStorageFilter.CreateFilterGizmo(Map);
+            yield return new Command_Action
             {
-                yield return Building_SMTerminal.CreateOpenVaultGizmo(Map, Position);
-                if (Map != null)
-                {
-                    yield return SMReadinessUI.CreateReadinessGizmo(Map);
-                }
-                yield return CreateRangeGizmo();
-                yield return new Command_Action
-                {
-                    defaultLabel = "SM_HopperConfigGizmoLabel".Translate(),
-                    defaultDesc = "SM_HopperConfigGizmoDesc".Translate(),
-                    icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_Hopper", false) ?? BaseContent.BadTex,
-                    action = delegate
-                    {
-                        Find.WindowStack.Add(new Dialog_SMHopperConfig(this));
-                    }
-                };
-                yield return SMHopperClipboard.CreateCopyGizmo(this);
-                if (SMHopperClipboard.HasData) yield return SMHopperClipboard.CreatePasteGizmo(this);
-            }
+                defaultLabel = "SM_HopperConfigGizmoLabel".Translate(),
+                defaultDesc = "SM_HopperConfigGizmoDesc".Translate(),
+                icon = ContentFinder<Texture2D>.Get("StorageMechanism/UI/SM_Hopper", false) ?? BaseContent.BadTex,
+                action = () => Find.WindowStack.Add(new Dialog_SMHopperConfig(this))
+            };
+            yield return SMHopperClipboard.CreateCopyGizmo(this);
+            if (SMHopperClipboard.HasData) yield return SMHopperClipboard.CreatePasteGizmo(this);
         }
 
         public override string GetInspectString()

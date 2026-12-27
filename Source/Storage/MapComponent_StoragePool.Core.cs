@@ -29,6 +29,7 @@ namespace StorageMechanism
         private SMCryoVault cryoVault;
         private SMAuditLog auditLog = new SMAuditLog();
         private SMSelfHealReport lastSelfHealReport = new SMSelfHealReport();
+        private SMNutritionProfile nutritionProfile = new SMNutritionProfile();
         private bool onboardingShown;
         private readonly SMLedgerEngine<Thing, Building_SMStorageUnit> ledger;
         private int txActiveDepth;
@@ -52,6 +53,7 @@ namespace StorageMechanism
         public bool HasCryoItems => cryoVault != null && cryoVault.HasFrozenItems;
         public SMAuditLog AuditLog => auditLog;
         public SMSelfHealReport LastSelfHealReport => lastSelfHealReport;
+        public SMNutritionProfile Nutrition => nutritionProfile ?? (nutritionProfile = new SMNutritionProfile());
         public bool OnboardingShown => onboardingShown;
         public int ActiveClaimCount => claims.Count;
         public int ActiveHopperCount { get { int n = 0; foreach (Building_SMHopper h in hoppers) if (h != null && h.Spawned && !h.Destroyed) n++; return n; } }
@@ -119,6 +121,7 @@ namespace StorageMechanism
         {
             base.ExposeData();
             Scribe_Deep.Look(ref intakeFilter, "smIntakeFilter"); Scribe_Values.Look(ref intakeFilterConfigured, "smIntakeFilterConfigured", intakeFilter != null);
+            Scribe_Values.Look(ref hopperPriority, "smHopperPriority", StoragePriority.Important);
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
             Scribe_Values.Look(ref lastEvacuateCell, "lastEvacuateCell", IntVec3.Invalid);
             Scribe_Values.Look(ref readinessMode, "readinessMode", SMReadinessMode.Normal);
@@ -152,6 +155,8 @@ namespace StorageMechanism
             if (auditLog == null) auditLog = new SMAuditLog();
             Scribe_Deep.Look(ref lastSelfHealReport, "lastSelfHealReport");
             if (lastSelfHealReport == null) lastSelfHealReport = new SMSelfHealReport();
+            Scribe_Deep.Look(ref nutritionProfile, "smNutritionProfile");
+            if (nutritionProfile == null) nutritionProfile = new SMNutritionProfile();
             Scribe_Values.Look(ref onboardingShown, "onboardingShown", false); ExposeResilienceData();
             ExposeLogistics();
             ExposeOps();
@@ -358,7 +363,7 @@ namespace StorageMechanism
             }
         }
 
-        private IntVec3 GetFallbackDropCell()
+        internal IntVec3 GetFallbackDropCell()
         {
             for (int i = 0; i < terminals.Count; i++)
             {

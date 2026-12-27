@@ -12,15 +12,26 @@ namespace StorageMechanism
         private readonly Vector2[] offsets = new Vector2[2];
         private readonly string[][] entries = new string[2][];
         private int page;
+        private bool dontShowThisVersion = true;
 
         public override Vector2 InitialSize => new Vector2(
-            Mathf.Min(640f, UI.screenWidth - 24f), Mathf.Min(506f, UI.screenHeight - 24f));
+            Mathf.Min(640f, UI.screenWidth - 24f), Mathf.Min(532f, UI.screenHeight - 24f));
 
-        public Dialog_SMWhatsNew()
+        public Dialog_SMWhatsNew() : this(false) { }
+
+        public Dialog_SMWhatsNew(bool autoTriggered)
         {
             doCloseX = doCloseButton = closeOnCancel = true;
             forcePause = absorbInputAroundWindow = true;
             closeOnClickedOutside = false;
+            var settings = StorageMechanismMod.Settings;
+            dontShowThisVersion = autoTriggered || settings == null || settings.lastReleaseSeen == StorageMechanismMod.Version;
+        }
+
+        public override void PostClose()
+        {
+            base.PostClose();
+            SMReleaseNotice.CommitDismissal(dontShowThisVersion);
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -52,8 +63,12 @@ namespace StorageMechanism
 
                 Text.WordWrap = true;
                 Text.Anchor = TextAnchor.UpperLeft;
-                // Keep the standard localized Close button outside the scroll view.
-                DrawList(new Rect(0, 87f, w, Mathf.Max(1f, inRect.height - 140f)));
+                // Keep the Achtung!-style dismiss checkbox and Close button outside the scroll view.
+                DrawList(new Rect(0, 87f, w, Mathf.Max(1f, inRect.height - 172f)));
+                Widgets.CheckboxLabeled(
+                    new Rect(4f, inRect.height - 78f, w - 8f, 26f),
+                    "SM_WhatsNewDontShowAgain".Translate(),
+                    ref dontShowThisVersion);
             }
             finally
             {

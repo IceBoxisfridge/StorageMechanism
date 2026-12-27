@@ -36,6 +36,7 @@ namespace StorageMechanism
         public static JobDef SM_TakeAnimalFoodFromPool;
         public static JobDef SM_TakeDrugFromPool;
         public static JobDef SM_DeliverFacilityNutritionFromPool;
+        public static JobDef SM_TakeSynthesizedMeal;
 
         static SMJobDefOf()
         {
@@ -64,6 +65,15 @@ namespace StorageMechanism
         public bool orbitalTradeDirectDeposit = true;
         public bool groundTradeVaultAccess = true;
         public bool enableCoreCryoCooling = true;
+        public bool showMainTabButton = true;
+        public bool vaultAutoPause = false;
+        public bool vaultAutoFocusSearch = false;
+        public bool vaultShowInspector = true;
+        public bool vaultSidebarCollapsed = false;
+        public float vaultWindowWidth = 0f;
+        public float vaultWindowHeight = 0f;
+        public bool hotkeyMigrated180 = false;
+        public bool hotkeyMigrated181 = false;
         public string customDefaultIntakePresetXml = string.Empty;
         public List<string> favoriteDefs = new List<string>();
 
@@ -127,6 +137,15 @@ namespace StorageMechanism
             Scribe_Values.Look(ref orbitalTradeDirectDeposit, "orbitalTradeDirectDeposit", true);
             Scribe_Values.Look(ref groundTradeVaultAccess, "smGroundTradeVaultAccess", true);
             Scribe_Values.Look(ref enableCoreCryoCooling, "smEnableCoreCryoCooling", true);
+            Scribe_Values.Look(ref showMainTabButton, "smShowMainTabButton", true);
+            Scribe_Values.Look(ref vaultAutoPause, "smVaultAutoPause", false);
+            Scribe_Values.Look(ref vaultAutoFocusSearch, "smVaultAutoFocusSearch", false);
+            Scribe_Values.Look(ref vaultShowInspector, "smVaultShowInspector", true);
+            Scribe_Values.Look(ref vaultSidebarCollapsed, "smVaultSidebarCollapsed", false);
+            Scribe_Values.Look(ref vaultWindowWidth, "smVaultWindowWidth", 0f);
+            Scribe_Values.Look(ref vaultWindowHeight, "smVaultWindowHeight", 0f);
+            Scribe_Values.Look(ref hotkeyMigrated180, "smHotkeyMigrated180", false);
+            Scribe_Values.Look(ref hotkeyMigrated181, "smHotkeyMigrated181", false);
             Scribe_Values.Look(ref customDefaultIntakePresetXml, "customDefaultIntakePresetXml", string.Empty);
             Scribe_Collections.Look(ref favoriteDefs, "smFavoriteDefs", LookMode.Value);
             favoriteDefs ??= new List<string>();
@@ -140,7 +159,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "1.7.0";
+        public const string Version = "1.9.0";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }
@@ -158,12 +177,16 @@ namespace StorageMechanism
             return "SM_ModName".Translate();
         }
 
+        private Vector2 settingsScroll;
+
         public override void DoSettingsWindowContents(Rect inRect)
         {
             float current = SMCapacityMath.ClampMultiplier(Settings.slotMultiplier);
             Settings.slotMultiplier = current;
+            Rect view = new Rect(0f, 0f, inRect.width - 18f, 640f);
+            Widgets.BeginScrollView(inRect, ref settingsScroll, view);
             Listing_Standard ls = new Listing_Standard();
-            ls.Begin(inRect);
+            ls.Begin(view);
             Rect presetRow = ls.GetRect(30f);
             float pw = (presetRow.width - 12f) / 3f;
             if (Widgets.ButtonText(new Rect(presetRow.x, presetRow.y, pw, 28f), "SM_PresetHardcore".Translate())) Settings.ApplyBalancePreset(0);
@@ -192,9 +215,14 @@ namespace StorageMechanism
             ls.CheckboxLabeled("SM_SettingOrbitalTradeDirectDeposit".Translate(), ref Settings.orbitalTradeDirectDeposit);
             ls.CheckboxLabeled("SM_SettingGroundTrade".Translate(), ref Settings.groundTradeVaultAccess);
             ls.CheckboxLabeled("SM_SettingCryoCooling".Translate(), ref Settings.enableCoreCryoCooling);
+            ls.Gap(6f);
+            ls.CheckboxLabeled("SM_SettingShowMainTab".Translate(), ref Settings.showMainTabButton);
+            ls.CheckboxLabeled("SM_SettingVaultAutoPause".Translate(), ref Settings.vaultAutoPause);
+            ls.CheckboxLabeled("SM_SettingVaultAutoFocus".Translate(), ref Settings.vaultAutoFocusSearch);
             ls.CheckboxLabeled("SM_WhatsNewAuto".Translate(), ref Settings.showReleaseNotes);
             if (ls.ButtonText("SM_WhatsNewTitle".Translate() + "   v" + Version)) SMReleaseNotice.Open();
             ls.End();
+            Widgets.EndScrollView();
         }
 
         public override void WriteSettings()
@@ -236,10 +264,13 @@ namespace StorageMechanism
                 harmony.PatchAll(Assembly.GetExecutingAssembly());
                 PawnScanIsolationPatch.Apply(harmony);
                 SMDoBillPatches.Apply(harmony);
+                SMSurgeryMenuPatches.TryApply(harmony);
                 SMGravshipLifecyclePatch.TryApply(harmony);
                 CeleTechSoftBridge.TryApply(harmony);
                 SMMechModSoftBridge.Initialize();
                 SMVehicleAndFactoryBridge.Initialize();
+                Compat_MinesAndRimefeller.TryApply(harmony);
+                LongEventHandler.ExecuteWhenFinished(SMHotkeyMigration.TryRun);
 
                 int count = 0;
                 foreach (MethodBase m in harmony.GetPatchedMethods())

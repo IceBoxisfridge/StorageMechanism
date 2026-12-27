@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -6,30 +7,87 @@ namespace StorageMechanism
 {
     public sealed class Dialog_SMStorageFilter : SMScrollableWindow
     {
+        private static readonly StoragePriority[] ValidPriorities =
+        {
+            StoragePriority.Low,
+            StoragePriority.Normal,
+            StoragePriority.Preferred,
+            StoragePriority.Important,
+            StoragePriority.Critical
+        };
+
         private readonly Map map;
-        private readonly Building_SMHopper hopper;
         private readonly ThingFilterUI.UIState state = new ThingFilterUI.UIState();
         private readonly ThingFilter draft = new ThingFilter();
+        private StoragePriority draftPriority = StoragePriority.Important;
 
-        public override Vector2 InitialSize => new Vector2(630f, 660f);
+        public override Vector2 InitialSize => new Vector2(680f, 690f);
+
+        public static Command_Action CreateFilterGizmo(Map map, Building_SMHopper hopper = null) => new Command_Action
+        {
+            defaultLabel = "SM_FilterGizmoMapLabel".Translate(),
+            defaultDesc = (hopper == null ? "SM_FilterGizmoMapDesc" : "SM_FilterGizmoHopperDesc").Translate(),
+            icon = ContentFinder<Texture2D>.Get("UI/Designators/ZoneCreate_Stockpile", false) ?? BaseContent.BadTex,
+            action = () =>
+            {
+                if (map != null && !map.Disposed) Find.WindowStack.Add(new Dialog_SMStorageFilter(map));
+            }
+        };
+
+        private static void ApplyResourcesOnlyPreset(ThingFilter filter)
+        {
+            filter.SetDisallowAll();
+            string[] cats = { "ResourcesRaw", "Manufactured", "Textiles", "StoneBlocks", "Chunks", "Foods", "Medicine" };
+            for (int i = 0; i < cats.Length; i++)
+            {
+                ThingCategoryDef cat = DefDatabase<ThingCategoryDef>.GetNamedSilentFail(cats[i]);
+                if (cat != null) filter.SetAllow(cat, true);
+            }
+            SpecialThingFilterDef deadman = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail("AllowDeadmansApparel");
+            if (deadman != null) filter.SetAllow(deadman, false);
+            SpecialThingFilterDef rotten = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail("AllowRotten");
+            if (rotten != null) filter.SetAllow(rotten, false);
+        }
+
+        private static void ExcludeCorpsesAndTainted(ThingFilter filter)
+        {
+            if (ThingCategoryDefOf.Corpses != null) filter.SetAllow(ThingCategoryDefOf.Corpses, false);
+            SpecialThingFilterDef deadman = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail("AllowDeadmansApparel");
+            if (deadman != null) filter.SetAllow(deadman, false);
+            SpecialThingFilterDef rotten = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail("AllowRotten");
+            if (rotten != null) filter.SetAllow(rotten, false);
+            SpecialThingFilterDef biocoded = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail("AllowBiocodedWeapons");
+            if (biocoded != null) filter.SetAllow(biocoded, false);
+        }
 
         public Dialog_SMStorageFilter(Map map, Building_SMHopper hopper = null)
         {
             this.map = map;
-            this.hopper = hopper;
             forcePause = true;
             absorbInputAroundWindow = true;
             doCloseX = true;
             draggable = true;
-            ThingFilter source = hopper != null ? hopper.GetStoreSettings().filter
-                : MapComponent_StoragePool.Get(map)?.IntakeFilter;
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            ThingFilter source = pool?.IntakeFilter;
             if (source == null) draft.SetAllowAll(null);
             else draft.CopyAllowancesFrom(source);
+            draftPriority = pool != null ? pool.HopperPriority : StoragePriority.Important;
+        }
+
+        private void OpenPriorityMenu()
+        {
+            List<FloatMenuOption> opts = new List<FloatMenuOption>(ValidPriorities.Length);
+            for (int i = 0; i < ValidPriorities.Length; i++)
+            {
+                StoragePriority prio = ValidPriorities[i];
+                opts.Add(new FloatMenuOption(prio.Label().CapitalizeFirst(), () => draftPriority = prio));
+            }
+            Find.WindowStack.Add(new FloatMenu(opts));
         }
 
         protected override void DrawContents(Rect rect)
         {
-            if (map == null || map.Disposed || (hopper != null && hopper.Map != map))
+            if (map == null || map.Disposed)
             {
                 Close();
                 return;
@@ -37,8 +95,7 @@ namespace StorageMechanism
             var pool = MapComponent_StoragePool.Get(map);
             if (pool == null) { Close(); return; }
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 270f, 34f),
-                (hopper == null ? "SM_MapFilter" : "SM_HopperFilter").Translate());
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 270f, 34f), "SM_MapFilter".Translate());
             Text.Font = GameFont.Small;
             if (Widgets.ButtonText(new Rect(rect.xMax - 260f, rect.y + 2f, 124f, 28f), "SM_FilterLoadPreset".Translate()))
             {
@@ -52,18 +109,38 @@ namespace StorageMechanism
                     Messages.Message("SM_FilterPresetSavedMsg".Translate(draft.AllowedDefCount), MessageTypeDefOf.PositiveEvent, false);
                 }
             }
-            Widgets.Label(new Rect(rect.x, rect.y + 38f, rect.width, 64f),
-                (hopper == null ? "SM_MapFilterHint" : "SM_HopperFilterHint").Translate());
-            ThingFilterUI.DoThingFilterConfigWindow(
-                new Rect(rect.x, rect.y + 104f, rect.width, rect.height - 150f),
-                state, draft, hopper?.GetParentStoreSettings()?.filter, map: map);
+            Widgets.Label(new Rect(rect.x, rect.y + 36f, rect.width, 44f), "SM_MapFilterHint".Translate());
 
-            float y = rect.yMax - 34f;
+            // 4 one-click quick preset buttons for effortless storage rule setup
+            float qy = rect.y + 82f;
+            float qw = (rect.width - 18f) / 4f;
+            if (Widgets.ButtonText(new Rect(rect.x, qy, qw, 26f), "SM_FilterQuickAll".Translate()))
+                draft.SetAllowAll(null);
+            if (Widgets.ButtonText(new Rect(rect.x + qw + 6f, qy, qw, 26f), "SM_FilterQuickNone".Translate()))
+                draft.SetDisallowAll();
+            if (Widgets.ButtonText(new Rect(rect.x + (qw + 6f) * 2f, qy, qw, 26f), "SM_FilterQuickResources".Translate()))
+                ApplyResourcesOnlyPreset(draft);
+            if (Widgets.ButtonText(new Rect(rect.x + (qw + 6f) * 3f, qy, qw, 26f), "SM_FilterQuickClean".Translate()))
+                ExcludeCorpsesAndTainted(draft);
+
+            ThingFilterUI.DoThingFilterConfigWindow(
+                new Rect(rect.x, rect.y + 114f, rect.width, rect.height - 196f),
+                state, draft, null, map: map);
+
+            float infoY = rect.yMax - 72f;
             string allowed = "SM_AllowedTypes".Translate(draft.AllowedDefCount);
-            SMDialogControls.Label(new Rect(rect.x + 183f, y + 5f, rect.width - 468f, 24f), allowed);
-            if (hopper == null && pool.IntakeFilter != null &&
+            SMDialogControls.Label(new Rect(rect.x, infoY + 4f, rect.width - 250f, 24f), allowed);
+            if (Widgets.ButtonText(new Rect(rect.xMax - 244f, infoY, 244f, 28f),
+                "SM_FilterHopperPriorityBtn".Translate(draftPriority.Label().CapitalizeFirst())))
+            {
+                OpenPriorityMenu();
+            }
+
+            float y = rect.yMax - 36f;
+            if (pool.IntakeFilter != null &&
                 Widgets.ButtonText(new Rect(rect.x, y, 175f, 32f), "SM_FilterDisable".Translate()))
             {
+                pool.SetHopperPriority(draftPriority);
                 pool.SetIntakeFilter(null);
                 Close();
                 return;
@@ -75,8 +152,11 @@ namespace StorageMechanism
             }
             if (Widgets.ButtonText(new Rect(rect.xMax - 144f, y, 144f, 32f), "SM_FilterApply".Translate()))
             {
-                if (hopper == null) pool.SetIntakeFilter(draft);
-                else hopper.GetStoreSettings().filter.CopyAllowancesFrom(draft);
+                pool.SetHopperPriority(draftPriority);
+                pool.SetIntakeFilter(draft);
+                int hoppers = pool.ActiveHopperCount;
+                if (hoppers > 0)
+                    Messages.Message("SM_FilterSyncedAllMsg".Translate(hoppers), MessageTypeDefOf.PositiveEvent, false);
                 Close();
             }
         }
@@ -153,10 +233,11 @@ namespace StorageMechanism
                 : "SM_MapFilterActive".Translate(current.AllowedDefCount).ToString();
         }
 
-        internal static string Search(Rect rect, string value, ref Vector2 scroll)
+        internal static string Search(Rect rect, string value, ref Vector2 scroll, string controlName = null)
         {
             Rect clear = new Rect(rect.xMax - 32f, rect.y, 32f, rect.height);
             rect.width -= 36f;
+            if (!string.IsNullOrEmpty(controlName)) GUI.SetNextControlName(controlName);
             string next = Widgets.TextField(rect, value ?? string.Empty);
             string hint = "SM_SearchPlaceholder".Translate();
             TooltipHandler.TipRegion(rect, hint);
@@ -169,7 +250,7 @@ namespace StorageMechanism
                 GUI.color = before;
             }
             TooltipHandler.TipRegion(clear, "SM_ClearSearch".Translate());
-            if (Widgets.ButtonText(clear, "\u00d7")) next = string.Empty;
+            if (Widgets.ButtonText(clear, "\u00d7")) { UI.UnfocusCurrentControl(); next = string.Empty; }
             if (next != value) scroll = Vector2.zero;
             return next;
         }

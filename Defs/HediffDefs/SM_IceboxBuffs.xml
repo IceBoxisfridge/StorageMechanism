@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef Name="SM_IceboxBuffBase" Abstract="True">
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.36, 0.94, 0.96)</defaultLabelColor>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <maxSeverity>1.0</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>45000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Aim</defName>
+    <label>冰盒盲盒·冰凝锁定</label>
+    <description>icebox 特制营养膏的虚空微晶稳定了神经微颤，大幅提升射击准度并缩短瞄准时间。</description>
+    <stages>
+      <li>
+        <statOffsets>
+          <ShootingAccuracyPawn>3.0</ShootingAccuracyPawn>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.85</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Speed</defName>
+    <label>冰盒盲盒·极寒超频</label>
+    <description>超低温微调剂让下肢肌纤维瞬间超频，移动速度与闪避反应显著提升。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.15</MoveSpeed>
+        </statFactors>
+        <statOffsets>
+          <MeleeDodgeChance>4.0</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Work</defName>
+    <label>冰盒盲盒·流体工效</label>
+    <description>思维与手眼协调进入高度流畅的低温超导态，全局工作效率明显加快。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <WorkSpeedGlobal>1.18</WorkSpeedGlobal>
+          <GeneralLaborSpeed>1.10</GeneralLaborSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Pain</defName>
+    <label>冰盒盲盒·零度镇痛</label>
+    <description>清凉微晶温和抑制痛觉传导并提振意识，让殖民者在激战中更耐痛、更清醒。</description>
+    <stages>
+      <li>
+        <painFactor>0.78</painFactor>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>0.05</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Immunity</defName>
+    <label>冰盒盲盒·活性抗体</label>
+    <description>低温锁鲜的活性肽加速免疫应答与体能恢复，对抗感染与疾病事半功倍。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <ImmunityGainSpeed>1.25</ImmunityGainSpeed>
+          <RestRateMultiplier>1.15</RestRateMultiplier>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Melee</defName>
+    <label>冰盒盲盒·冷萃直觉</label>
+    <description>爆发性的神经反射强化了近战出招准度与闪避直觉。</description>
+    <stages>
+      <li>
+        <statOffsets>
+          <MeleeHitChance>4.0</MeleeHitChance>
+          <MeleeDodgeChance>5.0</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Research</defName>
+    <label>冰盒盲盒·超导思维</label>
+    <description>冰镇薄荷青微晶给大脑开了液氮散热，科研推演与技能学习速率飞升。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <ResearchSpeed>1.25</ResearchSpeed>
+          <GlobalLearningFactor>1.20</GlobalLearningFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Medical</defName>
+    <label>冰盒盲盒·冷链外科</label>
+    <description>极度沉稳的低温指感大幅提高包扎速度、治疗质量与手术成功率。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <MedicalTendSpeed>1.20</MedicalTendSpeed>
+          <MedicalTendQuality>1.15</MedicalTendQuality>
+        </statFactors>
+        <statOffsets>
+          <MedicalSurgerySuccessChance>0.10</MedicalSurgerySuccessChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Craft</defName>
+    <label>冰盒盲盒·零下巧匠</label>
+    <description>高度精准的肌肉控制力让制造、锻造与建造成功率节节攀升。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <GeneralLaborSpeed>1.22</GeneralLaborSpeed>
+        </statFactors>
+        <statOffsets>
+          <ConstructSuccessChance>0.15</ConstructSuccessChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Social</defName>
+    <label>冰盒盲盒·冰镇唇舌</label>
+    <description>清爽提神的分子香气让谈吐如沐春风，社交影响力、议价与谈判能力全面强化。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <SocialImpact>1.25</SocialImpact>
+          <NegotiationAbility>1.15</NegotiationAbility>
+        </statFactors>
+        <statOffsets>
+          <TradePriceImprovement>0.10</TradePriceImprovement>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Harvest</defName>
+    <label>冰盒盲盒·霜刃采掘</label>
+    <description>耐力与节奏感同步爆发，农作收割与矿脉挖掘效率大幅提速。</description>
+    <stages>
+      <li>
+        <statFactors>
+          <PlantWorkSpeed>1.25</PlantWorkSpeed>
+          <MiningSpeed>1.25</MiningSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <HediffDef ParentName="SM_IceboxBuffBase">
+    <defName>SM_IceboxBuff_Endurance</defName>
+    <label>冰盒盲盒·虚空恒温</label>
+    <description>虚空微晶在体表形成轻微热调节与抗疲劳屏障，拓宽舒适温区、减缓疲劳并稳固心神。</description>
+    <stages>
+      <li>
+        <statOffsets>
+          <ComfyTemperatureMin>-15</ComfyTemperatureMin>
+          <ComfyTemperatureMax>15</ComfyTemperatureMax>
+          <MentalBreakThreshold>-0.08</MentalBreakThreshold>
+          <PsychicSensitivity>0.15</PsychicSensitivity>
+        </statOffsets>
+        <statFactors>
+          <RestFallRateFactor>0.82</RestFallRateFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

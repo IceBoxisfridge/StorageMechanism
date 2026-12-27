@@ -10,6 +10,7 @@ namespace StorageMechanism
     {
         private sealed class DisplayRow
         {
+            public string RowKey;
             public Thing Representative;
             public ThingDef Def;
             public List<Thing> Stacks = new List<Thing>(4);
@@ -22,15 +23,20 @@ namespace StorageMechanism
             public float BestHitPoints = 2f;
         }
 
-        private const float RowHeight = 34f;
+        private const float RowHeight = 36f;
+        private const float InspectorWidth = 272f;
+        private const string SearchControlName = "SM_VaultSearchField";
 
         private readonly Map map;
-        private readonly IntVec3 dropCell;
+        private IntVec3 dropCell;
         private string searchText = "";
         private Vector2 scrollPos;
         private SMBatchEjectCategory category;
         private SMInventorySortMode sortMode = SMInventorySortMode.Available;
+        private SMInventoryQuickFilter quickFilter = SMInventoryQuickFilter.None;
         private bool separateStacks;
+        private string selectedRowKey;
+        private bool pendingAutoFocus;
         internal Map InventoryMap => map;
         private long cachedReservations = -1;
         private long cachedRevision = -1;
@@ -38,7 +44,7 @@ namespace StorageMechanism
         private int lastDumpFrame = -1;
         private readonly List<DisplayRow> rows = new List<DisplayRow>(32);
 
-        public override Vector2 InitialSize => new Vector2(820f, 640f);
+        public override Vector2 InitialSize => new Vector2(960f, 660f);
 
         public Dialog_SMInventory(Map map, IntVec3 dropCell)
         {
@@ -49,6 +55,31 @@ namespace StorageMechanism
             draggable = true;
             resizeable = true;
             absorbInputAroundWindow = false;
+            pendingAutoFocus = StorageMechanismMod.Settings?.vaultAutoFocusSearch == true;
+        }
+
+        internal void UpdateDropCell(IntVec3 newDropCell)
+        {
+            if (newDropCell.IsValid) dropCell = newDropCell;
+        }
+
+        internal void RequestAutoFocusIfEnabled()
+        {
+            pendingAutoFocus = StorageMechanismMod.Settings?.vaultAutoFocusSearch == true;
+        }
+
+        internal void DrawInHub(Rect area)
+        {
+            EmbeddedMode = true;
+            GUI.BeginGroup(area);
+            try
+            {
+                DrawContents(new Rect(0f, 0f, area.width, area.height));
+            }
+            finally
+            {
+                GUI.EndGroup();
+            }
         }
 
         private void RebuildRowsIfNeeded(MapComponent_StoragePool pool)
@@ -73,26 +104,24 @@ namespace StorageMechanism
             foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
             {
                 ThingDef def = kv.Key;
-                if (def == null)
-                {
-                    continue;
-                }
+                if (def == null) continue;
                 byLabel.Clear();
                 List<Thing> bucket = kv.Value;
                 for (int i = 0; i < bucket.Count; i++)
                 {
                     Thing item = bucket[i];
-                    if (item == null || item.Destroyed || item.stackCount <= 0)
-                    {
-                        continue;
-                    }
+                    if (item == null || item.Destroyed || item.stackCount <= 0) continue;
                     if (category != SMBatchEjectCategory.All && SMBatchEjectEngine.ClassifyItem(item) != category)
                         continue;
+                    if (quickFilter == SMInventoryQuickFilter.MinifiedOnly && !(item is MinifiedThing))
+                        continue;
                     string label = item.LabelCapNoCount;
-                    if (!SMInventoryInput.Matches(label, def.defName, needle)) continue;
+                    bool itemLocked = pool.Ops != null && (pool.Ops.Get(def.defName)?.locked == true || pool.Ops.pins.Contains(item.thingIDNumber));
+                    if (!SMInventoryInput.MatchesRich(item, label, def, needle, itemLocked)) continue;
                     if (separateStacks || !byLabel.TryGetValue(label, out DisplayRow match))
                     {
-                        match = new DisplayRow { Representative = item, Def = def, Label = label };
+                        string key = separateStacks ? ("#" + item.thingIDNumber) : (def.defName + "|" + label);
+                        match = new DisplayRow { RowKey = key, Representative = item, Def = def, Label = label };
                         if (!separateStacks) byLabel.Add(label, match);
                         rows.Add(match);
                     }
@@ -105,11 +134,8 @@ namespace StorageMechanism
                         float mv = SafeMarketValue(item);
                         if (mv > match.MaxMarketValue) match.MaxMarketValue = mv;
                     }
-                    else if (sortMode == SMInventorySortMode.HitPoints)
-                    {
-                        float hp = ComputeHitPointsFraction(item);
-                        if (match.Stacks.Count == 1 || hp < match.BestHitPoints) match.BestHitPoints = hp;
-                    }
+                    float hp = ComputeHitPointsFraction(item);
+                    if (match.Stacks.Count == 1 || hp < match.BestHitPoints) match.BestHitPoints = hp;
                     int avail = pool.AvailableToWithdraw(item, null);
                     if (avail > 0)
                     {
@@ -118,6 +144,11 @@ namespace StorageMechanism
                     }
                 }
             }
+
+            if (quickFilter == SMInventoryQuickFilter.PinnedOnly)
+                rows.RemoveAll(r => !IsRowFavorite(r));
+            else if (quickFilter == SMInventoryQuickFilter.LockedOnly)
+                rows.RemoveAll(r => !IsRowLocked(pool, r));
 
             SortRows();
         }
@@ -158,10 +189,7 @@ namespace StorageMechanism
             for (int i = 0; i < row.Stacks.Count; i++)
             {
                 Thing s = row.Stacks[i];
-                if (s == null || s.Destroyed || s.stackCount <= 0)
-                {
-                    continue;
-                }
+                if (s == null || s.Destroyed || s.stackCount <= 0) continue;
                 int avail = pool.AvailableToWithdraw(s, null);
                 if (avail > 0)
                 {
@@ -175,95 +203,169 @@ namespace StorageMechanism
 
         protected override void DrawContents(Rect inRect)
         {
-            if (map == null || map.Disposed || map != Find.CurrentMap) { Close(); return; }
+            if (map == null || map.Disposed || map != Find.CurrentMap) { if (!EmbeddedMode) Close(); return; }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-            if (pool == null)
-            {
-                Close();
-                return;
-            }
+            if (pool == null) { if (!EmbeddedMode) Close(); return; }
+            if (!EmbeddedMode && SMInventoryInput.TryCloseWindowOnHotkey(this)) return;
+
+            HandleSearchFocusShortcut();
             RebuildRowsIfNeeded(pool);
-            pool.GetTotalSlotStats(out long usedSlots, out long totalSlots);
 
-            Text.Font = GameFont.Medium;
-            try
-            {
-                SMDialogControls.Label(new Rect(inRect.x, inRect.y, Mathf.Max(80f, inRect.width - 230f), 32f),
-                    "SM_WindowTitle".Translate(
-                        SMFormat.Exact(usedSlots),
-                        SMFormat.Capacity(totalSlots, pool.HasInfiniteCapacity),
-                        SMFormat.Exact(rows.Count)));
-            }
-            finally
-            {
-                Text.Font = GameFont.Small;
-            }
-
-            if (Widgets.ButtonText(new Rect(inRect.xMax - 224f, inRect.y, 188f, 30f), "SM_HubTitle".Translate()))
-                Dialog_SMControlHub.Open(map, dropCell);
-            float searchY = inRect.y + 38f;
+            float y = inRect.y;
             float w = inRect.width;
+
+            if (!EmbeddedMode)
+            {
+                pool.GetTotalSlotStats(out long usedSlots, out long totalSlots);
+                SMInventoryVisuals.DrawCapacityBar(
+                    new Rect(inRect.x, y, Mathf.Max(180f, w - 210f), 28f),
+                    usedSlots, totalSlots, pool.HasInfiniteCapacity, pool.ActiveUnitCount, pool.ActiveTerminalCount);
+                if (Widgets.ButtonText(new Rect(inRect.xMax - 202f, y, 202f, 28f), "SM_HubTitle".Translate()))
+                {
+                    Close(false);
+                    Dialog_SMControlHub.Open(map, dropCell, SMHubSection.Inventory);
+                    return;
+                }
+                y += 34f;
+            }
+
+            // Toolbar row: Search + Quick Filter + Separate Stacks + Inspector Toggle
             float right = inRect.xMax;
-            Rect rules = new Rect(right - 198f, searchY, 198f, 28f);
-            if (SMDialogControls.Choice(rules, SMDialogControls.MapFilterLabel(pool), pool.IntakeFilter != null, "SM_MapFilterHint".Translate()))
-                Find.WindowStack.Add(new Dialog_SMStorageFilter(map));
-            right = rules.x - 6f;
-            if (pool.HasCryoItems)
+            bool showInspector = StorageMechanismMod.Settings?.vaultShowInspector != false;
+            right -= 78f;
+            if (SMDialogControls.Choice(new Rect(right, y, 78f, 28f),
+                "SM_InspectorToggleBtn".Translate(), showInspector, "SM_InspectorToggleHint".Translate()))
             {
-                right -= 150f;
-                if (SMDialogControls.Choice(new Rect(right, searchY, 144f, 28f),
-                    "SM_CryoThawGizmoLabel".Translate(pool.CryoVault.FrozenStackCount), false)) pool.ThawCryoVaultWithFeedback();
+                UI.UnfocusCurrentControl();
+                if (StorageMechanismMod.Settings != null)
+                {
+                    StorageMechanismMod.Settings.vaultShowInspector = !showInspector;
+                    StorageMechanismMod.Settings.Write();
+                }
+                showInspector = !showInspector;
             }
-            if (Prefs.DevMode)
-            {
-                right -= 112f;
-                if (Widgets.ButtonText(new Rect(right, searchY, 106f, 28f), "SM_DevDiagOpenBtn".Translate()))
-                    Find.WindowStack.Add(new Dialog_SMDevDiagnostics(map));
-            }
-            right -= 118f;
-            if (SMDialogControls.Choice(new Rect(right, searchY, 112f, 28f),
+            right -= 104f;
+            if (SMDialogControls.Choice(new Rect(right, y, 98f, 28f),
                 "SM_SeparateStacks".Translate(), separateStacks, "SM_SeparateStacksHint".Translate()))
             {
+                UI.UnfocusCurrentControl();
                 separateStacks = !separateStacks;
                 cachedRevision = -1;
                 scrollPos = Vector2.zero;
             }
-            searchText = SMDialogControls.Search(new Rect(inRect.x, searchY, right - inRect.x, 28f), searchText, ref scrollPos);
-            float tabY = searchY + 35f;
-            float step = (w - 130f) / 8f;
+            right -= 124f;
+            bool hasIntakeFilter = pool.IntakeFilter != null;
+            Rect intakeBtnRect = new Rect(right, y, 118f, 28f);
+            Color prevC = GUI.color;
+            GUI.color = SMInventoryVisuals.AccentCyan;
+            TooltipHandler.TipRegion(intakeBtnRect, "SM_FilterGizmoMapDesc".Translate());
+            if (Widgets.ButtonText(intakeBtnRect, hasIntakeFilter
+                ? "SM_InvFilterBtnActive".Translate(pool.IntakeFilter.AllowedDefCount).ToString()
+                : "SM_InvFilterBtn".Translate().ToString()))
+            {
+                UI.UnfocusCurrentControl();
+                Find.WindowStack.Add(new Dialog_SMStorageFilter(map));
+            }
+            GUI.color = prevC;
+
+            right -= 114f;
+            bool filterActive = quickFilter != SMInventoryQuickFilter.None;
+            string filterLabel = quickFilter != SMInventoryQuickFilter.None
+                ? SMInventoryVisuals.GetQuickFilterKey(quickFilter).Translate().ToString()
+                : "SM_QuickFilterBtn".Translate().ToString();
+            if (SMDialogControls.Choice(new Rect(right, y, 108f, 28f),
+                filterLabel, filterActive, "SM_QuickFilterBtnHint".Translate()))
+            {
+                UI.UnfocusCurrentControl();
+                OpenQuickFilterMenu(pool);
+            }
+            if (!EmbeddedMode && pool.HasCryoItems)
+            {
+                right -= 136f;
+                if (SMDialogControls.Choice(new Rect(right, y, 130f, 28f),
+                    "SM_CryoThawGizmoLabel".Translate(pool.CryoVault.FrozenStackCount), false))
+                    pool.ThawCryoVaultWithFeedback();
+            }
+
+            Rect searchRect = new Rect(inRect.x, y, Mathf.Max(120f, right - inRect.x - 6f), 28f);
+            searchText = SMDialogControls.Search(searchRect, searchText, ref scrollPos, SearchControlName);
+            if (pendingAutoFocus && Event.current.type == EventType.Repaint)
+            {
+                pendingAutoFocus = false;
+                GUI.FocusControl(SearchControlName);
+            }
+            y += 34f;
+
+            // Category tabs + Sort dropdown
+            float step = (w - 132f) / 8f;
             for (int i = 0; i < 8; i++)
             {
                 var cat = (SMBatchEjectCategory)i;
-                if (SMDialogControls.Choice(new Rect(inRect.x + i * step, tabY, step - 3f, 28f),
+                if (SMDialogControls.Choice(new Rect(inRect.x + i * step, y, step - 3f, 28f),
                     SMDialogControls.GetCategoryKey(cat).Translate(), cat == category))
                 {
                     category = cat;
                     cachedRevision = -1;
                     scrollPos = Vector2.zero;
+                    UI.UnfocusCurrentControl();
                 }
             }
-            if (SMDialogControls.Choice(new Rect(inRect.xMax - 126f, tabY, 126f, 28f),
+            if (SMDialogControls.Choice(new Rect(inRect.xMax - 128f, y, 128f, 28f),
                 GetSortKey(sortMode).Translate(), sortMode != SMInventorySortMode.Available, "SM_SortMenuHint".Translate()))
             {
+                UI.UnfocusCurrentControl();
                 OpenSortMenu();
             }
-            Rect listOutRect = new Rect(inRect.x, tabY + 36f, w, inRect.yMax - tabY - 84f);
-            if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - 38f, 188f, 30f), "SM_WhatsNewTitle".Translate()))
-                SMReleaseNotice.Open();
+            y += 34f;
+
+            float footerH = EmbeddedMode ? 24f : 56f;
+            float bodyH = Mathf.Max(120f, inRect.yMax - y - footerH - 4f);
+            bool drawInspector = showInspector && w >= 660f;
+            float listW = drawInspector ? (w - InspectorWidth - 8f) : w;
+            Rect listOutRect = new Rect(inRect.x, y, listW, bodyH);
+
+            DisplayRow selectedRow = ResolveSelectedRow();
+            bool refreshNeeded = false;
+
             if (rows.Count == 0)
             {
-                Widgets.Label(new Rect(listOutRect.x + 8f, listOutRect.y + 12f, listOutRect.width - 16f, 40f),
+                Widgets.DrawBoxSolid(listOutRect, new Color(0.02f, 0.04f, 0.06f, 0.50f));
+                Widgets.Label(new Rect(listOutRect.x + 12f, listOutRect.y + 14f, listOutRect.width - 24f, 48f),
                     (pool.GetIndexedStacks().Count == 0 ? "SM_EmptyVault" : "SM_NoMatches").Translate());
-                return;
+            }
+            else
+            {
+                DrawRowsList(listOutRect, pool, ref selectedRow, ref refreshNeeded);
             }
 
+            if (drawInspector)
+            {
+                Rect inspectorRect = new Rect(listOutRect.xMax + 8f, y, InspectorWidth, bodyH);
+                DrawInspectorPane(inspectorRect, pool, selectedRow, ref refreshNeeded);
+            }
+
+            // Bottom shortcut legend bar
+            float legendY = listOutRect.yMax + 4f;
+            Color prevColor = GUI.color;
+            GUI.color = SMInventoryVisuals.MutedText;
+            Text.Font = GameFont.Tiny;
+            SMDialogControls.Label(new Rect(inRect.x + 2f, legendY, w - 4f, 20f), "SM_InvLegendBar".Translate());
+            Text.Font = GameFont.Small;
+            GUI.color = prevColor;
+
+            if (refreshNeeded)
+            {
+                cachedRevision = -1;
+                RebuildRowsIfNeeded(pool);
+            }
+        }
+
+        private void DrawRowsList(Rect listOutRect, MapComponent_StoragePool pool, ref DisplayRow selectedRow, ref bool refreshNeeded)
+        {
             Rect viewRect = new Rect(0f, 0f, Mathf.Max(100f, listOutRect.width - 16f), rows.Count * RowHeight);
             float maxScrollY = Mathf.Max(0f, viewRect.height - listOutRect.height);
-            if (scrollPos.y > maxScrollY)
-            {
-                scrollPos.y = maxScrollY;
-            }
-            bool refreshNeeded = false;
+            if (scrollPos.y > maxScrollY) scrollPos.y = maxScrollY;
+
             Widgets.BeginScrollView(listOutRect, ref scrollPos, viewRect);
             try
             {
@@ -271,68 +373,91 @@ namespace StorageMechanism
                 int end = Mathf.Min(rows.Count, Mathf.CeilToInt((scrollPos.y + listOutRect.height) / RowHeight) + 1);
                 for (int i = start; i < end; i++)
                 {
-                    float y = i * RowHeight;
                     DisplayRow row = rows[i];
-                    Thing rep = row.Representative;
-                    if (rep == null || rep.Destroyed || rep.stackCount <= 0)
-                    {
-                        rep = null;
-                        for (int k = 0; k < row.Stacks.Count; k++)
-                        {
-                            Thing candidate = row.Stacks[k];
-                            if (candidate != null && !candidate.Destroyed && candidate.stackCount > 0)
-                            {
-                                rep = candidate;
-                                break;
-                            }
-                        }
-                        if (rep == null)
-                        {
-                            continue;
-                        }
-                        row.Representative = rep;
-                    }
+                    Thing rep = EnsureLiveRepresentative(row);
+                    if (rep == null) continue;
 
-                    Rect rowRect = new Rect(0f, y, viewRect.width, RowHeight - 2f);
-                    if (i % 2 == 1)
+                    Rect rowRect = new Rect(0f, i * RowHeight, viewRect.width, RowHeight - 2f);
+                    bool isSelected = selectedRow != null && selectedRow.RowKey == row.RowKey;
+                    if (isSelected)
+                    {
+                        Widgets.DrawBoxSolid(rowRect, new Color(0.14f, 0.30f, 0.34f, 0.55f));
+                        Widgets.DrawBoxSolid(new Rect(rowRect.x, rowRect.y, 3f, rowRect.height), SMInventoryVisuals.AccentCyan);
+                    }
+                    else if (i % 2 == 1)
                     {
                         Widgets.DrawLightHighlight(rowRect);
                     }
                     Widgets.DrawHighlightIfMouseover(rowRect);
 
-                    Widgets.ThingIcon(new Rect(rowRect.x + 4f, rowRect.y + 3f, 26f, 26f), rep);
-                    Widgets.InfoCardButton(rowRect.x + 34f, rowRect.y + 4f, rep);
+                    Widgets.ThingIcon(new Rect(rowRect.x + 6f, rowRect.y + 4f, 26f, 26f), rep);
+                    Widgets.InfoCardButton(rowRect.x + 35f, rowRect.y + 5f, rep);
 
-                    Text.Anchor = TextAnchor.MiddleLeft;
-                    float countX = Mathf.Max(rowRect.x + 62f, rowRect.xMax - 336f);
-                    float countW = Mathf.Max(0f, rowRect.xMax - 158f - countX);
-                    float rowLabelW = Mathf.Max(0f, countX - (rowRect.x + 66f));
-                    Rect labelHit = new Rect(rowRect.x + 62f, rowRect.y, Mathf.Max(0f, rowRect.xMax - 158f - (rowRect.x + 62f)), rowRect.height);
-                    if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && Mouse.IsOver(labelHit))
+                    // Action buttons on far right: [Withdraw] (62px), plus compact badges & count
+                    float dumpX = rowRect.xMax - 64f;
+                    float badgesRight = dumpX - 6f;
+                    float badgesWidth = DrawRowStatusBadges(pool, row, rowRect, badgesRight);
+                    float countW = 104f;
+                    float countX = Mathf.Max(rowRect.x + 64f, badgesRight - badgesWidth - countW - 4f);
+                    float labelX = rowRect.x + 62f;
+                    float labelW = Mathf.Max(0f, countX - labelX - 4f);
+
+                    Rect iconHit = new Rect(rowRect.x, rowRect.y, 34f, rowRect.height);
+                    Rect rowHit = new Rect(labelX, rowRect.y, Mathf.Max(0f, dumpX - 4f - labelX), rowRect.height);
+                    if (Event.current.type == EventType.MouseDown && (Mouse.IsOver(rowHit) || Mouse.IsOver(iconHit)))
                     {
-                        Event.current.Use();
-                        OpenRowContextMenu(pool, row);
+                        if (Event.current.button == 1)
+                        {
+                            Event.current.Use();
+                            UI.UnfocusCurrentControl();
+                            selectedRowKey = row.RowKey;
+                            selectedRow = row;
+                            OpenRowContextMenu(pool, row);
+                        }
+                        else if (Event.current.button == 0)
+                        {
+                            Event.current.Use();
+                            UI.UnfocusCurrentControl();
+                            selectedRowKey = row.RowKey;
+                            selectedRow = row;
+                        }
                     }
-                    if (rowLabelW > 4f)
+
+                    // Quality-colored title + optional mini HP bar
+                    Color prevColor = GUI.color;
+                    if (labelW > 4f)
                     {
-                        SMDialogControls.Label(new Rect(rowRect.x + 62f, rowRect.y, rowLabelW, rowRect.height), row.Label);
+                        bool showHp = rep.def.useHitPoints && rep.MaxHitPoints > 0 && row.BestHitPoints < 0.995f;
+                        GUI.color = SMInventoryVisuals.GetQualityColorForThing(rep);
+                        Text.Anchor = showHp ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+                        Rect lblRect = showHp
+                            ? new Rect(labelX, rowRect.y + 2f, labelW, 22f)
+                            : new Rect(labelX, rowRect.y, labelW, rowRect.height);
+                        SMDialogControls.Label(lblRect, row.Label);
+                        if (showHp)
+                        {
+                            SMInventoryVisuals.DrawMiniHpBar(new Rect(labelX, rowRect.yMax - 7f, Mathf.Min(92f, labelW), 4f), row.BestHitPoints);
+                        }
                     }
+
+                    // Available / Total readout
                     Text.Anchor = TextAnchor.MiddleRight;
                     Rect countRect = new Rect(countX, rowRect.y, countW, rowRect.height);
                     if (countW > 4f)
                     {
-                        Widgets.Label(countRect,
-                            "SM_InventoryRowCount".Translate(SMFormat.Compact(row.TotalCount), SMFormat.Compact(row.AvailableTotal)));
-                        if (row.TotalCount >= 1000000L || row.AvailableTotal >= 1000000L)
-                        {
-                            TooltipHandler.TipRegion(countRect,
-                                "SM_InventoryRowCount".Translate(SMFormat.Exact(row.TotalCount), SMFormat.Exact(row.AvailableTotal)));
-                        }
+                        GUI.color = row.AvailableTotal <= 0 ? SMInventoryVisuals.AlertCoral
+                            : (row.AvailableTotal < row.TotalCount ? SMInventoryVisuals.WarnAmber : Color.white);
+                        Widgets.Label(countRect, SMFormat.Compact(row.AvailableTotal) + " / " + SMFormat.Compact(row.TotalCount));
+                        string tip = "SM_InventoryRowCount".Translate(SMFormat.Exact(row.TotalCount), SMFormat.Exact(row.AvailableTotal));
+                        if (row.AvailableTotal < row.TotalCount)
+                            tip += "\n" + GetUnavailableReasonKey(pool, row).Translate();
+                        TooltipHandler.TipRegion(countRect, tip);
                     }
+                    GUI.color = prevColor;
                     Text.Anchor = TextAnchor.UpperLeft;
-                    DrawRowInlineActions(pool, row, rowRect, ref refreshNeeded);
 
-                    Rect dumpRect = new Rect(rowRect.xMax - 68f, rowRect.y + 3f, 66f, 26f);
+                    // Quick Withdraw button
+                    Rect dumpRect = new Rect(dumpX, rowRect.y + 4f, 62f, 26f);
                     TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
                     bool canDump = row.AvailableTotal > 0;
                     bool rightClick = canDump && Time.frameCount != lastDumpFrame
@@ -349,6 +474,7 @@ namespace StorageMechanism
                     {
                         if (canDump && Time.frameCount != lastDumpFrame)
                         {
+                            UI.UnfocusCurrentControl();
                             lastDumpFrame = Time.frameCount;
                             HandleDumpClick(pool, row);
                             refreshNeeded = true;
@@ -362,94 +488,6 @@ namespace StorageMechanism
                 Text.Anchor = TextAnchor.UpperLeft;
                 Text.Font = GameFont.Small;
             }
-            if (refreshNeeded)
-            {
-                cachedRevision = -1;
-                RebuildRowsIfNeeded(pool);
-            }
-        }
-
-        private void OpenDumpSlider(MapComponent_StoragePool pool, DisplayRow row)
-        {
-            if (pool == null || row == null || row.Def == null)
-            {
-                return;
-            }
-            int max = (int)Math.Min(int.MaxValue, row.AvailableTotal);
-            if (max <= 0)
-            {
-                return;
-            }
-            ThingDef def = row.Def;
-            string label = row.Label;
-            int start = Mathf.Clamp(def.stackLimit > 0 ? def.stackLimit : 1, 1, max);
-            string title = "SM_DumpSliderTitle".Translate(label, SMFormat.Exact(max)).ToString();
-            Find.WindowStack.Add(new Dialog_SMWithdrawAmount(title, max, start,
-                chosen => ExecuteBatchDump(pool, row, chosen)));
-        }
-
-        private void HandleDumpClick(MapComponent_StoragePool pool, DisplayRow row)
-        {
-            if (pool == null || row == null || row.Def == null)
-            {
-                return;
-            }
-            ThingDef def = row.Def;
-            string label = row.Label;
-            bool ctrl = Event.current != null && Event.current.control;
-            bool shift = Event.current != null && Event.current.shift;
-            int total = (int)Math.Min(int.MaxValue, row.AvailableTotal);
-            if (total <= 0)
-            {
-                return;
-            }
-            if (ctrl)
-            {
-                ExecuteBatchDump(pool, row, 1);
-                return;
-            }
-            if (shift)
-            {
-                int stackCount = row.AvailableStackCount;
-                if (stackCount > 5)
-                {
-                    string text = "SM_DumpConfirmBatch".Translate(label, stackCount, SMFormat.Exact(row.AvailableTotal)).ToString();
-                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, delegate
-                    {
-                        ExecuteBatchDump(pool, row, total);
-                    }));
-                }
-                else
-                {
-                    ExecuteBatchDump(pool, row, total);
-                }
-                return;
-            }
-            int requested = Mathf.Min(Mathf.Max(1, def.stackLimit), total);
-            ExecuteBatchDump(pool, row, requested);
-        }
-
-        private int ExecuteBatchDump(MapComponent_StoragePool pool, DisplayRow row, int count)
-        {
-            if (pool == null || row?.Def == null || count <= 0 || map == null || map.Disposed || map != Find.CurrentMap)
-            {
-                return 0;
-            }
-            // Delayed confirmations must use exactly the stacks displayed when the dialog opened.
-            int dumped = pool.TryDumpSnapshot(row.Def, row.Stacks, count, dropCell, out string failKey, 1800, row.Label);
-            cachedRevision = -1;
-            if (dumped <= 0)
-            {
-                string key = !string.IsNullOrEmpty(failKey) ? failKey : "SM_DumpErrReserved";
-                Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
-                return 0;
-            }
-            if (dumped < count)
-                Messages.Message("SM_PartialWithdraw".Translate(row.Label, SMFormat.Exact(dumped), SMFormat.Exact(count)),
-                    MessageTypeDefOf.CautionInput, false);
-            else
-                Messages.Message("SM_DumpSuccess".Translate(SMFormat.Exact(dumped), row.Label), MessageTypeDefOf.PositiveEvent, false);
-            return dumped;
         }
     }
 }

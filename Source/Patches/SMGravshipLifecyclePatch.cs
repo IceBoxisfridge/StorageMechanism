@@ -18,6 +18,7 @@ namespace StorageMechanism
         public int PawnCount;
         public readonly HashSet<int> UnitIds = new HashSet<int>();
         public readonly HashSet<int> PodIds = new HashSet<int>();
+        public readonly HashSet<int> CraftTerminalIds = new HashSet<int>();
         public readonly HashSet<int> UniqueThingIds = new HashSet<int>();
         public readonly HashSet<int> PawnIds = new HashSet<int>();
         public readonly Dictionary<string, long> CountsByDef = new Dictionary<string, long>();
@@ -301,6 +302,10 @@ namespace StorageMechanism
                     {
                         RecordPodIntoSnapshot(snap, pod);
                     }
+                    else if (obj is Building_SMCraftTerminal crafter)
+                    {
+                        RecordCraftTerminalIntoSnapshot(snap, crafter);
+                    }
                 }
             }
             if (gravshipPawnsProp?.GetValue(gravship) is System.Collections.IEnumerable pawns)
@@ -331,7 +336,7 @@ namespace StorageMechanism
                     }
                 }
             }
-            if (map.listerBuildings != null && launched.PodIds.Count > 0)
+            if (map.listerBuildings != null && (launched.PodIds.Count > 0 || launched.CraftTerminalIds.Count > 0))
             {
                 List<Building> buildings = map.listerBuildings.allBuildingsColonist;
                 for (int i = 0; i < buildings.Count; i++)
@@ -339,6 +344,10 @@ namespace StorageMechanism
                     if (buildings[i] is Building_SMBlackboxPod pod && launched.PodIds.Contains(pod.thingIDNumber))
                     {
                         RecordPodIntoSnapshot(snap, pod);
+                    }
+                    else if (buildings[i] is Building_SMCraftTerminal crafter && launched.CraftTerminalIds.Contains(crafter.thingIDNumber))
+                    {
+                        RecordCraftTerminalIntoSnapshot(snap, crafter);
                     }
                 }
             }
@@ -369,6 +378,13 @@ namespace StorageMechanism
             if (pod == null || !snap.PodIds.Add(pod.thingIDNumber)) return 0L;
             snap.PodCount++;
             return RecordContainerIntoSnapshot(snap, pod.InnerContainer);
+        }
+
+        private static long RecordCraftTerminalIntoSnapshot(SMGravshipSnapshot snap, Building_SMCraftTerminal crafter)
+        {
+            if (crafter == null || !snap.CraftTerminalIds.Add(crafter.thingIDNumber)) return 0L;
+            return RecordContainerIntoSnapshot(snap, crafter.HeldIngredientsForSnapshot)
+                 + RecordContainerIntoSnapshot(snap, crafter.PendingProductsForSnapshot);
         }
 
         private static long RecordContainerIntoSnapshot(SMGravshipSnapshot snap, ThingOwner<Thing> owner)

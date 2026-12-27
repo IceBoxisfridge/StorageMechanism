@@ -1,0 +1,329 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+
+namespace StorageMechanism
+{
+    internal static class SMSurgeryMenuHelper
+    {
+        public static bool CanPoolSupplyOperations(Map map, out MapComponent_StoragePool pool)
+        {
+            pool = MapComponent_StoragePool.Get(map);
+            if (pool == null || pool.ActiveUnitCount <= 0 || !pool.AllowsAutoWithdraw) return false;
+            if (pool.HasAnyActiveTerminal) return true;
+            List<Pawn> colonists = map?.mapPawns?.FreeColonistsSpawned;
+            if (colonists != null)
+            {
+                for (int i = 0; i < colonists.Count; i++)
+                {
+                    if (SMDirectLinkHelper.HasActiveDirectLinkChip(colonists[i])) return true;
+                }
+            }
+            return false;
+        }
+
+        private static float SafeBaseMarketValue(ThingDef d)
+        {
+            if (d == null) return float.MaxValue;
+            try
+            {
+                if (StatDefOf.MarketValue == null)
+                {
+                    if (d.statBases != null)
+                    {
+                        for (int i = 0; i < d.statBases.Count; i++)
+                        {
+                            StatModifier sm = d.statBases[i];
+                            if (sm?.stat?.defName == "MarketValue") return sm.value;
+                        }
+                    }
+                    return 0f;
+                }
+                return d.BaseMarketValue;
+            }
+            catch { return float.MaxValue; }
+        }
+
+        public static ThingDef GetRepresentativeMissingDef(RecipeDef recipe, IngredientCount ic)
+        {
+            if (recipe == null || ic?.filter == null) return null;
+            if (ic.IsFixedIngredient)
+            {
+                foreach (ThingDef d in ic.filter.AllowedThingDefs) return d;
+                return null;
+            }
+            ThingDef best = null;
+            float bestVal = float.MaxValue;
+            foreach (ThingDef d in ic.filter.AllowedThingDefs)
+            {
+                if (d == null) continue;
+                if (recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(d)) continue;
+                float mv = SafeBaseMarketValue(d);
+                if (best == null || mv < bestVal)
+                {
+                    best = d;
+                    bestVal = mv;
+                }
+            }
+            return best;
+        }
+
+        private static bool TryReserveFromBucket(
+            RecipeDef recipe,
+            IngredientCount ic,
+            Pawn billDoer,
+            MapComponent_StoragePool pool,
+            List<Thing> bucket,
+            Dictionary<Thing, int> usedCounts)
+        {
+            if (bucket == null || bucket.Count == 0) return false;
+            for (int i = 0; i < bucket.Count; i++)
+            {
+                Thing s = bucket[i];
+                if (s == null || s.Destroyed || s.stackCount <= 0 || s is Corpse) continue;
+                if (recipe.interruptIfIngredientIsRotting && RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
+                if (!pool.IsStackUsable(s, billDoer)) continue;
+                int avail = pool.AvailableToWithdraw(s, null);
+                int alreadyUsed = usedCounts != null && usedCounts.TryGetValue(s, out int u) ? u : 0;
+                if (avail - alreadyUsed <= 0) continue;
+                if (!ic.filter.Allows(s)) continue;
+                if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(s)) continue;
+                if (usedCounts != null) usedCounts[s] = alreadyUsed + 1;
+                return true;
+            }
+            return false;
+        }
+
+        public static bool HasPoolMatchForSlot(
+            RecipeDef recipe,
+            IngredientCount ic,
+            Pawn billDoer,
+            MapComponent_StoragePool pool,
+            Dictionary<Thing, int> usedCounts = null)
+        {
+            if (recipe == null || ic?.filter == null || pool == null) return false;
+            IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
+            if (indexed == null || indexed.Count == 0) return false;
+
+            // Fast O(allowedDefs) lookup when filter is smaller than the vault (true for all implants, drugs, and medicine).
+            if (ic.IsFixedIngredient || ic.filter.AllowedDefCount <= indexed.Count)
+            {
+                foreach (ThingDef def in ic.filter.AllowedThingDefs)
+                {
+                    if (def == null) continue;
+                    if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(def)) continue;
+                    if (indexed.TryGetValue(def, out List<Thing> bucket) &&
+                        TryReserveFromBucket(recipe, ic, billDoer, pool, bucket, usedCounts))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
+            {
+                ThingDef def = kv.Key;
+                if (def == null || !ic.filter.Allows(def)) continue;
+                if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(def)) continue;
+                if (TryReserveFromBucket(recipe, ic, billDoer, pool, kv.Value, usedCounts)) return true;
+            }
+            return false;
+        }
+
+        public static bool HasUsableMedicineInPool(MapComponent_StoragePool pool, RecipeDef recipe, MedicalCareCategory medCare)
+        {
+            if (pool == null || recipe?.ingredients == null || medCare <= MedicalCareCategory.NoMeds) return false;
+            IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
+            if (indexed == null || indexed.Count == 0) return false;
+            foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
+            {
+                ThingDef def = kv.Key;
+                if (def == null || !def.IsMedicine || !medCare.AllowsMedicine(def)) continue;
+                List<Thing> bucket = kv.Value;
+                if (bucket == null) continue;
+                for (int i = 0; i < bucket.Count; i++)
+                {
+                    Thing s = bucket[i];
+                    if (s == null || s.Destroyed || s.stackCount <= 0 || s is Corpse) continue;
+                    if (recipe.interruptIfIngredientIsRotting && RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
+                    if (!pool.IsStackUsable(s, null) || pool.AvailableToWithdraw(s, null) <= 0) continue;
+                    for (int j = 0; j < recipe.ingredients.Count; j++)
+                    {
+                        IngredientCount ic = recipe.ingredients[j];
+                        if (ic?.filter == null || !ic.filter.Allows(s)) continue;
+                        if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(s)) continue;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public static int AddPoolHemogenCount(int groundCount, Thing patient)
+        {
+            if (groundCount > 0 || patient?.MapHeld == null || ThingDefOf.HemogenPack == null) return groundCount;
+            try
+            {
+                if (!CanPoolSupplyOperations(patient.MapHeld, out MapComponent_StoragePool pool)) return groundCount;
+                List<Thing> stacks = pool.GetStacksOfDef(ThingDefOf.HemogenPack);
+                if (stacks == null || stacks.Count == 0) return groundCount;
+                for (int i = 0; i < stacks.Count; i++)
+                {
+                    Thing s = stacks[i];
+                    if (s != null && !s.Destroyed && s.stackCount > 0 && pool.IsStackUsable(s, null) && pool.AvailableToWithdraw(s, null) > 0)
+                        return 1;
+                }
+            }
+            catch (Exception ex) { Bootstrap.ReportError("AddPoolHemogenCount", ex); }
+            return groundCount;
+        }
+    }
+
+    // Isolated manual Harmony registration so surgery-menu hooks never abort core DoBill patching.
+    internal static class SMSurgeryMenuPatches
+    {
+        public static void TryApply(Harmony harmony)
+        {
+            if (harmony == null) return;
+            try
+            {
+                MethodInfo mMissing = AccessTools.Method(typeof(RecipeDef), nameof(RecipeDef.PotentiallyMissingIngredients),
+                    new[] { typeof(Pawn), typeof(Map) });
+                if (mMissing != null)
+                {
+                    harmony.Patch(mMissing,
+                        postfix: new HarmonyMethod(typeof(SMSurgeryMenuPatches), nameof(PotentiallyMissingPostfix)));
+                }
+            }
+            catch (Exception ex) { Bootstrap.ReportError("Patch.PotentiallyMissingIngredients", ex); }
+
+            try
+            {
+                MethodInfo mMedRestrict = AccessTools.Method(typeof(HealthCardUtility), "CanDoRecipeWithMedicineRestriction",
+                    new[] { typeof(IBillGiver), typeof(RecipeDef) });
+                if (mMedRestrict != null)
+                {
+                    harmony.Patch(mMedRestrict,
+                        postfix: new HarmonyMethod(typeof(SMSurgeryMenuPatches), nameof(CanDoRecipeWithMedicineRestrictionPostfix)));
+                }
+            }
+            catch (Exception ex) { Bootstrap.ReportError("Patch.CanDoRecipeWithMedicineRestriction", ex); }
+
+            if (SMFeatureGate.Biotech)
+            {
+                try
+                {
+                    MethodInfo mBase = AccessTools.Method(typeof(Recipe_Surgery), nameof(Recipe_Surgery.AvailableOnNow),
+                        new[] { typeof(Thing), typeof(BodyPartRecord) });
+                    MethodInfo mStub = AccessTools.Method(typeof(SMSurgeryMenuPatches), nameof(BaseSurgeryAvailableOnNow));
+                    MethodInfo mBlood = AccessTools.Method(typeof(Recipe_BloodTransfusion), nameof(Recipe_BloodTransfusion.AvailableOnNow),
+                        new[] { typeof(Thing), typeof(BodyPartRecord) });
+                    if (mBase != null && mStub != null && mBlood != null)
+                    {
+                        harmony.CreateReversePatcher(mBase, new HarmonyMethod(mStub)).Patch();
+                        harmony.Patch(mBlood,
+                            postfix: new HarmonyMethod(typeof(SMSurgeryMenuPatches), nameof(BloodTransfusionPostfix)));
+                    }
+                }
+                catch (Exception ex) { Bootstrap.ReportError("Patch.BloodTransfusionAvailableOnNow", ex); }
+            }
+        }
+
+        private static void PotentiallyMissingPostfix(RecipeDef __instance, Pawn billDoer, Map map, ref IEnumerable<ThingDef> __result)
+        {
+            if (__result == null || __instance?.ingredients == null || __instance.ingredients.Count == 0 || map == null) return;
+            if (!SMSurgeryMenuHelper.CanPoolSupplyOperations(map, out MapComponent_StoragePool pool)) return;
+            __result = FilterMissing(__instance, billDoer, pool, __result);
+        }
+
+        private static IEnumerable<ThingDef> FilterMissing(
+            RecipeDef recipe,
+            Pawn billDoer,
+            MapComponent_StoragePool pool,
+            IEnumerable<ThingDef> original)
+        {
+            Dictionary<ThingDef, List<IngredientCount>> slotsByRep = null;
+            Dictionary<Thing, int> usedCounts = null;
+            int consumedSlotCursor = 0;
+
+            foreach (ThingDef missingDef in original)
+            {
+                bool satisfied = false;
+                try
+                {
+                    if (missingDef != null)
+                    {
+                        if (slotsByRep == null)
+                        {
+                            slotsByRep = new Dictionary<ThingDef, List<IngredientCount>>(recipe.ingredients.Count);
+                            for (int i = 0; i < recipe.ingredients.Count; i++)
+                            {
+                                IngredientCount ic = recipe.ingredients[i];
+                                ThingDef rep = SMSurgeryMenuHelper.GetRepresentativeMissingDef(recipe, ic);
+                                if (rep == null) continue;
+                                if (!slotsByRep.TryGetValue(rep, out List<IngredientCount> list))
+                                {
+                                    list = new List<IngredientCount>(1);
+                                    slotsByRep[rep] = list;
+                                }
+                                list.Add(ic);
+                            }
+                            usedCounts = new Dictionary<Thing, int>(4);
+                        }
+                        if (slotsByRep.TryGetValue(missingDef, out List<IngredientCount> matchingSlots) && matchingSlots.Count > 0)
+                        {
+                            // Vanilla yields one missing def per unsatisfied slot in ingredient order.
+                            IngredientCount slot = matchingSlots.Count == 1
+                                ? matchingSlots[0]
+                                : matchingSlots[Math.Min(consumedSlotCursor++, matchingSlots.Count - 1)];
+                            satisfied = SMSurgeryMenuHelper.HasPoolMatchForSlot(recipe, slot, billDoer, pool, usedCounts);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Bootstrap.ReportError("RecipePotentiallyMissingIngredients", ex);
+                }
+                if (!satisfied) yield return missingDef;
+            }
+        }
+
+        private static void CanDoRecipeWithMedicineRestrictionPostfix(IBillGiver giver, RecipeDef recipe, ref bool __result)
+        {
+            if (__result || recipe?.ingredients == null || !(giver is Pawn pawn) || pawn.playerSettings == null || pawn.MapHeld == null)
+                return;
+            try
+            {
+                if (!SMSurgeryMenuHelper.CanPoolSupplyOperations(pawn.MapHeld, out MapComponent_StoragePool pool)) return;
+                MedicalCareCategory medCare = WorkGiver_DoBill.GetMedicalCareCategory(pawn);
+                if (SMSurgeryMenuHelper.HasUsableMedicineInPool(pool, recipe, medCare)) __result = true;
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("CanDoRecipeWithMedicineRestriction", ex);
+            }
+        }
+
+        private static bool BaseSurgeryAvailableOnNow(Recipe_Surgery instance, Thing thing, BodyPartRecord part) => false;
+
+        private static void BloodTransfusionPostfix(Recipe_BloodTransfusion __instance, Thing thing, BodyPartRecord part, ref bool __result)
+        {
+            if (__result || thing?.MapHeld == null || ThingDefOf.HemogenPack == null) return;
+            try
+            {
+                if (thing.MapHeld.listerThings.ThingsOfDef(ThingDefOf.HemogenPack).Count > 0) return;
+                if (SMSurgeryMenuHelper.AddPoolHemogenCount(0, thing) <= 0) return;
+                if (thing is Pawn pawn && pawn.health?.hediffSet != null && !pawn.health.hediffSet.HasHediff(HediffDefOf.BloodLoss)) return;
+                __result = BaseSurgeryAvailableOnNow(__instance, thing, part);
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("BloodTransfusionAvailableFromPool", ex);
+            }
+        }
+    }
+}

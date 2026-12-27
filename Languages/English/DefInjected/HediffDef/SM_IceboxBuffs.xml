@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_IceboxBuff_Aim.label>icebox blind-box: cryo-lock aim</SM_IceboxBuff_Aim.label>
+  <SM_IceboxBuff_Aim.description>Void micro-crystals from icebox nutrient paste steady nerve tremors, boosting shooting accuracy and cutting aim delay.</SM_IceboxBuff_Aim.description>
+  <SM_IceboxBuff_Speed.label>icebox blind-box: cryo overclock</SM_IceboxBuff_Speed.label>
+  <SM_IceboxBuff_Speed.description>Sub-zero micro-dosing overclocks leg fibers, sharply boosting movement speed and dodge reflexes.</SM_IceboxBuff_Speed.description>
+  <SM_IceboxBuff_Work.label>icebox blind-box: fluid flow</SM_IceboxBuff_Work.label>
+  <SM_IceboxBuff_Work.description>Hand-eye coordination enters a frictionless cryogenic flow state, accelerating all work speed.</SM_IceboxBuff_Work.description>
+  <SM_IceboxBuff_Pain.label>icebox blind-box: zero-kelvin analgesia</SM_IceboxBuff_Pain.label>
+  <SM_IceboxBuff_Pain.description>Chilled micro-crystals dampen pain signals while sharpening consciousness under fire.</SM_IceboxBuff_Pain.description>
+  <SM_IceboxBuff_Immunity.label>icebox blind-box: cryo antibodies</SM_IceboxBuff_Immunity.label>
+  <SM_IceboxBuff_Immunity.description>Flash-preserved active peptides accelerate immunity gain and rest recovery.</SM_IceboxBuff_Immunity.description>
+  <SM_IceboxBuff_Melee.label>icebox blind-box: cold-brew instinct</SM_IceboxBuff_Melee.label>
+  <SM_IceboxBuff_Melee.description>Explosive synaptic reflexes boost close-quarters melee hit and dodge chances.</SM_IceboxBuff_Melee.description>
+  <SM_IceboxBuff_Research.label>icebox blind-box: superconducting mind</SM_IceboxBuff_Research.label>
+  <SM_IceboxBuff_Research.description>Mint-cyan micro-crystals liquid-cool neural pathways, surging research and learning speed.</SM_IceboxBuff_Research.description>
+  <SM_IceboxBuff_Medical.label>icebox blind-box: cold-chain surgeon</SM_IceboxBuff_Medical.label>
+  <SM_IceboxBuff_Medical.description>Ice-steady dexterity boosts tending speed, tend quality, and surgical success.</SM_IceboxBuff_Medical.description>
+  <SM_IceboxBuff_Craft.label>icebox blind-box: sub-zero artisan</SM_IceboxBuff_Craft.label>
+  <SM_IceboxBuff_Craft.description>Fine motor precision accelerates crafting, smithing, and construction success.</SM_IceboxBuff_Craft.description>
+  <SM_IceboxBuff_Social.label>icebox blind-box: frosted charm</SM_IceboxBuff_Social.label>
+  <SM_IceboxBuff_Social.description>Crisp molecular aromatics elevate social impact, trade prices, and negotiation skill.</SM_IceboxBuff_Social.description>
+  <SM_IceboxBuff_Harvest.label>icebox blind-box: frost-edge harvest</SM_IceboxBuff_Harvest.label>
+  <SM_IceboxBuff_Harvest.description>Sustained rhythmic stamina boosts plant harvesting and mining speeds.</SM_IceboxBuff_Harvest.description>
+  <SM_IceboxBuff_Endurance.label>icebox blind-box: void thermostasis</SM_IceboxBuff_Endurance.label>
+  <SM_IceboxBuff_Endurance.description>Subtle void-phase thermal regulation widens comfortable temperatures, slows fatigue, and steadies nerves.</SM_IceboxBuff_Endurance.description>
+</LanguageData>

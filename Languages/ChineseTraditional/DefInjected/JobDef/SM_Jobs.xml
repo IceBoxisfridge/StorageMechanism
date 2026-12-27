@@ -19,4 +19,5 @@
   <SM_TakeDrugFromPool.reportString>正從虛空終端領取藥品或補給。</SM_TakeDrugFromPool.reportString>
   <SM_DeliverFacilityNutritionFromPool.reportString>正從虛空終端領取營養送往 TargetB。</SM_DeliverFacilityNutritionFromPool.reportString>
   <SM_DepositToGravPort.reportString MayRequire="ludeon.rimworld.odyssey">正將 TargetA 送入艦載配給口 TargetB。</SM_DepositToGravPort.reportString>
+  <SM_TakeSynthesizedMeal.reportString>正從營養物質生產機 TargetA 領取餐食。</SM_TakeSynthesizedMeal.reportString>
 </LanguageData>

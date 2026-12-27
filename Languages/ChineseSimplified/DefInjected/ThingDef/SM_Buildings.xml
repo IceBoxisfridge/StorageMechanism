@@ -7,7 +7,7 @@
   <SM_FieldRack.description>阶段 I 扩展存储架，占地仅 1×2。通电后为本图虚空库存池额外累加 128 个堆叠槽位，内部食物与物资永久保鲜。</SM_FieldRack.description>
 
   <SM_Hopper.label>制式吞吐漏斗</SM_Hopper.label>
-  <SM_Hopper.description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。可通过「存储」标签页调整接收优先级与物品筛选。</SM_Hopper.description>
+  <SM_Hopper.description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。物品筛选与搬运优先级统一依附主核心「全图入库筛选」。</SM_Hopper.description>
 
   <SM_Terminal.label>立式配给终端</SM_Terminal.label>
   <SM_Terminal.description>零配置按需取物终端。通电后，殖民者在建造、工作台制作、医疗救治、手术、进食或加燃料时，会自动走到最近的终端前取出所需物资。点击下方「虚空库存」按钮可随时搜索或提取全库物品。</SM_Terminal.description>
@@ -59,4 +59,13 @@
 
   <SM_SupplyCrate.label>跨图战术补给箱</SM_SupplyCrate.label>
   <SM_SupplyCrate.description>阶段 IV 免电远征战术补给箱（1×2，800HP）。接入跨图并网后可设定食物、医药、燃料与耗材目标配额及补给周期，定时从主基地奇点虚空池经 D0 原子扣料补充。支持未加载地图离线记账与进图幂等防重生成。</SM_SupplyCrate.description>
+
+  <SM_CraftTerminal.label>自动制作终端</SM_CraftTerminal.label>
+  <SM_CraftTerminal.description>阶段 III 机械臂自动加工终端（1×1，可放置于任意工作台前的交互格／原座椅位置）。通电后自动扫描本图虚空库存与对应工作台的待办账单，经 D0 原子扣料自动加工并将成品直接回存虚空池（尊重「放地上」账单）。独立运行时品质上限「极佳」，接入「智造演算主服务器」后可大幅提速并解锁大师／传说品质。关闭开关即可将工作台让回殖民者。</SM_CraftTerminal.description>
+
+  <SM_CraftServer.label>智造演算主服务器</SM_CraftServer.label>
+  <SM_CraftServer.description>阶段 III 起解锁的 2×2 太空工业算力主机（可自定义命名，并从虚空池原地升阶至 Lv.4 永恒算力矩阵）。为全图自动制作终端提供算力加速（+20%～+110%）、等效技能加成（+2～+8）并突破品质上限：Lv.1 解锁「大师（4%）」，Lv.2～Lv.4 逐步解锁「传说（1.5%→4.5%→10%）」。功耗与排热会随并发运转的制作终端数量急剧攀升；室温超过 45°C 会热节流降频，达 75°C 触发过热保护停机，建议部署在极寒核心机房或配备强力制冷。</SM_CraftServer.description>
+
+  <SM_NutrientSynthesizer.label>营养物质生产机</SM_NutrientSynthesizer.label>
+  <SM_NutrientSynthesizer.description>阶段 II 紧凑型 1×1 极寒营养合成反应机（待机 120W／量产 420W）。直接接入本图虚空库存池，按核心工作台「营养合成」页设定的方案与原料过滤规则，实时向殖民者与「营养维生芯片」供餐（营养芯片必须依赖本机通电运作），并支持后台自动批量封装生存食品、军用口粮及第三方模组注册的食物配方。</SM_NutrientSynthesizer.description>
 </LanguageData>

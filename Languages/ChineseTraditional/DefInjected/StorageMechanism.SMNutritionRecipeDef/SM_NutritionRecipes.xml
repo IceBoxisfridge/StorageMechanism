@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_NutRec_IceboxPaste.label>icebox特製營養膏</SM_NutRec_IceboxPaste.label>
+  <SM_NutRec_IceboxPaste.description>使用極寒分子重組技術將虛空池生食高效合成為冰盒特製營養膏（0.3 營養換 0.9 營養，+6 心情與 12 種隨機盲盒 Buff）。</SM_NutRec_IceboxPaste.description>
+  <SM_NutRec_SimpleMeal.label>簡易食物</SM_NutRec_SimpleMeal.label>
+  <SM_NutRec_SimpleMeal.description>標準合成熱餐，穩定消耗 0.5 營養生食製作 1 份簡易食物。</SM_NutRec_SimpleMeal.description>
+  <SM_NutRec_FineMeal.label>精緻食物</SM_NutRec_FineMeal.label>
+  <SM_NutRec_FineMeal.description>均衡調味的合成精緻餐點，消耗 0.55 營養生食製作 1 份精緻食物（+5 心情）。</SM_NutRec_FineMeal.description>
+  <SM_NutRec_LavishMeal.label>奢華食物</SM_NutRec_LavishMeal.label>
+  <SM_NutRec_LavishMeal.description>高成本分子烹調奢華料理，消耗 1.0 營養生食製作 1 份奢華食物（+12 心情）。</SM_NutRec_LavishMeal.description>
+  <SM_NutRec_SurvivalPack.label>包裝生存食品（封存軍糧）</SM_NutRec_SurvivalPack.label>
+  <SM_NutRec_SurvivalPack.description>真空常溫封存遠征軍用口糧，永不腐敗。消耗 0.65 營養生食自動封裝 1 份並存入虛空池。</SM_NutRec_SurvivalPack.description>
+  <SM_NutRec_Pemmican.label>壓縮乾糧（封存批次）</SM_NutRec_Pemmican.label>
+  <SM_NutRec_Pemmican.description>長效脫水壓縮乾糧（每次產出 16 份），適合前期商隊與應急儲備。</SM_NutRec_Pemmican.description>
+</LanguageData>

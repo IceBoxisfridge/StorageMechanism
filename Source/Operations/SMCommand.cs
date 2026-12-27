@@ -166,14 +166,24 @@ namespace StorageMechanism
                 RefreshCash();
                 topY = 2f;
             }
-            Widgets.ThingIcon(new Rect(contentX + 2f,topY,32,32),selected);
-            if (Widgets.ButtonText(new Rect(contentX + 40f,topY,235,31),selected.LabelCap.ToString().Truncate(212)+" v"))
-                Find.WindowStack.Add(new Dialog_SMChooseDef(pool,SelectItem));
-            TextAt(contentX + 284f,topY + 1f,206,T("Stored")+" "+N(pool.GetTotalCount(selected)),Muted);
-            if (Widgets.ButtonText(new Rect(contentX + 492f,topY,115,31),"x "+amount))
-                Number(amount,5000,n=>amount=n);
-            if (Widgets.ButtonText(new Rect(contentX + 613f,topY,Mathf.Max(90f, contentW - 615f),31),T("Refresh"))) Refresh();
-            float boxY = topY + 41f;
+            bool showItemPicker = !EmbeddedMode || (Tab != 0 && Tab != 3);
+            float boxY;
+            if (showItemPicker)
+            {
+                Widgets.ThingIcon(new Rect(contentX + 2f,topY,32,32),selected);
+                if (Widgets.ButtonText(new Rect(contentX + 40f,topY,235,31),selected.LabelCap.ToString().Truncate(212)+" v"))
+                    Find.WindowStack.Add(new Dialog_SMChooseDef(pool,SelectItem));
+                TextAt(contentX + 284f,topY + 1f,206,T("Stored")+" "+N(pool.GetTotalCount(selected)),Muted);
+                if (Widgets.ButtonText(new Rect(contentX + 492f,topY,115,31),"x "+amount))
+                    Number(amount,5000,n=>amount=n);
+                if (Widgets.ButtonText(new Rect(contentX + 613f,topY,Mathf.Max(90f, contentW - 615f),31),T("Refresh"))) Refresh();
+                boxY = topY + 41f;
+            }
+            else
+            {
+                if (Widgets.ButtonText(new Rect(contentX + contentW - 110f, topY, 108f, 26f), T("Refresh"))) Refresh();
+                boxY = topY + 32f;
+            }
             float footerH = EmbeddedMode ? 32f : 84f;
             var box=new Rect(contentX,boxY,contentW,Mathf.Max(120f, rect.height - boxY - footerH));
             Widgets.DrawBoxSolid(box,new Color(.015f,.035f,.06f,.5f));
@@ -203,10 +213,19 @@ namespace StorageMechanism
             Toggle("Notify",ref O.adviser);
             Head(T("Report"));
             Hint(advice.NullOrEmpty()?T("Normal"):advice);
-            if (Button(4,176,T("Factory"))) Page(1);
-            if (Button(186,176,T("Combat"))) Page(3);
+            if (Button(4,176,T("Factory")))
+            {
+                if (EmbeddedMode) { Dialog_SMControlHub.Open(M, pool.GetFallbackDropCell(), SMHubSection.Production, 0); return; }
+                Page(1);
+            }
+            if (Button(186,176,T("Combat")))
+            {
+                if (EmbeddedMode) { Dialog_SMControlHub.Open(M, pool.GetFallbackDropCell(), SMHubSection.Defense, 0); return; }
+                Page(3);
+            }
             if (Button(368,176,"SM_LogRoutes".Translate()))
             {
+                if (EmbeddedMode) { Dialog_SMControlHub.Open(M, pool.GetFallbackDropCell(), SMHubSection.Logistics, 1); return; }
                 Leave(); Find.WindowStack.Add(new Dialog_SMLogistics(M,3));return;
             }
             if (Button(550,182,T("Map")))

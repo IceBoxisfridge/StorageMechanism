@@ -74,6 +74,13 @@ namespace StorageMechanism
             keepStockCount = 0;
         }
 
+        // Runtime view when item filtering is delegated strictly to the Main Core's map-wide filter.
+        public SMHopperFilterConfig ForCoreDelegation()
+        {
+            Clamp();
+            return new SMHopperFilterConfig { absorbRadius = absorbRadius, disallowTainted = false, disallowBiocoded = false, minQuality = QualityCategory.Awful, maxQuality = QualityCategory.Legendary, minHitPointsPct = 0f, maxHitPointsPct = 1f, keepStockCount = keepStockCount };
+        }
+
         public void ExposeData()
         {
             Scribe_Values.Look(ref absorbRadius, "absorbRadius", 0);
@@ -138,19 +145,6 @@ namespace StorageMechanism
                 Reason = reason,
                 DetailInt = detail
             };
-        }
-
-        internal static bool SameAllowances(ThingFilter local, ThingFilter baseline)
-        {
-            if (local == null || baseline == null || local.AllowedDefCount != baseline.AllowedDefCount ||
-                !local.AllowedQualityLevels.Equals(baseline.AllowedQualityLevels) ||
-                !local.AllowedHitPointsPercents.Equals(baseline.AllowedHitPointsPercents) ||
-                !local.AllowedMentalBreakChance.Equals(baseline.AllowedMentalBreakChance)) return false;
-            foreach (ThingDef def in local.AllowedThingDefs)
-                if (!baseline.Allows(def)) return false;
-            foreach (SpecialThingFilterDef sf in DefDatabase<SpecialThingFilterDef>.AllDefsListForReading)
-                if (local.Allows(sf) != baseline.Allows(sf)) return false;
-            return true;
         }
 
         public static SMHopperEvalResult Evaluate(SMHopperFilterConfig cfg, SMReadinessMode mode, SMHopperItemFacts f)
@@ -368,7 +362,7 @@ namespace StorageMechanism
 
         public static bool IsForeignStorageBuilding(Building b)
         {
-            if (b == null)
+            if (b == null || Compat_MinesAndRimefeller.IsRimefellerOutputBay(b))
             {
                 return false;
             }
@@ -418,8 +412,10 @@ namespace StorageMechanism
                             projectedGround = SMCapacityMath.ClampToInt((long)projectedGround + tl[i].stackCount);
                 }
             }
-            SMHopperItemFacts f = new SMHopperItemFacts { IsTaintedApparel = item is Apparel ap && ap.WornByCorpse, IsBiocoded = bio, IsBiocodedWhitelisted = bio && SMBiocodedWhitelist.IsWhitelisted(item), HasQuality = hasQ, Quality = q, UsesHitPoints = usesHp, HitPointsPct = usesHp ? (float)item.HitPoints / item.MaxHitPoints : 1f, AllowedByStorageFilter = ss == null || ss.AllowedToAccept(item), StackCount = item.stackCount, GroundDefTotal = projectedGround, PoolAcceptableCount = pool.ComputeAcceptableCount(item) };
-            return SMHopperFilterEvaluator.Evaluate(cfg, pool.ReadinessMode, f).Accepted;
+            bool bioWhitelisted = bio && SMBiocodedWhitelist.IsWhitelisted(item);
+            bool allowedByStore = ss == null || ss.AllowedToAccept(item) || (bioWhitelisted && (hopper.GetParentStoreSettings()?.AllowedToAccept(item) ?? true));
+            SMHopperItemFacts f = new SMHopperItemFacts { IsTaintedApparel = item is Apparel ap && ap.WornByCorpse, IsBiocoded = bio, IsBiocodedWhitelisted = bioWhitelisted, HasQuality = hasQ, Quality = q, UsesHitPoints = usesHp, HitPointsPct = usesHp ? (float)item.HitPoints / item.MaxHitPoints : 1f, AllowedByStorageFilter = allowedByStore, StackCount = item.stackCount, GroundDefTotal = projectedGround, PoolAcceptableCount = pool.ComputeAcceptableCount(item) };
+            return SMHopperFilterEvaluator.Evaluate(cfg.ForCoreDelegation(), pool.ReadinessMode, f).Accepted;
         }
     }
 
@@ -450,6 +446,7 @@ namespace StorageMechanism
                 {
                     continue;
                 }
+                if (Compat_MinesAndRimefeller.IsRimefellerOutputBay(b)) continue;
                 if (IsForeignStorageBuilding(b))
                 {
                     isForeignStorage = true;

@@ -3,7 +3,8 @@
   <KeyBindingDef>
     <defName>SM_OpenVaultHotkey</defName>
     <category>SM_KeyCategory</category>
-    <label>打开虚空库存面板</label>
-    <defaultKeyCodeA>V</defaultKeyCodeA>
+    <label>打开储能机关工作台</label>
+    <defaultKeyCodeA>I</defaultKeyCodeA>
+    <defaultKeyCodeB>U</defaultKeyCodeB>
   </KeyBindingDef>
 </Defs>

@@ -124,12 +124,12 @@ namespace StorageMechanism
             Toil take = ToilMaker.MakeToil("WithdrawFacilityNutrition");
             take.initAction = delegate
             {
-                if (!TryWithdrawAtTerminal(pawn.carryTracker.innerContainer, job.count, out Thing received))
+                if (!TryWithdrawAtTerminal(pawn.carryTracker.innerContainer, job.count, out Thing received) ||
+                    received == null || pawn.carryTracker.CarriedThing != received)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                pawn.carryTracker.TryStartCarry(received);
             };
             take.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return take;

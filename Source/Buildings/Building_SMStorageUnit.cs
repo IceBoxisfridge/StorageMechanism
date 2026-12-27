@@ -410,6 +410,8 @@ namespace StorageMechanism
                 if (IsCore && Map != null)
                 {
                     yield return Dialog_SMControlHub.CreateOpenHubGizmo(Map, VaultDropCell);
+                    yield return Dialog_SMStorageFilter.CreateFilterGizmo(Map);
+                    yield return Designator_SMVoidSweep.CreateQuickSweepGizmo(Map);
                     yield return SMReadinessUI.CreateReadinessGizmo(Map);
                 }
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))

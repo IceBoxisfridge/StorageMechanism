@@ -1,13 +1,16 @@
 using System;
-using Verse;
+using HarmonyLib;
 using RimWorld;
+using Verse;
 
 namespace StorageMechanism
 {
-    // Update runs even while the clock is paused. Only the global settings remember
-    // the release, so additional colonies and maps do not generate another notice.
+    // Achtung!-style login notice: pops up on the RimWorld Main Menu once ready,
+    // with a GameComponentUpdate fallback when Quickstart bypasses the entry screen.
     public sealed class SMReleaseNotice : GameComponent
     {
+        private static int entryReadyFrames;
+        private static bool sessionOpened;
         private bool finished;
         private int readyFrames;
 
@@ -28,9 +31,35 @@ namespace StorageMechanism
             return frames >= 12;
         }
 
+        internal static bool ShouldRecordSeen(string currentSeen, string version, bool dontShowThisVersion)
+        {
+            if (!dontShowThisVersion || string.IsNullOrEmpty(version) || currentSeen == version) return false;
+            if (System.Version.TryParse(currentSeen, out var last) &&
+                System.Version.TryParse(version, out var cur) && last > cur) return false;
+            return true;
+        }
+
+        internal static void TryOpenOnMainMenu()
+        {
+            if (sessionOpened || Current.ProgramState != ProgramState.Entry) return;
+            var settings = StorageMechanismMod.Settings;
+            if (settings == null || !Needed(settings, StorageMechanismMod.Version)) return;
+            var stack = Find.WindowStack;
+            bool ready = !LongEventHandler.AnyEventNowOrWaiting &&
+                         stack != null && !stack.NonImmediateDialogWindowOpen &&
+                         !stack.AnyWindowAbsorbingAllInput;
+            if (!Advance(ref entryReadyFrames, ready)) return;
+            sessionOpened = true;
+            Open(autoTriggered: true);
+        }
+
         public override void GameComponentUpdate()
         {
+            if (Current.ProgramState == ProgramState.Playing &&
+                StorageMechanismMod.Settings != null && !StorageMechanismMod.Settings.hotkeyMigrated181)
+                SMHotkeyMigration.TryRun();
             if (finished || Current.ProgramState != ProgramState.Playing) return;
+            if (sessionOpened) { finished = true; return; }
             try
             {
                 var settings = StorageMechanismMod.Settings;
@@ -41,26 +70,50 @@ namespace StorageMechanism
                     Find.CurrentMap != null && !Find.CurrentMap.Disposed && !TutorSystem.TutorialMode &&
                     stack != null && !stack.WindowsForcePause && !stack.NonImmediateDialogWindowOpen &&
                     !stack.AnyWindowAbsorbingAllInput)) return;
+                sessionOpened = true;
                 finished = true;
-                Open();
+                Open(autoTriggered: true);
             }
-            catch (Exception ex) { finished = true; Bootstrap.ReportError("ReleaseNotice",ex); }
+            catch (Exception ex) { finished = true; Bootstrap.ReportError("ReleaseNotice", ex); }
         }
 
-        internal static void Open()
+        internal static void Open(bool autoTriggered = false)
         {
             var stack = Find.WindowStack;
             if (stack == null || stack.IsOpen<Dialog_SMWhatsNew>()) return;
-            var notice = new Dialog_SMWhatsNew();
-            stack.Add(notice);
+            stack.Add(new Dialog_SMWhatsNew(autoTriggered));
+        }
+
+        internal static void CommitDismissal(bool dontShowThisVersion)
+        {
             var settings = StorageMechanismMod.Settings;
-            if (!stack.IsOpen(notice) || settings == null || settings.lastReleaseSeen == StorageMechanismMod.Version) return;
-            if (System.Version.TryParse(settings.lastReleaseSeen,out var last) &&
-                System.Version.TryParse(StorageMechanismMod.Version,out var current) && last > current) return;
-            settings.lastReleaseSeen = StorageMechanismMod.Version;
+            if (settings == null) return;
+            string current = StorageMechanismMod.Version;
+            bool dirty = false;
+            if (ShouldRecordSeen(settings.lastReleaseSeen, current, dontShowThisVersion))
+            {
+                settings.lastReleaseSeen = current;
+                dirty = true;
+            }
+            else if (!dontShowThisVersion && settings.lastReleaseSeen == current)
+            {
+                settings.lastReleaseSeen = string.Empty;
+                dirty = true;
+            }
+            if (!dirty) return;
             // ModSettings.Write only persists settings. It avoids forcing a map wealth recount.
             try { settings.Write(); }
-            catch (Exception ex) { Bootstrap.ReportError("ReleaseNoticeSettings",ex); }
+            catch (Exception ex) { Bootstrap.ReportError("ReleaseNoticeSettings", ex); }
+        }
+    }
+
+    [HarmonyPatch(typeof(MainMenuDrawer), nameof(MainMenuDrawer.MainMenuOnGUI))]
+    internal static class Patch_MainMenuReleaseNotice
+    {
+        private static void Postfix()
+        {
+            try { SMReleaseNotice.TryOpenOnMainMenu(); }
+            catch (Exception ex) { Bootstrap.ReportError("MainMenuReleaseNotice", ex); }
         }
     }
 }

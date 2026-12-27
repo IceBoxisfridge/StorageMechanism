@@ -47,86 +47,19 @@ namespace StorageMechanism
             indexDirty = false;
         }
 
-        public int ActiveUnitCount
-        {
-            get
-            {
-                int c = 0;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    if (units[i] != null && units[i].IsActive)
-                    {
-                        c++;
-                    }
-                }
-                return c;
-            }
-        }
+        public int ActiveUnitCount { get { int c = 0; for (int i = 0; i < units.Count; i++) if (units[i] != null && units[i].IsActive) c++; return c; } }
 
-        public int AcceptingUnitCount
-        {
-            get
-            {
-                int c = 0;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    Building_SMStorageUnit u = units[i];
-                    if (u != null && u.IsActive && u.InnerContainer != null && !u.IsForbidden(Faction.OfPlayer))
-                    {
-                        c++;
-                    }
-                }
-                return c;
-            }
-        }
+        public int AcceptingUnitCount { get { int c = 0; for (int i = 0; i < units.Count; i++) { Building_SMStorageUnit u = units[i]; if (u != null && u.IsActive && u.InnerContainer != null && !u.IsForbidden(Faction.OfPlayer)) c++; } return c; } }
 
-        public int ActiveCoreCount
-        {
-            get
-            {
-                int c = 0;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    if (units[i] != null && units[i].IsActive && units[i].IsCore)
-                    {
-                        c++;
-                    }
-                }
-                return c;
-            }
-        }
+        public int ActiveCoreCount { get { int c = 0; for (int i = 0; i < units.Count; i++) if (units[i] != null && units[i].IsActive && units[i].IsCore) c++; return c; } }
 
         public bool HasActiveCore => ActiveCoreCount > 0;
 
-        public int ActiveTerminalCount
-        {
-            get
-            {
-                int c = 0;
-                for (int i = 0; i < terminals.Count; i++)
-                {
-                    if (terminals[i] != null && terminals[i].IsActive)
-                    {
-                        c++;
-                    }
-                }
-                return c;
-            }
-        }
+        public int ActiveTerminalCount { get { int c = 0; for (int i = 0; i < terminals.Count; i++) if (terminals[i] != null && terminals[i].IsActive) c++; return c; } }
 
         public bool HasAnyActiveTerminal => ActiveTerminalCount > 0;
 
-        public bool HasInfiniteCapacity
-        {
-            get
-            {
-                for (int i = 0; i < units.Count; i++)
-                {
-                    if (units[i] != null && units[i].IsActive && units[i].IsInfiniteCapacity) return true;
-                }
-                return false;
-            }
-        }
+        public bool HasInfiniteCapacity { get { for (int i = 0; i < units.Count; i++) if (units[i] != null && units[i].IsActive && units[i].IsInfiniteCapacity) return true; return false; } }
 
         public void GetTotalSlotStats(out long usedSlots, out long totalSlots)
         {
@@ -179,33 +112,74 @@ namespace StorageMechanism
             return stacksByDef.TryGetValue(def, out List<Thing> list) ? list : null;
         }
 
-        // Map-wide intake filter; new maps automatically initialize from SMDefaultIntakePreset.
+        // Map-wide intake filter & hopper priority; all map hoppers strictly mirror this single source of truth.
         private ThingFilter intakeFilter;
+        private ThingFilter intakeFilterBioExempt;
         private bool intakeFilterConfigured;
+        private StoragePriority hopperPriority = StoragePriority.Important;
         internal ThingFilter IntakeFilter => intakeFilter;
-        internal bool AllowsIntake(Thing item) => intakeFilter == null || intakeFilter.Allows(item);
+        internal StoragePriority HopperPriority => hopperPriority == StoragePriority.Unstored ? StoragePriority.Important : hopperPriority;
+
+        private ThingFilter GetBiocodedExemptIntakeFilter()
+        {
+            if (intakeFilter == null) return null;
+            if (intakeFilterBioExempt == null)
+            {
+                ThingFilter copy = new ThingFilter();
+                copy.CopyAllowancesFrom(intakeFilter);
+                SpecialThingFilterDef bio = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail("AllowBiocodedWeapons");
+                if (bio != null) copy.SetAllow(bio, true);
+                intakeFilterBioExempt = copy;
+            }
+            return intakeFilterBioExempt;
+        }
+
+        internal bool AllowsIntake(Thing item)
+        {
+            if (intakeFilter == null || item == null) return true;
+            if (intakeFilter.Allows(item)) return true;
+            if (CompBiocodable.IsBiocoded(item) && SMBiocodedWhitelist.IsWhitelisted(item))
+                return GetBiocodedExemptIntakeFilter()?.Allows(item) == true;
+            return false;
+        }
+
         internal void SetIntakeFilter(ThingFilter value)
         {
-            ThingFilter previous = intakeFilter;
             intakeFilter = value;
+            intakeFilterBioExempt = null;
             intakeFilterConfigured = true;
-            SyncHoppersToMapFilter(previous);
+            SyncHoppersToMapFilter();
             Revision++;
         }
 
-        internal void SyncHoppersToMapFilter(ThingFilter previous = null)
+        internal void SetHopperPriority(StoragePriority priority)
         {
+            hopperPriority = priority == StoragePriority.Unstored ? StoragePriority.Important : priority;
+            SyncHoppersToMapFilter();
+            Revision++;
+        }
+
+        internal int SyncHoppersToMapFilter()
+        {
+            int synced = 0;
+            StoragePriority prio = HopperPriority;
             for (int i = 0; i < hoppers.Count; i++)
             {
                 Building_SMHopper h = hoppers[i];
-                if (h != null && !h.Destroyed && h.Spawned && h.FollowsMapFilter(previous)) h.SyncFromMapFilter(intakeFilter);
+                if (h != null && !h.Destroyed && h.Spawned)
+                {
+                    h.SyncFromMapFilter(intakeFilter);
+                    h.SyncPriorityFromMap(prio);
+                    synced++;
+                }
             }
+            return synced;
         }
 
         internal void EnsureDefaultIntakeFilter()
         {
-            if (intakeFilter != null) { SyncHoppersToMapFilter(); return; }
-            if (intakeFilterConfigured) return;
+            intakeFilterBioExempt = null;
+            if (intakeFilter != null || intakeFilterConfigured) { SyncHoppersToMapFilter(); return; }
             ThingFilter preset = SMDefaultIntakePreset.BuildDefaultFilter();
             if (preset != null)
             {

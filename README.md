@@ -78,8 +78,11 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 ### D0 兩階段原子帳本與全物流架構 / D0 Atomic Ledger & Full Logistics Architecture
 ![System Architecture](docs/images/02_SystemArchitecture.png)
 
-### 全套 92 張失能機關風格貼圖 / All 92 DMS-Styled Textures
-![All 92 DMS-Styled Textures](docs/images/03_TextureGallery.png)
+### 全套現役失能機關風格貼圖與 v1.9 新系統示意圖 / Active DMS Asset Catalogue & v1.9 Showcases
+![All Active DMS-Styled Textures](docs/images/03_TextureGallery.png)
+![Auto-Fabrication Pipeline](docs/images/04_AutoCrafting_Pipeline.png)
+![Cryo Thermal & Icebox Paste](docs/images/05_Thermal_And_IceboxPaste.png)
+![v1.8-v1.9 New Assets & QoL](docs/images/06_v190_NewAssets_Gallery.png)
 
 ---
 
@@ -89,7 +92,7 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 **《儲能機關》（The Storage Mechanism）** 是一款為 **RimWorld 1.7** 打造的**失能機關（Dead Man's Switch / DMS）風格**虛空儲存、戰備物流、自律維生晶片與機兵整備模組。底層採用 **D0 兩階段原子帳本**（零丟物、零複製），所有 DLC 與選配模組功能均具備**自動隔離封存機制**（未啟用即完全封存，零紅字零干擾），內建繁體中文、簡體中文與英文三語。
 
 ## 一、六階單核心原地無損升級（`512 → ∞`）
-- ~~獨立儲存櫃／野戰料架（`SM_FieldRack`、`SM_FoldUnit`）~~：已自建造選單移除（僅保留定義相容舊檔），改由單核心 **六階原地不斷電保物升級** 與 **一鍵從虛空池拉料** 取代：
+- 單核心 **六階原地不斷電保物升級** 與 **一鍵從虛空池拉料**（已研究高階核心亦支援分基地直建），運作中自帶極寒機房降溫（`-4°C` 至 `-35°C`，可開關）：
 
 | 階段 | 核心名稱 | 容量（槽位） | 耗電 / HP | 特色解鎖 |
 |---|---|---:|---:|---|
@@ -124,7 +127,7 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 **The Storage Mechanism** is a **Dead Man's Switch (DMS) styled** void storage, tactical logistics, autonomic chip, and mech modification mod for **RimWorld 1.7**. Built on a **D0 two-phase atomic ledger** (zero-loss, zero-duplication) with **automatic DLC & optional-mod sealing** (inactive DLC/mod features are cleanly sealed with zero errors), localized in English, Traditional Chinese, and Simplified Chinese.
 
 ## 1. 6-Tier Single-Core In-Place Progression (`512 → ∞`)
-- ~~Standalone storage racks (`SM_FieldRack`, `SM_FoldUnit`)~~: Removed from the build menu (defs kept only for old-save compatibility) and replaced by a single **Stage I Core** that upgrades in-place with zero downtime and **1-click pool material pull**:
+- Single-core **in-place zero-downtime upgrades** with **1-click pool material pull** (researched high-tier cores can also be built directly at outposts), plus toggleable cryogenic room cooling (`-4°C` to `-35°C`):
 
 | Stage | Core Name | Capacity | Power / HP | Key Unlocks |
 |---|---|---:|---:|---|

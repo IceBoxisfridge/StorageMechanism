@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_IceboxBuff_Aim.label>冰盒盲盒·冰凝锁定</SM_IceboxBuff_Aim.label>
+  <SM_IceboxBuff_Aim.description>icebox 特制营养膏的虚空微晶稳定了神经微颤，大幅提升射击准度并缩短瞄准时间。</SM_IceboxBuff_Aim.description>
+  <SM_IceboxBuff_Speed.label>冰盒盲盒·极寒超频</SM_IceboxBuff_Speed.label>
+  <SM_IceboxBuff_Speed.description>超低温微调剂让下肢肌纤维瞬间超频，移动速度与闪避反应显著提升。</SM_IceboxBuff_Speed.description>
+  <SM_IceboxBuff_Work.label>冰盒盲盒·流体工效</SM_IceboxBuff_Work.label>
+  <SM_IceboxBuff_Work.description>思维与手眼协调进入高度流畅的低温超导态，全局工作效率明显加快。</SM_IceboxBuff_Work.description>
+  <SM_IceboxBuff_Pain.label>冰盒盲盒·零度镇痛</SM_IceboxBuff_Pain.label>
+  <SM_IceboxBuff_Pain.description>清凉微晶温和抑制痛觉传导并提振意识，让殖民者在激战中更耐痛、更清醒。</SM_IceboxBuff_Pain.description>
+  <SM_IceboxBuff_Immunity.label>冰盒盲盒·活性抗体</SM_IceboxBuff_Immunity.label>
+  <SM_IceboxBuff_Immunity.description>低温锁鲜的活性肽加速免疫应答与体能恢复，对抗感染与疾病事半功倍。</SM_IceboxBuff_Immunity.description>
+  <SM_IceboxBuff_Melee.label>冰盒盲盒·冷萃直觉</SM_IceboxBuff_Melee.label>
+  <SM_IceboxBuff_Melee.description>爆发性的神经反射强化了近战出招准度与闪避直觉。</SM_IceboxBuff_Melee.description>
+  <SM_IceboxBuff_Research.label>冰盒盲盒·超导思维</SM_IceboxBuff_Research.label>
+  <SM_IceboxBuff_Research.description>冰镇薄荷青微晶给大脑开了液氮散热，科研推演与技能学习速率飞升。</SM_IceboxBuff_Research.description>
+  <SM_IceboxBuff_Medical.label>冰盒盲盒·冷链外科</SM_IceboxBuff_Medical.label>
+  <SM_IceboxBuff_Medical.description>极度沉稳的低温指感大幅提高包扎速度、治疗质量与手术成功率。</SM_IceboxBuff_Medical.description>
+  <SM_IceboxBuff_Craft.label>冰盒盲盒·零下巧匠</SM_IceboxBuff_Craft.label>
+  <SM_IceboxBuff_Craft.description>高度精准的肌肉控制力让制造、锻造与建造成功率节节攀升。</SM_IceboxBuff_Craft.description>
+  <SM_IceboxBuff_Social.label>冰盒盲盒·冰镇唇舌</SM_IceboxBuff_Social.label>
+  <SM_IceboxBuff_Social.description>清爽提神的分子香气让谈吐如沐春风，社交影响力、议价与谈判能力全面强化。</SM_IceboxBuff_Social.description>
+  <SM_IceboxBuff_Harvest.label>冰盒盲盒·霜刃采掘</SM_IceboxBuff_Harvest.label>
+  <SM_IceboxBuff_Harvest.description>耐力与节奏感同步爆发，农作收割与矿脉挖掘效率大幅提速。</SM_IceboxBuff_Harvest.description>
+  <SM_IceboxBuff_Endurance.label>冰盒盲盒·虚空恒温</SM_IceboxBuff_Endurance.label>
+  <SM_IceboxBuff_Endurance.description>虚空微晶在体表形成轻微热调节与抗疲劳屏障，拓宽舒适温区、减缓疲劳并稳固心神。</SM_IceboxBuff_Endurance.description>
+</LanguageData>

@@ -37,7 +37,7 @@ namespace StorageMechanism
                 }
                 Choose(options);
             }
-            if(Button(629,101,T("Edit"))){Leave();Find.WindowStack.Add(new Dialog_SMLogistics(M,2));return;}
+            if(Button(629,101,T("Edit"))){ if (EmbeddedMode) { Dialog_SMControlHub.Open(M, pool.GetFallbackDropCell(), SMHubSection.Defense, 2); return; } Leave();Find.WindowStack.Add(new Dialog_SMLogistics(M,2));return; }
             y+=35;
             if(m?.changed==true)
             {

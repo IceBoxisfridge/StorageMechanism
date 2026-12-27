@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Example: Register any third-party mod food or military ration (MRE) into SM_NutrientSynthesizer via pure XML. -->
+  <!--
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>ExampleAddon_MREPack</defName>
+    <label>Example Tactical MRE</label>
+    <description>Custom military ration registered into the Storage Mechanism Nutrient Synthesizer via zero-code XML.</description>
+    <outputThingDef>YourMod_TacticalMRE_DefName</outputThingDef>
+    <outputCount>1</outputCount>
+    <nutritionCost>0.70</nutritionCost>
+    <workTicks>420</workTicks>
+    <isPackagedRation>true</isPackagedRation>
+    <priority>90</priority>
+    <sourceModLabel>ExampleAddon</sourceModLabel>
+  </StorageMechanism.SMNutritionRecipeDef>
+  -->
+</Defs>

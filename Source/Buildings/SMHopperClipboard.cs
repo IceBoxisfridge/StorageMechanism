@@ -4,12 +4,11 @@ using Verse;
 
 namespace StorageMechanism
 {
-    // In-session clipboard for copying & pasting advanced Building_SMHopper configurations
-    // (radius, tainted/biocoded flags, quality/HP ranges, KeepStock, and local ThingFilter).
+    // In-session clipboard for copying & pasting Building_SMHopper spatial settings
+    // (absorb radius and KeepStock; item filtering strictly follows the Main Core).
     public static class SMHopperClipboard
     {
         private static SMHopperFilterConfig copiedConfig;
-        private static ThingFilter copiedFilter;
 
         public static bool HasData => copiedConfig != null;
 
@@ -17,16 +16,6 @@ namespace StorageMechanism
         {
             if (hopper?.FilterConfig == null) return;
             copiedConfig = CloneConfig(hopper.FilterConfig);
-            StorageSettings ss = hopper.GetStoreSettings();
-            if (ss?.filter != null)
-            {
-                copiedFilter = new ThingFilter();
-                copiedFilter.CopyAllowancesFrom(ss.filter);
-            }
-            else
-            {
-                copiedFilter = null;
-            }
             Messages.Message("SM_HopperCopiedMsg".Translate(), hopper, MessageTypeDefOf.NeutralEvent, false);
         }
 
@@ -34,10 +23,6 @@ namespace StorageMechanism
         {
             if (!HasData || hopper?.FilterConfig == null) return false;
             ApplyConfig(copiedConfig, hopper.FilterConfig);
-            if (copiedFilter != null && hopper.GetStoreSettings()?.filter != null)
-            {
-                hopper.GetStoreSettings().filter.CopyAllowancesFrom(copiedFilter);
-            }
             Messages.Message("SM_HopperPastedMsg".Translate(), hopper, MessageTypeDefOf.PositiveEvent, false);
             return true;
         }
@@ -66,7 +51,6 @@ namespace StorageMechanism
         internal static void ClearForTest()
         {
             copiedConfig = null;
-            copiedFilter = null;
         }
 
         public static Command_Action CreateCopyGizmo(Building_SMHopper hopper) => new Command_Action

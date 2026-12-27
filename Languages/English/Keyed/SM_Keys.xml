@@ -79,7 +79,7 @@
   <SM_HopperRangeOptionContact>0 cells (contact only)</SM_HopperRangeOptionContact>
   <SM_HopperRangeOptionCells>{0} cells radius</SM_HopperRangeOptionCells>
   <SM_HopperConfigGizmoLabel>Hopper rules</SM_HopperConfigGizmoLabel>
-  <SM_HopperConfigGizmoDesc>Configure quality/HP filters, tainted apparel &amp; biocoded weapon rejection, Keep Stock threshold, and inspect live rejection diagnostics.</SM_HopperConfigGizmoDesc>
+  <SM_HopperConfigGizmoDesc>Configure this hopper's absorb radius, Keep Stock threshold, and live rejection diagnostics (item filtering and hauling priority strictly follow the Main Core).</SM_HopperConfigGizmoDesc>
   <SM_HopperConfigTitle>Hopper Absorption Rules &amp; Diagnostics</SM_HopperConfigTitle>
   <SM_HopperCfgRadius>Range absorb radius: {0}</SM_HopperCfgRadius>
   <SM_HopperCfgDisallowTainted>Reject tainted apparel (worn by corpse)</SM_HopperCfgDisallowTainted>
@@ -119,7 +119,7 @@
   <SM_CryoInspectBanner>Cryo-vault holding: {0} stack(s) ({1} items)</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>Wealth concealment: exclude void pool &amp; cryo-vault items from colony wealth</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>Storage Mechanism Online</SM_OnboardingTitle>
-  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby (1–5 cells at Tier II) items into the void pool with permanent freshness.\n• Withdraw: Unlock Distribution Terminals at Tier II so colonists automatically fetch materials for building, crafting, medicine, and meals. Press V to open inventory (rebindable). Use Shift+V when a power switch is selected.\n• Safety: Destroyed units seal their contents into a local Cryo-Vault without affecting intact units; switch the Readiness Gate to Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
+  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby (1–5 cells at Tier II) items into the void pool with permanent freshness.\n• Withdraw: Unlock Distribution Terminals at Tier II so colonists automatically fetch materials for building, crafting, medicine, and meals. Press I or U to open the Storage Mechanism workbench (rebindable in Options > Keyboard), or click the "Storage" button on the bottom main bar.\n• Safety: Destroyed units seal their contents into a local Cryo-Vault without affecting intact units; switch the Readiness Gate to Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
   <SM_DevDiagTitle>Storage Mechanism — Dev Diagnostics &amp; 500-Entry Audit Log</SM_DevDiagTitle>
   <SM_DevDiagTabOverview>Overview &amp; Self-Heal</SM_DevDiagTabOverview>
   <SM_DevDiagTabAudit>Audit Log ({0}/500)</SM_DevDiagTabAudit>
@@ -549,7 +549,7 @@
   <SM_EndpointInspectOffline>Void storage endpoint offline</SM_EndpointInspectOffline>
   <SM_MapFilter>Map intake filter</SM_MapFilter>
   <SM_HopperFilter>Hopper storage filter</SM_HopperFilter>
-  <SM_MapFilterHint>Sets which items can enter this map’s pool. Existing stock stays available. Hoppers must also permit the item. Disable to remove the map restriction.</SM_MapFilterHint>
+  <SM_MapFilterHint>Sets which items can enter this map's void pool and sets hauling priority for all map hoppers automatically. Existing stock stays available; disable to remove restrictions.</SM_MapFilterHint>
   <SM_HopperFilterHint>Edits the Storage tab for this hopper and its linked group. Map intake and hopper conditions still apply.</SM_HopperFilterHint>
   <SM_MapFilterRejected>Blocked by map intake filter</SM_MapFilterRejected>
   <SM_FilterDisable>Disable map filter</SM_FilterDisable>
@@ -746,19 +746,20 @@
   <SM_OCancelFlick>Cancel toggle</SM_OCancelFlick>
   <SM_OHome>Empty the pack at its original base before relinking.</SM_OHome>
   <SM_WhatsNewTitle>What's new &amp; help</SM_WhatsNewTitle>
-  <SM_WhatsNewAuto>Show updates and help once per version when entering a colony</SM_WhatsNewAuto>
+  <SM_WhatsNewAuto>Show updates and help on startup (main menu) once per version</SM_WhatsNewAuto>
+  <SM_WhatsNewDontShowAgain>Don't auto-show again for this version (reopen anytime from What's new &amp; help)</SM_WhatsNewDontShowAgain>
   <SM_WhatsNewNotes>What's new</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>Quick start</SM_WhatsNewGuide>
-  <!-- SM-release 1.7.0 -->
-  <SM_WhatsNewHighlights>Full daily colony loops: ground caravan/visitor/tribute trading (honoring Silver reserves), warden prisoner meals, animal taming/training feed, vanilla drug policies, direct workbench product deposit, 1-click minified building reinstall, plus Nutrient Paste Dispenser, Growth Vat, Hemogen, and Biosculpter Pod support.\nCryogenic Core Cooling: active cores absorb room heat to maintain sub-zero stasis rooms (-4°C at T1 down to -35°C at T6; toggleable in settings).\nBlack Market Heat now triggers Orbital EM Trace Scan warnings: switch your core to Emergency Silent in time to evade and purge heat.\nAdded Void Area Sweep drag-box designator, GravPort one-click pre-launch cabin sweep and expedition supply shortcut, and direct sub-base building of researched high-tier cores.\nImplemented real Combat Extended turret ammo bridge inside SM_AmmoPylon and added Hardcore / Standard / Casual one-click balance presets in Mod Settings.</SM_WhatsNewHighlights>
-  <SM_WhatsNewSteps>Research Field Electromechanical Storage, build a Prototype Sorting Core and a Standard Intake Hopper, and power both. The core itself acts as a built-in terminal from Stage I so colonists can auto-withdraw right away.\nConfigure the hopper filter and press V to open inventory (Shift+V when selecting a powered switch). Pin or lock any row inline, or right-click a row for quick actions.\nOpen Control Console from the inventory header or any core/terminal to access Overview, Factory, Wallet &amp; Black Market, Defense &amp; Chips, Cross-Map Grid &amp; Expeditions, and Skins/Audit in one sidebar window.\nAfter Stage II research, place remote terminals near workshops, copy/paste hopper settings, and apply EM shield coating to Stage I–II cores.</SM_WhatsNewSteps>
-  <SM_HopperEffectiveRuleHint>Effective intake = Map-Wide Intake Filter intersect Local Hopper Filter (both must allow).</SM_HopperEffectiveRuleHint>
+  <!-- SM-release 1.9.0 -->
+  <SM_WhatsNewHighlights>Added Stage III Auto-Fabrication Terminal (1x1 on any workbench chair spot) + Fabrication Mainframe Server (2x2, renameable, upgrades in-place to Lv.4): terminals scan void stock and bills, withdraw ingredients atomically, craft, and return products to the void pool.\nMainframe Server boosts all map terminals: Lv.1–Lv.4 grant +20% to +110% speed, +2 to +8 skill, and unlock Masterwork (4% to 32%) and Legendary (1.5% to 10%) quality output.\nAdded 1x1 Nutrient Matter Synthesizer (Stage II) + dedicated Nutrition tab in the unified workbench: switch meal profiles, filter raw void ingredients, batch-package survival meals &amp; military rations (extensible via XML SMNutritionRecipeDef and C# API), and hard-link Nutrition Life-Support Chips to this machine.\nUpgraded "icebox special nutrient paste": +6 mood (1 day) plus 12 random blind-box physiological buffs (sharp aim, speed overclock, superconducting mind, cold-chain surgery, and more)!</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>Research Field Electromechanical Storage, build a Prototype Sorting Core and a Standard Intake Hopper, and power both. The core itself acts as a built-in terminal from Stage I so colonists can auto-withdraw right away.\nConfigure the hopper filter, then press I or U (or click "Storage" on the bottom main bar) to open the unified workbench; press I or U again to close. If a selected building uses the same key, hold Shift to force it open.\nClick any item in Inventory to see quality, durability, and value, with Take 1 / Take stack / Custom / Take all, one-click install for minified buildings, plus Pin and Lock. Dump button shortcuts: click = 1 stack, Ctrl = 1, Shift = all, right-click = choose amount.\nUse the left sidebar for Overview, Factory, Wallet &amp; Black Market, Defense &amp; Chips, Cross-Map Grid &amp; Expeditions, and System. "What's new &amp; help" at the bottom-left reopens this page.\nAfter Stage II research, place remote terminals near workshops, copy/paste hopper settings, and apply EM shield coating to Stage I–II cores.</SM_WhatsNewSteps>
+  <SM_HopperEffectiveRuleHint>Item, quality, HP, tainted, biocoded, and hauling priority rules strictly follow the Main Core's Map Intake Filter; configure only this hopper's spatial range and Keep Stock below.</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>Copy hopper config</SM_HopperCopyLabel>
-  <SM_HopperCopyDesc>Copy this hopper's absorb radius, quality/HP range, Keep-Stock count, and local item filter.</SM_HopperCopyDesc>
-  <SM_HopperCopiedMsg>Copied hopper advanced config and filter.</SM_HopperCopiedMsg>
+  <SM_HopperCopyDesc>Copy this hopper's absorb radius and Keep-Stock count.</SM_HopperCopyDesc>
+  <SM_HopperCopiedMsg>Copied hopper spatial config.</SM_HopperCopiedMsg>
   <SM_HopperPasteLabel>Paste hopper config</SM_HopperPasteLabel>
-  <SM_HopperPasteDesc>Apply the copied hopper advanced config and item filter to this hopper.</SM_HopperPasteDesc>
-  <SM_HopperPastedMsg>Pasted hopper advanced config and filter.</SM_HopperPastedMsg>
+  <SM_HopperPasteDesc>Apply the copied absorb radius and Keep-Stock count to this hopper.</SM_HopperPasteDesc>
+  <SM_HopperPastedMsg>Pasted hopper spatial config.</SM_HopperPastedMsg>
   <SM_HubTitle>Control Console</SM_HubTitle>
   <SM_HubDesc>Unified sidebar console for overview, telemetry, production, wallet, black market, defense, chips, cross-map grid, expeditions, and skins.</SM_HubDesc>
   <SM_HubSecOverview>Overview</SM_HubSecOverview>
@@ -849,6 +850,7 @@
   <SM_SweepDesignatorLabel>Void area sweep</SM_SweepDesignatorLabel>
   <SM_SweepDesignatorDesc>Drag a box over loose battlefield or ground items to vacuum eligible stacks directly into the D0 void pool (skips stockpiles and reserved items).</SM_SweepDesignatorDesc>
   <SM_SweepErrOffline>An active powered storage core (not in Emergency Silent mode) is required for void area sweep.</SM_SweepErrOffline>
+  <SM_SweepErrNoPower>Insufficient battery power on the core power net ({0} Wh required per stack) for void area sweep.</SM_SweepErrNoPower>
   <SM_SweepCooldownMsg>Void sweep cooling down ({0}s remaining).</SM_SweepCooldownMsg>
   <SM_SweepDoneMsg>Void sweep stored {0} stacks ({1} items).</SM_SweepDoneMsg>
   <SM_SweepNothingMsg>No eligible loose items found in selection.</SM_SweepNothingMsg>
@@ -857,4 +859,190 @@
   <SM_GravPortSweepDoneMsg>Ship cabin sweep stored {0} stacks ({1} items).</SM_GravPortSweepDoneMsg>
   <SM_GravPortSupplyLabel>Grid &amp; expedition supply</SM_GravPortSupplyLabel>
   <SM_GravPortSupplyDesc>Open Control Console directly to Cross-Map Grid &amp; Logistics for docked resupply or loot offload.</SM_GravPortSupplyDesc>
+  <SM_UnavailReasonSilent>Emergency Silent mode is active; withdrawals are paused.</SM_UnavailReasonSilent>
+  <SM_UnavailReasonLocked>Item is locked; unlock to withdraw.</SM_UnavailReasonLocked>
+  <SM_UnavailReasonKeep>Protected by reserve quota; only surplus can be withdrawn.</SM_UnavailReasonKeep>
+  <SM_UnavailReasonClaimed>Currently reserved by colonist or workbench jobs.</SM_UnavailReasonClaimed>
+  <SM_UnavailReasonGeneric>No withdrawable stock right now (check power, lock, or reserve).</SM_UnavailReasonGeneric>
+  <SM_QuickFilterAll>All states</SM_QuickFilterAll>
+  <SM_QuickFilterPinned>Pinned only</SM_QuickFilterPinned>
+  <SM_QuickFilterLocked>Locked only</SM_QuickFilterLocked>
+  <SM_QuickFilterMinified>Minified only</SM_QuickFilterMinified>
+  <SM_QuickFilterBtn>Filter</SM_QuickFilterBtn>
+  <SM_QuickFilterBtnHint>Quickly filter pinned, locked, or minified buildings, or open the map intake filter.</SM_QuickFilterBtnHint>
+  <SM_HudCapacityTooltip>Void Pool Slots: {0} / {1}\nActive Cores/Units: {2}  |  Active Terminals: {3}</SM_HudCapacityTooltip>
+  <SM_InspectorStacksCount>{0} stacks</SM_InspectorStacksCount>
+  <SM_InspectorAvailLabel>Avail / Total</SM_InspectorAvailLabel>
+  <SM_InspectorQualityLabel>Quality</SM_InspectorQualityLabel>
+  <SM_InspectorHpLabel>Hit Points</SM_InspectorHpLabel>
+  <SM_InspectorValueLabel>Unit / Total</SM_InspectorValueLabel>
+  <SM_InspectorTakeOne>Take 1</SM_InspectorTakeOne>
+  <SM_InspectorTakeStack>Take stack ({0})</SM_InspectorTakeStack>
+  <SM_InspectorTakeCustom>Custom amount...</SM_InspectorTakeCustom>
+  <SM_InspectorTakeAll>Take all</SM_InspectorTakeAll>
+  <SM_InspectorKeepLabel>Reserve</SM_InspectorKeepLabel>
+  <SM_InspectorKeepNone>None</SM_InspectorKeepNone>
+  <SM_InspectorSetKeep>Set keep</SM_InspectorSetKeep>
+  <SM_InspectorClearKeep>Clear</SM_InspectorClearKeep>
+  <SM_InspectorSellOn>Sell: On</SM_InspectorSellOn>
+  <SM_InspectorSellOff>Sell: Off</SM_InspectorSellOff>
+  <SM_InspectorOpenPolicy>Manage full quota in Economy -&gt;</SM_InspectorOpenPolicy>
+  <SM_InspectorTitle>Quick Inspector</SM_InspectorTitle>
+  <SM_InspectorEmptyHint>Click any item row on the left to inspect quality, hit points, and value, or use one-click withdraw, install minified buildings, and adjust reserves.</SM_InspectorEmptyHint>
+  <SM_InspectorSummary>Showing {0} items · {1} pinned · {2} locked</SM_InspectorSummary>
+  <SM_InspectorToggleBtn>Detail</SM_InspectorToggleBtn>
+  <SM_InspectorToggleHint>Toggle the right-side quick inspector and action drawer.</SM_InspectorToggleHint>
+  <SM_InvLegendBar>Tips: Click row to inspect · Right-click row for menu · Dump: Click=1 stack / Ctrl=1 / Shift=All / Right-click=Slider · Ctrl+F search</SM_InvLegendBar>
+  <SM_BadgeSell>S</SM_BadgeSell>
+  <SM_BadgeSellTip>Auto-sell policy enabled</SM_BadgeSellTip>
+  <SM_BadgeKeep>K</SM_BadgeKeep>
+  <SM_BadgeKeepTip>Reserve quota: {0} (Silver protected everywhere; other items apply to auto-sell &amp; cross-map dispatch)</SM_BadgeKeepTip>
+  <SM_BadgeInstall>I</SM_BadgeInstall>
+  <SM_HubShortInv>Inv</SM_HubShortInv>
+  <SM_HubShortOverview>Hub</SM_HubShortOverview>
+  <SM_HubShortProd>Prod</SM_HubShortProd>
+  <SM_HubShortEcon>Econ</SM_HubShortEcon>
+  <SM_HubShortDef>Def</SM_HubShortDef>
+  <SM_HubShortLogi>Grid</SM_HubShortLogi>
+  <SM_HubShortSys>Sys</SM_HubShortSys>
+  <SM_HubBrandShort>Storage</SM_HubBrandShort>
+  <SM_HudAutoPauseHint>Automatically pause the game when opening the Storage Mechanism workbench.</SM_HudAutoPauseHint>
+  <SM_HudPauseOn>Pause:On</SM_HudPauseOn>
+  <SM_HudPauseOff>Pause:Off</SM_HudPauseOff>
+  <SM_HudSilverKeep>Ag {0} (K:{1})</SM_HudSilverKeep>
+  <SM_HudSilverOnly>Ag {0}</SM_HudSilverOnly>
+  <SM_HudSilverTooltip>Spendable silver: {0}\nWallet reserve: {1}\nClick to open Economy &amp; Wallet.</SM_HudSilverTooltip>
+  <SM_HudScanAlert>ALERT: Orbital EM trace scan completes in {0}h. Switch to Emergency Silent to evade!</SM_HudScanAlert>
+  <SM_HudSwitchSilentBtn>Switch to Silent now</SM_HudSwitchSilentBtn>
+  <SM_HudCryoAlert>{0} frozen stacks protected in Cryo Vault. Add or repair units to thaw.</SM_HudCryoAlert>
+  <SM_HubCollapseSidebar>&lt;&lt; Collapse</SM_HubCollapseSidebar>
+  <SM_HubCollapseSidebarTip>Toggle full sidebar vs compact rail.</SM_HubCollapseSidebarTip>
+  <SM_SettingShowMainTab>Show "Storage" button on bottom main bar (appears when map has a core/terminal, with alert indicator)</SM_SettingShowMainTab>
+  <SM_SettingVaultAutoPause>Auto-pause game when opening the unified Storage Mechanism workbench</SM_SettingVaultAutoPause>
+  <SM_SettingVaultAutoFocus>Auto-focus search box on Inventory open (note: typing goes straight to search; press Esc to close)</SM_SettingVaultAutoFocus>
+  <SM_CraftPlaceNeedBenchSpot>Must be placed on a workbench's interaction cell (chair spot).</SM_CraftPlaceNeedBenchSpot>
+  <SM_CraftSkipUnsupported>Skipped special recipe: {0} (requires colonist)</SM_CraftSkipUnsupported>
+  <SM_CraftSkipSkill>Skill too low for {0} (upgrade core tier to raise effective skill)</SM_CraftSkipSkill>
+  <SM_CraftStatusIdle>Standby (80W): waiting for next bill scan</SM_CraftStatusIdle>
+  <SM_CraftStatusOffline>Offline: unpowered or switched off</SM_CraftStatusOffline>
+  <SM_CraftStatusPaused>Paused: workbench released for colonist crafting</SM_CraftStatusPaused>
+  <SM_CraftStatusNoPool>Waiting: no active storage core on this map</SM_CraftStatusNoPool>
+  <SM_CraftStatusSilent>Paused: void pool is in Emergency Silent mode</SM_CraftStatusSilent>
+  <SM_CraftStatusNoBench>Unlinked: place on a workbench interaction cell</SM_CraftStatusNoBench>
+  <SM_CraftStatusBenchOffline>Waiting: {0} is unpowered, out of fuel, or broken down</SM_CraftStatusBenchOffline>
+  <SM_CraftStatusBillPaused>Bill suspended: {0} (ingredients safely held)</SM_CraftStatusBillPaused>
+  <SM_CraftStatusWorking>Fabricating (650W): {0}</SM_CraftStatusWorking>
+  <SM_CraftStatusNoBills>Standby (80W): no active bills on linked workbench</SM_CraftStatusNoBills>
+  <SM_CraftStatusMissingMats>Missing materials for {0} (check stock, locks, or reserves)</SM_CraftStatusMissingMats>
+  <SM_CraftToggleLabel>Auto-fabricate</SM_CraftToggleLabel>
+  <SM_CraftToggleDesc>When enabled, automatically runs pending bills on the linked workbench; turn off to release the bench to colonists.</SM_CraftToggleDesc>
+  <SM_CraftCancelLabel>Cancel &amp; refund</SM_CraftCancelLabel>
+  <SM_CraftCancelDesc>Abort the current fabrication cycle and safely return committed ingredients to the void pool.</SM_CraftCancelDesc>
+  <SM_CraftCancelledMsg>Auto-fabrication cancelled; ingredients returned to the void pool.</SM_CraftCancelledMsg>
+  <SM_CraftInspectSpecs>Skill Lv.{0} · Speed {1}% (cap: Excellent) | Linked: {2}</SM_CraftInspectSpecs>
+  <SM_CraftNoBenchShort>None</SM_CraftNoBenchShort>
+  <SM_CraftInspectProgress>Auto-fabricating: {0} ({1}%)</SM_CraftInspectProgress>
+  <SM_CraftInspectSpecsV2>Skill Lv.{0} · Speed {1}% (cap: {2}) | Linked: {3}</SM_CraftInspectSpecsV2>
+  <SM_CraftInspectLinkedServer>Mainframe: {0}</SM_CraftInspectLinkedServer>
+  <SM_CraftServerDefaultName>Fabrication Mainframe</SM_CraftServerDefaultName>
+  <SM_CraftServerRenameLabel>Rename server</SM_CraftServerRenameLabel>
+  <SM_CraftServerRenameDesc>Set a custom name for this Fabrication Mainframe Server.</SM_CraftServerRenameDesc>
+  <SM_CraftServerRenamePrompt>Enter custom server name (leave empty to reset):</SM_CraftServerRenamePrompt>
+  <SM_CraftServerRenamedMsg>Server renamed to: {0}</SM_CraftServerRenamedMsg>
+  <SM_CraftServerCostFmt>{0} Plasteel + {1} Gold + {2} Adv. Components</SM_CraftServerCostFmt>
+  <SM_CraftServerUpgradeLabel>Upgrade to Lv.{0}</SM_CraftServerUpgradeLabel>
+  <SM_CraftServerUpgradeDesc>Deduct materials directly from the map void pool to upgrade in-place to Lv.{0} (keeps custom name).\nCost: {1}\nBonus: +{2}% craft speed, +{3} skill, quality cap raised to {4}.</SM_CraftServerUpgradeDesc>
+  <SM_CraftServerNeedResearch>Requires research: {0}</SM_CraftServerNeedResearch>
+  <SM_CraftServerUpgradeConfirm>Upgrade {0} in-place to Lv.{1}?\nWill deduct from the void pool: {2}</SM_CraftServerUpgradeConfirm>
+  <SM_CraftServerUpgradeNoPool>Upgrade unavailable: map void pool is offline or in Emergency Silent mode.</SM_CraftServerUpgradeNoPool>
+  <SM_CraftServerUpgradeMissing>Insufficient void stock: missing {0} x{1}.</SM_CraftServerUpgradeMissing>
+  <SM_CraftServerUpgradedMsg>{0} upgraded! All map Auto-Fabrication Terminals now receive the boosted compute link.</SM_CraftServerUpgradedMsg>
+  <SM_CraftServerRolePrimary>Primary</SM_CraftServerRolePrimary>
+  <SM_CraftServerRoleStandby>Standby</SM_CraftServerRoleStandby>
+  <SM_CraftServerInspectHead>{0} [{1}] | Craft Terminals: {2} active / {3} online</SM_CraftServerInspectHead>
+  <SM_CraftServerInspectBonus>Compute boost: +{0}% speed · +{1} skill | Quality: Masterwork {2}% / Legendary {3}%</SM_CraftServerInspectBonus>
+  <SM_CraftServerInspectThermalOk>Room temp: {0}°C (100% clock · heat +{1}/s)</SM_CraftServerInspectThermalOk>
+  <SM_CraftServerInspectThrottle>Thermal throttling: {0}°C ({1}% clock · heat +{2}/s — add cooling)</SM_CraftServerInspectThrottle>
+  <SM_CraftServerInspectOverheat>OVERHEAT SHUTDOWN: {0}°C (trips at 75°C, resumes below 60°C)</SM_CraftServerInspectOverheat>
+  <SM_HubSecNutrition>Nutrition</SM_HubSecNutrition>
+  <SM_HubShortNut>Food</SM_HubShortNut>
+  <SM_NutSynthStatusIdle>Standby (120W): ready for meals or ration orders</SM_NutSynthStatusIdle>
+  <SM_NutSynthStatusStandby>Batch packaging paused (live meals &amp; chip link active)</SM_NutSynthStatusStandby>
+  <SM_NutSynthStatusWorking>Packaging: {0}</SM_NutSynthStatusWorking>
+  <SM_NutSynthStatusNoFeedstock>Insufficient raw feedstock for {0} (check pool &amp; filter)</SM_NutSynthStatusNoFeedstock>
+  <SM_NutSynthFloatEat>Take and eat {0} from synthesizer</SM_NutSynthFloatEat>
+  <SM_NutSynthBatchToggleLabel>Auto-package rations</SM_NutSynthBatchToggleLabel>
+  <SM_NutSynthBatchToggleDesc>Automatically packages queued ration orders and maintain-stock targets back into the void pool. Turn off to keep only live meal dispensing and chip support.</SM_NutSynthBatchToggleDesc>
+  <SM_NutSynthOpenPanelLabel>Nutrition profiles</SM_NutSynthOpenPanelLabel>
+  <SM_NutSynthOpenPanelDesc>Open the Nutrition tab in the unified workbench to configure meals, ingredient filters, and military ration batches.</SM_NutSynthOpenPanelDesc>
+  <SM_NutSynthInspectMain>Active meal profile: {0}</SM_NutSynthInspectMain>
+  <SM_NutSynthInspectChipLink>Nutrition chip link: {0}</SM_NutSynthInspectChipLink>
+  <SM_NutSynthChipOnline>Linked &amp; online</SM_NutSynthChipOnline>
+  <SM_ChipTipSynthLinked>Linked to active Nutrient Synthesizer (on-demand synthesis)</SM_ChipTipSynthLinked>
+  <SM_ChipTipNeedSynthesizer>PAUSED: Requires a powered Nutrient Synthesizer on this map (hard-linked)</SM_ChipTipNeedSynthesizer>
+  <SM_NutUiStatusOnline>Nutrient Synthesizers online: {0} · Nutrition Chips hard-linked · Icebox buff pool: {1} buffs</SM_NutUiStatusOnline>
+  <SM_NutUiStatusMissing>WARNING: No powered 1x1 Nutrient Synthesizer on this map! Nutrition Chips and ration packaging are halted.</SM_NutUiStatusMissing>
+  <SM_NutUiPresetsLabel>Presets:</SM_NutUiPresetsLabel>
+  <SM_NutPresetDaily>Daily Icebox</SM_NutPresetDaily>
+  <SM_NutPresetMorale>High Morale</SM_NutPresetMorale>
+  <SM_NutPresetRation>Expedition Rations</SM_NutPresetRation>
+  <SM_NutPresetApplied>Applied nutrition preset: {0}</SM_NutPresetApplied>
+  <SM_NutUiMainMealHead>Main Meal &amp; Chip Profile (supports 3rd-party XML / API recipes)</SM_NutUiMainMealHead>
+  <SM_NutTagRation>Ration</SM_NutTagRation>
+  <SM_NutUiRecipeMeta>Uses {0} raw nutrition -&gt; x{1}{2}</SM_NutUiRecipeMeta>
+  <SM_NutUiLocked>Locked</SM_NutUiLocked>
+  <SM_NutUiSelected>Active</SM_NutUiSelected>
+  <SM_NutUiUseAsMain>Use</SM_NutUiUseAsMain>
+  <SM_NutUiRationsHead>Packaged Foods &amp; Military Rations (auto-stored in void pool)</SM_NutUiRationsHead>
+  <SM_NutUiRationRow>{0} | Stock: {1} · Queued: {2} · Maintain: {3}</SM_NutUiRationRow>
+  <SM_NutUiCustomQty>Custom...</SM_NutUiCustomQty>
+  <SM_NutUiMaintainBtn>Keep:{0}</SM_NutUiMaintainBtn>
+  <SM_NutUiIngHead>Void Pool Raw Ingredient Filter (shared by synthesizer &amp; chips)</SM_NutUiIngHead>
+  <SM_NutUiAllowPlants>Allow plants / crops</SM_NutUiAllowPlants>
+  <SM_NutUiAllowMeat>Allow meat</SM_NutUiAllowMeat>
+  <SM_NutUiAllowAnimalProd>Allow eggs / milk</SM_NutUiAllowAnimalProd>
+  <SM_NutUiAllowInsect>Allow insect meat</SM_NutUiAllowInsect>
+  <SM_NutUiAllowHuman>Allow humanlike meat</SM_NutUiAllowHuman>
+  <SM_NutUiResetBlacklist>Clear exclusions</SM_NutUiResetBlacklist>
+  <SM_NutUiNoFeedstockInPool>No acceptable raw feedstock currently in the void pool.</SM_NutUiNoFeedstockInPool>
+  <SM_RfStatusConsole>Autonomously operating console: {0}</SM_RfStatusConsole>
+  <SM_RfStatusDrilling>Auto-drilling oil well: {0} (auto-feeding steel from pool)</SM_RfStatusDrilling>
+  <SM_RfStatusDrilled>Oil well drilling complete: {0} (standby 80W)</SM_RfStatusDrilled>
+  <SM_RfStatusAutoclave>Linked to autoclave: {0} (auto-load uncured &amp; store cured)</SM_RfStatusAutoclave>
+  <SM_RfStatusSiphon>Linked to chemfuel siphon: {0} (auto-feeding chemfuel)</SM_RfStatusSiphon>
+  <SM_RfStatusIdle>Rimefeller machine idle: {0}</SM_RfStatusIdle>
+  <SM_FilterGizmoMapLabel>Storage filter</SM_FilterGizmoMapLabel>
+  <SM_FilterGizmoMapDesc>Open the Main Core's map-wide intake storage filter and hopper hauling priority (automatically synced to all hoppers on this map).</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoHopperLabel>Storage filter</SM_FilterGizmoHopperLabel>
+  <SM_FilterGizmoHopperDesc>Open the Main Core's map-wide intake storage filter (all hoppers strictly follow the Main Core's storage rules and priority).</SM_FilterGizmoHopperDesc>
+  <SM_FilterHopperPriorityBtn>Map hopper priority: {0}</SM_FilterHopperPriorityBtn>
+  <SM_FilterQuickAll>Allow all</SM_FilterQuickAll>
+  <SM_FilterQuickNone>Clear all</SM_FilterQuickNone>
+  <SM_FilterQuickResources>Resources &amp; supplies</SM_FilterQuickResources>
+  <SM_FilterQuickClean>No corpses / tainted</SM_FilterQuickClean>
+  <SM_FilterApplySyncAll>Apply &amp; sync all {0} hoppers</SM_FilterApplySyncAll>
+  <SM_FilterSyncedAllMsg>Applied storage filter and synced all {0} intake hoppers on this map.</SM_FilterSyncedAllMsg>
+  <SM_HudSweepShort>Void sweep</SM_HudSweepShort>
+  <SM_InvFilterBtn>Storage filter</SM_InvFilterBtn>
+  <SM_InvFilterBtnActive>Filter ({0})</SM_InvFilterBtnActive>
+  <SM_InvQuickWearBtn>Have {0} wear now</SM_InvQuickWearBtn>
+  <SM_InvQuickEquipBtn>Have {0} equip now</SM_InvQuickEquipBtn>
+  <SM_InvQuickEquipMsg>Withdrew {1} and ordered {0} to equip it.</SM_InvQuickEquipMsg>
+  <SM_InvIntakeForbidBtn>Forbid intake (blacklist)</SM_InvIntakeForbidBtn>
+  <SM_InvIntakeAllowBtn>Intake blocked (click to allow)</SM_InvIntakeAllowBtn>
+  <SM_InvIntakeForbidMsg>Excluded {0} from the map-wide storage filter; hoppers will no longer absorb it.</SM_InvIntakeForbidMsg>
+  <SM_InvIntakeAllowMsg>Re-allowed {0} in the map-wide storage filter.</SM_InvIntakeAllowMsg>
+  <SM_NutSynthStatusPoolBlocked>Auto-maintain paused: {0} cannot be stored (check filter or capacity)</SM_NutSynthStatusPoolBlocked>
+  <SM_NutPresetAppliedCleared>Applied nutrition preset: {0} (cleared {1} old ration maintain target(s)).</SM_NutPresetAppliedCleared>
+  <SM_NutUiRationRowV2>{0} | Stock: {1} (~{2} pawn-days) · Queued: {3} · Maintain: {4}</SM_NutUiRationRowV2>
+  <SM_NutUiCalcBtn>Calc</SM_NutUiCalcBtn>
+  <SM_NutUiCalcOption>{0} pawns x {1} days (+15% margin) -&gt; maintain {2} ({3} nutrition)</SM_NutUiCalcOption>
+  <SM_NutUiCalcSetMsg>Set auto-maintain target for {0} to {1}.</SM_NutUiCalcSetMsg>
+  <SM_CraftCancelledDroppedMsg>Cancelled &amp; suspended bill: {0} returned to pool, {1} dropped on floor.</SM_CraftCancelledDroppedMsg>
+  <SM_InvLockItem>Lock item</SM_InvLockItem>
+  <SM_InvUnlockItem>Unlock item</SM_InvUnlockItem>
+  <SM_InvLockAll>Lock all of type</SM_InvLockAll>
+  <SM_InvUnlockAll>Unlock all of type</SM_InvUnlockAll>
+  <SM_InvLockPartial>Locked {0}/{1} · Unlock</SM_InvLockPartial>
+  <SM_InspectorSellDisabledTip>Silver and items ineligible for black-market sale cannot be marked for auto-sell.</SM_InspectorSellDisabledTip>
 </LanguageData>

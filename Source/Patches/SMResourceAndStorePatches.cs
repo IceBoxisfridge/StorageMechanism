@@ -183,9 +183,16 @@ namespace StorageMechanism
     {
         private static void Postfix(Building_Storage __instance, Thing t, ref bool __result)
         {
-            if (!__result || !(__instance is Building_SMHopper hopper) || t == null) return;
+            if (!(__instance is Building_SMHopper hopper) || t == null) return;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(hopper.Map);
-            if (!hopper.AllowsHaulItem(t, pool)) __result = false;
+            if (__result)
+            {
+                if (!hopper.AllowsHaulItem(t, pool)) __result = false;
+            }
+            else if (CompBiocodable.IsBiocoded(t) && SMBiocodedWhitelist.IsWhitelisted(t) && hopper.AllowsHaulItem(t, pool))
+            {
+                __result = true;
+            }
         }
     }
 }

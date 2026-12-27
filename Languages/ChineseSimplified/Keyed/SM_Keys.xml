@@ -79,7 +79,7 @@
   <SM_HopperRangeOptionContact>0 格（仅自身格）</SM_HopperRangeOptionContact>
   <SM_HopperRangeOptionCells>{0} 格范围</SM_HopperRangeOptionCells>
   <SM_HopperConfigGizmoLabel>漏斗规则</SM_HopperConfigGizmoLabel>
-  <SM_HopperConfigGizmoDesc>配置此漏斗的品质／耐久过滤、死人衣物／生物编码拒收、地面保留数量（Keep Stock），并查看范围内拒收诊断。</SM_HopperConfigGizmoDesc>
+  <SM_HopperConfigGizmoDesc>配置此漏斗的吸收半径、地面保留数量（Keep Stock），并查看范围内拒收诊断（物品筛选与搬运优先级完全依附主核心）。</SM_HopperConfigGizmoDesc>
   <SM_HopperConfigTitle>漏斗吸收规则与拒收诊断</SM_HopperConfigTitle>
   <SM_HopperCfgRadius>范围吸收半径：{0}</SM_HopperCfgRadius>
   <SM_HopperCfgDisallowTainted>禁止吸收死人衣物（Tainted）</SM_HopperCfgDisallowTainted>
@@ -119,7 +119,7 @@
   <SM_CryoInspectBanner>局部冷冻层封存中：{0} 组（{1} 件）</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>财富隐匿：虚空库存池与冷冻层内物资不计入殖民地财富</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>储能机关已上线</SM_OnboardingTitle>
-  <SM_OnboardingBody>你已建成首座《储能机关》核心！\n\n• 存入：建造「制式吞吐漏斗」并通电，搬运工或 1～5 格范围吸收会自动将物资纳入虚空池并永久保鲜。\n• 取用：研究阶段 II 解锁配给终端后，殖民者建造／制作／医疗／进食会自动取料；按 V 打开库存（可改键）。选中电源开关设备时，按 Shift+V 打开库存。\n• 安全：单个货柜被毁时，其内部物资会自动封入「局部安全冷冻层」不连坐其他建筑；来袭时可一键切换「战备防御」冻结漏斗扫地。</SM_OnboardingBody>
+  <SM_OnboardingBody>你已建成首座《储能机关》核心！\n\n• 存入：建造「制式吞吐漏斗」并通电，搬运工或 1～5 格范围吸收会自动将物资纳入虚空池并永久保鲜。\n• 取用：研究阶段 II 解锁配给终端后，殖民者建造／制作／医疗／进食会自动取料；按 I 或 U 打开储能机关工作台（可在选项→键盘设置改键），也可点击底部主菜单栏的「储能机关」按钮。\n• 安全：单个货柜被毁时，其内部物资会自动封入「局部安全冷冻层」不连坐其他建筑；来袭时可一键切换「战备防御」冻结漏斗扫地。</SM_OnboardingBody>
   <SM_DevDiagTitle>储能机关 · 开发者诊断与 500 笔稽核日志</SM_DevDiagTitle>
   <SM_DevDiagTabOverview>总览与自愈</SM_DevDiagTabOverview>
   <SM_DevDiagTabAudit>稽核日志 ({0}/500)</SM_DevDiagTabAudit>
@@ -549,7 +549,7 @@
   <SM_EndpointInspectOffline>虚空存储端点离线</SM_EndpointInspectOffline>
   <SM_MapFilter>全图入库筛选</SM_MapFilter>
   <SM_HopperFilter>漏斗储存筛选</SM_HopperFilter>
-  <SM_MapFilterHint>决定哪些物品可以存入本地图的储存池。现有库存仍可取用。漏斗还须允许该物品。停用可解除全图限制。</SM_MapFilterHint>
+  <SM_MapFilterHint>决定哪些物品可存入本地图的虚空池与搬运优先级，应用后自动同步至全图所有吞吐漏斗。现有库存仍可取用，停用可解除全图限制。</SM_MapFilterHint>
   <SM_HopperFilterHint>编辑此漏斗及其关联组的储存分页。物品还须符合全图入库筛选与漏斗吸收条件。</SM_HopperFilterHint>
   <SM_MapFilterRejected>全图入库筛选拒收</SM_MapFilterRejected>
   <SM_FilterDisable>停用全图筛选</SM_FilterDisable>
@@ -746,19 +746,20 @@
   <SM_OCancelFlick>取消切换</SM_OCancelFlick>
   <SM_OHome>请先至原基地清空背包，再更换连接。</SM_OHome>
   <SM_WhatsNewTitle>更新与教学</SM_WhatsNewTitle>
-  <SM_WhatsNewAuto>每次更新后，首次进入殖民地时显示更新与教学</SM_WhatsNewAuto>
+  <SM_WhatsNewAuto>每次更新后，登录游戏主菜单时自动显示更新与教学</SM_WhatsNewAuto>
+  <SM_WhatsNewDontShowAgain>此版本不再自动弹出此窗口（可在工作台左下角「更新与教学」随时重开）</SM_WhatsNewDontShowAgain>
   <SM_WhatsNewNotes>更新重点</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>快速教程</SM_WhatsNewGuide>
-  <!-- SM-release 1.7.0 -->
-  <SM_WhatsNewHighlights>日常全闭环：接入地面商队／访客／征税官交易（尊重白银保底）、狱卒送饭、驯兽训练、前中期原版药物策略、工作台成品直存、打包建筑库内直装，以及营养膏机、生长槽、血袋与生物塑形舱。\n极寒低温机房：运作中的储能核心会吸收室温维持相控低温（T1 -4°C 至 T6 -35°C，设置可开关），可用于冷冻库或沙漠基地降温。\n黑市热度联动「轨道电磁查缉扫描」事件：倒数内切换核心至「应急静默」即可规避扫描并大降热度。\n新增建筑选单「虚空框选回收」拖拽指令、舰载配给口「起飞前一键收舱／远征补给」，以及研究后于分基地直建高阶核心。\n正式实装 Combat Extended 炮塔自动供弹桥接，并于模组设置新增「硬核工业／标准推荐／爽游极简」三档一键平衡预设。</SM_WhatsNewHighlights>
-  <SM_WhatsNewSteps>完成第一阶研究「野战机电集装」，建造「初代分拣中枢」和「制式吞吐漏斗」并通电。核心本身即可充当基础取物终端，无需等到二阶就能自动供料。\n选中漏斗调整筛选并接收物资，按 V 打开库存（选中带电源开关的设备时改按 Shift+V）。每行右侧可直接置顶、锁定，右键可选快捷操作。\n打开库存右上角或核心上的「机关总控台」，在单一侧栏窗口中统一管理总览遥测、生产工地、钱袋黑市、战备芯片、跨图远征与换肤退库。\n完成二阶研究后，可在工作台、餐厅与病房布置远程终端，也可在漏斗上复制粘贴高级配置，并为核心涂装电磁遮蔽涂层。</SM_WhatsNewSteps>
-  <SM_HopperEffectiveRuleHint>实际生效规则 ＝ 全图入库规则 ∩ 本漏斗过滤设置（两者都允许才会吸入）</SM_HopperEffectiveRuleHint>
+  <!-- SM-release 1.9.0 -->
+  <SM_WhatsNewHighlights>新增「自动制作终端」（阶段 III，1×1 放置于工作台座椅格）＋「智造演算主服务器」（阶段 III～VI，2×2 四格，可自定义命名并原地升阶至 Lv.4）：终端自动扫描虚空库存与工作台账单、D0 原子扣料加工并回存虚空池。\n智造主服务器赋能全图制作终端：Lv.1～Lv.4 速度加成 +20%～+110%、等效技能 +2～+8，并解锁「大师（4%→32%）」与「传说（1.5%→10%）」品质产出！\n新增 1×1「营养物质生产机」（阶段 II）＋核心工作台独立「营养合成」页：可自由切换主餐方案、过滤虚空池生食、一键定量封装生存食品与军用口粮（开放 XML 与 C# API 供第三方模组扩展），并将「营养维生芯片」硬派绑定至本机。\n「icebox特制营养膏」全面升级：食用获得 +6 心情（1 天）＋从 12 种随机盲盒 Buff（精准射击、极寒超频、超导思维、冷链外科等）中抽出 1 项临时生理增益！</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>完成第一阶研究「野战机电集装」，建造「初代分拣中枢」和「制式吞吐漏斗」并通电。核心本身即可充当基础取物终端，无需等到二阶就能自动供料。\n选中漏斗调整筛选并接收物资。按 I 或 U（或点底部主菜单栏「储能机关」）打开统一工作台，再按一次 I 或 U 关闭；若选中的建筑也用同一个键，按住 Shift 即可强制打开。\n在库存页点击任意物品，右侧会显示品质、耐久与价格，并提供取 1 个／取 1 组／自定义数量／全部取出、打包建筑直接安装、置顶与锁定。取出按钮的快捷方式：左键 1 组、Ctrl 1 个、Shift 全部、右键选数量。\n左侧导航可切换总览遥测、生产工地、钱袋黑市、战备芯片、跨图远征与系统；左下角「更新与教学」随时重开本页。\n完成二阶研究后，可在工作台、餐厅与病房布置远程终端，也可在漏斗上复制粘贴高级配置，并为核心涂装电磁遮蔽涂层。</SM_WhatsNewSteps>
+  <SM_HopperEffectiveRuleHint>本漏斗的物品／品质／耐久／污衣／生物编码筛选与搬运优先级均完全依附主核心「全图入库筛选」；下方仅设置此漏斗的空间吸收范围与地面保留量。</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>复制漏斗配置</SM_HopperCopyLabel>
-  <SM_HopperCopyDesc>复制此漏斗的吸收半径、品质／耐久范围、地面保留数与本漏斗物资过滤清单。</SM_HopperCopyDesc>
-  <SM_HopperCopiedMsg>已复制此漏斗的高级配置与过滤清单。</SM_HopperCopiedMsg>
+  <SM_HopperCopyDesc>复制此漏斗的吸收半径与地面保留数（Keep Stock）。</SM_HopperCopyDesc>
+  <SM_HopperCopiedMsg>已复制此漏斗的空间配置。</SM_HopperCopiedMsg>
   <SM_HopperPasteLabel>粘贴漏斗配置</SM_HopperPasteLabel>
-  <SM_HopperPasteDesc>将已复制的漏斗高级配置与过滤清单应用到此漏斗。</SM_HopperPasteDesc>
-  <SM_HopperPastedMsg>已粘贴漏斗高级配置与过滤清单。</SM_HopperPastedMsg>
+  <SM_HopperPasteDesc>将已复制的吸收半径与地面保留数应用到此漏斗。</SM_HopperPasteDesc>
+  <SM_HopperPastedMsg>已粘贴漏斗空间配置。</SM_HopperPastedMsg>
   <SM_HubTitle>机关总控台</SM_HubTitle>
   <SM_HubDesc>统一管理总览遥测、生产与工地、钱袋与黑市、战备与芯片、跨图并网与远征，以及外观与系统工具。</SM_HubDesc>
   <SM_HubSecOverview>总览与遥测</SM_HubSecOverview>
@@ -849,6 +850,7 @@
   <SM_SweepDesignatorLabel>虚空框选回收</SM_SweepDesignatorLabel>
   <SM_SweepDesignatorDesc>拖拽框选战场或地面散落物资，经由 D0 原子事务直接吸入虚空库存池（遵守全图入库筛选，跳过储存区与已预约物品）。</SM_SweepDesignatorDesc>
   <SM_SweepErrOffline>需要通电运作中的储能核心（且非静默模式）才能执行虚空框选回收。</SM_SweepErrOffline>
+  <SM_SweepErrNoPower>电网蓄电池余电不足（每堆需要 {0} Wh），无法执行虚空框选回收。</SM_SweepErrNoPower>
   <SM_SweepCooldownMsg>虚空回收冷却中，请等待 {0} 秒。</SM_SweepCooldownMsg>
   <SM_SweepDoneMsg>虚空回收完成：已吸入 {0} 堆（共 {1} 件）物资。</SM_SweepDoneMsg>
   <SM_SweepNothingMsg>范围内没有符合入库条件的可回收散落物。</SM_SweepNothingMsg>
@@ -857,4 +859,190 @@
   <SM_GravPortSweepDoneMsg>舰载收舱完成：已吸入 {0} 堆（共 {1} 件）船舱散落物。</SM_GravPortSweepDoneMsg>
   <SM_GravPortSupplyLabel>远征补给／并网调货</SM_GravPortSupplyLabel>
   <SM_GravPortSupplyDesc>快速打开机关总控台的跨图并网与远征调度界面，进行停靠补货或物资移交。</SM_GravPortSupplyDesc>
+  <SM_UnavailReasonSilent>当前处于「紧急静默」模式，已暂停提取。</SM_UnavailReasonSilent>
+  <SM_UnavailReasonLocked>已被锁定，解除锁定后方可取出。</SM_UnavailReasonLocked>
+  <SM_UnavailReasonKeep>受钱袋/保留额保护，仅超出部分可自由提取。</SM_UnavailReasonKeep>
+  <SM_UnavailReasonClaimed>正被殖民者或工作台任务预占中。</SM_UnavailReasonClaimed>
+  <SM_UnavailReasonGeneric>当前暂无可用库存（请检查供电、锁定或保留额）。</SM_UnavailReasonGeneric>
+  <SM_QuickFilterAll>全部状态</SM_QuickFilterAll>
+  <SM_QuickFilterPinned>仅看置顶</SM_QuickFilterPinned>
+  <SM_QuickFilterLocked>仅看锁定</SM_QuickFilterLocked>
+  <SM_QuickFilterMinified>仅看打包建筑</SM_QuickFilterMinified>
+  <SM_QuickFilterBtn>筛选</SM_QuickFilterBtn>
+  <SM_QuickFilterBtnHint>快速过滤置顶、锁定或打包建筑，也可打开全图入库筛选规则。</SM_QuickFilterBtnHint>
+  <SM_HudCapacityTooltip>虚空库存槽位：{0} / {1}\n活跃核心/单元：{2} 台  |  活跃终端：{3} 台</SM_HudCapacityTooltip>
+  <SM_InspectorStacksCount>{0} 堆</SM_InspectorStacksCount>
+  <SM_InspectorAvailLabel>可用 / 总计</SM_InspectorAvailLabel>
+  <SM_InspectorQualityLabel>品质</SM_InspectorQualityLabel>
+  <SM_InspectorHpLabel>耐久度</SM_InspectorHpLabel>
+  <SM_InspectorValueLabel>单价 / 总价</SM_InspectorValueLabel>
+  <SM_InspectorTakeOne>取 1 个</SM_InspectorTakeOne>
+  <SM_InspectorTakeStack>取 1 组 ({0})</SM_InspectorTakeStack>
+  <SM_InspectorTakeCustom>自定义数量...</SM_InspectorTakeCustom>
+  <SM_InspectorTakeAll>全部取出</SM_InspectorTakeAll>
+  <SM_InspectorKeepLabel>保留额</SM_InspectorKeepLabel>
+  <SM_InspectorKeepNone>未设置</SM_InspectorKeepNone>
+  <SM_InspectorSetKeep>设保留</SM_InspectorSetKeep>
+  <SM_InspectorClearKeep>清零</SM_InspectorClearKeep>
+  <SM_InspectorSellOn>售卖:开</SM_InspectorSellOn>
+  <SM_InspectorSellOff>售卖:关</SM_InspectorSellOff>
+  <SM_InspectorOpenPolicy>在经济页管理详细配额 →</SM_InspectorOpenPolicy>
+  <SM_InspectorTitle>快捷检视面板</SM_InspectorTitle>
+  <SM_InspectorEmptyHint>点击左侧任意物品行即可查看品质、耐久、市场价，并使用一键提取、安装打包建筑或就地调整保留额。</SM_InspectorEmptyHint>
+  <SM_InspectorSummary>当前显示 {0} 项 · 已置顶 {1} 项 · 已锁定 {2} 项</SM_InspectorSummary>
+  <SM_InspectorToggleBtn>详情</SM_InspectorToggleBtn>
+  <SM_InspectorToggleHint>展开或折叠右侧快捷检视与操作面板。</SM_InspectorToggleHint>
+  <SM_InvLegendBar>提示：单击行选中检视 · 右键行打开菜单 · 取出键左键=1组 / Ctrl=1个 / Shift=全取 / 右键=滑条 · Ctrl+F 搜索</SM_InvLegendBar>
+  <SM_BadgeSell>售</SM_BadgeSell>
+  <SM_BadgeSellTip>已开启自动售卖配额</SM_BadgeSellTip>
+  <SM_BadgeKeep>留</SM_BadgeKeep>
+  <SM_BadgeKeepTip>保留额：{0}（白银全路径保底；其他物资仅用于自动售卖与跨图外送保留）</SM_BadgeKeepTip>
+  <SM_BadgeInstall>装</SM_BadgeInstall>
+  <SM_HubShortInv>库存</SM_HubShortInv>
+  <SM_HubShortOverview>总览</SM_HubShortOverview>
+  <SM_HubShortProd>生产</SM_HubShortProd>
+  <SM_HubShortEcon>经济</SM_HubShortEcon>
+  <SM_HubShortDef>战备</SM_HubShortDef>
+  <SM_HubShortLogi>远征</SM_HubShortLogi>
+  <SM_HubShortSys>系统</SM_HubShortSys>
+  <SM_HubBrandShort>储能机关</SM_HubBrandShort>
+  <SM_HudAutoPauseHint>开启后，打开储能机关工作台时自动暂停游戏（可在 Mod 设置中修改默认项）。</SM_HudAutoPauseHint>
+  <SM_HudPauseOn>暂停:开</SM_HudPauseOn>
+  <SM_HudPauseOff>暂停:关</SM_HudPauseOff>
+  <SM_HudSilverKeep>银 {0} (留{1})</SM_HudSilverKeep>
+  <SM_HudSilverOnly>银 {0}</SM_HudSilverOnly>
+  <SM_HudSilverTooltip>可用白银：{0}\n钱袋保留额：{1}\n点击直接前往经济与钱袋页面。</SM_HudSilverTooltip>
+  <SM_HudScanAlert>警告：轨道电磁查缉扫描将在 {0} 小时后完成，切换至「紧急静默」可完全规避！</SM_HudScanAlert>
+  <SM_HudSwitchSilentBtn>立即切换紧急静默</SM_HudSwitchSilentBtn>
+  <SM_HudCryoAlert>低温封存仓内有 {0} 组受保护物资，扩建或修复存储单元后可一键解冻回库。</SM_HudCryoAlert>
+  <SM_HubCollapseSidebar>&lt;&lt; 收起侧栏</SM_HubCollapseSidebar>
+  <SM_HubCollapseSidebarTip>切换完整侧栏与紧凑窄栏。</SM_HubCollapseSidebarTip>
+  <SM_SettingShowMainTab>在底部主菜单栏显示「储能机关」常驻按钮（本地图建成核心/终端后自动出现，带满载/警报提示点）</SM_SettingShowMainTab>
+  <SM_SettingVaultAutoPause>打开储能机关统一工作台时自动暂停游戏</SM_SettingVaultAutoPause>
+  <SM_SettingVaultAutoFocus>打开库存页时自动聚焦搜索框（注意：开启后直接打字会输入搜索词，需按 Esc 关窗）</SM_SettingVaultAutoFocus>
+  <SM_CraftPlaceNeedBenchSpot>必须放置在工作台前的交互格（原座椅位置）。</SM_CraftPlaceNeedBenchSpot>
+  <SM_CraftSkipUnsupported>跳过特殊配方：{0}（需人工操作）</SM_CraftSkipUnsupported>
+  <SM_CraftSkipSkill>技能等级不足：{0}（提升核心阶段可解锁更高技能）</SM_CraftSkipSkill>
+  <SM_CraftStatusIdle>待机中（80W）：等待下一轮账单扫描</SM_CraftStatusIdle>
+  <SM_CraftStatusOffline>离线：未通电或电源开关已关闭</SM_CraftStatusOffline>
+  <SM_CraftStatusPaused>已暂停：工作台已交还给殖民者人工使用</SM_CraftStatusPaused>
+  <SM_CraftStatusNoPool>等待中：本图未检测到活跃储能核心</SM_CraftStatusNoPool>
+  <SM_CraftStatusSilent>已暂停：虚空池处于「紧急静默」模式</SM_CraftStatusSilent>
+  <SM_CraftStatusNoBench>未绑定工作台：请放置于工作台前的交互格</SM_CraftStatusNoBench>
+  <SM_CraftStatusBenchOffline>等待中：{0} 未通电、缺燃料或已故障</SM_CraftStatusBenchOffline>
+  <SM_CraftStatusBillPaused>账单已暂停：{0}（已安全封存原料）</SM_CraftStatusBillPaused>
+  <SM_CraftStatusWorking>加工中（650W）：{0}</SM_CraftStatusWorking>
+  <SM_CraftStatusNoBills>待机中（80W）：当前工作台无待办账单</SM_CraftStatusNoBills>
+  <SM_CraftStatusMissingMats>缺料等待：{0}（虚空库存原料不足或被锁定／保留）</SM_CraftStatusMissingMats>
+  <SM_CraftToggleLabel>自动加工</SM_CraftToggleLabel>
+  <SM_CraftToggleDesc>开启时自动接管前方工作台的待办账单；关闭后暂停加工并将工作台交还给殖民者。</SM_CraftToggleDesc>
+  <SM_CraftCancelLabel>取消加工并退料</SM_CraftCancelLabel>
+  <SM_CraftCancelDesc>立即中止当前加工任务，并将已扣除的原料经 D0 安全退回虚空库存池。</SM_CraftCancelDesc>
+  <SM_CraftCancelledMsg>已中止自动加工，原料已退回虚空库存池。</SM_CraftCancelledMsg>
+  <SM_CraftInspectSpecs>等效技能 Lv.{0} · 加工速度 {1}%（品质上限：极佳）｜绑定：{2}</SM_CraftInspectSpecs>
+  <SM_CraftNoBenchShort>无</SM_CraftNoBenchShort>
+  <SM_CraftInspectProgress>正在自动制作：{0}（{1}%）</SM_CraftInspectProgress>
+  <SM_CraftInspectSpecsV2>等效技能 Lv.{0} · 速度 {1}%（品质上限：{2}）｜绑定：{3}</SM_CraftInspectSpecsV2>
+  <SM_CraftInspectLinkedServer>算力主控：{0}</SM_CraftInspectLinkedServer>
+  <SM_CraftServerDefaultName>智造主服务器</SM_CraftServerDefaultName>
+  <SM_CraftServerRenameLabel>重命名服务器</SM_CraftServerRenameLabel>
+  <SM_CraftServerRenameDesc>为这台智造演算主服务器设置自定义名称，方便区分主控节点与不同分基地主机。</SM_CraftServerRenameDesc>
+  <SM_CraftServerRenamePrompt>输入服务器自定义名称（留空恢复默认）：</SM_CraftServerRenamePrompt>
+  <SM_CraftServerRenamedMsg>服务器已重命名为：{0}</SM_CraftServerRenamedMsg>
+  <SM_CraftServerCostFmt>{0} 塑钢 + {1} 黄金 + {2} 高级零件</SM_CraftServerCostFmt>
+  <SM_CraftServerUpgradeLabel>升阶至 Lv.{0}</SM_CraftServerUpgradeLabel>
+  <SM_CraftServerUpgradeDesc>从本图虚空库存池直接扣料，原地升阶至 Lv.{0}（保留自定义名称）。\n所需材料：{1}\n升阶效果：全图制作终端速度 +{2}%、技能 +{3}，品质上限提升至「{4}」。</SM_CraftServerUpgradeDesc>
+  <SM_CraftServerNeedResearch>需先完成科技「{0}」</SM_CraftServerNeedResearch>
+  <SM_CraftServerUpgradeConfirm>确定将 {0} 原地升阶至 Lv.{1}？\n将从本图虚空库存池扣除：{2}</SM_CraftServerUpgradeConfirm>
+  <SM_CraftServerUpgradeNoPool>无法升阶：本图虚空库存池离线或处于紧急静默模式。</SM_CraftServerUpgradeNoPool>
+  <SM_CraftServerUpgradeMissing>虚空库存材料不足：缺少 {0} ×{1}。</SM_CraftServerUpgradeMissing>
+  <SM_CraftServerUpgradedMsg>{0} 算力升阶完成！全图自动制作终端已同步接入新算力。</SM_CraftServerUpgradedMsg>
+  <SM_CraftServerRolePrimary>主控节点</SM_CraftServerRolePrimary>
+  <SM_CraftServerRoleStandby>备用节点</SM_CraftServerRoleStandby>
+  <SM_CraftServerInspectHead>{0} [{1}] ｜ 制作终端：{2} 运转 / {3} 在线</SM_CraftServerInspectHead>
+  <SM_CraftServerInspectBonus>算力增益：速度 +{0}% · 技能 +{1} ｜ 品质概率：大师 {2}% / 传说 {3}%</SM_CraftServerInspectBonus>
+  <SM_CraftServerInspectThermalOk>机房温度：{0}°C（满频运转 · 排热 +{1}/s）</SM_CraftServerInspectThermalOk>
+  <SM_CraftServerInspectThrottle>机房过热降频：{0}°C（算力 {1}% · 排热 +{2}/s，建议加强制冷）</SM_CraftServerInspectThrottle>
+  <SM_CraftServerInspectOverheat>高温过载停机：{0}°C（≥75°C 保护断算，降至 60°C 以下自动恢复）</SM_CraftServerInspectOverheat>
+  <SM_HubSecNutrition>营养合成</SM_HubSecNutrition>
+  <SM_HubShortNut>营养</SM_HubShortNut>
+  <SM_NutSynthStatusIdle>待机中（120W）：等待供餐或封装订单</SM_NutSynthStatusIdle>
+  <SM_NutSynthStatusStandby>批量封装已暂停（仍支持即时供餐与营养芯片）</SM_NutSynthStatusStandby>
+  <SM_NutSynthStatusWorking>正在批量合成：{0}</SM_NutSynthStatusWorking>
+  <SM_NutSynthStatusNoFeedstock>原料不足：{0}（请检查虚空池生食与原料过滤设置）</SM_NutSynthStatusNoFeedstock>
+  <SM_NutSynthFloatEat>从营养物质生产机领取并食用 {0}</SM_NutSynthFloatEat>
+  <SM_NutSynthBatchToggleLabel>后台自动封装</SM_NutSynthBatchToggleLabel>
+  <SM_NutSynthBatchToggleDesc>开启后按「营养合成」页设定的定量订单与目标库存自动封装军粮／口粮并存回虚空池；关闭后仅保留即时供餐与营养芯片联动。</SM_NutSynthBatchToggleDesc>
+  <SM_NutSynthOpenPanelLabel>营养合成方案</SM_NutSynthOpenPanelLabel>
+  <SM_NutSynthOpenPanelDesc>打开核心工作台「营养合成」页，配置主餐、原料过滤与封存军粮批量订单。</SM_NutSynthOpenPanelDesc>
+  <SM_NutSynthInspectMain>当前主餐方案：{0}</SM_NutSynthInspectMain>
+  <SM_NutSynthInspectChipLink>营养芯片链路：{0}</SM_NutSynthInspectChipLink>
+  <SM_NutSynthChipOnline>已上线联动</SM_NutSynthChipOnline>
+  <SM_ChipTipSynthLinked>营养物质生产机已联动（即时按需合成）</SM_ChipTipSynthLinked>
+  <SM_ChipTipNeedSynthesizer>已暂停：本图缺少通电运作中的「营养物质生产机」（硬派绑定）</SM_ChipTipNeedSynthesizer>
+  <SM_NutUiStatusOnline>营养物质生产机在线：{0} 台 · 营养维生芯片已硬派联动 · 冰盒盲盒 Buff 池：{1} 种</SM_NutUiStatusOnline>
+  <SM_NutUiStatusMissing>警告：本图无通电运作中的「营养物质生产机」（1×1）！营养维生芯片与自动军粮封装当前处于停机状态。</SM_NutUiStatusMissing>
+  <SM_NutUiPresetsLabel>快捷方案：</SM_NutUiPresetsLabel>
+  <SM_NutPresetDaily>日常冰盒省料</SM_NutPresetDaily>
+  <SM_NutPresetMorale>高士气奢华餐</SM_NutPresetMorale>
+  <SM_NutPresetRation>远征军粮备货</SM_NutPresetRation>
+  <SM_NutPresetApplied>已应用营养合成方案：{0}</SM_NutPresetApplied>
+  <SM_NutUiMainMealHead>主餐与营养芯片供餐方案（支持第三方模组 XML / API 扩展）</SM_NutUiMainMealHead>
+  <SM_NutTagRation>封存军粮</SM_NutTagRation>
+  <SM_NutUiRecipeMeta>耗生食 {0} 营养 → 产 ×{1}{2}</SM_NutUiRecipeMeta>
+  <SM_NutUiLocked>未解锁</SM_NutUiLocked>
+  <SM_NutUiSelected>当前方案</SM_NutUiSelected>
+  <SM_NutUiUseAsMain>设为方案</SM_NutUiUseAsMain>
+  <SM_NutUiRationsHead>封存食品与军用口粮定量生产（自动打包存入虚空池）</SM_NutUiRationsHead>
+  <SM_NutUiRationRow>{0} ｜ 库存：{1} · 待产：{2} 批 · 自动维持：{3}</SM_NutUiRationRow>
+  <SM_NutUiCustomQty>自定义...</SM_NutUiCustomQty>
+  <SM_NutUiMaintainBtn>维持:{0}</SM_NutUiMaintainBtn>
+  <SM_NutUiIngHead>虚空池可用生食过滤（控制本机与芯片可消耗的原料）</SM_NutUiIngHead>
+  <SM_NutUiAllowPlants>允许植物／农作</SM_NutUiAllowPlants>
+  <SM_NutUiAllowMeat>允许肉类</SM_NutUiAllowMeat>
+  <SM_NutUiAllowAnimalProd>允许蛋奶制品</SM_NutUiAllowAnimalProd>
+  <SM_NutUiAllowInsect>允许虫肉</SM_NutUiAllowInsect>
+  <SM_NutUiAllowHuman>允许类人肉</SM_NutUiAllowHuman>
+  <SM_NutUiResetBlacklist>清空单项禁用</SM_NutUiResetBlacklist>
+  <SM_NutUiNoFeedstockInPool>当前虚空池中暂无可用生食原料。</SM_NutUiNoFeedstockInPool>
+  <SM_RfStatusConsole>正在托管操作石油控制台：{0}</SM_RfStatusConsole>
+  <SM_RfStatusDrilling>正在自动钻探油井：{0}（自动从虚空池补钢）</SM_RfStatusDrilling>
+  <SM_RfStatusDrilled>油井钻探已完成：{0}（待机 80W）</SM_RfStatusDrilled>
+  <SM_RfStatusAutoclave>已联动高压灭菌釜：{0}（自动装填未固化料并回收成品）</SM_RfStatusAutoclave>
+  <SM_RfStatusSiphon>已联动化燃虹吸口：{0}（自动从虚空池注入化燃）</SM_RfStatusSiphon>
+  <SM_RfStatusIdle>边缘石油设备待机中：{0}</SM_RfStatusIdle>
+  <SM_FilterGizmoMapLabel>储存条件</SM_FilterGizmoMapLabel>
+  <SM_FilterGizmoMapDesc>打开本图主核心「全图入库筛选」与全图漏斗搬运优先级，应用后自动同步所有吞吐漏斗。</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoHopperLabel>储存条件</SM_FilterGizmoHopperLabel>
+  <SM_FilterGizmoHopperDesc>打开本图主核心「全图入库筛选」（所有吞吐漏斗的储存规则与搬运优先级均完全依附主核心）。</SM_FilterGizmoHopperDesc>
+  <SM_FilterHopperPriorityBtn>全图漏斗优先级：{0}</SM_FilterHopperPriorityBtn>
+  <SM_FilterQuickAll>全允许</SM_FilterQuickAll>
+  <SM_FilterQuickNone>全禁止</SM_FilterQuickNone>
+  <SM_FilterQuickResources>仅原料与物资</SM_FilterQuickResources>
+  <SM_FilterQuickClean>禁尸体与污衣</SM_FilterQuickClean>
+  <SM_FilterApplySyncAll>应用并同步全图 {0} 台漏斗</SM_FilterApplySyncAll>
+  <SM_FilterSyncedAllMsg>已应用储存条件并强制同步本图 {0} 台吞吐漏斗。</SM_FilterSyncedAllMsg>
+  <SM_HudSweepShort>框选回收</SM_HudSweepShort>
+  <SM_InvFilterBtn>储存条件</SM_InvFilterBtn>
+  <SM_InvFilterBtnActive>储存条件({0})</SM_InvFilterBtnActive>
+  <SM_InvQuickWearBtn>让 {0} 立即穿戴</SM_InvQuickWearBtn>
+  <SM_InvQuickEquipBtn>让 {0} 立即装备</SM_InvQuickEquipBtn>
+  <SM_InvQuickEquipMsg>已取出并指派 {0} 装备 {1}。</SM_InvQuickEquipMsg>
+  <SM_InvIntakeForbidBtn>禁止此物入库（拉黑）</SM_InvIntakeForbidBtn>
+  <SM_InvIntakeAllowBtn>已禁入库（点击恢复允许）</SM_InvIntakeAllowBtn>
+  <SM_InvIntakeForbidMsg>已将 {0} 从全图储存条件中排除，漏斗将不再吸入。</SM_InvIntakeForbidMsg>
+  <SM_InvIntakeAllowMsg>已重新允许 {0} 进入本图虚空库存池。</SM_InvIntakeAllowMsg>
+  <SM_NutSynthStatusPoolBlocked>已暂停自动维持：{0} 无法入库（请检查储存条件或容量）</SM_NutSynthStatusPoolBlocked>
+  <SM_NutPresetAppliedCleared>已应用营养方案：{0}（同时清除 {1} 项旧军粮自动维持目标）。</SM_NutPresetAppliedCleared>
+  <SM_NutUiRationRowV2>{0} ｜ 库存：{1}（约 {2} 人·天）· 待产：{3} 批 · 自动维持：{4}</SM_NutUiRationRowV2>
+  <SM_NutUiCalcBtn>远征试算</SM_NutUiCalcBtn>
+  <SM_NutUiCalcOption>{0} 人 × {1} 天（含 15% 备援）→ 维持 {2} 个（{3} 营养）</SM_NutUiCalcOption>
+  <SM_NutUiCalcSetMsg>已设置 {0} 自动维持库存为 {1} 个。</SM_NutUiCalcSetMsg>
+  <SM_CraftCancelledDroppedMsg>已取消加工并暂停该账单：{0} 份材料退回虚空池，{1} 份掉落在地面。</SM_CraftCancelledDroppedMsg>
+  <SM_InvLockItem>锁定此物品</SM_InvLockItem>
+  <SM_InvUnlockItem>解锁此物品</SM_InvUnlockItem>
+  <SM_InvLockAll>锁定全部同类</SM_InvLockAll>
+  <SM_InvUnlockAll>解锁全部同类</SM_InvUnlockAll>
+  <SM_InvLockPartial>已锁 {0}/{1}·全解</SM_InvLockPartial>
+  <SM_InspectorSellDisabledTip>白银或不符合黑市收购条件的物品无法开启自动待售。</SM_InspectorSellDisabledTip>
 </LanguageData>

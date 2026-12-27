@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_NutRec_IceboxPaste.label>icebox special nutrient paste</SM_NutRec_IceboxPaste.label>
+  <SM_NutRec_IceboxPaste.description>Sub-zero molecular synthesis converts 0.30 raw void nutrition into 0.90 chilled paste (+6 mood and 12 random blind-box buffs).</SM_NutRec_IceboxPaste.description>
+  <SM_NutRec_SimpleMeal.label>simple meal</SM_NutRec_SimpleMeal.label>
+  <SM_NutRec_SimpleMeal.description>Synthesizes 1 standard simple meal from 0.50 raw nutrition.</SM_NutRec_SimpleMeal.description>
+  <SM_NutRec_FineMeal.label>fine meal</SM_NutRec_FineMeal.label>
+  <SM_NutRec_FineMeal.description>Synthesizes 1 balanced fine meal (+5 mood) from 0.55 raw nutrition.</SM_NutRec_FineMeal.description>
+  <SM_NutRec_LavishMeal.label>lavish meal</SM_NutRec_LavishMeal.label>
+  <SM_NutRec_LavishMeal.description>Synthesizes 1 lavish meal (+12 mood) from 1.00 raw nutrition.</SM_NutRec_LavishMeal.description>
+  <SM_NutRec_SurvivalPack.label>packaged survival meal (military ration)</SM_NutRec_SurvivalPack.label>
+  <SM_NutRec_SurvivalPack.description>Vacuum-sealed non-perishable expedition ration automatically packaged into the void pool from 0.65 raw nutrition.</SM_NutRec_SurvivalPack.description>
+  <SM_NutRec_Pemmican.label>pemmican (sealed batch)</SM_NutRec_Pemmican.label>
+  <SM_NutRec_Pemmican.description>Long-life dehydrated travel ration (16 units per batch) from 0.55 raw nutrition.</SM_NutRec_Pemmican.description>
+</LanguageData>

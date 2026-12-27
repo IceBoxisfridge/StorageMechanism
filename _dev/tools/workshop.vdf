@@ -6,6 +6,6 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v1.7.0 地面商隊與囚犯牧場藥物全閉環，新增低溫極寒機房、軌道查緝靜默博弈、框選回收、CE供彈與三檔平衡預設"
+	"changenote"		"v1.9.0 新增階段 III 自動製作終端，放置於工作台座椅格即可自動掃描庫存與帳單並完成加工回存"
 }
 

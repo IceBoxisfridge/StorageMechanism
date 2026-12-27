@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Built-in recipes for the 1x1 SM_NutrientSynthesizer. Third-party mods can add more via XML SMNutritionRecipeDef or StorageMechanismAPI.RegisterNutritionRecipe. -->
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>SM_NutRec_IceboxPaste</defName>
+    <label>icebox特制营养膏</label>
+    <description>使用极寒分子重组技术将虚空池生食高效合成为冰盒特制营养膏（0.3 营养换 0.9 营养，+6 心情与 12 种随机盲盒 Buff）。</description>
+    <outputThingDef>SM_IceboxNutrientPaste</outputThingDef>
+    <outputCount>1</outputCount>
+    <nutritionCost>0.30</nutritionCost>
+    <workTicks>150</workTicks>
+    <isPackagedRation>false</isPackagedRation>
+    <priority>100</priority>
+  </StorageMechanism.SMNutritionRecipeDef>
+
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>SM_NutRec_SimpleMeal</defName>
+    <label>简易食物</label>
+    <description>标准合成热餐，稳定消耗 0.5 营养生食制作 1 份简易食物。</description>
+    <outputThingDef>MealSimple</outputThingDef>
+    <outputCount>1</outputCount>
+    <nutritionCost>0.50</nutritionCost>
+    <workTicks>240</workTicks>
+    <isPackagedRation>false</isPackagedRation>
+    <priority>80</priority>
+  </StorageMechanism.SMNutritionRecipeDef>
+
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>SM_NutRec_FineMeal</defName>
+    <label>精致食物</label>
+    <description>均衡调味的合成精致餐点，消耗 0.55 营养生食制作 1 份精致食物（+5 心情）。</description>
+    <outputThingDef>MealFine</outputThingDef>
+    <outputCount>1</outputCount>
+    <nutritionCost>0.55</nutritionCost>
+    <workTicks>360</workTicks>
+    <isPackagedRation>false</isPackagedRation>
+    <priority>70</priority>
+  </StorageMechanism.SMNutritionRecipeDef>
+
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>SM_NutRec_LavishMeal</defName>
+    <label>奢华食物</label>
+    <description>高成本分子烹调奢华料理，消耗 1.0 营养生食制作 1 份奢华食物（+12 心情）。</description>
+    <outputThingDef>MealLavish</outputThingDef>
+    <outputCount>1</outputCount>
+    <nutritionCost>1.00</nutritionCost>
+    <workTicks>540</workTicks>
+    <isPackagedRation>false</isPackagedRation>
+    <requiredResearch>SM_Research_Tier3</requiredResearch>
+    <priority>60</priority>
+  </StorageMechanism.SMNutritionRecipeDef>
+
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>SM_NutRec_SurvivalPack</defName>
+    <label>包装生存食品（封存军粮）</label>
+    <description>真空常温封存远征军用口粮，永不腐败。消耗 0.65 营养生食自动封装 1 份并存入虚空池。</description>
+    <outputThingDef>MealSurvivalPack</outputThingDef>
+    <outputCount>1</outputCount>
+    <nutritionCost>0.65</nutritionCost>
+    <workTicks>420</workTicks>
+    <isPackagedRation>true</isPackagedRation>
+    <requiredResearch>PackagedSurvivalMeal</requiredResearch>
+    <priority>95</priority>
+  </StorageMechanism.SMNutritionRecipeDef>
+
+  <StorageMechanism.SMNutritionRecipeDef>
+    <defName>SM_NutRec_Pemmican</defName>
+    <label>压缩干粮（封存批次）</label>
+    <description>长效脱水压缩干粮（每次产出 16 份），适合前期商队与应急储备。</description>
+    <outputThingDef>Pemmican</outputThingDef>
+    <outputCount>16</outputCount>
+    <nutritionCost>0.55</nutritionCost>
+    <workTicks>360</workTicks>
+    <isPackagedRation>true</isPackagedRation>
+    <priority>85</priority>
+  </StorageMechanism.SMNutritionRecipeDef>
+</Defs>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThoughtDef>
+    <defName>SM_AteIceboxNutrientPaste</defName>
+    <durationDays>1</durationDays>
+    <stages>
+      <li>
+        <label>吃了icebox特制营养膏</label>
+        <description>冰凉顺滑、风味绝佳！比原版那坨令人作呕的营养膏强一百倍。</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+    <replaceThoughts>
+      <li>AteFineMeal</li>
+      <li>AteLavishMeal</li>
+      <li>AteNutrientPasteMeal</li>
+    </replaceThoughts>
+  </ThoughtDef>
+</Defs>

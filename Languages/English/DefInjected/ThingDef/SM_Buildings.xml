@@ -7,7 +7,7 @@
   <SM_FieldRack.description>Compact 1x2 Stage I expansion rack. Adds +128 stack slots to the map void pool when powered, preserving stored food and materials indefinitely.</SM_FieldRack.description>
 
   <SM_Hopper.label>standard intake hopper</SM_Hopper.label>
-  <SM_Hopper.description>Stage I void intake facility. Receives items hauled by colonists or mechs and automatically absorbs them into the map void pool, freeing the cell immediately. Configure priority and filters in the Storage tab.</SM_Hopper.description>
+  <SM_Hopper.description>Stage I void intake facility. Receives items hauled by colonists or mechs and automatically absorbs them into the map void pool, freeing the cell immediately. Item filtering and hauling priority strictly follow the Main Core's Map Intake Filter.</SM_Hopper.description>
 
   <SM_Terminal.label>standing supply terminal</SM_Terminal.label>
   <SM_Terminal.description>Zero-config on-demand terminal. When powered, colonists automatically walk to the nearest terminal to withdraw materials for construction, bills, tending, surgery, meals, apparel, or refueling. Click Storage Pool to search or dump items.</SM_Terminal.description>
@@ -59,4 +59,13 @@
 
   <SM_SupplyCrate.label>cross-map tactical supply crate</SM_SupplyCrate.label>
   <SM_SupplyCrate.description>Stage IV power-free expedition tactical supply crate (1x2, 800 HP). Links to the Stage IV cross-map grid to periodically top up configured food, medicine, fuel, and consumable quotas from active Singularity hubs via D0 atomic transfers, with unloaded-map offline accounting and anti-re-spawn protection.</SM_SupplyCrate.description>
+
+  <SM_CraftTerminal.label>auto-fabrication terminal</SM_CraftTerminal.label>
+  <SM_CraftTerminal.description>Stage III automated manipulator terminal (1x1) placed directly on any workbench's interaction cell (chair spot). Automatically scans the map void pool and linked workbench bills, withdraws ingredients via D0 atomic transfers, fabricates products, and deposits finished goods back into the void pool (respecting Drop on Floor). Standalone quality caps at Excellent; link to an Auto-Fabrication Mainframe Server to boost speed and unlock Masterwork / Legendary output. Toggle off anytime to hand the bench back to colonists.</SM_CraftTerminal.description>
+
+  <SM_CraftServer.label>fabrication mainframe server</SM_CraftServer.label>
+  <SM_CraftServer.description>Stage III 2x2 spacer computation mainframe (renameable, upgrades in-place up to Lv.4 using void pool materials). Boosts all map Auto-Fabrication Terminals (+20% to +110% speed, +2 to +8 skill) and unlocks Masterwork (Lv.1: 4%) and Legendary quality (Lv.2: 1.5%, Lv.3: 4.5%, Lv.4: 10%). Power draw and heat generation escalate steeply with the number of active terminals; rooms above 45°C trigger thermal throttling and 75°C trips overheat shutdown. Pair with Cryogenic Core rooms or dedicated cooling.</SM_CraftServer.description>
+
+  <SM_NutrientSynthesizer.label>nutrient matter synthesizer</SM_NutrientSynthesizer.label>
+  <SM_NutrientSynthesizer.description>Stage II compact 1x1 cryogenic nutrition synthesis reactor (120W idle / 420W packaging). Links directly to the map void pool to dispense configured meals to colonists and hard-linked Nutrition Life-Support Chips (which require this machine powered to operate), and runs automated background packaging for survival meals, military rations, and third-party mod food recipes.</SM_NutrientSynthesizer.description>
 </LanguageData>

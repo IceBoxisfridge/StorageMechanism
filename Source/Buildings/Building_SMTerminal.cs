@@ -220,7 +220,7 @@ namespace StorageMechanism
                 {
                     if (map != null)
                     {
-                        Find.WindowStack.Add(new Dialog_SMInventory(map, dropCell));
+                        Dialog_SMControlHub.Open(map, dropCell, SMHubSection.Inventory);
                     }
                 }
             };

@@ -144,7 +144,7 @@
   <ThingDef ParentName="SM_BuildingBase">
     <defName>SM_Hopper</defName>
     <label>制式吞吐漏斗</label>
-    <description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。可通过「存储」标签页调整接收优先级与物品筛选。</description>
+    <description>阶段 I 虚空入库设施。通电后接收殖民者或搬运机放入的物资，并自动吸入本图虚空库存池、立刻腾空格位。物品筛选与搬运优先级统一依附主核心「全图入库筛选」。</description>
     <thingClass>StorageMechanism.Building_SMHopper</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <drawGUIOverlay>true</drawGUIOverlay>
@@ -158,14 +158,10 @@
       <WorkToBuild>1000</WorkToBuild>
       <Mass>20</Mass>
     </statBases>
-    <inspectorTabs>
-      <li>ITab_Storage</li>
-    </inspectorTabs>
     <building>
       <preventDeteriorationOnTop>true</preventDeteriorationOnTop>
       <ignoreStoredThingsBeauty>true</ignoreStoredThingsBeauty>
       <maxItemsInCell>5</maxItemsInCell>
-      <storageGroupTag>SM_Hopper</storageGroupTag>
       <blueprintClass>Blueprint_Storage</blueprintClass>
       <fixedStorageSettings>
         <filter>
@@ -175,7 +171,6 @@
           </categories>
           <disallowedCategories>
             <li>Corpses</li>
-            <li>Chunks</li>
           </disallowedCategories>
         </filter>
       </fixedStorageSettings>
@@ -1299,5 +1294,177 @@
       </li>
     </comps>
     <uiOrder>800</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 III：自动制作终端（放置于工作台前座椅交互格，扫描虚空库存与账单并全自动加工入库） -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_CraftTerminal</defName>
+    <label>自动制作终端</label>
+    <description>阶段 III 机械臂自动加工终端（1×1，可放置于任意工作台前的交互格／原座椅位置）。通电后自动扫描本图虚空库存与对应工作台的待办账单，经 D0 原子扣料自动加工并将成品直接回存虚空池（尊重「放地上」账单）。代价：待机 80W、加工峰值 650W 并持续排热；等效技能 Lv.10～16、速度 75%～120%（随核心阶段提升），成品品质上限「极佳」。关闭开关即可将工作台让回殖民者。</description>
+    <thingClass>StorageMechanism.Building_SMCraftTerminal</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <passability>Standable</passability>
+    <pathCost>35</pathCost>
+    <fillPercent>0.45</fillPercent>
+    <statBases>
+      <MaxHitPoints>550</MaxHitPoints>
+      <WorkToBuild>3600</WorkToBuild>
+      <Mass>35</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_CraftTerminal</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.1,1.1)</drawSize>
+      <drawRotated>false</drawRotated>
+      <allowFlip>false</allowFlip>
+      <shadowData>
+        <volume>(0.7, 0.65, 0.7)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_CraftTerminal</uiIconPath>
+    <costList>
+      <Plasteel>75</Plasteel>
+      <Steel>120</Steel>
+      <ComponentIndustrial>6</ComponentIndustrial>
+      <ComponentSpacer>3</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier3</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>80</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_CraftTerminal</texPath>
+        <directional>true</directional>
+        <drawSize>(1.1,1.1)</drawSize>
+        <pulsePeriod>2.2</pulsePeriod>
+        <normalColor>(0.26, 0.90, 0.82, 1)</normalColor>
+        <warningColor>(0.96, 0.68, 0.18, 1)</warningColor>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>StorageMechanism.PlaceWorker_SMCraftTerminal</li>
+    </placeWorkers>
+    <uiOrder>320</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 III～VI：智造演算主服务器 (2x2 四格, 可自定义命名与原地升阶 Lv.1~Lv.4, 解锁大师/传说与速度加成, 功耗与发热量随制作终端数量暴增) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_CraftServer</defName>
+    <label>智造演算主服务器</label>
+    <description>阶段 III 起解锁的 2×2 太空工业算力主机（可自定义命名，并从虚空池原地升阶至 Lv.4 永恒算力矩阵）。为全图自动制作终端提供算力加速（+20%～+110%）、等效技能加成（+2～+8）并突破品质上限：Lv.1 解锁「大师（4%）」，Lv.2～Lv.4 逐步解锁「传说（1.5%→4.5%→10%）」。功耗与排热会随并发运转的制作终端数量急剧攀升；室温超过 45°C 会热节流降频，达 75°C 触发过热保护停机，建议部署在极寒核心机房或配备强力制冷。</description>
+    <thingClass>StorageMechanism.Building_SMCraftServer</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>1400</MaxHitPoints>
+      <WorkToBuild>6000</WorkToBuild>
+      <Mass>120</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_CraftServer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.15,2.15)</drawSize>
+      <shadowData>
+        <volume>(1.85, 0.9, 1.85)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_CraftServer</uiIconPath>
+    <costList>
+      <Plasteel>160</Plasteel>
+      <Steel>240</Steel>
+      <Gold>40</Gold>
+      <ComponentIndustrial>10</ComponentIndustrial>
+      <ComponentSpacer>6</ComponentSpacer>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier3</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>600</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_CraftServer</texPath>
+        <directional>false</directional>
+        <drawSize>(2.15,2.15)</drawSize>
+        <pulsePeriod>2.0</pulsePeriod>
+        <normalColor>(0.26, 0.92, 0.84, 1)</normalColor>
+        <warningColor>(0.98, 0.56, 0.22, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>325</uiOrder>
+  </ThingDef>
+
+  <!-- 阶段 II：营养物质生产机 (1x1, 120W 待机 / 420W 合成, 专产食物与封存军粮, 营养维生芯片硬派绑定前置) -->
+  <ThingDef ParentName="SM_BuildingBase">
+    <defName>SM_NutrientSynthesizer</defName>
+    <label>营养物质生产机</label>
+    <description>阶段 II 紧凑型 1×1 极寒营养合成反应机（待机 120W／量产 420W）。直接接入本图虚空库存池，按核心工作台「营养合成」页设定的方案与原料过滤规则，实时向殖民者与「营养维生芯片」供餐（营养芯片必须依赖本机通电运作），并支持后台自动批量封装生存食品、军用口粮及第三方模组注册的食物配方。</description>
+    <thingClass>StorageMechanism.Building_SMNutrientSynthesizer</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <tickerType>Normal</tickerType>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <WorkToBuild>2400</WorkToBuild>
+      <Mass>35</Mass>
+      <Flammability>0</Flammability>
+    </statBases>
+    <graphicData>
+      <texPath>StorageMechanism/Buildings/SM_NutrientSynthesizer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.12,1.12)</drawSize>
+      <shadowData>
+        <volume>(0.82, 0.65, 0.82)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>StorageMechanism/UI/SM_NutrientSynthesizer</uiIconPath>
+    <costList>
+      <Steel>110</Steel>
+      <Plasteel>30</Plasteel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>SM_Research_Tier2</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="StorageMechanism.CompProperties_SMBreathingLight">
+        <texPath>StorageMechanism/Buildings/SM_NutrientSynthesizer</texPath>
+        <directional>false</directional>
+        <drawSize>(1.12,1.12)</drawSize>
+        <pulsePeriod>2.6</pulsePeriod>
+        <normalColor>(0.34, 0.94, 0.96, 1)</normalColor>
+        <warningColor>(0.98, 0.64, 0.20, 1)</warningColor>
+      </li>
+    </comps>
+    <uiOrder>235</uiOrder>
   </ThingDef>
 </Defs>

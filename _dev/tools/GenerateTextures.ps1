@@ -37,7 +37,10 @@ public sealed class SMFoundry {
         g=Canvas(body); l=Canvas(lamp); g.ScaleTransform(scale,scale); l.ScaleTransform(scale,scale);
     }
     void Save(Bitmap b,string name,int w,int h,bool icon=false) {
-        string path=Path.Combine(root,icon?"UI":"Buildings",name+".png");
+        SaveIn(b,icon?"UI":"Buildings",name,w,h);
+    }
+    void SaveIn(Bitmap b,string folder,string name,int w,int h) {
+        string path=Path.Combine(root,folder,name+".png");
         string tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try {
             using(var dest=new Bitmap(w,h)) {
@@ -354,6 +357,32 @@ public sealed class SMFoundry {
         Hazard(76,193,104); Led(26,93,7,43); Led(223,93,7,43);
         foreach(int x in new[]{27,210}) foreach(int y in new[]{26,194}) Bar(x,y,19,19,Steel);
         Finish("Hopper",288);
+
+        // SM_CraftTerminal: compact 1x1 robotic fabrication pedestal with dual articulated arms reaching South toward the workbench.
+        Start();
+        const int CraftCyan = 0x38e8d4, CraftTeal = 0x124452;
+        Case(42,26,172,146,18,16,Iron,6);
+        Cut(56,38,144,120,10,Dark);
+        // Core void-link rotor disc
+        Disk(128,96,44,Ink); Disk(128,96,38,CraftTeal);
+        Arc(128,96,29,6,210,120,CraftCyan); Arc(128,96,29,6,30,120,CraftCyan);
+        Disk(128,96,15,Steel); Led(121,89,14,14);
+        // Side safety rails
+        Bar(50,52,10,90,Sand); Bar(196,52,10,90,Sand);
+        // Dual articulated robotic manipulator arms reaching South (y=158..244)
+        foreach(int sx in new[]{68,164}) {
+            Bar(sx-4,154,32,64,Ink);
+            Bar(sx,158,24,56,Steel);
+            Bar(sx+6,162,12,48,Grey);
+            Disk(sx+12,164,12,Ink); Disk(sx+12,164,8,Yellow);
+            // Precision gripper claw facing South
+            Poly(Ink, sx-2,214, sx+26,214, sx+30,242, sx+18,246, sx+12,230, sx+6,246, sx-6,242);
+            Poly(Pale, sx+2,218, sx+22,218, sx+25,239, sx+17,241, sx+12,226, sx+7,241, sx-1,239);
+        }
+        // Center precision laser/void emitter nozzle reaching South
+        Bar(114,162,28,54,Ink); Bar(118,166,20,46,Void);
+        Led(122,194,12,20);
+        Finish("CraftTerminal",256,true);
     }
     void WallTile(int mask) {
         Bar(10,10,236,236,Ink); Bar(16,16,224,224,Iron);
@@ -399,7 +428,99 @@ public sealed class SMFoundry {
         }
         Finish("GravPort");
     }
+    void CraftServer() {
+        const string CraftServer = "CraftServer";
+        const int Cyan=0x38e8d4, Glass=0x124452;
+        Start();
+        Case(12,16,232,202,18,20,Iron,6);
+        Cut(21,24,214,187,14,Void);
+        Bar(89,29,78,177,Dark);
+        foreach(int x in new[]{101,149}) {
+            Bar(x,30,6,174,Ink);
+            Bar(x+1,30,2,174,Steel);
+        }
+        foreach(int y in new[]{32,183}) {
+            Cut(93,y,70,19,5,Iron);
+            Grille(99,y+4,58,2);
+        }
+
+        // Four removable blade magazines with recessed intake fins.
+        foreach(int x in new[]{22,170}) foreach(int y in new[]{28,122}) {
+            Case(x,y,64,82,8,4,Steel,3);
+            Cut(x+6,y+9,52,61,4,Ink);
+            for(int i=0;i<5;i++) {
+                int row=y+11+i*12;
+                Bar(x+8,row,48,10,Dark);
+                Bar(x+8,row,48,2,Grey);
+                Bar(x+10,row+3,28,6,Void);
+                for(int fin=0;fin<7;fin++)
+                    Bar(x+11+fin*4,row+3,2,6,Iron);
+                Bar(x+41,row+3,5,6,Ink);
+                Bar(x+49,row+4,5,3,i==0?Yellow:Cyan);
+            }
+            Bar(x+17,y+3,30,4,Pale);
+            Bar(x+17,y+74,30,5,Dark);
+            Bar(x+20,y+74,24,2,Grey);
+            foreach(int bx in new[]{x+9,x+55}) foreach(int by in new[]{y+5,y+76}) {
+                Bolt(bx,by,Ink);
+                Bar(bx-2,by-1,4,1,Grey);
+            }
+        }
+
+        // Armored octagonal socket and suspended processor die.
+        Case(81,69,94,94,27,5,Iron,4);
+        Cut(83,71,90,90,26,Steel);
+        Cut(85,73,86,86,25,Ink);
+        Cut(86,74,84,84,24,Glass);
+        Ring(128,116,36,8,4);
+        for(int angle=0;angle<360;angle+=45)
+            Arc(128,116,36,5,angle+4,37,Cyan);
+        Arc(128,116,26,2,0,360,Cyan);
+        Arc(128,116,26,8,0,360,0xffffff,l,48);
+        Arc(128,116,26,2,0,360,0xffffff,l);
+        foreach(int x in new[]{107,143}) foreach(int y in new[]{95,131}) {
+            Led(x,y,6,6);
+            Bar(x,y,6,6,Cyan);
+        }
+        Cut(112,100,32,32,6,Ink);
+        Cut(115,103,26,26,5,Cyan);
+        Cut(117,105,22,22,4,Glass);
+        for(int i=0;i<4;i++) for(int j=0;j<4;j++)
+            Bar(119+i*5,107+j*5,3,3,Cyan);
+        foreach(int x in new[]{99,157}) foreach(int y in new[]{87,145})
+            Disk(x,y,2,Ink);
+
+        Cut(31,214,194,23,6,Ink);
+        Hazard(38,221,40);
+        Hazard(178,221,40);
+        for(int x=83;x<173;x+=6) {
+            Bar(x,218,4,15,Dark);
+            Bar(x,218,2,15,Steel);
+        }
+        Finish(CraftServer, 512);
+    }
     void Special() {
+        CraftServer();
+
+        // SM_NutrientSynthesizer: 1x1 compact cryo-food synthesis pod with glowing mint-cyan chamber & dispensing slot.
+        Start();
+        const int SynIce = 0x154b5c, SynCyan = 0x38e4ec, SynMint = 0x8efaf2, SynWhite = 0xe8ffff;
+        Case(22,18,212,196,24,26,Pale,7);
+        Cut(42,36,172,126,18,Dark);
+        Cut(48,42,160,114,14,SynIce);
+        Cut(78,48,100,102,16,Ink);
+        Cut(82,52,92,94,14,SynCyan);
+        Cut(90,60,76,78,10,SynMint);
+        Bar(98,68,20,58,SynWhite,180);
+        Bar(132,76,18,44,SynCyan,210);
+        Bar(54,56,16,84,Steel); Bar(186,56,16,84,Steel);
+        Grille(56,64,12,8,Dark); Grille(188,64,12,8,Dark);
+        Bar(74,174,108,24,Ink); Bar(78,178,100,16,Void);
+        Bar(86,182,84,8,SynCyan);
+        Led(56,176,12,12); Led(188,176,12,12);
+        using(var lb=new SolidBrush(C(0xffffff,210))) l.FillRectangle(lb,94,64,68,70);
+        Bolt(34,30); Bolt(222,30); Bolt(34,200); Bolt(222,200);
+        Finish("NutrientSynthesizer",256);
         Start();
         Case(43,22,170,191,36,23,Iron,7);
         Case(57,13,142,178,30,25,Sand,5);
@@ -493,10 +614,82 @@ public sealed class SMFoundry {
         Poly(Ink,28,97,135,97,135,61,226,127,135,193,135,157,28,157);
         Poly(Yellow,38,107,145,107,145,81,209,127,145,173,145,147,38,147);
         Finish("MigrateVoidVault",128,false,false,true);
+
+        // SM_VoidSweep: unmistakable cyan drag-selection box + void vortex + inward arrows.
+        Start();
+        const int DeepTeal = 0x0d2630, MidCyan = 0x169cb5, BrightCyan = 0x38f0dc, IceCyan = 0xb8fff6;
+        // Soft subtle dark-teal selection fill inside the drag box
+        Bar(22,22,212,212,DeepTeal,110);
+        // 4 bold corner drag-box brackets with dark ink border
+        for(int i=0;i<4;i++) {
+            // Top-left bracket: (14,14) leg 54, thickness 14
+            Bar(10,10,62,22,Ink); Bar(10,10,22,62,Ink);
+            Bar(14,14,54,14,BrightCyan); Bar(14,14,14,54,BrightCyan);
+            Turn(90);
+        }
+        // Center void vortex portal
+        Disk(128,128,60,Ink);
+        Disk(128,128,54,DeepTeal);
+        Arc(128,128,42,8,20,115,MidCyan);
+        Arc(128,128,42,8,200,115,BrightCyan);
+        Arc(128,128,28,6,110,100,BrightCyan);
+        Arc(128,128,28,6,290,100,IceCyan);
+        Disk(128,128,14,IceCyan);
+        // 4 inward-pointing diagonal arrows from corners toward center vortex
+        for(int i=0;i<4;i++) {
+            // Top-left arrow pointing toward (92,92)
+            Poly(Ink, 34,47, 47,34, 79,66, 92,53, 98,98, 53,92, 66,79);
+            Poly(IceCyan, 40,47, 47,40, 77,70, 86,61, 91,91, 61,86, 70,77);
+            Turn(90);
+        }
+        Finish("SM_VoidSweep",128,false,false,true);
+    }
+    void Items() {
+        // Preserve user's custom SM_IceboxNutrientPaste.png if already present on disk!
+        string pastePath = Path.Combine(root,"Items","SM_IceboxNutrientPaste.png");
+        if (File.Exists(pastePath)) return;
+        // SM_IceboxNutrientPaste: sleek frosted cryo-ration tray with chilled cyan-mint paste & icebox seal.
+        Start();
+        const int DeepIce = 0x164a5b, FrostCyan = 0x3ad4e6, MintGel = 0x7ef3ef, IceWhite = 0xe8ffff, TrayRim = 0xd8dcde;
+        // Ground shadow
+        Cut(30,174,196,42,14,Ink);
+        // Industrial ceramic/steel stepped ration tray
+        Case(26,56,204,132,18,22,TrayRim,7);
+        // Inner recessed well
+        Cut(42,72,172,100,12,Dark);
+        Cut(46,76,164,92,10,DeepIce);
+        // Main frosted cyan-mint nutrient gel compartment (left/center)
+        Cut(52,82,112,80,10,FrostCyan);
+        Cut(58,88,100,68,8,MintGel);
+        // Creamy swirled highlight & chilled sheen across the gel
+        Poly(IceWhite, 68,102, 134,94, 146,104, 118,116, 74,114);
+        Poly(FrostCyan, 74,126, 138,118, 144,132, 82,142);
+        Poly(IceWhite, 86,144, 132,138, 128,148, 88,150);
+        // Right side cryo-condenser & flavor capsule bay
+        Cut(170,82,34,42,5,Steel);
+        Cut(174,86,26,34,4,Pale);
+        // Tiny frosted icebox cube emblem on capsule
+        Cut(180,94,14,14,3,FrostCyan);
+        Bar(183,97,5,5,IceWhite);
+        // Lower-right condiment / vitamin micro-pod
+        Cut(170,130,34,32,5,Steel);
+        Disk(187,146,10,DeepIce);
+        Disk(187,146,7,Yellow);
+        Disk(185,144,2,White);
+        // Tray corner bolts & front status tag
+        Bolt(36,66,Steel); Bolt(220,66,Steel);
+        Bolt(36,178,Steel); Bolt(220,178,Steel);
+        Bar(94,196,68,6,FrostCyan);
+        Bar(100,198,28,2,IceWhite);
+        g.Dispose(); l.Dispose();
+        SaveIn(body,"Items","SM_IceboxNutrientPaste",128,128);
+        body.Dispose(); lamp.Dispose();
     }
     public void Run() {
-        Directory.CreateDirectory(Path.Combine(root,"UI")); Directory.CreateDirectory(Path.Combine(root,"Buildings"));
-        Cores(); LongUnits(); Access(); Bulkhead(); Special(); Commands();
+        Directory.CreateDirectory(Path.Combine(root,"UI"));
+        Directory.CreateDirectory(Path.Combine(root,"Buildings"));
+        Directory.CreateDirectory(Path.Combine(root,"Items"));
+        Cores(); LongUnits(); Access(); Bulkhead(); Special(); Commands(); Items();
     }
 }
 '@

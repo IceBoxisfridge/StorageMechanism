@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="MealBase">
+    <defName>SM_IceboxNutrientPaste</defName>
+    <label>icebox特制营养膏</label>
+    <description>因为原版营养膏太垃圾了.......那玩意看起来像刚拌好的水泥、吃起来像发霉的湿纸箱，连边缘世界的海盗吞下去都要原地精神崩溃去砸反物质弹头。icebox 实在忍无可忍，直接把储能机关的极寒相控线圈超频到理论上根本不存在的 -114514676767°C（别问热力学，问就是虚空相控黑科技），靠瞬间超低温锁鲜与分子级重组，把灰色呕吐物压成了冰凉丝滑、甜咸交织的薄荷青微晶慕斯。更离谱的是，由于虚空微调剂每次重组的微量分子构型都带点随机性，吃下去除了心情大好，还会附带一种意想不到的临时生理增益（精准射击、疾速步态、超导思维等 12 种随机盲盒 Buff）。温馨提示：只要别去深究进料口里刚才到底倒进了虫肉还是神秘两脚兽蛋白质，这就是边缘世界最顶的米其林三星冷餐。</description>
+    <graphicData>
+      <texPath>StorageMechanism/Items/SM_IceboxNutrientPaste</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>18</MarketValue>
+      <Nutrition>0.9</Nutrition>
+    </statBases>
+    <ingestible>
+      <preferability>MealFine</preferability>
+      <tasteThought>SM_AteIceboxNutrientPaste</tasteThought>
+      <ingestEffect>EatVegetarian</ingestEffect>
+      <ingestSound>Meal_Eat</ingestSound>
+      <optimalityOffsetFeedingAnimals>-40</optimalityOffsetFeedingAnimals>
+      <outcomeDoers>
+        <li Class="StorageMechanism.IngestionOutcomeDoer_SMIceboxRandomBuff">
+          <chance>1.0</chance>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+    <tradeability>Buyable</tradeability>
+    <comps>
+      <li Class="CompProperties_Rottable">
+        <daysToRotStart>2</daysToRotStart>
+        <rotDestroys>true</rotDestroys>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

@@ -154,8 +154,15 @@ namespace StorageMechanism
                     n=>{ O.Ensure("Silver").keep=n;pool.MarkDirty();Refresh(); },
                     n=>T("Spend")+"  "+N(cashFree)+"  ->  "+N(Math.Max(0L,cashBase-n))));
             if(Button(253,224,"SM_BlackMarketGizmoLabel".Translate()))
+            {
+                if (EmbeddedMode) { Dialog_SMControlHub.Open(M, pool.GetFallbackDropCell(), SMHubSection.Economy, 1); return; }
                 Find.WindowStack.Add(new Dialog_SMBlackMarket(M));
-            if(Button(487,242,T("Audit"))) Page(7);
+            }
+            if(Button(487,242,T("Audit")))
+            {
+                if (EmbeddedMode) { Dialog_SMControlHub.Open(M, pool.GetFallbackDropCell(), SMHubSection.System, 1); return; }
+                Page(7);
+            }
             y+=36;
             TextAt(6,y,355,T("Held")+"  "+N(cashBase-cashFree));
             TextAt(367,y,363,T("Unavailable")+"  "+N(Math.Max(0L,pool.GetTotalCount(ThingDefOf.Silver)-cashBase)),Muted);

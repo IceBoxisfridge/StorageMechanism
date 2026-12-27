@@ -26,7 +26,7 @@ namespace StorageMechanism
 
         internal void DressOne()
         {
-            if (ops.officers.Count == 0 || Find.CurrentMap != map || !HasAnyActiveTerminal) return;
+            if (ops.officers.Count == 0 || map == null || map.Disposed || !HasAnyActiveTerminal) return;
             for (int i = 0; i < ops.officers.Count; i++)
             {
                 if (outfitCursor >= ops.officers.Count) outfitCursor = 0;

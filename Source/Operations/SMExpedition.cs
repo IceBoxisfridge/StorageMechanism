@@ -40,6 +40,19 @@ namespace StorageMechanism
             }
             return false;
         }
+        internal static void Refund(PowerNet net, int wh)
+        {
+            if (net == null || wh <= 0) return;
+            float left = wh;
+            foreach (var b in net.batteryComps)
+            {
+                if (b == null || left <= 0.0001f) break;
+                float add = Math.Min(b.AmountCanAccept, left);
+                if (add <= 0f) continue;
+                b.AddEnergy(add);
+                left -= add;
+            }
+        }
     }
 
     public sealed partial class MapComponent_StoragePool

@@ -95,7 +95,7 @@ namespace StorageMechanism
 
         internal static string Issue(MapComponent_StoragePool pool, Pawn pawn, SMGearPreset kit, SMOfficer tracked = null)
         {
-            if (pool == null || !pool.AllowsAutoWithdraw || pool.map != Find.CurrentMap ||
+            if (pool == null || !pool.AllowsAutoWithdraw || pool.map == null || pool.map.Disposed ||
                 !Eligible(pawn, pool.map) || kit == null || kit.items.Count == 0) return "SM_LogKitUnavailable".Translate();
             if (IsPickup(pawn.CurJob) || pawn.jobs.jobQueue.Count > 0) return "SM_LogQueued".Translate();
             ISMTerminal terminal = pool.FindNearestTerminal(pawn);

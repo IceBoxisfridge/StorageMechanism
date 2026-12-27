@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MainButtonDef>
+    <defName>SM_MainTab</defName>
+    <label>储能机关</label>
+    <description>一键打开或关闭本图《储能机关》统一工作台（虚空库存与总控台）。</description>
+    <workerClass>StorageMechanism.MainButtonWorker_SMVault</workerClass>
+    <order>96</order>
+    <minimized>false</minimized>
+    <validWithoutMap>false</validWithoutMap>
+  </MainButtonDef>
+</Defs>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_MainTab.label>Storage</SM_MainTab.label>
+  <SM_MainTab.description>Toggle the unified Storage Mechanism workbench (Void Inventory &amp; Control Console) for the current map.</SM_MainTab.description>
+</LanguageData>

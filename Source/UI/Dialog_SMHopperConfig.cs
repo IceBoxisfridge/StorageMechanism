@@ -46,22 +46,22 @@ namespace StorageMechanism
             float y = titleRect.yMax + 8f;
             float w = inRect.width;
 
-            float half = (w - 8f) / 2f;
-            Rect local = new Rect(inRect.x, y, half, 30f);
-            Rect shared = new Rect(local.xMax + 8f, y, half, 30f);
-            TooltipHandler.TipRegion(local, "SM_HopperFilterHint".Translate());
+            // Main Core map-wide intake filter entry (single source of truth for all hoppers)
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(hopper.Map);
+            Rect shared = new Rect(inRect.x, y, w, 30f);
             TooltipHandler.TipRegion(shared, "SM_MapFilterHint".Translate());
-            if (Widgets.ButtonText(local, "SM_HopperFilter".Translate()))
-                Find.WindowStack.Add(new Dialog_SMStorageFilter(hopper.Map, hopper));
-            if (Widgets.ButtonText(shared, SMDialogControls.MapFilterLabel(MapComponent_StoragePool.Get(hopper.Map))))
+            Color prevC = GUI.color;
+            GUI.color = SMInventoryVisuals.AccentCyan;
+            if (Widgets.ButtonText(shared, SMDialogControls.MapFilterLabel(pool)))
                 Find.WindowStack.Add(new Dialog_SMStorageFilter(hopper.Map));
+            GUI.color = prevC;
             y += 34f;
             GUI.color = new Color(0.68f, 0.86f, 0.86f);
             Text.Font = GameFont.Tiny;
-            Widgets.Label(new Rect(inRect.x, y, w, 20f), "SM_HopperEffectiveRuleHint".Translate());
+            Widgets.Label(new Rect(inRect.x, y, w, 34f), "SM_HopperEffectiveRuleHint".Translate());
             Text.Font = GameFont.Small;
             GUI.color = Color.white;
-            y += 22f;
+            y += 36f;
 
             // 1. Absorb radius (0..5, gated by SM_Research_Tier2)
             bool tier2Unlocked = Building_SMHopper.IsRangeAbsorbUnlocked;
@@ -95,38 +95,7 @@ namespace StorageMechanism
                 y += 30f;
             }
 
-            // 2. Tainted & Biocoded checkboxes
-            Widgets.CheckboxLabeled(
-                new Rect(inRect.x, y, w, 24f),
-                "SM_HopperCfgDisallowTainted".Translate(),
-                ref cfg.disallowTainted);
-            y += 26f;
-
-            Widgets.CheckboxLabeled(
-                new Rect(inRect.x, y, w, 24f),
-                "SM_HopperCfgDisallowBiocoded".Translate(),
-                ref cfg.disallowBiocoded);
-            y += 30f;
-
-            // 3. Quality range
-            Widgets.Label(new Rect(inRect.x, y, w, 22f), "SM_HopperCfgQualityRange".Translate());
-            y += 22f;
-            QualityRange qRange = new QualityRange(cfg.minQuality, cfg.maxQuality);
-            Widgets.QualityRange(new Rect(inRect.x, y, w, 28f), 8811021, ref qRange);
-            cfg.minQuality = qRange.min;
-            cfg.maxQuality = qRange.max;
-            y += 34f;
-
-            // 4. Hit points range
-            Widgets.Label(new Rect(inRect.x, y, w, 22f), "SM_HopperCfgHitPointsRange".Translate());
-            y += 22f;
-            FloatRange hpRange = new FloatRange(cfg.minHitPointsPct, cfg.maxHitPointsPct);
-            Widgets.FloatRange(new Rect(inRect.x, y, w, 28f), 8811022, ref hpRange, 0f, 1f, "HitPoints", ToStringStyle.PercentZero);
-            cfg.minHitPointsPct = hpRange.min;
-            cfg.maxHitPointsPct = hpRange.max;
-            y += 34f;
-
-            // 5. Keep Stock N
+            // 2. Keep Stock N
             SMDialogControls.Label(new Rect(inRect.x, y, w, 24f), "SM_HopperCfgKeepStock".Translate(cfg.keepStockCount));
             y += 26f;
 
