@@ -76,7 +76,20 @@ namespace StorageMechanism
             DrawFeatureRow(inRect.x, ref y, labelW, colW, "SM_ChipFeatDirectLink".Translate(),
                 ref cfg.colonists.allowDirectLink, ref cfg.prisoners.allowDirectLink, ref cfg.guests.allowDirectLink);
 
-            y += 12f;
+            y += 8f;
+            int pctDisplay = Mathf.RoundToInt(cfg.nutritionTriggerPct * 100f);
+            SMDialogControls.Label(new Rect(inRect.x, y, inRect.width * 0.52f, 26f),
+                "SM_ChipNutritionTriggerRow".Translate(pctDisplay));
+            float rawPct = Widgets.HorizontalSlider(
+                new Rect(inRect.x + inRect.width * 0.54f, y + 3f, inRect.width * 0.46f, 22f),
+                cfg.nutritionTriggerPct,
+                SMNutritionChipLogic.MinRoutineTriggerFoodPct,
+                SMNutritionChipLogic.MaxRoutineTriggerFoodPct,
+                true);
+            cfg.nutritionTriggerPct = SMNutritionChipLogic.ClampRoutineTriggerPct(Mathf.Round(rawPct * 20f) / 20f);
+            y += 30f;
+
+            y += 8f;
             Widgets.DrawLineHorizontal(inRect.x, y, inRect.width);
             y += 12f;
 

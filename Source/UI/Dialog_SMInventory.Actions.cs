@@ -180,14 +180,17 @@ namespace StorageMechanism
             return rightEdge - cursor;
         }
 
-        private void UnlockAllInRow(MapComponent_StoragePool pool, DisplayRow row)
+        private void UnlockAllOfType(MapComponent_StoragePool pool, DisplayRow row)
         {
             if (pool?.Ops == null || row?.Def == null) return;
             SMDirective r = pool.Ops.Get(row.Def.defName);
             if (r != null) r.locked = false;
-            for (int i = 0; i < row.Stacks.Count; i++)
+            // The row can be filtered by label, search or stack ID. Include offline units too.
+            foreach (var unit in pool.Units)
             {
-                if (row.Stacks[i] != null) pool.Ops.pins.Remove(row.Stacks[i].thingIDNumber);
+                if (unit?.InnerContainer == null) continue;
+                foreach (Thing item in unit.InnerContainer)
+                    if (item?.def == row.Def) pool.Ops.pins.Remove(item.thingIDNumber);
             }
             pool.MarkDirty();
             cachedRevision = -1;
@@ -206,7 +209,7 @@ namespace StorageMechanism
         {
             if (pool?.Ops == null || row?.Def == null) return;
             bool defLocked = pool.Ops.Get(row.Def.defName)?.locked == true;
-            if (defLocked) { UnlockAllInRow(pool, row); return; }
+            if (defLocked) { UnlockAllOfType(pool, row); return; }
             if (IsSingleUniqueRow(row))
             {
                 int id = row.Representative.thingIDNumber;
@@ -215,7 +218,14 @@ namespace StorageMechanism
                 cachedRevision = -1;
                 return;
             }
-            if (CountLockedStacks(pool, row) > 0) { UnlockAllInRow(pool, row); return; }
+            if (CountLockedStacks(pool, row) > 0)
+            {
+                foreach (Thing item in row.Stacks)
+                    if (item != null) pool.Ops.pins.Remove(item.thingIDNumber);
+                pool.MarkDirty();
+                cachedRevision = -1;
+                return;
+            }
             LockDefCategory(pool, row);
         }
 
@@ -224,7 +234,7 @@ namespace StorageMechanism
             if (row?.Def == null || StorageMechanismMod.Settings == null) return;
             StorageMechanismMod.Settings.ToggleFavorite(row.Def.defName);
             StorageMechanismMod.Settings.Write();
-            cachedRevision = -1;
+            ResetRowOrder();
         }
 
         private void OpenSortMenu()
@@ -236,8 +246,7 @@ namespace StorageMechanism
                 opts.Add(new FloatMenuOption(GetSortKey(m).Translate(), () =>
                 {
                     sortMode = m;
-                    cachedRevision = -1;
-                    scrollPos = Vector2.zero;
+                    ResetRowOrder();
                 }));
             }
             Find.WindowStack.Add(new FloatMenu(opts));
@@ -253,8 +262,7 @@ namespace StorageMechanism
                 opts.Add(new FloatMenuOption(mark + SMInventoryVisuals.GetQuickFilterKey(f).Translate(), () =>
                 {
                     quickFilter = f;
-                    cachedRevision = -1;
-                    scrollPos = Vector2.zero;
+                    ResetRowOrder();
                 }));
             }
             opts.Add(new FloatMenuOption(SMDialogControls.MapFilterLabel(pool), () =>
@@ -287,7 +295,7 @@ namespace StorageMechanism
             int lockedCount = CountLockedStacks(pool, row);
             if (defLocked)
             {
-                opts.Add(new FloatMenuOption("SM_InvUnlockAll".Translate(), () => UnlockAllInRow(pool, row)));
+                opts.Add(new FloatMenuOption("SM_InvUnlockAll".Translate(), () => UnlockAllOfType(pool, row)));
             }
             else if (IsSingleUniqueRow(row))
             {
@@ -297,7 +305,7 @@ namespace StorageMechanism
             }
             else if (lockedCount > 0)
             {
-                opts.Add(new FloatMenuOption("SM_InvUnlockAll".Translate(), () => UnlockAllInRow(pool, row)));
+                opts.Add(new FloatMenuOption("SM_InvUnlockAll".Translate(), () => UnlockAllOfType(pool, row)));
                 opts.Add(new FloatMenuOption("SM_InvLockAll".Translate(), () => LockDefCategory(pool, row)));
             }
             else
@@ -402,6 +410,7 @@ namespace StorageMechanism
             if (pool == null || row?.Def == null) return;
             int max = (int)Math.Min(int.MaxValue, row.AvailableTotal);
             if (max <= 0) return;
+            HoldForWithdrawal(row);
             int start = Mathf.Clamp(row.Def.stackLimit > 0 ? row.Def.stackLimit : 1, 1, max);
             string title = "SM_DumpSliderTitle".Translate(row.Label, SMFormat.Exact(max)).ToString();
             Find.WindowStack.Add(new Dialog_SMWithdrawAmount(title, max, start,
@@ -412,6 +421,7 @@ namespace StorageMechanism
         {
             int total = (int)Math.Min(int.MaxValue, row.AvailableTotal);
             if (total <= 0) return;
+            HoldForWithdrawal(row);
             if (row.AvailableStackCount > 5)
             {
                 string text = "SM_DumpConfirmBatch".Translate(row.Label, row.AvailableStackCount, SMFormat.Exact(row.AvailableTotal)).ToString();
@@ -439,6 +449,7 @@ namespace StorageMechanism
         {
             if (pool == null || row?.Def == null || count <= 0 || map == null || map.Disposed || map != Find.CurrentMap)
                 return 0;
+            HoldForWithdrawal(row);
             int dumped = pool.TryDumpSnapshot(row.Def, row.Stacks, count, dropCell, out string failKey, 1800, row.Label);
             cachedRevision = -1;
             if (dumped <= 0)

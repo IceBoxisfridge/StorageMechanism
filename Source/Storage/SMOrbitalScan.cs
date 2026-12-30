@@ -83,11 +83,10 @@ namespace StorageMechanism
             BlackMarket.SyncDecay(nowTick);
             if (SMOrbitalScanLogic.IsEvaded(readinessMode))
             {
-                float nextHeat = Math.Max(0f, BlackMarket.Heat - SMOrbitalScanLogic.EvadeHeatDrop);
-                BlackMarket.AddHeat(nowTick, nextHeat - BlackMarket.Heat);
+                float reduction = BlackMarket.ApplyScanEvasion(nowTick);
                 Find.LetterStack?.ReceiveLetter(
                     "SM_ScanEvadedTitle".Translate(),
-                    "SM_ScanEvadedBody".Translate(Mathf.RoundToInt(SMOrbitalScanLogic.EvadeHeatDrop), Mathf.RoundToInt(BlackMarket.Heat)),
+                    "SM_ScanEvadedBody".Translate(Mathf.RoundToInt(reduction), Mathf.RoundToInt(BlackMarket.Heat)),
                     LetterDefOf.PositiveEvent,
                     core);
                 return;

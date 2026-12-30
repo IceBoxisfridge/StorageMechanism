@@ -2,11 +2,11 @@
 <LanguageData>
   <SM_AutonomicLifeChip.label>autonomic life-support chip</SM_AutonomicLifeChip.label>
   <SM_AutonomicLifeChip.labelNoun>an autonomic life-support chip</SM_AutonomicLifeChip.labelNoun>
-  <SM_AutonomicLifeChip.description>Stage III void-linked autonomic life-support implant. Monitors chemical addictions, Biotech genetic dependencies, Luciferium, and scheduled maintenance consumables (ambrosia, psychite tea, beer, insect jelly, stimulants, etc.) using absolute TicksGame intervals, safely micro-dosing via D0 atomic pool transactions while enforcing daily caps, overdose safety guards, and drug rehab policies.</SM_AutonomicLifeChip.description>
+  <SM_AutonomicLifeChip.description>An icebox torso micro-infusion chip synced to the map's void pool. Continuously tracks addictions, genetic dependencies, Luciferium, and daily consumables while enforcing daily caps, rehab rules, and overdose cutoffs—no more missed doses.</SM_AutonomicLifeChip.description>
   <SM_NutritionChip.label>nutrition life-support chip</SM_NutritionChip.label>
   <SM_NutritionChip.labelNoun>a nutrition life-support chip</SM_NutritionChip.labelNoun>
-  <SM_NutritionChip.description>Stage III void-linked nutrition micro-infusion implant. Automatically infuses fresh, digestible, policy-compliant meals via D0 atomic pool transactions when the wearer is comatose, bedridden, working in space/vacuum, or nearing starvation.</SM_NutritionChip.description>
+  <SM_NutritionChip.description>An icebox quantum cold-chain nutrition implant (requires a powered Nutrient Matter Synthesizer on the map). Infuses policy-compliant meals directly when food dips below threshold (default 50%) or during coma, bed rest, and vacuum EVA, triggering mood and blind-box buffs.</SM_NutritionChip.description>
   <SM_DirectLinkChip.label>crafter/medic direct-link chip</SM_DirectLinkChip.label>
   <SM_DirectLinkChip.labelNoun>a crafter/medic direct-link chip</SM_DirectLinkChip.labelNoun>
-  <SM_DirectLinkChip.description>Stage IV singularity neural direct-link implant. Atomically locks and transfers bill ingredients or tending medicine directly from the void pool to the workbench or inventory at job start (zero terminal walking while preserving normal work/surgery progress, quality, and skill XP; compatible with Common Sense).</SM_DirectLinkChip.description>
+  <SM_DirectLinkChip.description>An icebox singularity-grade neural direct-link chip. The moment crafting, surgery, or tending begins, needed supplies teleport straight from the void pool to the bench or inventory—skipping terminal hikes while keeping normal speed, quality, XP, and rollback safety.</SM_DirectLinkChip.description>
 </LanguageData>

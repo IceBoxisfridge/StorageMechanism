@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_WorkGiver_UpgradeBuild.label>Улучшать механизм хранения</SM_WorkGiver_UpgradeBuild.label>
+  <SM_WorkGiver_UpgradeBuild.verb>улучшать</SM_WorkGiver_UpgradeBuild.verb>
+  <SM_WorkGiver_UpgradeBuild.gerund>улучшение</SM_WorkGiver_UpgradeBuild.gerund>
+  <SM_WorkGiver_UpgradeDeliverConstruct.label>Доставлять материалы для улучшения хранилища</SM_WorkGiver_UpgradeDeliverConstruct.label>
+  <SM_WorkGiver_UpgradeDeliverConstruct.verb>доставлять материалы к</SM_WorkGiver_UpgradeDeliverConstruct.verb>
+  <SM_WorkGiver_UpgradeDeliverConstruct.gerund>доставка материалов к</SM_WorkGiver_UpgradeDeliverConstruct.gerund>
+  <SM_WorkGiver_UpgradeDeliverHaul.label>Переносить материалы для улучшения хранилища</SM_WorkGiver_UpgradeDeliverHaul.label>
+  <SM_WorkGiver_UpgradeDeliverHaul.verb>доставлять материалы к</SM_WorkGiver_UpgradeDeliverHaul.verb>
+  <SM_WorkGiver_UpgradeDeliverHaul.gerund>доставка материалов к</SM_WorkGiver_UpgradeDeliverHaul.gerund>
+</LanguageData>

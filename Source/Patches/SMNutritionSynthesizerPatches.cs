@@ -54,45 +54,71 @@ namespace StorageMechanism
                     return;
                 }
 
-                // For multi-unit recipes (e.g. Pemmican x16), split exact ingest count and store surplus back into void pool.
-                float singleNut = FoodUtility.GetNutrition(pawn, meal, meal.def);
-                int wantCount = singleNut > 0f
-                    ? Math.Min(meal.stackCount, Math.Max(1, FoodUtility.WillIngestStackCountOf(pawn, meal.def, singleNut)))
-                    : 1;
-                Thing eatMeal = meal;
                 IntVec3 cell = synth.InteractionCell.InBounds(pawn.Map) ? synth.InteractionCell : pawn.Position;
-                if (meal.stackCount > wantCount)
+                ThingOwner<Thing> hold = new ThingOwner<Thing>(pool, false, LookMode.Deep);
+                Thing eatMeal = null;
+                Thing targetFood = null;
+                int eatCount = 1;
+                bool handedOff = false;
+                try
                 {
-                    eatMeal = meal.SplitOff(wantCount);
-                    ThingOwner<Thing> surplus = new ThingOwner<Thing>(pool, false, LookMode.Deep);
-                    if (surplus.TryAdd(meal, false))
-                    {
-                        if (pool.AllowsHopperContactAbsorb && pool.AllowsIntake(meal) && pool.ComputeAcceptableCount(meal) >= meal.stackCount)
-                            pool.TryStoreFromOwner(surplus, meal, meal.stackCount);
-                        if (surplus.Count > 0)
-                            surplus.TryDropAll(cell, pawn.Map, ThingPlaceMode.Near, (t, _) => pool.GrantReabsorbLease(t, 2400));
-                        if (surplus.Count > 0) pool.RescueAllFromTempOwner(surplus, cell);
-                    }
-                    else
+                    if (!hold.TryAdd(meal, false))
                     {
                         pool.TryRescueOrphan(meal, cell);
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
                     }
-                }
+                    float singleNut = FoodUtility.GetNutrition(pawn, meal, meal.def);
+                    int wantCount = singleNut > 0f
+                        ? Math.Min(meal.stackCount, Math.Max(1, FoodUtility.WillIngestStackCountOf(pawn, meal.def, singleNut)))
+                        : 1;
+                    eatMeal = meal.stackCount > wantCount ? meal.SplitOff(wantCount) : meal;
+                    if (eatMeal == meal) hold.Remove(meal);
+                    eatCount = Math.Max(1, eatMeal.stackCount);
 
-                Thing targetFood = eatMeal;
-                int eatCount = Math.Max(1, eatMeal.stackCount);
-                if (!pawn.carryTracker.TryStartCarry(eatMeal))
-                {
-                    if (!GenPlace.TryPlaceThing(eatMeal, cell, pawn.Map, ThingPlaceMode.Near, out Thing placed) ||
-                        placed == null || placed.Destroyed)
+                    if (hold.Count > 0)
+                    {
+                        Thing rem = hold[0];
+                        if (rem != null && !rem.Destroyed && pool.AllowsHopperContactAbsorb && pool.AllowsIntake(rem) &&
+                            pool.ComputeAcceptableCount(rem) >= rem.stackCount)
+                        {
+                            pool.TryStoreFromOwner(hold, rem, rem.stackCount);
+                        }
+                        if (hold.Count > 0)
+                            hold.TryDropAll(cell, pawn.Map, ThingPlaceMode.Near, (t, _) => pool.GrantReabsorbLease(t, 2400));
+                    }
+
+                    // Prefer inventory handoff so Pawn_JobTracker.CleanupCurrentJob never drops a carried meal.
+                    if (pawn.inventory?.innerContainer != null && pawn.inventory.innerContainer.TryAdd(eatMeal, false))
+                    {
+                        targetFood = eatMeal;
+                        handedOff = true;
+                    }
+                    else if (GenPlace.TryPlaceThing(eatMeal, cell, pawn.Map, ThingPlaceMode.Near, out Thing placed,
+                        (t, _) => pool.GrantReabsorbLease(t, 2400)) && placed != null && !placed.Destroyed)
+                    {
+                        targetFood = placed;
+                        eatCount = Math.Min(eatCount, placed.stackCount);
+                        handedOff = true;
+                    }
+                    else
                     {
                         pool.TryRescueOrphan(eatMeal, cell);
                         EndJobWith(JobCondition.Incompletable);
                         return;
                     }
-                    pool.GrantReabsorbLease(placed, 2400);
-                    targetFood = placed;
-                    eatCount = Math.Min(eatCount, placed.stackCount);
+                }
+                catch (Exception ex)
+                {
+                    Bootstrap.ReportError("JobDriver_SMTakeSynthesizedMeal", ex);
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                finally
+                {
+                    if (!handedOff && eatMeal != null && !eatMeal.Destroyed && !eatMeal.Spawned && eatMeal.holdingOwner == null)
+                        pool.TryRescueOrphan(eatMeal, cell);
+                    if (hold.Count > 0) pool.RescueAllFromTempOwner(hold, cell);
                 }
 
                 Job eatJob = JobMaker.MakeJob(JobDefOf.Ingest, targetFood);
@@ -109,6 +135,7 @@ namespace StorageMechanism
     /// when no equal-or-better ready meal was found (or when JobGiver_GetFood returned null).
     /// </summary>
     [HarmonyPatch(typeof(JobGiver_GetFood), "TryGiveJob")]
+    [HarmonyPriority(Priority.Low)]
     internal static class Patch_GetFoodFromSynthesizer
     {
         private static void Postfix(Pawn pawn, ref Job __result)
@@ -118,31 +145,55 @@ namespace StorageMechanism
                 if (pawn == null || !pawn.Spawned || pawn.Map == null || pawn.Drafted || pawn.IsPrisoner) return;
                 if (pawn.Faction != Faction.OfPlayer || pawn.RaceProps == null || !pawn.RaceProps.Humanlike) return;
                 if (SMJobDefOf.SM_TakeSynthesizedMeal == null || pawn.needs?.food == null) return;
-                if (pawn.needs.food.CurLevelPercentage > pawn.needs.food.PercentageThreshHungry) return;
                 if (pawn.health?.capacities?.CapableOf(PawnCapacityDefOf.Manipulation) != true) return;
                 if (SMFeatureGate.Biotech && pawn.DevelopmentalStage.Baby()) return;
 
-                Building_SMNutrientSynthesizer synth = FindBestReachableSynthesizer(pawn, out SMNutritionRecipeEntry recipe);
+                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+                if (pool != null) SMIceboxFoodPolicyMigration.EnsureIceboxAllowedInExistingPolicies(pool);
+
+                Building_SMNutrientSynthesizer synth = FindBestReachableSynthesizer(pawn, out SMNutritionRecipeEntry recipe, out bool synthInDiningRoom);
                 if (synth == null || recipe?.OutputDef?.ingestible == null) return;
 
-                FoodPreferability synthPref = recipe.OutputDef.ingestible.preferability;
+                ThingDef existingDef = null;
+                bool existingIsVaultTake = false;
                 if (__result != null)
                 {
-                    if (__result.def != JobDefOf.Ingest) return;
-                    Thing existingTarget = __result.targetA.Thing;
-                    ThingDef existingDef = existingTarget != null ? FoodUtility.GetFinalIngestibleDef(existingTarget) : null;
-                    FoodPreferability curPref = existingDef?.ingestible != null ? existingDef.ingestible.preferability : FoodPreferability.Undefined;
-                    if (curPref >= synthPref) return;
+                    if (__result.def == JobDefOf.Ingest)
+                    {
+                        Thing existingTarget = __result.targetA.Thing;
+                        existingDef = existingTarget != null ? FoodUtility.GetFinalIngestibleDef(existingTarget) : null;
+                    }
+                    else if (SMJobDefOf.SM_TakeFoodAndEat != null && __result.def == SMJobDefOf.SM_TakeFoodAndEat)
+                    {
+                        existingDef = __result.targetC.Thing?.def;
+                        existingIsVaultTake = true;
+                    }
+                    else
+                    {
+                        return;
+                    }
                 }
+
+                ThingDef iceboxDef = SMNutrientPasteBridge.ResolveIceboxPasteDef();
+                bool prefer = SMNutritionFoodChoiceLogic.ShouldPreferSynthesizer(existingDef, recipe.OutputDef, iceboxDef);
+                // If the colonist would otherwise walk to a terminal for the exact same meal while a dining-room
+                // Synthesizer is ready, route them straight to the dining-room Synthesizer so they eat at the table.
+                if (!prefer && existingIsVaultTake && synthInDiningRoom && existingDef == recipe.OutputDef)
+                {
+                    prefer = true;
+                }
+                if (!prefer) return;
 
                 __result = JobMaker.MakeJob(SMJobDefOf.SM_TakeSynthesizedMeal, synth);
             }
             catch (Exception ex) { Bootstrap.ReportError("GetFoodFromSynthesizer", ex); }
         }
 
-        private static Building_SMNutrientSynthesizer FindBestReachableSynthesizer(Pawn pawn, out SMNutritionRecipeEntry recipe)
+        private static Building_SMNutrientSynthesizer FindBestReachableSynthesizer(
+            Pawn pawn, out SMNutritionRecipeEntry recipe, out bool inDiningRoom)
         {
             recipe = null;
+            inDiningRoom = false;
             ThingDef synthDef = DefDatabase<ThingDef>.GetNamedSilentFail("SM_NutrientSynthesizer");
             if (synthDef == null) return null;
             List<Thing> list = pawn.Map.listerThings?.ThingsOfDef(synthDef);
@@ -152,6 +203,7 @@ namespace StorageMechanism
             Danger maxDanger = pawn.NormalMaxDanger();
             Building_SMNutrientSynthesizer best = null;
             SMNutritionRecipeEntry bestRec = null;
+            bool bestDining = false;
             int bestDistSq = int.MaxValue;
 
             for (int i = 0; i < list.Count; i++)
@@ -164,11 +216,15 @@ namespace StorageMechanism
                 if (!pawn.WillEat(rec.OutputDef, pawn, careIfNotAcceptableForTitle: true)) continue;
                 if (!pawn.CanReserveAndReach(s, PathEndMode.InteractionCell, maxDanger)) continue;
 
+                bool dining = SMDiningRoomFoodHelper.IsInDiningRoom(pawn.Map, s.InteractionCell) ||
+                              SMDiningRoomFoodHelper.IsInDiningRoom(pawn.Map, s.Position);
                 int dist = (s.Position - pawn.Position).LengthHorizontalSquared;
-                if (dist < bestDistSq) { bestDistSq = dist; best = s; bestRec = rec; }
+                bool better = best == null || (dining && !bestDining) || (dining == bestDining && dist < bestDistSq);
+                if (better) { best = s; bestRec = rec; bestDining = dining; bestDistSq = dist; }
             }
 
             recipe = bestRec;
+            inDiningRoom = bestDining;
             return best;
         }
     }

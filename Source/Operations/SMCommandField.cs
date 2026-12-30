@@ -222,6 +222,7 @@ namespace StorageMechanism
                 y+=34;
                 if(O.planTarget>=0)
                 {
+                    if (O.evacuation && O.EvacBlocked) Hint(T("EvacBlocked"));
                     for(int i=0;i<O.escape.Count;i++)
                     {
                         if(O.remaining[i]==0) continue;

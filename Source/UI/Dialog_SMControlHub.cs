@@ -146,15 +146,16 @@ namespace StorageMechanism
 
         internal void UpdateDropCell(IntVec3 newDropCell)
         {
-            if (newDropCell.IsValid)
-            {
-                dropCell = newDropCell;
-                inventoryPanel?.UpdateDropCell(newDropCell);
-            }
+            if (!newDropCell.IsValid) return;
+            dropCell = newDropCell;
+            inventoryPanel?.UpdateDropCell(newDropCell);
+            podPanel?.UpdateDropCell(newDropCell);
+            toolsPanel?.UpdateDropCell(newDropCell);
         }
 
         internal void Navigate(SMHubSection targetSection, int targetSub = 0, ThingDef focusDef = null)
         {
+            if (section != targetSection && section == SMHubSection.Inventory) inventoryPanel?.ResetRowOrder();
             section = targetSection;
             subIndex = Math.Max(0, targetSub);
             if (focusDef != null && pool != null)
@@ -395,7 +396,7 @@ namespace StorageMechanism
                 string tip = SectionKeys[i].Translate();
                 if (SMDialogControls.Choice(btn, label, section == sec, tip))
                 {
-                    if (section != sec) { UI.UnfocusCurrentControl(); section = sec; subIndex = 0; }
+                    if (section != sec) { UI.UnfocusCurrentControl(); Navigate(sec); }
                 }
             }
 

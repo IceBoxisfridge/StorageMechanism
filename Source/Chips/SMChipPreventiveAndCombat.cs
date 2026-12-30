@@ -140,7 +140,14 @@ namespace StorageMechanism
             Hediff existing = pawn.health?.hediffSet?.GetFirstHediffOfDef(highDef);
             if (existing == null) return true;
             HediffComp_Disappears dis = existing.TryGetComp<HediffComp_Disappears>();
-            return dis != null && dis.ticksToDisappear < SMAutonomicChipLogic.TicksPerDay;
+            if (dis != null) return dis.ticksToDisappear < SMAutonomicChipLogic.TicksPerDay;
+            HediffComp_SeverityPerDay sev = existing.TryGetComp<HediffComp_SeverityPerDay>();
+            if (sev != null)
+            {
+                float perDay = sev.SeverityChangePerDay();
+                if (perDay < -0.0001f) return (existing.Severity / -perDay) < 1f;
+            }
+            return false;
         }
 
         private Thing FindBestAllowedMedicine(MapComponent_StoragePool pool)
@@ -307,6 +314,8 @@ namespace StorageMechanism
             {
                 ThingDef d = DefDatabase<ThingDef>.GetNamedSilentFail(stimOrder[i]);
                 if (d == null || !d.IsDrug) continue;
+                if (!pawn.CanTakeDrug(d)) continue;
+                if (IsBlockedByAddictionRehab(d)) continue;
                 if (!extremePain && (ctx.IsTeetotaler || !IsIdeoWillingToTakeDrug(d))) continue;
                 if (HasActiveDrugHigh(d)) continue;
                 int lastDefTick = lastDoseTickByDef.TryGetValue(d.defName, out int t) ? t : -1;
@@ -398,6 +407,22 @@ namespace StorageMechanism
             return false;
         }
 
+        private bool IsBlockedByAddictionRehab(ThingDef drugDef)
+        {
+            CompProperties_Drug dp = drugDef?.GetCompProperties<CompProperties_Drug>();
+            if (dp?.chemical == null || pawn?.health?.hediffSet?.hediffs == null) return false;
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is Hediff_Addiction add && add.Chemical == dp.chemical)
+                {
+                    DrugPolicyEntry entry = GetPolicyEntry(drugDef);
+                    return entry == null || !entry.allowedForAddiction;
+                }
+            }
+            return false;
+        }
+
         private bool HasActiveDrugHigh(ThingDef drugDef)
         {
             if (drugDef?.ingestible?.outcomeDoers == null || pawn?.health?.hediffSet == null) return false;
@@ -405,7 +430,9 @@ namespace StorageMechanism
             {
                 if (drugDef.ingestible.outcomeDoers[i] is IngestionOutcomeDoer_GiveHediff give && give.hediffDef != null)
                 {
-                    if (pawn.health.hediffSet.HasHediff(give.hediffDef)) return true;
+                    Type hc = give.hediffDef.hediffClass;
+                    if (hc != null && typeof(Hediff_High).IsAssignableFrom(hc) && pawn.health.hediffSet.HasHediff(give.hediffDef))
+                        return true;
                 }
             }
             return false;

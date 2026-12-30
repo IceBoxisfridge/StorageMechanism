@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_NutRec_IceboxPaste.label>icebox special nutrient paste</SM_NutRec_IceboxPaste.label>
-  <SM_NutRec_IceboxPaste.description>Sub-zero molecular synthesis converts 0.30 raw void nutrition into 0.90 chilled paste (+6 mood and 12 random blind-box buffs).</SM_NutRec_IceboxPaste.description>
-  <SM_NutRec_SimpleMeal.label>simple meal</SM_NutRec_SimpleMeal.label>
-  <SM_NutRec_SimpleMeal.description>Synthesizes 1 standard simple meal from 0.50 raw nutrition.</SM_NutRec_SimpleMeal.description>
-  <SM_NutRec_FineMeal.label>fine meal</SM_NutRec_FineMeal.label>
-  <SM_NutRec_FineMeal.description>Synthesizes 1 balanced fine meal (+5 mood) from 0.55 raw nutrition.</SM_NutRec_FineMeal.description>
-  <SM_NutRec_LavishMeal.label>lavish meal</SM_NutRec_LavishMeal.label>
-  <SM_NutRec_LavishMeal.description>Synthesizes 1 lavish meal (+12 mood) from 1.00 raw nutrition.</SM_NutRec_LavishMeal.description>
-  <SM_NutRec_SurvivalPack.label>packaged survival meal (military ration)</SM_NutRec_SurvivalPack.label>
-  <SM_NutRec_SurvivalPack.description>Vacuum-sealed non-perishable expedition ration automatically packaged into the void pool from 0.65 raw nutrition.</SM_NutRec_SurvivalPack.description>
-  <SM_NutRec_Pemmican.label>pemmican (sealed batch)</SM_NutRec_Pemmican.label>
-  <SM_NutRec_Pemmican.description>Long-life dehydrated travel ration (16 units per batch) from 0.55 raw nutrition.</SM_NutRec_Pemmican.description>
+  <SM_NutRec_IceboxPaste.description>The house specialty straight from icebox! Cryo-molecular reassembly turns 0.3 raw nutrition into 0.9 nutrition of chilled mint-cyan mousse with +6 mood and 12 blind-box buffs, leaving vanilla paste in the dust.</SM_NutRec_IceboxPaste.description>
+  <SM_NutRec_SimpleMeal.label>Simple meal</SM_NutRec_SimpleMeal.label>
+  <SM_NutRec_SimpleMeal.description>A reliable hot meal for traditionalists who still miss chewing: converts 0.5 raw nutrition into 1 simple meal with icebox's 0% food-poisoning guarantee.</SM_NutRec_SimpleMeal.description>
+  <SM_NutRec_FineMeal.label>Fine meal</SM_NutRec_FineMeal.label>
+  <SM_NutRec_FineMeal.description>Turns 0.55 raw nutrition into 1 fine meal (+5 mood) with zero stove footprint and zero burned-rice disasters—what icebox calls "painless fine dining."</SM_NutRec_FineMeal.description>
+  <SM_NutRec_LavishMeal.label>Lavish meal</SM_NutRec_LavishMeal.label>
+  <SM_NutRec_LavishMeal.description>Molecular gastronomy for picky nobles and battle-scarred heroes: turns 1.0 raw nutrition into 1 lavish meal (+12 mood). icebox notes it's pricey, yet far cheaper than a colonist smashing your core during a tantrum.</SM_NutRec_LavishMeal.description>
+  <SM_NutRec_SurvivalPack.label>Packaged survival meal (Ration)</SM_NutRec_SurvivalPack.label>
+  <SM_NutRec_SurvivalPack.description>icebox's official expedition ration: turns 0.65 raw nutrition into 1 non-perishable packaged survival meal stored straight in the void pool—no more panic-cooking before caravan departures.</SM_NutRec_SurvivalPack.description>
+  <SM_NutRec_Pemmican.label>Pemmican (Batch)</SM_NutRec_Pemmican.label>
+  <SM_NutRec_Pemmican.description>Early-to-midgame travel fuel pressed 16 units at a time. Tough on the molars, sure, yet icebox guarantees it'll get your caravan across the continent without spoiling.</SM_NutRec_Pemmican.description>
 </LanguageData>

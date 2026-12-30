@@ -20,6 +20,7 @@ namespace StorageMechanism
         private int dailyFeedCap = SMNutritionChipLogic.DefaultDailyFeedCap;
         private int totalFeedsAdministered;
         private string lastFoodLabel;
+        private string lastBlockedReasonKey;
 
         public int DailyFeedsUsed => dailyFeedsUsed;
         public int DailyFeedCap => SMAutonomicChipLogic.ClampDailyCap(dailyFeedCap);
@@ -70,6 +71,7 @@ namespace StorageMechanism
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
             if (pool == null || pool.ActiveUnitCount <= 0) return;
+            SMIceboxFoodPolicyMigration.EnsureIceboxAllowedInExistingPolicies(pool);
 
             Need_Food foodNeed = pawn.needs.food;
             bool inVacuum = (SMFeatureGate.Odyssey && pawn.Map.Biome != null && pawn.Map.Biome.inVacuum) ||
@@ -77,6 +79,9 @@ namespace StorageMechanism
             bool unconscious = pawn.health?.capacities != null &&
                 !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Consciousness);
             bool comaOrDowned = pawn.Downed || unconscious || FeedPatientUtility.ShouldBeFed(pawn);
+            float routinePct = pool.ChipPolicy != null
+                ? pool.ChipPolicy.nutritionTriggerPct
+                : SMNutritionChipLogic.DefaultRoutineTriggerFoodPct;
 
             SMNutritionEvalInput inp = new SMNutritionEvalInput
             {
@@ -87,6 +92,7 @@ namespace StorageMechanism
                 ReadinessMode = pool.ReadinessMode,
                 FoodPercentage = foodNeed.CurLevelPercentage,
                 NutritionWanted = foodNeed.NutritionWanted,
+                RoutineTriggerFoodPct = routinePct,
                 IsComaOrDowned = comaOrDowned,
                 IsInBed = pawn.InBed(),
                 IsInSpaceOrVacuum = inVacuum,
@@ -98,17 +104,90 @@ namespace StorageMechanism
 
             // Option B hard binding: Nutrition Chip strictly requires an active powered SM_NutrientSynthesizer on the map.
             Building_SMNutrientSynthesizer synth = Building_SMNutrientSynthesizer.FindActiveSynthesizer(pawn.Map);
-            if (synth == null) return;
-            if (!synth.CanDispenseMainMealForPawn(pawn, out SMNutritionRecipeEntry recipe) || recipe?.OutputDef == null) return;
+            if (synth == null)
+            {
+                lastBlockedReasonKey = "SM_ChipTipNeedSynthesizer";
+                return;
+            }
+            SMNutritionRecipeEntry recipe = SMNutritionRegistry.ResolveMainOrDefault(pool.Nutrition.activeMainRecipeId);
+            if (recipe?.OutputDef == null || !recipe.OutputDef.IsNutritionGivingIngestible) return;
 
             bool isBaby = SMFeatureGate.Biotech && pawn.DevelopmentalStage.Baby();
             FoodPolicy foodPolicy = !isBaby ? pawn.foodRestriction?.CurrentFoodPolicy : null;
-            if (foodPolicy != null && !foodPolicy.Allows(recipe.OutputDef)) return;
+            if (foodPolicy != null && !foodPolicy.Allows(recipe.OutputDef))
+            {
+                lastBlockedReasonKey = "SM_NutritionTipBlockedPolicy";
+                return;
+            }
             if (isBaby && recipe.OutputDef != ThingDefOf.BabyFood) return;
-            if (!FoodUtility.WillEat(pawn, recipe.OutputDef, pawn, true, false)) return;
+            if (!FoodUtility.WillEat(pawn, recipe.OutputDef, pawn, true, false))
+            {
+                lastBlockedReasonKey = "SM_NutritionTipBlockedPolicy";
+                return;
+            }
 
-            if (!synth.TryDispenseMainMealForPawn(pawn, out Thing meal) || meal == null || meal.Destroyed) return;
-            TryInfuseSynthesizedMeal(pool, meal, foodNeed.NutritionWanted, mode, now);
+            // Prefer consuming a ready locked/stocked main meal from the void pool; otherwise synthesize fresh.
+            Thing meal = TryWithdrawStockedMainMeal(pool, recipe.OutputDef, foodNeed.NutritionWanted);
+            if (meal == null)
+            {
+                if (!synth.CanDispenseMainMealForPawn(pawn, out _))
+                {
+                    lastBlockedReasonKey = "SM_NutritionTipBlockedFeedstock";
+                    return;
+                }
+                if (!synth.TryDispenseMainMealForPawn(pawn, out meal) || meal == null || meal.Destroyed)
+                {
+                    lastBlockedReasonKey = "SM_NutritionTipBlockedFeedstock";
+                    return;
+                }
+            }
+
+            if (TryInfuseSynthesizedMeal(pool, meal, foodNeed.NutritionWanted, mode, now))
+            {
+                lastBlockedReasonKey = null;
+            }
+        }
+
+        private Thing TryWithdrawStockedMainMeal(MapComponent_StoragePool pool, ThingDef mealDef, float nutritionWanted)
+        {
+            if (pool == null || mealDef == null || !pool.AllowsAutoWithdraw) return null;
+            List<Thing> stacks = pool.GetStacksOfDef(mealDef);
+            if (stacks == null || stacks.Count == 0) return null;
+
+            FoodPolicy foodPolicy = !(SMFeatureGate.Biotech && pawn.DevelopmentalStage.Baby())
+                ? pawn.foodRestriction?.CurrentFoodPolicy
+                : null;
+            Thing best = null;
+            int bestAvail = 0;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                Thing s = stacks[i];
+                if (s == null || s.Destroyed || !s.IngestibleNow || !pool.IsStackUsable(s, pawn)) continue;
+                if (RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
+                if (foodPolicy != null && !foodPolicy.Allows(s)) continue;
+                if (!FoodUtility.WillEat(pawn, s, pawn, true, false) || !IsIdeoWillingToEatFood(s, s.def)) continue;
+                int avail = pool.AvailableToWithdraw(s, pawn);
+                if (avail <= 0) continue;
+                best = s;
+                bestAvail = avail;
+                break;
+            }
+            if (best == null || bestAvail <= 0) return null;
+
+            float singleNut = FoodUtility.GetNutrition(pawn, best, best.def);
+            int take = SMNutritionChipLogic.ComputeTakeCount(singleNut, nutritionWanted, bestAvail, best.def.stackLimit);
+            if (take <= 0) return null;
+
+            ThingOwner<Thing> temp = new ThingOwner<Thing>(pool, false, LookMode.Deep);
+            int moved = pool.TryWithdrawToContainer(pawn, best, take, temp, out Thing withdrawn);
+            if (moved <= 0 || withdrawn == null || withdrawn.Destroyed)
+            {
+                if (temp.Count > 0) pool.RescueAllFromTempOwner(temp, pawn.Position);
+                return null;
+            }
+            temp.Remove(withdrawn);
+            if (temp.Count > 0) pool.RescueAllFromTempOwner(temp, pawn.Position);
+            return withdrawn;
         }
 
         private bool IsIdeoWillingToEatFood(Thing food, ThingDef def)
@@ -161,26 +240,34 @@ namespace StorageMechanism
                 pool.RescueOrphan(food, pawn.Position);
                 return false;
             }
-            string defName = food.def?.defName;
-            string label = food.LabelShortCap;
-            int beforeCount = food.stackCount;
+            Thing doseFood = null;
+            string defName = null;
+            string label = null;
+            int beforeCount = 0;
             bool ingestionStarted = false;
             bool ingestionCompleted = false;
             int consumedCount = 0;
             float nutritionGained = 0f;
             try
             {
+                defName = food.def?.defName;
+                label = food.LabelShortCap;
                 if (!food.IngestibleNow || !IsIdeoWillingToEatFood(food, food.def)) return false;
-                temp.Remove(food);
+                float singleNut = FoodUtility.GetNutrition(pawn, food, food.def);
+                int doseCount = SMNutritionChipLogic.ComputeTakeCount(singleNut, nutritionWanted, food.stackCount, food.def.stackLimit);
+                if (doseCount <= 0) return false;
+                doseFood = food.stackCount > doseCount ? food.SplitOff(doseCount) : food;
+                if (doseFood == food) temp.Remove(food);
+                beforeCount = doseFood.stackCount;
                 ingestionStarted = true;
-                nutritionGained = food.Ingested(pawn, nutritionWanted);
+                nutritionGained = doseFood.Ingested(pawn, nutritionWanted);
                 ingestionCompleted = true;
 
-                int afterCount = food.Destroyed ? 0 : food.stackCount;
+                int afterCount = doseFood.Destroyed ? 0 : doseFood.stackCount;
                 consumedCount = Math.Max(0, beforeCount - afterCount);
-                if (!food.Destroyed && food.stackCount > 0)
+                if (!doseFood.Destroyed && doseFood.stackCount > 0)
                 {
-                    if (!temp.TryAdd(food, false)) pool.RescueOrphan(food, pawn.Position);
+                    if (!temp.TryAdd(doseFood, false)) pool.RescueOrphan(doseFood, pawn.Position);
                 }
 
                 if (nutritionGained > 0f && !pawn.Dead && pawn.needs?.food != null)
@@ -192,20 +279,18 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Bootstrap.ReportError("Hediff_SMNutritionChip.TryInfuseSynthesizedMeal", ex);
-                if (food != null && !food.Destroyed && food.stackCount > 0 && !temp.Contains(food))
-                {
-                    if (!temp.TryAdd(food, false)) pool.RescueOrphan(food, pawn.Position);
-                }
                 if (ingestionStarted && !ingestionCompleted)
                 {
-                    int remain = food != null && !food.Destroyed ? food.stackCount : 0;
-                    if (beforeCount - remain > 0)
-                    {
-                        lastFeedTick = now;
-                        dailyFeedsUsed++;
-                        totalFeedsAdministered++;
-                    }
+                    // Once Ingested() started, consume the separated dose & record cooldown so throwing mod outcomes cannot be farmed.
+                    if (doseFood != null && !doseFood.Destroyed) doseFood.Destroy(DestroyMode.Vanish);
+                    lastFeedTick = now;
+                    dailyFeedsUsed++;
+                    totalFeedsAdministered++;
                     return false;
+                }
+                if (doseFood != null && !doseFood.Destroyed && doseFood.stackCount > 0 && !temp.Contains(doseFood))
+                {
+                    if (!temp.TryAdd(doseFood, false)) pool.RescueOrphan(doseFood, pawn.Position);
                 }
                 if (!ingestionCompleted) return false;
             }
@@ -274,6 +359,16 @@ namespace StorageMechanism
                     bool hasSynth = Building_SMNutrientSynthesizer.FindActiveSynthesizer(pawn.Map) != null;
                     sb.AppendLine();
                     sb.Append((hasSynth ? "SM_ChipTipSynthLinked" : "SM_ChipTipNeedSynthesizer").Translate());
+                    int trigPct = Mathf.RoundToInt((pool?.ChipPolicy != null
+                        ? pool.ChipPolicy.nutritionTriggerPct
+                        : SMNutritionChipLogic.DefaultRoutineTriggerFoodPct) * 100f);
+                    sb.AppendLine();
+                    sb.Append("SM_NutritionTipTriggerPct".Translate(trigPct));
+                    if (hasSynth && !string.IsNullOrEmpty(lastBlockedReasonKey) && lastBlockedReasonKey != "SM_ChipTipNeedSynthesizer")
+                    {
+                        sb.AppendLine();
+                        sb.Append(lastBlockedReasonKey.Translate());
+                    }
                 }
                 if (pool != null && pool.ReadinessMode == SMReadinessMode.EmergencySilent)
                 {

@@ -2,11 +2,11 @@
 <LanguageData>
   <SM_AutonomicLifeChip.label>自律维生芯片</SM_AutonomicLifeChip.label>
   <SM_AutonomicLifeChip.labelNoun>一枚自律维生芯片</SM_AutonomicLifeChip.labelNoun>
-  <SM_AutonomicLifeChip.description>阶段 III 虚空直连自律维生芯片。以绝对游戏帧差定时监测佩戴者的成瘾、基因依赖、魔鬼素以及日常维持类物品（仙修果、精神茶、啤酒、虫胶、提神剂等），在满足每日安全上限、防过量阈值与戒断方针的前提下，通过 D0 事务直接从本图虚空库存池安全微输服药。</SM_AutonomicLifeChip.description>
+  <SM_AutonomicLifeChip.description>icebox 出品的躯干微输维生芯片，正与本图虚空库存池保持即时连线。它会替这名殖民者盯紧成瘾需求、基因依赖、魔鬼素与日常维持品，严格遵守每日剂量上限、戒断方针与防过量熔断——再也不会忘记按时吃药。</SM_AutonomicLifeChip.description>
   <SM_NutritionChip.label>营养维生芯片</SM_NutritionChip.label>
   <SM_NutritionChip.labelNoun>一枚营养维生芯片</SM_NutritionChip.labelNoun>
-  <SM_NutritionChip.description>阶段 III 虚空直连营养微输芯片。在佩戴者昏迷、卧床休养、处于太空／真空环境作业或濒临饥饿时，严格校验可消化性、饮食政策、婴儿食物及文化基因限制，经由 D0 原子事务直接从本图虚空库存池安全直输营养。</SM_NutritionChip.description>
+  <SM_NutritionChip.description>icebox 出品的量子冷链营养微输芯片（须本图「营养物质生产机」通电运作）。当饱食度低于设定门槛（默认 ≤ 50%），或佩戴者昏迷、卧床、身处真空环境时，直接从虚空池直输合规餐点并触发心情与盲盒增益。</SM_NutritionChip.description>
   <SM_DirectLinkChip.label>工匠／医官直连芯片</SM_DirectLinkChip.label>
   <SM_DirectLinkChip.labelNoun>一枚工匠／医官直连芯片</SM_DirectLinkChip.labelNoun>
-  <SM_DirectLinkChip.description>阶段 IV 奇点级神经直连芯片。佩戴者启动工作台制作、手术或医疗救治工序时，无需前往终端，在工序启动瞬间通过 D0 原子事务将锁定原料或医药直输至工位／背包（完整保留制作与手术读条、质量与技能结算，且防中途 EMP 断供吞料，兼容 Common Sense）。</SM_DirectLinkChip.description>
+  <SM_DirectLinkChip.description>icebox 研发的奇点级神经直连芯片。开工制作、手术或战地治疗的瞬间，所需原料与医药直接从虚空池传抵工位或背包，彻底省去跑终端的脚程，并完整保留原版技能、品质与防吞料安全机制。</SM_DirectLinkChip.description>
 </LanguageData>

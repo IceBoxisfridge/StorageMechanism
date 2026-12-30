@@ -1,6 +1,6 @@
 ﻿# Loaded by SM.ps1. A local delta contains only changed project files. Never mirror a folder.
 function Get-SMFiles([string]$directory){
-    foreach($sub in 'About','Assemblies','Defs','Languages','Patches','Presets','Textures','Source','_dev','StorageMechanism_ExampleAddon','.agents','docs'){
+    foreach($sub in 'About','Assemblies','Defs','Languages','Patches','Presets','Textures','Optional','Source','_dev','StorageMechanism_ExampleAddon','.agents','docs'){
         $item=Join-Path $directory $sub
         if(!(Test-Path -LiteralPath $item)){continue}
         Get-ChildItem -LiteralPath $item -File -Recurse -Force | ForEach-Object {
@@ -10,7 +10,7 @@ function Get-SMFiles([string]$directory){
             }
         }
     }
-    Get-ChildItem -LiteralPath $directory -File -Force | Where-Object {$_.Name -match '\.(ps1|md|cmd|txt)$|^LICENSE$|^\.gitignore$'} | ForEach-Object {$_.Name}
+    Get-ChildItem -LiteralPath $directory -File -Force | Where-Object {$_.Name -match '\.(ps1|md|cmd|txt)$|^LoadFolders\.xml$|^LICENSE$|^\.gitignore$'} | ForEach-Object {$_.Name}
 }
 function Copy-SMFile([string]$source,[string]$target){
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
@@ -53,7 +53,7 @@ function New-SMPackage {
         $hash=Get-SMDigest "$root\$rel"
         $old=if($prior.ContainsKey($rel)){$prior[$rel]}else{'ABSENT'}
         if($old -eq $hash){continue}
-        $runtime=$rel -match '^(About|Assemblies|Defs|Languages|Textures|Patches|Presets)\\'
+        $runtime=$rel -match '^(About|Assemblies|Defs|Languages|Textures|Patches|Presets|Optional)\\|^LoadFolders\.xml$'
         Copy-SMFile "$root\$rel" "$out\Payload\$rel"
         [pscustomobject]@{Path=$rel;Game=$runtime;Root=$false;Before=$old;From105='N/A';From110='N/A';From150='N/A';After=$hash}
     })

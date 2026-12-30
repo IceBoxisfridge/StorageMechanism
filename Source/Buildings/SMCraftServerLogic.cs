@@ -96,13 +96,14 @@ namespace StorageMechanism
             return GetBasePowerWatts(lv) + standby * 40f + active * perActive;
         }
 
-        // Heat scales sharply with server tier and concurrent active terminals (cluster penalty above 4 active).
+        // Heat scales with server tier and concurrent active terminals (cluster penalty above 4 active),
+        // tuned so a matching-tier cryogenic storage core in the same room can counterbalance normal loads.
         public static float ComputeHeatPerSecond(int level, int activeTerminals)
         {
             int lv = ClampLevel(level);
             int active = Math.Max(0, activeTerminals);
-            float baseHeat = 6f * lv;
-            float perActive = 10f * (1f + 0.35f * (lv - 1));
+            float baseHeat = 3.5f * lv;
+            float perActive = 5.5f * (1f + 0.30f * (lv - 1));
             float loadHeat = active * perActive;
             if (active > 4) loadHeat *= 1.25f;
             return baseHeat + loadHeat;

@@ -85,6 +85,14 @@ namespace StorageMechanism
             heat = SMBlackMarketLogic.AddHeat(heat, delta);
         }
 
+        internal float ApplyScanEvasion(int nowTick)
+        {
+            SyncDecay(nowTick);
+            float before = Heat;
+            heat = SMBlackMarketLogic.ClampHeat(before - SMOrbitalScanLogic.EvadeHeatDrop);
+            return before - heat;
+        }
+
         internal void ApplyPostTracePenalty(int nowTick)
         {
             SyncDecay(nowTick);

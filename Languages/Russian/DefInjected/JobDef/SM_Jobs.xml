@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_DeliverConstruction.reportString>берёт стройматериалы из пустотного терминала для TargetB.</SM_DeliverConstruction.reportString>
+  <SM_FetchDoBillIngredients.reportString>берёт материалы из пустотного терминала для работы на TargetA.</SM_FetchDoBillIngredients.reportString>
+  <SM_TakeMedicineAndTend.reportString>берёт медикаменты из пустотного терминала для лечения TargetB.</SM_TakeMedicineAndTend.reportString>
+  <SM_TakeFoodAndEat.reportString>берёт еду из пустотного терминала.</SM_TakeFoodAndEat.reportString>
+  <SM_DeliverRefuel.reportString>берёт топливо из пустотного терминала для заправки TargetB.</SM_DeliverRefuel.reportString>
+  <SM_TakeApparelAndWear.reportString>берёт TargetB из терминала хранения, чтобы надеть.</SM_TakeApparelAndWear.reportString>
+  <SM_DeliverUpgradeMaterial.reportString>несёт материалы улучшения к TargetB.</SM_DeliverUpgradeMaterial.reportString>
+  <SM_DeliverUpgradeFromPool.reportString>берёт материалы улучшения из пустотного терминала для TargetB.</SM_DeliverUpgradeFromPool.reportString>
+  <SM_DoUpgradeWork.reportString>улучшает TargetA на месте.</SM_DoUpgradeWork.reportString>
+  <SM_FixBrokenDownFromPool.reportString>берёт компонент из пустотного терминала для ремонта TargetB.</SM_FixBrokenDownFromPool.reportString>
+  <SM_FeedPatientFromPool.reportString>берёт еду из пустотного терминала, чтобы покормить TargetB.</SM_FeedPatientFromPool.reportString>
+  <SM_DeliverPrisonerFoodFromPool.reportString>несёт еду из пустотного терминала пленнику TargetB.</SM_DeliverPrisonerFoodFromPool.reportString>
+  <SM_TakeAnimalFoodFromPool.reportString>берёт корм для животных из пустотного терминала.</SM_TakeAnimalFoodFromPool.reportString>
+  <SM_TakeDrugFromPool.reportString>берёт препараты или припасы из пустотного терминала.</SM_TakeDrugFromPool.reportString>
+  <SM_DeliverFacilityNutritionFromPool.reportString>берёт питательные вещества из пустотного терминала для TargetB.</SM_DeliverFacilityNutritionFromPool.reportString>
+  <SM_TakeSynthesizedMeal.reportString>берёт синтезированное блюдо из TargetA.</SM_TakeSynthesizedMeal.reportString>
+</LanguageData>

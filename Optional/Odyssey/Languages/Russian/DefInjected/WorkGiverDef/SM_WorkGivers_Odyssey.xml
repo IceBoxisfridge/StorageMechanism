@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_WorkGiver_GravPortDeposit.label MayRequire="ludeon.rimworld.odyssey">Сдавать в порт выдачи гравикорабля</SM_WorkGiver_GravPortDeposit.label>
+  <SM_WorkGiver_GravPortDeposit.verb MayRequire="ludeon.rimworld.odyssey">сдавать в</SM_WorkGiver_GravPortDeposit.verb>
+  <SM_WorkGiver_GravPortDeposit.gerund MayRequire="ludeon.rimworld.odyssey">сдача в</SM_WorkGiver_GravPortDeposit.gerund>
+</LanguageData>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_DepositToGravPort.reportString MayRequire="ludeon.rimworld.odyssey">передаёт TargetA в порт гравикорабля TargetB.</SM_DepositToGravPort.reportString>
+</LanguageData>

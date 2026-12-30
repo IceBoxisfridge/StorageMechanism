@@ -22,31 +22,31 @@ namespace StorageMechanism
             }
         }
 
-        // Returns positive cooling energy magnitude to subtract via GenTemperature.PushHeat(pos, map, -energy).
+        // Returns positive cooling energy magnitude to subtract via GenTemperature.PushHeat(pos, map, -energy) every 30 ticks (0.5s).
         public static float ComputeCoolingEnergy(int tier, bool isShipboard, float roomTempC, int usedSlots)
         {
             if (float.IsNaN(roomTempC) || float.IsInfinity(roomTempC)) return 0f;
             float target = TargetCryoTempC(tier, isShipboard);
             float delta = roomTempC - target;
             if (delta <= 0.25f) return 0f;
-            float tierPower = isShipboard ? 4f : (6f + Math.Max(1, Math.Min(6, tier)) * 5.5f);
-            float loadBonus = usedSlots > 0 ? Math.Min(10f, usedSlots / 500f) : 0f;
-            float scaled = (tierPower + loadBonus) * Mathf.Clamp01(delta / 12f);
-            return Math.Max(0.5f, Math.Min(45f, scaled));
+            float tierPower = isShipboard ? 8f : (14f + Math.Max(1, Math.Min(6, tier)) * 12f);
+            float loadBonus = usedSlots > 0 ? Math.Min(18f, usedSlots / 400f) : 0f;
+            float scaled = (tierPower + loadBonus) * Mathf.Clamp01(delta / 10f);
+            return Math.Max(0.5f, Math.Min(105f, scaled));
         }
 
         public static void TickUnitCooling(Building_SMStorageUnit unit)
         {
             if (StorageMechanismMod.Settings != null && !StorageMechanismMod.Settings.enableCoreCryoCooling) return;
             if (unit == null || !unit.IsCore || !unit.IsActive || !unit.Spawned || unit.Map == null) return;
-            IntVec3 pos = unit.Position;
-            if (!pos.InBounds(unit.Map)) return;
-            Room room = pos.GetRoom(unit.Map);
+            IntVec3 coolCell = unit is Building_SMGravPort gp && gp.DropCell.IsValid ? gp.DropCell : unit.Position;
+            if (!coolCell.InBounds(unit.Map) || SMSafeDropResolver.IsCellInVacuum(unit.Map, coolCell)) return;
+            Room room = coolCell.GetRoom(unit.Map);
             if (room == null || room.UsesOutdoorTemperature) return;
             float cooling = ComputeCoolingEnergy(unit.Tier, unit.IsShipboard, room.Temperature, unit.UsedSlots);
             if (cooling > 0f)
             {
-                GenTemperature.PushHeat(pos, unit.Map, -cooling);
+                GenTemperature.PushHeat(coolCell, unit.Map, -cooling);
             }
         }
     }

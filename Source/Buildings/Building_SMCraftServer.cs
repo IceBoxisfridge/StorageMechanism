@@ -18,7 +18,7 @@ namespace StorageMechanism
         private int cachedActiveTerminals;
         private float cachedThermalFactor = 1f;
         private float cachedPowerWatts = 600f;
-        private float cachedHeatPerSec = 6f;
+        private float cachedHeatPerSec = 3.5f;
 
         public int ServerLevel => SMCraftServerLogic.ClampLevel(serverLevel);
         public string CustomName => customName;
@@ -123,7 +123,7 @@ namespace StorageMechanism
                 cachedOnlineTerminals = 0;
                 cachedActiveTerminals = 0;
                 cachedPowerWatts = SMCraftServerLogic.GetBasePowerWatts(ServerLevel) * 0.25f;
-                cachedHeatPerSec = thermalShutdown ? 0f : 3f;
+                cachedHeatPerSec = thermalShutdown ? 0f : 1.5f;
             }
 
             if (powerComp != null) powerComp.PowerOutput = -cachedPowerWatts;

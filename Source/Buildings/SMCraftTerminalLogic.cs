@@ -162,6 +162,17 @@ namespace StorageMechanism
                 rejectReasonKey = "SM_CraftSkipUnsupported";
                 return false;
             }
+            // Never race with an in-progress or awaiting-pickup autonomous bill on Building_WorkTableAutonomous.
+            if (bench is Building_WorkTableAutonomous autoBench && autoBench.ActiveBill != null)
+            {
+                rejectReasonKey = "SM_CraftSkipUnsupported";
+                return false;
+            }
+            if (bill is Bill_Autonomous autoBill && autoBill.State != FormingState.Gathering)
+            {
+                rejectReasonKey = "SM_CraftSkipUnsupported";
+                return false;
+            }
             // Skip bills already bound to a colonist's in-progress unfinished thing.
             if (bill is Bill_ProductionWithUft uft && uft.BoundUft != null)
             {
@@ -193,6 +204,30 @@ namespace StorageMechanism
             return true;
         }
 
+        private static bool IsVerifiedAutonomousBench(ThingDef def)
+        {
+            if (def == null) return false;
+            if (def.defName == "DMS_AutoConstructorSmall" || def.defName == "DMS_AutoConstructorLarge") return true;
+            return def.thingClass != null && string.Equals(def.thingClass.FullName, "DMS.Building_AutoConstructor", StringComparison.Ordinal);
+        }
+
+        public static bool IsSupportedWorkTable(Building_WorkTable bench)
+        {
+            if (bench == null || bench.def == null) return false;
+            if (bench is Building_MechGestator || bench.def.IsMechGestator) return false;
+            if (bench is Building_WorkTableAutonomous) return IsVerifiedAutonomousBench(bench.def);
+            return true;
+        }
+
+        public static bool IsSupportedWorkTableDef(ThingDef entityDef)
+        {
+            if (entityDef?.thingClass == null) return false;
+            if (!typeof(Building_WorkTable).IsAssignableFrom(entityDef.thingClass)) return false;
+            if (typeof(Building_MechGestator).IsAssignableFrom(entityDef.thingClass) || entityDef.IsMechGestator) return false;
+            if (typeof(Building_WorkTableAutonomous).IsAssignableFrom(entityDef.thingClass)) return IsVerifiedAutonomousBench(entityDef);
+            return true;
+        }
+
         public static Building_WorkTable FindLinkedWorkbench(Map map, IntVec3 terminalPos)
         {
             if (map == null || !terminalPos.InBounds(map)) return null;
@@ -204,10 +239,9 @@ namespace StorageMechanism
                 for (int j = 0; j < things.Count; j++)
                 {
                     if (things[j] is Building_WorkTable bench &&
-                        !(bench is Building_WorkTableAutonomous) &&
+                        IsSupportedWorkTable(bench) &&
                         bench.Spawned &&
                         bench.Faction == Faction.OfPlayer &&
-                        bench.def != null &&
                         (bench.def.hasInteractionCell ? bench.InteractionCell == terminalPos : true))
                     {
                         return bench;
@@ -232,9 +266,7 @@ namespace StorageMechanism
                     Thing t = things[j];
                     if (t == null || t.Faction != Faction.OfPlayer) continue;
                     ThingDef entityDef = t.def?.entityDefToBuild as ThingDef;
-                    if (entityDef == null) continue;
-                    if (entityDef.thingClass == null || !typeof(Building_WorkTable).IsAssignableFrom(entityDef.thingClass)) continue;
-                    if (typeof(Building_WorkTableAutonomous).IsAssignableFrom(entityDef.thingClass)) continue;
+                    if (!IsSupportedWorkTableDef(entityDef)) continue;
                     if (!entityDef.hasInteractionCell) return t;
                     IntVec3 spot = ThingUtility.InteractionCellWhenAt(entityDef, t.Position, t.Rotation, map);
                     if (spot == terminalPos) return t;
@@ -315,15 +347,36 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(WorkGiver_DoBill), nameof(WorkGiver_DoBill.JobOnThing))]
     internal static class Patch_DoBillSkipAutoCraftedBench
     {
-        private static bool Prefix(Thing thing, bool forced, ref Job __result)
+        internal static bool Prefix(Thing thing, bool forced, ref Job __result)
         {
             if (forced) return true;
-            if (thing is Building_WorkTable bench && SMCraftTerminalLogic.HasActiveAutoCrafterOnBench(bench))
+            if (thing is Building_WorkTable bench &&
+                !(bench is Building_WorkTableAutonomous ab && ab.ActiveBill != null) &&
+                SMCraftTerminalLogic.HasActiveAutoCrafterOnBench(bench))
             {
                 __result = null;
                 return false;
             }
             return true;
+        }
+
+        private static bool PrefixAutonomous(Thing __1, bool __2, ref Job __result)
+            => Prefix(__1, __2, ref __result);
+
+        // Soft optional compat: let colonists also yield Fortified.WorkGiver_DoAutonomousBill (e.g. DMS AutoConstructor).
+        internal static void TryPatchAutonomousWorkGivers(Harmony harmony)
+        {
+            if (harmony == null) return;
+            try
+            {
+                Type wgType = AccessTools.TypeByName("Fortified.WorkGiver_DoAutonomousBill");
+                if (wgType == null) return;
+                var m = AccessTools.DeclaredMethod(wgType, "JobOnThing", new[] { typeof(Pawn), typeof(Thing), typeof(bool) });
+                if (m == null) return;
+                var pre = AccessTools.Method(typeof(Patch_DoBillSkipAutoCraftedBench), nameof(PrefixAutonomous));
+                if (pre != null) harmony.Patch(m, prefix: new HarmonyMethod(pre));
+            }
+            catch (Exception ex) { Bootstrap.ReportError("PatchAutonomousWorkGiver", ex); }
         }
     }
 }

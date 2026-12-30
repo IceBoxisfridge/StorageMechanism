@@ -8,7 +8,6 @@
   <SM_InspectOffline>Unpowered or disabled (void I/O paused)</SM_InspectOffline>
   <SM_InspectHopperReady>Active: deposited items are automatically absorbed into the void pool</SM_InspectHopperReady>
   <SM_InspectHopperFull>Void pool full: build additional storage units</SM_InspectHopperFull>
-  <SM_WindowTitle>Storage Mechanism — Map inventory ({0} / {1} slots, {2} rows)</SM_WindowTitle>
   <SM_SearchPlaceholder>Search name or defName:</SM_SearchPlaceholder>
   <SM_ClearSearch>Clear</SM_ClearSearch>
   <SM_InventoryRowCount>x{0} ({1} free)</SM_InventoryRowCount>
@@ -18,7 +17,7 @@
   <SM_OneStack>One stack</SM_OneStack>
   <SM_AmountBounds>Enter a whole number from 1 to {0}.</SM_AmountBounds>
   <SM_PartialWithdraw>Withdrew {1} of {2} × {0}. Check reservations and free drop cells.</SM_PartialWithdraw>
-  <SM_DumpButtonTooltip>Click for one stack, Ctrl-click for one item, right-click to enter an amount, or Shift-click for all available items in this row.</SM_DumpButtonTooltip>
+  <SM_DumpButtonTooltip>Click for a stack, Ctrl-click for one, Shift-click for all or right-click for an amount. Items stay in place while you withdraw them.</SM_DumpButtonTooltip>
   <SM_DumpSliderTitle>Dump {0} — choose amount (available {1})</SM_DumpSliderTitle>
   <SM_DumpConfirmBatch>Dump all available {0}? ({1} stacks, {2} items total)</SM_DumpConfirmBatch>
   <SM_DumpErrNotCurrentMap>Cannot dump: the storage pool is not on the currently active map.</SM_DumpErrNotCurrentMap>
@@ -82,10 +81,6 @@
   <SM_HopperConfigGizmoDesc>Configure this hopper's absorb radius, Keep Stock threshold, and live rejection diagnostics (item filtering and hauling priority strictly follow the Main Core).</SM_HopperConfigGizmoDesc>
   <SM_HopperConfigTitle>Hopper Absorption Rules &amp; Diagnostics</SM_HopperConfigTitle>
   <SM_HopperCfgRadius>Range absorb radius: {0}</SM_HopperCfgRadius>
-  <SM_HopperCfgDisallowTainted>Reject tainted apparel (worn by corpse)</SM_HopperCfgDisallowTainted>
-  <SM_HopperCfgDisallowBiocoded>Reject biocoded weapons (whitelisted mech heavy weapons exempt)</SM_HopperCfgDisallowBiocoded>
-  <SM_HopperCfgQualityRange>Allowed quality range</SM_HopperCfgQualityRange>
-  <SM_HopperCfgHitPointsRange>Allowed hit points range</SM_HopperCfgHitPointsRange>
   <SM_HopperCfgKeepStock>Keep Stock on ground: {0} (items of the same def at or below this count are left on ground)</SM_HopperCfgKeepStock>
   <SM_HopperCfgDiagHeader>Live rejection diagnostics (latest scan):</SM_HopperCfgDiagHeader>
   <SM_HopperCfgDiagEmpty>No rejected items detected in range.</SM_HopperCfgDiagEmpty>
@@ -119,7 +114,7 @@
   <SM_CryoInspectBanner>Cryo-vault holding: {0} stack(s) ({1} items)</SM_CryoInspectBanner>
   <SM_SettingHidePoolWealth>Wealth concealment: exclude void pool &amp; cryo-vault items from colony wealth</SM_SettingHidePoolWealth>
   <SM_OnboardingTitle>Storage Mechanism Online</SM_OnboardingTitle>
-  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby (1–5 cells at Tier II) items into the void pool with permanent freshness.\n• Withdraw: Unlock Distribution Terminals at Tier II so colonists automatically fetch materials for building, crafting, medicine, and meals. Press I or U to open the Storage Mechanism workbench (rebindable in Options > Keyboard), or click the "Storage" button on the bottom main bar.\n• Safety: Destroyed units seal their contents into a local Cryo-Vault without affecting intact units; switch the Readiness Gate to Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
+  <SM_OnboardingBody>Your first Storage Mechanism core is now online!\n\n• Store: Build a powered Intake Hopper to absorb hauled or nearby items into the void pool with permanent freshness. All hoppers automatically follow the Main Core's Map Intake Filter and priority.\n• Withdraw: The core itself acts as a withdrawal point from Stage I; unlock Wall Terminals and 10W Floor Anchors at Stage II for workshops, hospitals, and dining rooms. Press I or U (or click "Storage" on the main bar) to open the Control Hub.\n• Safety: Destroyed units seal contents into a Cryo-Vault or Blackbox Pod without data loss; toggle Combat Defense during raids to freeze hopper sweeping.</SM_OnboardingBody>
   <SM_DevDiagTitle>Storage Mechanism — Dev Diagnostics &amp; 500-Entry Audit Log</SM_DevDiagTitle>
   <SM_DevDiagTabOverview>Overview &amp; Self-Heal</SM_DevDiagTabOverview>
   <SM_DevDiagTabAudit>Audit Log ({0}/500)</SM_DevDiagTabAudit>
@@ -248,7 +243,13 @@
   <SM_MechBayClearQueueDesc>Cancel all queued modification orders and release their D0 void pool reservations.</SM_MechBayClearQueueDesc>
   <SM_MechBayInspectOffline>Bay status: Offline (power and switch required)</SM_MechBayInspectOffline>
   <SM_MechBayInspectIdle>Bay status: Idle (select a friendly mechanoid and right-click to dock)</SM_MechBayInspectIdle>
+  <SM_MechBayAutoRepairLabel>Auto-dock repair</SM_MechBayAutoRepairLabel>
+  <SM_MechBayAutoRepairDesc>When enabled, damaged friendly mechanoids, humanlike mechs, exosuit drones, and idle exosuit pilots automatically dock here for rapid repair and undock once fully restored.</SM_MechBayAutoRepairDesc>
+  <SM_MechBaySummonLabel>Summon mech to bay</SM_MechBaySummonLabel>
+  <SM_MechBaySummonDesc>Pick any compatible friendly mechanoid, humanlike mech, or exosuit on this map to dock immediately (automatically undrafts if drafted).</SM_MechBaySummonDesc>
+  <SM_MechBaySummonNone>No eligible friendly mechs or exosuits available</SM_MechBaySummonNone>
   <SM_MechBayInspectDocked>Docked mechanoid: {0}</SM_MechBayInspectDocked>
+  <SM_MechBayInspectRepairing>Auto-repairing (integrity: {0}%)</SM_MechBayInspectRepairing>
   <SM_MechBayInspectQueue>Pending queue: {0} / {1} (Next: {2})</SM_MechBayInspectQueue>
   <SM_MechBayInspectQueueEmpty>Pending queue: Empty (click 'Select parts' to pick from void pool)</SM_MechBayInspectQueueEmpty>
   <SM_MechBayDialogTitle>{0} — Void Modification Selector</SM_MechBayDialogTitle>
@@ -376,7 +377,6 @@
   <!-- S31 Cross-Map Tactical Supply Crate -->
   <SM_SupplyCrateConfigLabel>Supply Quotas</SM_SupplyCrateConfigLabel>
   <SM_SupplyCrateConfigDesc>Configure target consumable quotas and resupply interval for this cross-map tactical supply crate.</SM_SupplyCrateConfigDesc>
-  <SM_SupplyCrateAutoToggleLabel>Auto Resupply</SM_SupplyCrateAutoToggleLabel>
   <SM_SupplyCrateAutoToggleDesc>Automatically top up configured quotas from linked Stage IV hubs each cycle (tracks offline cycles while map is unloaded without duplicating on re-entry).</SM_SupplyCrateAutoToggleDesc>
   <SM_SupplyCrateResupplyNowLabel>Resupply Now</SM_SupplyCrateResupplyNowLabel>
   <SM_SupplyCrateResupplyNowDesc>Immediately top up this crate's configured quotas from linked Stage IV Singularity hubs via D0 atomic withdrawal.</SM_SupplyCrateResupplyNowDesc>
@@ -548,9 +548,7 @@
   <SM_EndpointInspectLinked>Void storage endpoint linked ({0} / {1} slots)</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>Void storage endpoint offline</SM_EndpointInspectOffline>
   <SM_MapFilter>Map intake filter</SM_MapFilter>
-  <SM_HopperFilter>Hopper storage filter</SM_HopperFilter>
   <SM_MapFilterHint>Sets which items can enter this map's void pool and sets hauling priority for all map hoppers automatically. Existing stock stays available; disable to remove restrictions.</SM_MapFilterHint>
-  <SM_HopperFilterHint>Edits the Storage tab for this hopper and its linked group. Map intake and hopper conditions still apply.</SM_HopperFilterHint>
   <SM_MapFilterRejected>Blocked by map intake filter</SM_MapFilterRejected>
   <SM_FilterDisable>Disable map filter</SM_FilterDisable>
   <SM_FilterApply>Apply filter</SM_FilterApply>
@@ -746,13 +744,21 @@
   <SM_OCancelFlick>Cancel toggle</SM_OCancelFlick>
   <SM_OHome>Empty the pack at its original base before relinking.</SM_OHome>
   <SM_WhatsNewTitle>What's new &amp; help</SM_WhatsNewTitle>
-  <SM_WhatsNewAuto>Show updates and help on startup (main menu) once per version</SM_WhatsNewAuto>
-  <SM_WhatsNewDontShowAgain>Don't auto-show again for this version (reopen anytime from What's new &amp; help)</SM_WhatsNewDontShowAgain>
+  <SM_WhatsNewSubtitle>High-Density Void Storage · Auto-Fabrication · Nutrition &amp; Chip Life-Support</SM_WhatsNewSubtitle>
+  <SM_WhatsNewOpenHub>Open Control Hub</SM_WhatsNewOpenHub>
+  <SM_WhatsNewAuto>Show updates and help once per version when entering a colony (Achtung!-style trigger)</SM_WhatsNewAuto>
+  <SM_WhatsNewDontShowAgain>Don't show again for this version</SM_WhatsNewDontShowAgain>
+  <SM_WhatsNewNeverAuto>Never auto-show on future updates</SM_WhatsNewNeverAuto>
   <SM_WhatsNewNotes>What's new</SM_WhatsNewNotes>
   <SM_WhatsNewGuide>Quick start</SM_WhatsNewGuide>
-  <!-- SM-release 1.9.0 -->
-  <SM_WhatsNewHighlights>Added Stage III Auto-Fabrication Terminal (1x1 on any workbench chair spot) + Fabrication Mainframe Server (2x2, renameable, upgrades in-place to Lv.4): terminals scan void stock and bills, withdraw ingredients atomically, craft, and return products to the void pool.\nMainframe Server boosts all map terminals: Lv.1–Lv.4 grant +20% to +110% speed, +2 to +8 skill, and unlock Masterwork (4% to 32%) and Legendary (1.5% to 10%) quality output.\nAdded 1x1 Nutrient Matter Synthesizer (Stage II) + dedicated Nutrition tab in the unified workbench: switch meal profiles, filter raw void ingredients, batch-package survival meals &amp; military rations (extensible via XML SMNutritionRecipeDef and C# API), and hard-link Nutrition Life-Support Chips to this machine.\nUpgraded "icebox special nutrient paste": +6 mood (1 day) plus 12 random blind-box physiological buffs (sharp aim, speed overclock, superconducting mind, cold-chain surgery, and more)!</SM_WhatsNewHighlights>
-  <SM_WhatsNewSteps>Research Field Electromechanical Storage, build a Prototype Sorting Core and a Standard Intake Hopper, and power both. The core itself acts as a built-in terminal from Stage I so colonists can auto-withdraw right away.\nConfigure the hopper filter, then press I or U (or click "Storage" on the bottom main bar) to open the unified workbench; press I or U again to close. If a selected building uses the same key, hold Shift to force it open.\nClick any item in Inventory to see quality, durability, and value, with Take 1 / Take stack / Custom / Take all, one-click install for minified buildings, plus Pin and Lock. Dump button shortcuts: click = 1 stack, Ctrl = 1, Shift = all, right-click = choose amount.\nUse the left sidebar for Overview, Factory, Wallet &amp; Black Market, Defense &amp; Chips, Cross-Map Grid &amp; Expeditions, and System. "What's new &amp; help" at the bottom-left reopens this page.\nAfter Stage II research, place remote terminals near workshops, copy/paste hopper settings, and apply EM shield coating to Stage I–II cores.</SM_WhatsNewSteps>
+  <SM_WhatsNewTips>Tips &amp; hotkeys</SM_WhatsNewTips>
+  <SM_WhatsNewCurrentRelease>Latest Release  v{0}  (Updated: {1})</SM_WhatsNewCurrentRelease>
+  <SM_WhatsNewHistoryHeading>Recent Dated Releases</SM_WhatsNewHistoryHeading>
+  <!-- SM-release 2.0.5 -->
+  <SM_WhatsNewHighlights>Added full Russian localization covering UI, buildings, research, chips, nutrition synthesis, and all optional DLC/mod definitions\nSpecial thanks: Яндекс.Мразь for requesting Russian localization</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>Build Your First Core &amp; Hopper | Research Field Electromechanical Storage, build a Prototype Sorting Core and an Intake Hopper, and power both. The core acts as a withdrawal point immediately and upgrades in-place all the way to the infinite Eternal Void Core.\nSet Map-Wide Intake Filter | Open Storage Filter on the Main Core to control what every hopper on the map accepts and at what hauling priority; stored food freezes freshness indefinitely.\nOpen the Unified Control Hub | Press I or U (or click "Storage" on the main bar) to open or close the hub; hold Shift if a selected building shares the key. Use the left sidebar for Inventory, Nutrition, Factory, Wallet &amp; Black Market, Chips, and Cross-Map Logistics.\nExpand Terminals &amp; Automation | At Stage II, place Wall Terminals and 10W Floor Anchors beside workbenches, hospitals, and dining rooms. At Stage III, place Auto-Fabrication Terminals on bench chair spots (including Mines 2.0, Rimefeller, and DMS Sealed-Automatroid Constructors) with a Mainframe Server.\nLock Meals &amp; Enable Life-Support Chips | Build a Nutrient Matter Synthesizer, lock your preferred main meal servings in the Nutrition tab, and customize group permissions plus the 50% nutrition chip threshold in Chip Policy.</SM_WhatsNewSteps>
+  <SM_WhatsNewTipsBody>Quick Inventory Withdrawals | Click any item to inspect stats, Take 1 / Stack / Custom / All, or directly install minified buildings. On the withdraw button: Left-click = 1 stack, Ctrl = 1, Shift = all, Right-click = custom amount.\nLock Valuable Stock | Click Lock in the Inventory inspector to protect rare weapons, armor, or reserved supplies from workbench bills and black-market auto-selling.\nTop-Left Notice &amp; Cryo Balance | Use the highlighted "Top-left Notice: ON/OFF" toggle at the top-right of the Nutrition tab; place a Storage Core and Mainframe Server in the same room so cryo cooling naturally balances server heat.\nCombat Defense &amp; Emergency Recovery | Switch Readiness to Combat Defense during raids to stop hopper sweeping. Destroyed cores or ship bulkheads seal contents into a Cryo-Vault or Blackbox Escape Pod with zero loss.\nReopen Anytime | Even if you disable automatic popups permanently, reopen this guide anytime via "What's new &amp; help" at the bottom-left of the Control Hub or in Mod Settings.</SM_WhatsNewTipsBody>
+  <SM_WhatsNewHistory>v1.9.1 (2026-12-28) | Added a three-page guide, meal stock targets and automatic mech repairs. Updated server cooling and DMS support.\nv1.9.0 (2026-12-27) | Added Stage III Auto-Fabrication Terminal, Lv.1–Lv.4 Fabrication Mainframe Server, 1x1 Nutrient Matter Synthesizer, icebox Special Nutrient Paste with 12 buffs, unified map-wide hopper rules, and surgery menu sensing.\nv1.8.1 (2026-12-27) | Added release notice dialog, fixed I/U hotkey toggling, and added cyan Void Area Sweep icon.\nv1.8.0 (2026-12-26) | Introduced the Unified Control Hub, right-side quick inspector drawer, visual telemetry bar, and main-bar button.\nv1.7.0 (2026-12-26) | Added ground caravan trading, warden/animal/drug loops, cryo core cooling, orbital scan evasion, and Combat Extended ammo bridge.</SM_WhatsNewHistory>
   <SM_HopperEffectiveRuleHint>Item, quality, HP, tainted, biocoded, and hauling priority rules strictly follow the Main Core's Map Intake Filter; configure only this hopper's spatial range and Keep Stock below.</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>Copy hopper config</SM_HopperCopyLabel>
   <SM_HopperCopyDesc>Copy this hopper's absorb radius and Keep-Stock count.</SM_HopperCopyDesc>
@@ -792,10 +798,7 @@
   <SM_SortMenuHint>Choose inventory sort order (pinned items always stay on top).</SM_SortMenuHint>
   <SM_InvPinShort>Pin</SM_InvPinShort>
   <SM_InvLockShort>Lock</SM_InvLockShort>
-  <SM_InvUnlockShort>Open</SM_InvUnlockShort>
   <SM_InvMenuWithdraw>Withdraw amount...</SM_InvMenuWithdraw>
-  <SM_InvMenuLock>Lock (block use/trade)</SM_InvMenuLock>
-  <SM_InvMenuUnlock>Unlock</SM_InvMenuUnlock>
   <SM_InvMenuPin>Pin to top</SM_InvMenuPin>
   <SM_InvMenuUnpin>Unpin</SM_InvMenuUnpin>
   <SM_InvMenuConfigHub>Configure in Control Console...</SM_InvMenuConfigHub>
@@ -892,6 +895,10 @@
   <SM_InspectorSummary>Showing {0} items · {1} pinned · {2} locked</SM_InspectorSummary>
   <SM_InspectorToggleBtn>Detail</SM_InspectorToggleBtn>
   <SM_InspectorToggleHint>Toggle the right-side quick inspector and action drawer.</SM_InspectorToggleHint>
+  <SM_InvRowEmpty>Empty</SM_InvRowEmpty>
+  <SM_InvOrderHeld>Rows fixed · Live counts · Click for a stack · Ctrl for one · Shift for all · Right-click for amount</SM_InvOrderHeld>
+  <SM_InvResort>Sort again</SM_InvResort>
+  <SM_InvResortHint>Remove empty rows, apply the current sort and return to the top of the list.</SM_InvResortHint>
   <SM_InvLegendBar>Tips: Click row to inspect · Right-click row for menu · Dump: Click=1 stack / Ctrl=1 / Shift=All / Right-click=Slider · Ctrl+F search</SM_InvLegendBar>
   <SM_BadgeSell>S</SM_BadgeSell>
   <SM_BadgeSellTip>Auto-sell policy enabled</SM_BadgeSellTip>
@@ -939,7 +946,6 @@
   <SM_CraftCancelLabel>Cancel &amp; refund</SM_CraftCancelLabel>
   <SM_CraftCancelDesc>Abort the current fabrication cycle and safely return committed ingredients to the void pool.</SM_CraftCancelDesc>
   <SM_CraftCancelledMsg>Auto-fabrication cancelled; ingredients returned to the void pool.</SM_CraftCancelledMsg>
-  <SM_CraftInspectSpecs>Skill Lv.{0} · Speed {1}% (cap: Excellent) | Linked: {2}</SM_CraftInspectSpecs>
   <SM_CraftNoBenchShort>None</SM_CraftNoBenchShort>
   <SM_CraftInspectProgress>Auto-fabricating: {0} ({1}%)</SM_CraftInspectProgress>
   <SM_CraftInspectSpecsV2>Skill Lv.{0} · Speed {1}% (cap: {2}) | Linked: {3}</SM_CraftInspectSpecsV2>
@@ -989,12 +995,10 @@
   <SM_NutPresetApplied>Applied nutrition preset: {0}</SM_NutPresetApplied>
   <SM_NutUiMainMealHead>Main Meal &amp; Chip Profile (supports 3rd-party XML / API recipes)</SM_NutUiMainMealHead>
   <SM_NutTagRation>Ration</SM_NutTagRation>
-  <SM_NutUiRecipeMeta>Uses {0} raw nutrition -&gt; x{1}{2}</SM_NutUiRecipeMeta>
   <SM_NutUiLocked>Locked</SM_NutUiLocked>
   <SM_NutUiSelected>Active</SM_NutUiSelected>
   <SM_NutUiUseAsMain>Use</SM_NutUiUseAsMain>
   <SM_NutUiRationsHead>Packaged Foods &amp; Military Rations (auto-stored in void pool)</SM_NutUiRationsHead>
-  <SM_NutUiRationRow>{0} | Stock: {1} · Queued: {2} · Maintain: {3}</SM_NutUiRationRow>
   <SM_NutUiCustomQty>Custom...</SM_NutUiCustomQty>
   <SM_NutUiMaintainBtn>Keep:{0}</SM_NutUiMaintainBtn>
   <SM_NutUiIngHead>Void Pool Raw Ingredient Filter (shared by synthesizer &amp; chips)</SM_NutUiIngHead>
@@ -1013,14 +1017,12 @@
   <SM_RfStatusIdle>Rimefeller machine idle: {0}</SM_RfStatusIdle>
   <SM_FilterGizmoMapLabel>Storage filter</SM_FilterGizmoMapLabel>
   <SM_FilterGizmoMapDesc>Open the Main Core's map-wide intake storage filter and hopper hauling priority (automatically synced to all hoppers on this map).</SM_FilterGizmoMapDesc>
-  <SM_FilterGizmoHopperLabel>Storage filter</SM_FilterGizmoHopperLabel>
   <SM_FilterGizmoHopperDesc>Open the Main Core's map-wide intake storage filter (all hoppers strictly follow the Main Core's storage rules and priority).</SM_FilterGizmoHopperDesc>
   <SM_FilterHopperPriorityBtn>Map hopper priority: {0}</SM_FilterHopperPriorityBtn>
   <SM_FilterQuickAll>Allow all</SM_FilterQuickAll>
   <SM_FilterQuickNone>Clear all</SM_FilterQuickNone>
   <SM_FilterQuickResources>Resources &amp; supplies</SM_FilterQuickResources>
   <SM_FilterQuickClean>No corpses / tainted</SM_FilterQuickClean>
-  <SM_FilterApplySyncAll>Apply &amp; sync all {0} hoppers</SM_FilterApplySyncAll>
   <SM_FilterSyncedAllMsg>Applied storage filter and synced all {0} intake hoppers on this map.</SM_FilterSyncedAllMsg>
   <SM_HudSweepShort>Void sweep</SM_HudSweepShort>
   <SM_InvFilterBtn>Storage filter</SM_InvFilterBtn>
@@ -1043,6 +1045,25 @@
   <SM_InvUnlockItem>Unlock item</SM_InvUnlockItem>
   <SM_InvLockAll>Lock all of type</SM_InvLockAll>
   <SM_InvUnlockAll>Unlock all of type</SM_InvUnlockAll>
-  <SM_InvLockPartial>Locked {0}/{1} · Unlock</SM_InvLockPartial>
+  <SM_InvLockPartial>Locked {0}/{1} · Unlock row</SM_InvLockPartial>
   <SM_InspectorSellDisabledTip>Silver and items ineligible for black-market sale cannot be marked for auto-sell.</SM_InspectorSellDisabledTip>
+  <SM_ChipNutritionTriggerRow>Nutrition chip auto-feed threshold: {0}%</SM_ChipNutritionTriggerRow>
+  <SM_NutritionTipTriggerPct>Proactive feed threshold: Food &lt;= {0}%</SM_NutritionTipTriggerPct>
+  <SM_NutritionTipBlockedPolicy>Paused: current main meal disallowed by food policy or preference</SM_NutritionTipBlockedPolicy>
+  <SM_NutritionTipBlockedFeedstock>Paused: insufficient allowed raw feedstock in void pool</SM_NutritionTipBlockedFeedstock>
+  <SM_NutUiNoticeOn>Top-left Notice: ON</SM_NutUiNoticeOn>
+  <SM_NutUiNoticeOff>Top-left Notice: OFF</SM_NutUiNoticeOff>
+  <SM_NutUiNoticeTip>When enabled, the Nutrient Synthesizer posts a compact batched top-left notification showing how many servings of each meal were produced and current vault stock.</SM_NutUiNoticeTip>
+  <SM_NutUiRecipeMetaStock>Cost {0} nut -&gt; x{1} · Stock {2}</SM_NutUiRecipeMetaStock>
+  <SM_NutUiLockBtn>Lock:{0}</SM_NutUiLockBtn>
+  <SM_NutUiLockTip>Lock target servings in the void pool (0 disables): the Nutrient Synthesizer automatically tops up stock below this target for colonists and nutrition chips.</SM_NutUiLockTip>
+  <SM_NutSynthProducedNotice>Nutrient Synthesizer produced: {0} x{1} (Vault stock: {2})</SM_NutSynthProducedNotice>
+  <SM_OEvacBlocked>Evacuation paused. The destination is unavailable or goods cannot move. Other work has resumed. Transfers will retry automatically.</SM_OEvacBlocked>
+  <SM_CaravanRollbackIncomplete>Some supplies could not be returned. Check caravan packs, storage and nearby ground.</SM_CaravanRollbackIncomplete>
+  <SM_ShardUnavailable>Could not gather enough shards. Check stock, terminal access and safe reachable drop cells.</SM_ShardUnavailable>
+  <SM_SupplyShelf>Void supply shelf</SM_SupplyShelf>
+  <SM_SupplyShelfDesc>Supply allowed stackable materials from an active terminal. Regular mode restocks one stack per material when it runs out. Pawns and other mods can use these items. Turning this off leaves them in place.</SM_SupplyShelfDesc>
+  <SM_SupplyShelfPriority>Set the storage priority to Critical first.</SM_SupplyShelfPriority>
+  <SM_SupplyOnDemand>Restock on demand</SM_SupplyOnDemand>
+  <SM_SupplyOnDemandDesc>Request stock when a standard exact-item search fails or a fixed-count search finds too few items. Previews can also request stock. Filters and free slots still apply. Search again after delivery. For Anomaly shards, use regular stocking or order the ritual or deactivation directly.</SM_SupplyOnDemandDesc>
 </LanguageData>

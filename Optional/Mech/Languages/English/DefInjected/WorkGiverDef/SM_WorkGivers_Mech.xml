@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_WorkGiver_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">Modify docked mechanoid</SM_WorkGiver_MechModBay.label>
+  <SM_WorkGiver_MechModBay.verb MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">modifying</SM_WorkGiver_MechModBay.verb>
+  <SM_WorkGiver_MechModBay.gerund MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">modifying</SM_WorkGiver_MechModBay.gerund>
+</LanguageData>

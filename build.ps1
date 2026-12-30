@@ -32,25 +32,42 @@ $warns | Select-Object -First 10 | ForEach-Object { Write-Host ('  ' + $_.Replac
 
 if ($NoDeploy) { exit 0 }
 
-foreach ($d in 'About', 'Assemblies', 'Defs', 'Languages', 'Textures', 'Patches', 'Presets') {
+# Abort before copying any runtime files if a stale conditional translation would survive /E.
+$optionalTarget = Join-Path $modDir 'Optional'
+if (Test-Path -LiteralPath $optionalTarget) {
+    foreach ($file in Get-ChildItem -LiteralPath $optionalTarget -File -Recurse -Force) {
+        $rel = $file.FullName.Substring($modDir.Length + 1)
+        if (!(Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf)) {
+            throw "DEPLOY FAILED: extra optional file $rel. Review it before deploying."
+        }
+    }
+}
+
+foreach ($d in 'About', 'Assemblies', 'Defs', 'Languages', 'Textures', 'Patches', 'Presets', 'Optional') {
     $from = Join-Path $root $d
     $to   = Join-Path $modDir $d
     if (Test-Path $from) {
         # Access denied on a destination directory can produce ERROR 5 with exit code 0.
-        $copyLog = @(robocopy $from $to /MIR /R:1 /W:1 /NJH /NJS /NFL /NDL /NP)
+        $mode = if ($d -eq 'Optional') { '/E' } else { '/MIR' }
+        $copyLog = @(robocopy $from $to $mode /R:1 /W:1 /NJH /NJS /NFL /NDL /NP)
         if ($LASTEXITCODE -ge 8 -or ($copyLog -match '\(0x[0-9a-f]{8}\)')) {
             $copyLog | ForEach-Object { Write-Host $_ }
             Write-Host "DEPLOY FAILED: $d (robocopy $LASTEXITCODE)"
             exit 1
         }
-    } elseif (Test-Path $to) {
+    } elseif ($d -ne 'Optional' -and (Test-Path $to)) {
         Remove-Item $to -Recurse -Force
     }
+}
+$loadFolders = Join-Path $root 'LoadFolders.xml'
+if (Test-Path -LiteralPath $loadFolders -PathType Leaf) {
+    Copy-Item -LiteralPath $loadFolders -Destination (Join-Path $modDir 'LoadFolders.xml') -Force
 }
 $deployedDll = Join-Path $modDir 'Assemblies\StorageMechanism.dll'
 if ((Get-FileHash -LiteralPath $outDll).Hash -ne (Get-FileHash -LiteralPath $deployedDll).Hash) {
     Write-Host "DEPLOY FAILED: DLL hash mismatch at $deployedDll"
     exit 1
 }
+& (Join-Path $root '_dev\tools\SyncCheck.ps1') -Project $root -Game $modDir -Strict
 Write-Host "DEPLOYED -> $modDir"
 exit 0

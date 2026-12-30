@@ -139,7 +139,7 @@ namespace StorageMechanism
             var grid = WorldComponent_SMGlobalGrid.Get();
             if (grid == null || !grid.IsMapLinked(map)) return nodes;
             grid.CollectNodeSnapshots(nodes);
-            return nodes.Where(n => n.IsLinked && n.Map != map && n.Facts.HasAcceptingUnits && n.Pool.Ops.planTarget < 0)
+            return nodes.Where(n => n.IsLinked && n.Map != map && n.Facts.HasAcceptingUnits && !n.Pool.Ops.EvacActive)
                 .OrderByDescending(n => n.Facts.HasActiveShipCore).ToList();
         }
 
@@ -164,34 +164,44 @@ namespace StorageMechanism
             }
             if (ops.evacGoal <= 0) return false;
             ops.planTarget = id; ops.readyEvac = Clock;
+            ops.EvacBlocked = false;
+            evacCursor = 0;
             return true;
         }
         internal void StopEvac()
         {
             ops.planTarget = -1; ops.remaining.Clear(); ops.escape.Clear();
+            ops.EvacBlocked = false;
         }
-        internal void EvacuateStep()
+        private int evacCursor;
+        internal bool EvacuateStep()
         {
-            if (Clock < ops.readyEvac) return;
+            if (Clock < ops.readyEvac) return ops.EvacActive;
             ops.readyEvac = Clock + 300;
+            // Keep the plan for automatic retries, but release other work until a transfer succeeds.
+            ops.EvacBlocked = true;
             var dest = Destinations().Find(x => x.Map.uniqueID == ops.planTarget);
-            if (dest == null) return;
+            if (dest == null) return false;
             var grid = WorldComponent_SMGlobalGrid.Get();
             int budget = 4;
-            for (int i = 0; i < ops.escape.Count && budget > 0; i++)
+            for (int visited = 0; visited < ops.escape.Count && budget > 0; visited++)
             {
+                if (evacCursor >= ops.escape.Count) evacCursor = 0;
+                int i = evacCursor++;
                 if (ops.remaining[i] <= 0) continue;
                 var d = DefDatabase<ThingDef>.GetNamedSilentFail(ops.escape[i]);
                 if (d == null) continue;
                 var stacks = GetStacksOfDef(d);
                 if (stacks == null) continue;
                 var s = stacks.Find(x => IsStackUsable(x,null) && x.questTags.NullOrEmpty() && !(x is Pawn) && !(x is Corpse) &&
-                    AvailableToWithdraw(x) > 0 && dest.Pool.ComputeAcceptableCount(x) > 0);
+                    SMGlobalGridLogic.ComputeTransferCount(ops.remaining[i], AvailableToWithdraw(x), x.stackCount,
+                        dest.Pool.ComputeAcceptableCount(x), SMThingLedgerItemOps.IsUniqueInstance(x)) > 0);
                 if (s == null) continue;
                 int ask = Math.Min(ops.remaining[i], AvailableToWithdraw(s));
-                if (SMThingLedgerItemOps.IsUniqueInstance(s) && ask != s.stackCount) continue;
-                int moved = grid.TryTransferStack(map,dest.Map,s,ask).TransferredCount;
                 budget--;
+                int moved = grid.TryTransferStack(map,dest.Map,s,ask).TransferredCount;
+                if (moved <= 0) continue;
+                ops.EvacBlocked = false;
                 ops.remaining[i] -= moved;
                 ops.evacuated = SMCapacityMath.ClampToInt(ops.evacuated + (long)moved);
             }
@@ -200,6 +210,7 @@ namespace StorageMechanism
                 StopEvac();
                 Messages.Message("SM_OEvacDone".Translate(ops.evacuated),MessageTypeDefOf.PositiveEvent,false);
             }
+            return ops.EvacActive;
         }
 
         internal string Advice()

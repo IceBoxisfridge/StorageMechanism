@@ -61,6 +61,13 @@ internal static class TestSM170
         Check(!SMOrbitalScanLogic.IsEvaded(SMReadinessMode.Normal), "Normal detected");
         Check(!SMOrbitalScanLogic.IsEvaded(SMReadinessMode.CombatDefense), "CombatDefense detected");
 
+        var market = new SMBlackMarketState();
+        AccessTools.Method(typeof(SMBlackMarketState), "AddHeat").Invoke(market, new object[] { 100, 60f });
+        var evade = AccessTools.Method(typeof(SMBlackMarketState), "ApplyScanEvasion");
+        Check((float)evade.Invoke(market, new object[] { 100 }) == 25f && market.Heat == 35f, "scan evasion lowers actual heat");
+        evade.Invoke(market, new object[] { 100 });
+        Check((float)evade.Invoke(market, new object[] { 100 }) == 10f && market.Heat == 0f, "evasion reports clamped relief");
+
         // 3. 3-tier balance presets + Scribe roundtrip & legacy defaults
         var s = new StorageMechanismSettings();
         s.ApplyBalancePreset(0);

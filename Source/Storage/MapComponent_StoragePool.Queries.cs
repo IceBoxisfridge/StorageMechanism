@@ -306,6 +306,14 @@ namespace StorageMechanism
             return Spendable(stack, Math.Max(0, stack.stackCount - otherRes));
         }
 
+        internal static bool CanReachTerminal(Pawn pawn, ISMTerminal terminal, Danger maxDanger)
+        {
+            // InteractionCell needs a Thing target. Only bulkhead ports use an explicit cell.
+            return terminal.TerminalKind == SMTerminalKind.BulkheadPort
+                ? terminal.AccessCell.IsValid && pawn.CanReach(terminal.AccessCell, PathEndMode.OnCell, maxDanger)
+                : pawn.CanReach(terminal.AsBuilding, terminal.AccessPathMode, maxDanger);
+        }
+
         public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null, Danger maxDanger = Danger.Some)
             => FindTerminal(pawn, fromCell, float.PositiveInfinity, maxDanger);
 
@@ -338,10 +346,7 @@ namespace StorageMechanism
                 {
                     continue;
                 }
-                bool reachable = t.TerminalKind == SMTerminalKind.BulkheadPort
-                    ? pawn.CanReach(t.AccessCell, PathEndMode.OnCell, maxDanger)
-                    : pawn.CanReach(t.AsBuilding, t.AccessPathMode, maxDanger);
-                if (!reachable)
+                if (!CanReachTerminal(pawn, t, maxDanger))
                 {
                     continue;
                 }

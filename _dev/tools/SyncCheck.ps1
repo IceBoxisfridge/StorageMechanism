@@ -6,7 +6,7 @@ param(
     [switch]$Strict
 )
 $ErrorActionPreference='Stop'
-$folders='About','Assemblies','Defs','Languages','Textures','Presets','Patches'
+$folders='About','Assemblies','Defs','Languages','Textures','Presets','Patches','Optional'
 function Get-SMRuntimeIndex([string]$basePath) {
     $basePath=(Get-Item -LiteralPath $basePath -Force).FullName.TrimEnd('\')
     $index=@{}
@@ -17,6 +17,11 @@ function Get-SMRuntimeIndex([string]$basePath) {
         foreach($file in Get-ChildItem -LiteralPath $path -File -Recurse -Force){
             $index[$file.FullName.Substring($basePath.Length+1)]=$file.FullName
         }
+    }
+    $loadFolders=Join-Path $basePath 'LoadFolders.xml'
+    if(Test-Path -LiteralPath $loadFolders){
+        if(!(Test-Path -LiteralPath $loadFolders -PathType Leaf)){throw "預期為檔案 $loadFolders"}
+        $index['LoadFolders.xml']=$loadFolders
     }
     return $index
 }

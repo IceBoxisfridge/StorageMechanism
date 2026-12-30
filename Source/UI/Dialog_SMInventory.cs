@@ -85,18 +85,20 @@ namespace StorageMechanism
         private void RebuildRowsIfNeeded(MapComponent_StoragePool pool)
         {
             if (pool == null) return;
+            if (cachedSearch != searchText) ResetRowOrder();
             if (cachedRevision == pool.Revision && cachedSearch == searchText)
             {
                 if (cachedReservations == pool.ReservationRevision) return;
                 cachedReservations = pool.ReservationRevision;
                 foreach (DisplayRow row in rows) UpdateRowAvailability(pool, row);
-                if (sortMode == SMInventorySortMode.Available) SortRows();
+                if (!holdRowOrder && sortMode == SMInventorySortMode.Available) SortRows();
                 return;
             }
             cachedReservations = pool.ReservationRevision;
             cachedRevision = pool.Revision;
             cachedSearch = searchText;
-            rows.Clear();
+            List<DisplayRow> matches = holdRowOrder ? incomingRows : rows;
+            matches.Clear();
 
             string needle = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim();
             IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
@@ -123,7 +125,7 @@ namespace StorageMechanism
                         string key = separateStacks ? ("#" + item.thingIDNumber) : (def.defName + "|" + label);
                         match = new DisplayRow { RowKey = key, Representative = item, Def = def, Label = label };
                         if (!separateStacks) byLabel.Add(label, match);
-                        rows.Add(match);
+                        matches.Add(match);
                     }
                     match.Stacks.Add(item);
                     match.TotalCount += item.stackCount;
@@ -146,11 +148,12 @@ namespace StorageMechanism
             }
 
             if (quickFilter == SMInventoryQuickFilter.PinnedOnly)
-                rows.RemoveAll(r => !IsRowFavorite(r));
+                matches.RemoveAll(r => !IsRowFavorite(r));
             else if (quickFilter == SMInventoryQuickFilter.LockedOnly)
-                rows.RemoveAll(r => !IsRowLocked(pool, r));
+                matches.RemoveAll(r => !IsRowLocked(pool, r));
 
-            SortRows();
+            if (holdRowOrder) MergeRowsInPlace();
+            else SortRows();
         }
 
         private void SortRows()
@@ -250,8 +253,7 @@ namespace StorageMechanism
             {
                 UI.UnfocusCurrentControl();
                 separateStacks = !separateStacks;
-                cachedRevision = -1;
-                scrollPos = Vector2.zero;
+                ResetRowOrder();
             }
             right -= 124f;
             bool hasIntakeFilter = pool.IntakeFilter != null;
@@ -305,8 +307,7 @@ namespace StorageMechanism
                     SMDialogControls.GetCategoryKey(cat).Translate(), cat == category))
                 {
                     category = cat;
-                    cachedRevision = -1;
-                    scrollPos = Vector2.zero;
+                    ResetRowOrder();
                     UI.UnfocusCurrentControl();
                 }
             }
@@ -344,14 +345,7 @@ namespace StorageMechanism
                 DrawInspectorPane(inspectorRect, pool, selectedRow, ref refreshNeeded);
             }
 
-            // Bottom shortcut legend bar
-            float legendY = listOutRect.yMax + 4f;
-            Color prevColor = GUI.color;
-            GUI.color = SMInventoryVisuals.MutedText;
-            Text.Font = GameFont.Tiny;
-            SMDialogControls.Label(new Rect(inRect.x + 2f, legendY, w - 4f, 20f), "SM_InvLegendBar".Translate());
-            Text.Font = GameFont.Small;
-            GUI.color = prevColor;
+            DrawOrderFooter(new Rect(inRect.x, listOutRect.yMax + 4f, w, 23f));
 
             if (refreshNeeded)
             {
@@ -374,10 +368,9 @@ namespace StorageMechanism
                 for (int i = start; i < end; i++)
                 {
                     DisplayRow row = rows[i];
-                    Thing rep = EnsureLiveRepresentative(row);
-                    if (rep == null) continue;
-
                     Rect rowRect = new Rect(0f, i * RowHeight, viewRect.width, RowHeight - 2f);
+                    Thing rep = EnsureLiveRepresentative(row);
+                    if (rep == null) { DrawEmptySlot(rowRect, row.Label); continue; }
                     bool isSelected = selectedRow != null && selectedRow.RowKey == row.RowKey;
                     if (isSelected)
                     {
@@ -460,6 +453,9 @@ namespace StorageMechanism
                     Rect dumpRect = new Rect(dumpX, rowRect.y + 4f, 62f, 26f);
                     TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
                     bool canDump = row.AvailableTotal > 0;
+                    if (canDump && Event.current.type == EventType.MouseDown && Mouse.IsOver(dumpRect)
+                        && (Event.current.button == 0 || Event.current.button == 1))
+                        HoldForWithdrawal(row);
                     bool rightClick = canDump && Time.frameCount != lastDumpFrame
                         && Event.current.type == EventType.MouseDown
                         && Event.current.button == 1

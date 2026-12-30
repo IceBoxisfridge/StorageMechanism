@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_GravWall.label MayRequire="ludeon.rimworld.odyssey">艦載重裝儲能艙壁</SM_GravWall.label>
+  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">反重力船上每一格甲板都比黃金還貴，誰捨得拿半條船去蓋傳統倉庫？icebox 看著空蕩蕩的厚重船殼夾層靈機一動：既然牆都這麼厚了，不如直接做成虛空貨倉！\n\n僅限建於反重力船甲板（Substructure），兼具 900 HP 船殼裝甲、防真空氣密、屋頂承重與牆內輸電，每格白賺 384 個永久保鮮虛空槽位，隨艦起降零遺失。溫馨提示：別問空間折疊艙壁被敵艦砲打穿會怎樣——icebox 已經替你準備好黑匣子了。</SM_GravWall.description>
+  <SM_GravPort.label MayRequire="ludeon.rimworld.odyssey">艦載艙壁配給口</SM_GravPort.label>
+  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">為了讓寸土寸金的反重力船連一個多餘的吞料斗都省下來，icebox 把艙壁、終端和入庫口直接焊成一體：船員站在受保護的艙內操作格上，就能隨手領料、手遞入庫不落地，還能一鍵在起飛前把滿甲板戰利品全收進艙裡。\n\n僅限建於船體甲板（Substructure），提供 900 HP 氣密裝甲、256 個虛空槽位與艙內降溫（不含 8 小時閃焰超容）。溫馨提示：旋轉時記得把操作格朝向艙內，別讓船員跑到真空外頭去拿午餐。</SM_GravPort.description>
+  <SM_BlackboxPod.label MayRequire="ludeon.rimworld.odyssey">迫降黑匣子救生艙</SM_BlackboxPod.label>
+  <SM_BlackboxPod.description MayRequire="ludeon.rimworld.odyssey">「老天啊，剛才那發末日火箭把我的儲存核心炸成煙花了，我存了五年的傳說裝備全沒了嗎？！」——別慌，icebox 早就料到邊緣世界的日常有多離譜。\n\n當艦載艙壁或地圖最後一座核心在戰火或墜毀中解體時，應急彈射裝置會搶在爆炸前把所有存貨封進這枚橙紅條紋的 3,000 HP 重裝黑匣子：耐火、抗真空、永久保鮮。戰後點一下即可原封不動收回虛空池。溫馨提示：icebox 實測拿它扛核爆都有機會活下來，但還是建議別真去試。</SM_BlackboxPod.description>
+</LanguageData>

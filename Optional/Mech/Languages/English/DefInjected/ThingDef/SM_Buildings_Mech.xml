@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">mech modification bay</SM_MechModBay.label>
+  <SM_MechModBay.description MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">Swapping a mech's gun used to scatter heavy parts across the floor, and after every firefight damaged bots waited in line for one exhausted mechanitor. icebox welded a hydraulic servicing gantry that merges armory and auto-repair bay into one.\n\nSupports friendly mechanoids, DMS humanlike mechs, exosuit pilots, and drones: right-click or summon units to swap void-pool weapons and modules with zero floor clutter, or toggle Auto-Dock Repair so damaged mechs park themselves for 4x hydraulic repair and roll right back out at 100%. Friendly reminder: icebox nearly mounted a heavy cannon on his roomba during testing—please show restraint.</SM_MechModBay.description>
+</LanguageData>

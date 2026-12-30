@@ -63,6 +63,7 @@ namespace StorageMechanism
                     PruneExpiredClaims(tick);
                 }
                 reabsorbLeases?.PruneExpired(tick);
+                TickSupplyShelves();
             }
             if (tick % 30 == 0 && recoveryContainer != null && recoveryContainer.Count > 0)
             {

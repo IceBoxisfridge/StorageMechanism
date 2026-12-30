@@ -191,7 +191,7 @@ namespace StorageMechanism
         public static bool IsMechOrExosuitUnit(Pawn pawn)
         {
             if (pawn == null) return false;
-            if ((SMFeatureGate.Biotech || SMFeatureGate.Dms) && pawn.RaceProps != null && pawn.RaceProps.IsMechanoid) return true;
+            if (SMMechBayAutoRepair.IsMechanicalOrSyntheticPawn(pawn)) return true;
             return IsExosuitPilot(pawn);
         }
 

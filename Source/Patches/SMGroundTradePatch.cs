@@ -31,8 +31,7 @@ namespace StorageMechanism
             }
             foreach (Building_SMStorageUnit unit in pool.Units)
             {
-                if (unit == null || !unit.IsActive || unit.Map != map || unit.Position.Fogged(map) ||
-                    unit.IsForbidden(Faction.OfPlayer)) continue;
+                if (!SMOrbitalTradeLogic.CanExposeUnitForTrade(unit, map)) continue;
                 foreach (Thing item in unit.InnerContainer)
                 {
                     if (!SMOrbitalTradeLogic.CanExposeStack(pool, item)) continue;
@@ -46,26 +45,7 @@ namespace StorageMechanism
     internal static class SMGroundTradeSellPatch
     {
         private static bool Prefix(ref Thing toGive, ref int countToGive)
-        {
-            if (toGive == null || toGive.Destroyed || toGive.Spawned || countToGive <= 0 ||
-                !(toGive.holdingOwner?.Owner is Building_SMStorageUnit unit))
-            {
-                return true;
-            }
-            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
-            if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(toGive, null)) return false;
-            int want = SMOrbitalTradeLogic.ComputeSellWithdrawCount(
-                countToGive, toGive.stackCount, pool.AvailableToWithdraw(toGive, null));
-            if (want <= 0) return false;
-
-            ThingOwner<Thing> temp = new ThingOwner<Thing>(pool);
-            int got = pool.TryWithdrawToContainer(null, toGive, want, temp, out Thing withdrawn);
-            if (got <= 0 || withdrawn == null || withdrawn.Destroyed) return false;
-            temp.Remove(withdrawn);
-            toGive = withdrawn;
-            countToGive = withdrawn.stackCount;
-            return true;
-        }
+            => SMOrbitalTradeLogic.PrepareSale(ref toGive, ref countToGive);
     }
 
     [HarmonyPatch(typeof(Pawn_TraderTracker), "GiveSoldThingToPlayer")]

@@ -20,7 +20,10 @@ namespace StorageMechanism
         private static Texture2D BarFillTex => cachedBarFillTex ?? (cachedBarFillTex = SolidColorMaterials.NewSolidColorTexture(new Color(0.22f, 0.58f, 0.78f, 0.85f)));
 
         private readonly Map map;
-        private readonly IntVec3 fallbackCell;
+        private IntVec3 fallbackCell;
+        internal void UpdateDropCell(IntVec3 cell) => fallbackCell = cell;
+        private int lastDrawFrame = -1;
+        private long cachedRevision = -1, cachedReservations = -1;
         private ConsoleTab activeTab = ConsoleTab.Pods;
         private CaravanSubMode caravanMode = CaravanSubMode.Forming;
 
@@ -98,12 +101,14 @@ namespace StorageMechanism
             }
             if (selectedTransporter == null || !cachedTransporters.Contains(selectedTransporter))
             {
+                if (activeTab == ConsoleTab.Pods) stagedCounts.Clear();
                 selectedTransporter = cachedTransporters.Count > 0 ? cachedTransporters[0] : null;
             }
 
             cachedFormingLords.AddRange(SMCaravanDispatchEngine.CollectFormingCaravanLords(map));
             if (selectedCaravanLord == null || !cachedFormingLords.Contains(selectedCaravanLord))
             {
+                if (activeTab == ConsoleTab.Caravan && caravanMode == CaravanSubMode.Forming) stagedCounts.Clear();
                 selectedCaravanLord = cachedFormingLords.Count > 0 ? cachedFormingLords[0] : null;
             }
             if (cachedFormingLords.Count == 0 && caravanMode == CaravanSubMode.Forming)
@@ -115,6 +120,8 @@ namespace StorageMechanism
             selectedQuickPawns.RemoveWhere(p => p == null || !cachedEligiblePawns.Contains(p));
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            cachedRevision = pool?.Revision ?? -1;
+            cachedReservations = pool?.ReservationRevision ?? -1;
             if (pool != null && pool.HasActiveCore)
             {
                 IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
@@ -145,7 +152,7 @@ namespace StorageMechanism
             for (int i = 0; i < keys.Count; i++)
             {
                 Thing t = keys[i];
-                int avail = pool != null ? pool.AvailableToWithdraw(t, this) : 0;
+                int avail = pool != null && pool.IsStackUsable(t, null) ? pool.AvailableToWithdraw(t, this) : 0;
                 if (t == null || t.Destroyed || avail <= 0) stagedCounts.Remove(t);
                 else if (stagedCounts[t] > avail) stagedCounts[t] = avail;
             }
@@ -155,11 +162,18 @@ namespace StorageMechanism
         {
             if (map == null || !SMPodLoaderEngine.IsPoolReadyForLogistics(map, out MapComponent_StoragePool pool))
             {
+                cachedRevision = -1;
                 Text.Font = GameFont.Medium;
                 Widgets.Label(inRect, "SM_PodLoaderNeedCore".Translate());
                 Text.Font = GameFont.Small;
                 return;
             }
+
+            int frame = Time.frameCount;
+            if (frame > lastDrawFrame + 1 || cachedRevision != pool.Revision || cachedReservations != pool.ReservationRevision ||
+                (lastDrawFrame != frame && frame % 60 == 0))
+                RefreshCaches();
+            lastDrawFrame = frame;
 
             float y = inRect.y;
             Text.Font = GameFont.Medium;
@@ -192,7 +206,7 @@ namespace StorageMechanism
 
         private void DrawPodsTab(Rect rect, MapComponent_StoragePool pool)
         {
-            float leftW = 300f;
+            float leftW = Mathf.Clamp(rect.width - 330f, 200f, 300f);
             Rect leftRect = new Rect(rect.x, rect.y, leftW, rect.height);
             Rect rightRect = new Rect(rect.x + leftW + 12f, rect.y, rect.width - leftW - 12f, rect.height);
 
@@ -238,10 +252,12 @@ namespace StorageMechanism
                               SMPodLoaderLogic.WouldExceedMassCapacity(curMass, maxCap, stagedMass, stagedItems > 0 ? 1 : 0);
 
             float y = DrawMassHeader(rightRect, curMass, maxCap, stagedMass, overweight);
-            Rect listRect = new Rect(rightRect.x, y, rightRect.width, rightRect.yMax - y - 42f);
+            bool wrap = rightRect.width < 471f;
+            float footerHeight = wrap ? 72f : 36f;
+            Rect listRect = new Rect(rightRect.x, y, rightRect.width, rightRect.yMax - y - footerHeight - 6f);
             DrawPoolItemPicker(listRect, pool, remValid ? Math.Max(0f, effRem - stagedMass) : 0f, remValid, selectedTransporter.Shuttle);
 
-            Rect footer = new Rect(rightRect.x, rightRect.yMax - 36f, rightRect.width, 34f);
+            Rect footer = new Rect(rightRect.x, rightRect.yMax - footerHeight, rightRect.width, footerHeight);
             float btnW = 165f;
             if (selectedTransporter.LoadingInProgressOrReadyToLaunch && selectedTransporter.AnythingLeftToLoad)
             {
@@ -264,7 +280,7 @@ namespace StorageMechanism
                 stagedCounts.Clear();
             }
 
-            Rect loadBtn = new Rect(footer.xMax - 200f, footer.y, 200f, 32f);
+            Rect loadBtn = new Rect(footer.xMax - 200f, footer.y + (wrap ? 36f : 0f), 200f, 32f);
             bool canExec = stagedItems > 0 && !overweight;
             Color prev = GUI.color;
             GUI.color = canExec ? new Color(0.55f, 0.95f, 0.65f) : Color.gray;
@@ -359,7 +375,11 @@ namespace StorageMechanism
 
         private static void ShowCaravanToast(SMLoadOutcome res, int pawnCount, bool departed)
         {
-            if (res.RolledBack || res.RollbackIncomplete || (departed && !res.Dispatched))
+            if (res.RollbackIncomplete)
+            {
+                Messages.Message("SM_CaravanRollbackIncomplete".Translate(), MessageTypeDefOf.RejectInput, false);
+            }
+            else if (res.RolledBack || (departed && !res.Dispatched))
             {
                 Messages.Message("SM_CaravanDepartFailedMsg".Translate(), MessageTypeDefOf.RejectInput, false);
             }

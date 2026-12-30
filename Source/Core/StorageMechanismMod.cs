@@ -159,7 +159,8 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "1.9.0";
+        public const string Version = "2.0.5";
+        public const string ReleaseDate = "2026-12-30";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }
@@ -220,7 +221,7 @@ namespace StorageMechanism
             ls.CheckboxLabeled("SM_SettingVaultAutoPause".Translate(), ref Settings.vaultAutoPause);
             ls.CheckboxLabeled("SM_SettingVaultAutoFocus".Translate(), ref Settings.vaultAutoFocusSearch);
             ls.CheckboxLabeled("SM_WhatsNewAuto".Translate(), ref Settings.showReleaseNotes);
-            if (ls.ButtonText("SM_WhatsNewTitle".Translate() + "   v" + Version)) SMReleaseNotice.Open();
+            if (ls.ButtonText("SM_WhatsNewTitle".Translate() + "   v" + Version + " (" + ReleaseDate + ")")) SMReleaseNotice.Open();
             ls.End();
             Widgets.EndScrollView();
         }
@@ -265,6 +266,8 @@ namespace StorageMechanism
                 PawnScanIsolationPatch.Apply(harmony);
                 SMDoBillPatches.Apply(harmony);
                 SMSurgeryMenuPatches.TryApply(harmony);
+                SMMechAndTowerPatches.TryApply(harmony);
+                Patch_DoBillSkipAutoCraftedBench.TryPatchAutonomousWorkGivers(harmony);
                 SMGravshipLifecyclePatch.TryApply(harmony);
                 CeleTechSoftBridge.TryApply(harmony);
                 SMMechModSoftBridge.Initialize();

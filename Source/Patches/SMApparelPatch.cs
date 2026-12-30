@@ -272,22 +272,28 @@ namespace StorageMechanism
             {
                 return false;
             }
+            return !HasProtectedApparelConflict(pawn, apparel);
+        }
+
+        internal static bool HasProtectedApparelConflict(Pawn pawn, Apparel candidate)
+        {
+            if (pawn?.apparel == null || candidate?.def == null) return false;
             List<Apparel> worn = pawn.apparel.WornApparel;
             for (int i = 0; i < worn.Count; i++)
             {
                 Apparel wornApparel = worn[i];
-                if (wornApparel == null || wornApparel == apparel)
+                if (wornApparel == null || wornApparel == candidate)
                 {
                     continue;
                 }
                 bool protectedWorn = pawn.apparel.IsLocked(wornApparel)
                     || (pawn.outfits?.forcedHandler != null && !pawn.outfits.forcedHandler.AllowedToAutomaticallyDrop(wornApparel));
-                if (protectedWorn && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
+                if (protectedWorn && !ApparelUtility.CanWearTogether(candidate.def, wornApparel.def, pawn.RaceProps.body))
                 {
-                    return false;
+                    return true;
                 }
             }
-            return true;
+            return false;
         }
     }
 }

@@ -211,22 +211,11 @@ namespace StorageMechanism
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                List<Apparel> wornList = pawn.apparel.WornApparel;
-                for (int i = 0; i < wornList.Count; i++)
+                if (Patch_OptimizeApparelFromPool.HasProtectedApparelConflict(pawn, apparel))
                 {
-                    Apparel wornApparel = wornList[i];
-                    if (wornApparel == null || wornApparel == apparel)
-                    {
-                        continue;
-                    }
-                    bool protectedWorn = pawn.apparel.IsLocked(wornApparel)
-                        || (pawn.outfits?.forcedHandler != null && !pawn.outfits.forcedHandler.AllowedToAutomaticallyDrop(wornApparel));
-                    if (protectedWorn && !ApparelUtility.CanWearTogether(apparel.def, wornApparel.def, pawn.RaceProps.body))
-                    {
-                        Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
-                    }
+                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
                 }
                 // Pawn_ApparelTracker.Wear calls wornApparel.TryAdd (not TryAddOrTransfer),
                 // so the apparel must be detached from carryTracker before wearing.

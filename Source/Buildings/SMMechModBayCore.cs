@@ -36,6 +36,7 @@ namespace StorageMechanism
         public SMMechModOrderStatus status = SMMechModOrderStatus.Pending;
         public float workDone;
         public float workTotal = SMMechModBayRules.DefaultOrderWorkTicks;
+        internal int transientFailures;
 
         public bool IsActiveOrder => status == SMMechModOrderStatus.Pending || status == SMMechModOrderStatus.InProgress;
 

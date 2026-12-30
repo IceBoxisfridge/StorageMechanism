@@ -47,9 +47,15 @@ namespace StorageMechanism
                     {
                         return null;
                     }
-                    Job doBill = JobMaker.MakeJob(JobDefOf.DoBill, giver);
+                    bool isFortifiedAuto = SMDoBillPatches.IsFortifiedAutonomousTable(giver);
+                    JobDef nextDef = isFortifiedAuto
+                        ? (DefDatabase<JobDef>.GetNamedSilentFail("FFF_DoAutonomousBill") ?? JobDefOf.DoBill)
+                        : JobDefOf.DoBill;
+                    Job doBill = JobMaker.MakeJob(nextDef, giver);
                     doBill.bill = job.bill;
-                    doBill.haulMode = job.haulMode != HaulMode.Undefined ? job.haulMode : HaulMode.ToCellNonStorage;
+                    doBill.haulMode = isFortifiedAuto
+                        ? HaulMode.ToContainer
+                        : (job.haulMode != HaulMode.Undefined ? job.haulMode : HaulMode.ToCellNonStorage);
                     doBill.targetQueueB = new List<LocalTargetInfo>(job.targetQueueB);
                     doBill.countQueue = new List<int>(job.countQueue);
                     return doBill;

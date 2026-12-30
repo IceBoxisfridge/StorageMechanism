@@ -14,6 +14,8 @@ namespace StorageMechanism
     public sealed partial class Building_SMMechModBay : Building
     {
         private const int CurrentSchemaVersion = 1;
+        private const float IdlePowerWatts = 120f;
+        private const float RepairPowerWatts = 360f;
 
         private int schemaVersion = CurrentSchemaVersion;
         private CompPowerTrader powerComp;
@@ -22,9 +24,15 @@ namespace StorageMechanism
         private List<SMMechModOrder> pendingOrders = new List<SMMechModOrder>(4);
         private int nextOrderId = 1;
         private bool needsPostLoadReservationRestore;
+        private bool autoRepairEnabled = true;
+        private bool dockedForAutoRepair;
+        private bool isRepairingNow;
+        private float lastRepairHealthPct = 1f;
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
         public bool IsActive => SMFeatureGate.MechBay && Spawned && !Destroyed && Faction == Faction.OfPlayer && IsPowered && !FireUtility.IsBurning(this);
+        public bool AutoRepairEnabled => autoRepairEnabled;
+        public bool IsRepairingNow => isRepairingNow && HasDockedMech;
         public Pawn DockedMech => dockedMech;
         public bool HasDockedMech => dockedMech != null && IsDockedMechValidNow(dockedMech);
         public bool IsLockedForDeconstructOrMinify => SMMechModBayGuardLogic.ShouldBlockUninstallOrDeconstruct(true, HasDockedMech, PendingOrderCount);
@@ -68,6 +76,8 @@ namespace StorageMechanism
             Scribe_References.Look(ref dockedMech, "dockedMech");
             Scribe_Collections.Look(ref pendingOrders, "pendingOrders", LookMode.Deep);
             Scribe_Values.Look(ref nextOrderId, "nextOrderId", 1);
+            Scribe_Values.Look(ref autoRepairEnabled, "smAutoRepairEnabled", true);
+            Scribe_Values.Look(ref dockedForAutoRepair, "smDockedForAutoRepair", false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -92,9 +102,35 @@ namespace StorageMechanism
                 needsPostLoadReservationRestore = false;
                 RestoreReservationsAfterLoad();
             }
+            if (this.IsHashIntervalTick(15))
+            {
+                TickBayRepair();
+            }
             if (this.IsHashIntervalTick(SMMechModBayRules.DockMaintenanceIntervalTicks))
             {
                 MaintainDockAndReservations();
+            }
+            if (this.IsHashIntervalTick(120) && autoRepairEnabled && IsActive && !HasDockedMech)
+            {
+                SMMechBayAutoRepair.TryDispatchAutoRepair(this);
+            }
+        }
+
+        private void TickBayRepair()
+        {
+            if (!IsActive || !HasDockedMech)
+            {
+                isRepairingNow = false;
+                if (powerComp != null) powerComp.PowerOutput = -IdlePowerWatts;
+                return;
+            }
+            bool worked = SMMechBayAutoRepair.StepRepair(this, dockedMech, out lastRepairHealthPct);
+            isRepairingNow = worked;
+            if (powerComp != null) powerComp.PowerOutput = -(worked ? RepairPowerWatts : IdlePowerWatts);
+
+            if (dockedForAutoRepair && !worked && !SMMechBayAutoRepair.NeedsRepair(dockedMech, out _) && PendingOrderCount == 0)
+            {
+                UndockMech("auto_repair_done", true);
             }
         }
 
@@ -105,23 +141,27 @@ namespace StorageMechanism
                 || Map.designationManager.DesignationOn(this, DesignationDefOf.Uninstall) != null;
         }
 
-        public bool CanAcceptMech(Pawn mech, out string failReasonKey)
+        public bool CanAcceptMech(Pawn mech, out string failReasonKey, bool allowDrafted = false)
         {
             if (!IsActive) { failReasonKey = "SM_MechBayFailOffline"; return false; }
             if (this.IsForbidden(Faction.OfPlayer)) { failReasonKey = "SM_MechBayFailForbidden"; return false; }
             if (HasPendingRemovalDesignation()) { failReasonKey = "SM_MechBayFailMarkedForRemoval"; return false; }
             if (!SMMechModBayRules.IsEligibleMech(mech, out failReasonKey)) return false;
-            if (mech.Drafted) { failReasonKey = "SM_MechBayFailMechIncapacitated"; return false; }
+            if (!allowDrafted && mech.Drafted) { failReasonKey = "SM_MechBayFailMechIncapacitated"; return false; }
             if (HasDockedMech && dockedMech != mech) { failReasonKey = "SM_MechBayFailOccupied"; return false; }
             failReasonKey = null;
             return true;
         }
 
-        public bool TryDockMech(Pawn mech)
+        public bool TryDockMech(Pawn mech, bool forAutoRepair = false)
         {
             if (!CanAcceptMech(mech, out _)) return false;
             if (!IsDockedMechValidNow(mech)) return false;
-            if (dockedMech == mech) return true;
+            if (dockedMech == mech)
+            {
+                if (!forAutoRepair) dockedForAutoRepair = false;
+                return true;
+            }
 
             // Clear any leftover orders/reservations from a previous dead/despawned mech before binding.
             if (dockedMech != null || PendingOrderCount > 0)
@@ -129,6 +169,7 @@ namespace StorageMechanism
                 ClearAllOrdersAndReleaseReservations();
             }
             dockedMech = mech;
+            dockedForAutoRepair = forAutoRepair;
             MapComponent_StoragePool.Get(Map)?.RecordAudit(SMAuditKind.MechModBay, mech.def?.defName, 1, "dock:" + mech.LabelShort);
             return true;
         }
@@ -138,6 +179,9 @@ namespace StorageMechanism
         {
             Pawn prev = dockedMech;
             dockedMech = null;
+            dockedForAutoRepair = false;
+            isRepairingNow = false;
+            if (powerComp != null) powerComp.PowerOutput = -IdlePowerWatts;
             ClearAllOrdersAndReleaseReservations();
 
             if (endMechJob && prev != null && !prev.Destroyed && prev.Spawned && prev.jobs != null)
@@ -357,6 +401,26 @@ namespace StorageMechanism
                 action = delegate { Find.WindowStack.Add(new Dialog_SMMechModSelector(this)); }
             };
 
+            yield return new Command_Toggle
+            {
+                defaultLabel = "SM_MechBayAutoRepairLabel".Translate(),
+                defaultDesc = "SM_MechBayAutoRepairDesc".Translate(),
+                icon = TexCommand.ForbidOff,
+                isActive = () => autoRepairEnabled,
+                toggleAction = () => { autoRepairEnabled = !autoRepairEnabled; }
+            };
+
+            if (!HasDockedMech && IsActive)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "SM_MechBaySummonLabel".Translate(),
+                    defaultDesc = "SM_MechBaySummonDesc".Translate(),
+                    icon = icon,
+                    action = OpenSummonMechMenu
+                };
+            }
+
             if (HasDockedMech)
             {
                 yield return new Command_Action
@@ -393,6 +457,10 @@ namespace StorageMechanism
             else if (HasDockedMech)
             {
                 sb.AppendLine("SM_MechBayInspectDocked".Translate(dockedMech.LabelShortCap));
+                if (isRepairingNow)
+                {
+                    sb.AppendLine("SM_MechBayInspectRepairing".Translate(Mathf.RoundToInt(lastRepairHealthPct * 100f)));
+                }
                 if (PendingOrderCount > 0)
                 {
                     sb.Append("SM_MechBayInspectQueue".Translate(PendingOrderCount, SMMechModBayRules.MaxQueuedOrders, pendingOrders[0].DisplayLabel));

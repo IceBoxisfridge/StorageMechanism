@@ -283,59 +283,43 @@ namespace StorageMechanism
     {
         private static void Postfix(Pawn pawn, ref Job __result)
         {
-            if (__result != null || pawn == null || SMJobDefOf.SM_TakeFoodAndEat == null)
-            {
-                return;
-            }
+            if (pawn == null || SMJobDefOf.SM_TakeFoodAndEat == null) return;
             try
             {
-                if (pawn.Faction != Faction.OfPlayer || !pawn.Spawned || pawn.Map == null || pawn.Drafted)
+                if (pawn.Faction != Faction.OfPlayer || !pawn.Spawned || pawn.Map == null || pawn.Drafted) return;
+                if (!pawn.RaceProps.Humanlike || pawn.inventory == null || pawn.needs?.food == null) return;
+                FoodPreferability existingPref = FoodPreferability.Undefined;
+                if (__result != null)
                 {
-                    return;
-                }
-                if (!pawn.RaceProps.Humanlike || pawn.inventory == null || pawn.needs?.food == null)
-                {
-                    return;
-                }
-                if (pawn.needs.food.CurCategory < HungerCategory.Hungry)
-                {
-                    return;
+                    if (__result.def != JobDefOf.Ingest) return;
+                    Thing existingTarget = __result.targetA.Thing;
+                    ThingDef existingDef = existingTarget != null ? FoodUtility.GetFinalIngestibleDef(existingTarget) : null;
+                    existingPref = existingDef?.ingestible != null ? existingDef.ingestible.preferability : FoodPreferability.Undefined;
+                    if (existingPref >= FoodPreferability.MealSimple) return;
                 }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                if (pool == null || !pool.AllowsAutoWithdraw)
-                {
-                    return;
-                }
+                if (pool == null || !pool.AllowsAutoWithdraw) return;
                 FoodPolicy policy = pawn.foodRestriction?.CurrentFoodPolicy;
 
                 if (pool.TryFindBestStack(
                     pawn,
-                    def => def.IsNutritionGivingIngestible
-                        && def.ingestible != null
-                        && def.ingestible.preferability > FoodPreferability.DesperateOnly
-                        && (policy == null || policy.Allows(def)),
+                    def => def.IsNutritionGivingIngestible && def.ingestible != null &&
+                        def.ingestible.preferability > FoodPreferability.DesperateOnly &&
+                        (existingPref == FoodPreferability.Undefined || def.ingestible.preferability > existingPref) &&
+                        (policy == null || policy.Allows(def)),
                     stack =>
                     {
                         if (stack is Corpse || !stack.IngestibleNow || (stack.def.IsDrug && pawn.IsTeetotaler()) ||
-                            RottableUtility.GetRotStage(stack) != RotStage.Fresh)
-                        {
+                            RottableUtility.GetRotStage(stack) != RotStage.Fresh) return float.NegativeInfinity;
+                        if ((policy != null && !policy.Allows(stack)) || !FoodUtility.WillEat(pawn, stack, pawn, true, false))
                             return float.NegativeInfinity;
-                        }
-                        if (policy != null && !policy.Allows(stack))
-                        {
-                            return float.NegativeInfinity;
-                        }
-                        if (!FoodUtility.WillEat(pawn, stack, pawn, true, false))
-                        {
-                            return float.NegativeInfinity;
-                        }
                         float nut = FoodUtility.GetNutrition(pawn, stack, stack.def);
-                        return nut > 0f ? (int)stack.def.ingestible.preferability * 100f + nut : float.NegativeInfinity;
+                        return nut > 0f ? (int)stack.def.ingestible.preferability * 100f + SMNutritionFoodChoiceLogic.ScoreVaultFoodBonus(stack.def, SMNutrientPasteBridge.ResolveIceboxPasteDef()) + nut : float.NegativeInfinity;
                     },
-                    out ISMTerminal term,
-                    out Thing foodStack,
-                    out int avail))
+                    out ISMTerminal term, out Thing foodStack, out int avail))
                 {
+                    term = SMDiningRoomFoodHelper.PreferDiningRoomTerminal(pool, pawn, term);
+                    if (term?.AsBuilding == null) return;
                     float singleNut = FoodUtility.GetNutrition(pawn, foodStack, foodStack.def);
                     int want = singleNut > 0f ? Math.Max(1, FoodUtility.WillIngestStackCountOf(pawn, foodStack.def, singleNut)) : 1;
                     int take = Math.Min(want, Math.Min(avail, foodStack.def.stackLimit));
@@ -347,10 +331,7 @@ namespace StorageMechanism
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                Bootstrap.ReportError("FoodFromVault", ex);
-            }
+            catch (Exception ex) { Bootstrap.ReportError("FoodFromVault", ex); }
         }
     }
 

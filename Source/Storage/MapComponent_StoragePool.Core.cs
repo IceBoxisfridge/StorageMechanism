@@ -120,6 +120,7 @@ namespace StorageMechanism
         public override void ExposeData()
         {
             base.ExposeData();
+            ExposeSupplyShelves();
             Scribe_Deep.Look(ref intakeFilter, "smIntakeFilter"); Scribe_Values.Look(ref intakeFilterConfigured, "smIntakeFilterConfigured", intakeFilter != null);
             Scribe_Values.Look(ref hopperPriority, "smHopperPriority", StoragePriority.Important);
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
@@ -174,7 +175,18 @@ namespace StorageMechanism
             Revision++;
         }
 
-        public override void FinalizeInit() { base.FinalizeInit(); EnsureDefaultIntakeFilter(); SMGhostSelfHealer.RunStagedSelfHeal(this); }
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            EnsureDefaultIntakeFilter();
+            SMGhostSelfHealer.RunStagedSelfHeal(this);
+            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+            {
+                if (!(pawn.jobs?.curDriver is JobDriver_SMGatherOffering driver) || driver.pawn != pawn) continue;
+                try { driver.RestoreReservation(this); }
+                catch (Exception ex) { Bootstrap.ReportError("RestoreOfferingReservation", ex); }
+            }
+        }
 
         public override void MapComponentOnGUI()
         {
@@ -226,6 +238,7 @@ namespace StorageMechanism
 
         public bool IsProtectedFromReabsorb(Thing item)
         {
+            if (OnSupplyShelf(item)) return true;
             if (item == null || reabsorbLeases == null)
             {
                 return false;

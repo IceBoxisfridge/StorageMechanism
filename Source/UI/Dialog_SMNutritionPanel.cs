@@ -71,9 +71,10 @@ namespace StorageMechanism
             Text.Anchor = TextAnchor.UpperLeft;
 
             float py = r.y + 34f;
-            SMDialogControls.Label(new Rect(r.x, py + 3f, 92f, 24f), "SM_NutUiPresetsLabel".Translate());
-            float bx = r.x + 94f;
-            float bw = Mathf.Min(150f, (r.width - 94f - 16f) / 3f);
+            SMDialogControls.Label(new Rect(r.x, py + 3f, 88f, 24f), "SM_NutUiPresetsLabel".Translate());
+            float noticeW = 196f;
+            float bx = r.x + 90f;
+            float bw = Mathf.Max(84f, Mathf.Min(132f, (r.width - 90f - noticeW - 24f) / 3f));
             if (Widgets.ButtonText(new Rect(bx, py, bw, 26f), "SM_NutPresetDaily".Translate()))
             {
                 int cleared = profile.ApplyPreset(SMNutritionPresetKind.IceboxDaily);
@@ -95,6 +96,18 @@ namespace StorageMechanism
                 profile.ApplyPreset(SMNutritionPresetKind.ExpeditionRations);
                 Messages.Message("SM_NutPresetApplied".Translate("SM_NutPresetRation".Translate()), MessageTypeDefOf.NeutralEvent, false);
             }
+            Rect noticeBtn = new Rect(r.xMax - noticeW, py, noticeW, 26f);
+            bool noticeOn = profile.showProductionNotice;
+            Widgets.DrawBoxSolid(noticeBtn, noticeOn ? ActiveRowBg : CardBg);
+            GUI.color = noticeOn ? SMInventoryVisuals.AccentCyan : SMInventoryVisuals.MutedText;
+            Widgets.DrawBox(noticeBtn, 1);
+            if (Widgets.ButtonText(noticeBtn, (noticeOn ? "SM_NutUiNoticeOn" : "SM_NutUiNoticeOff").Translate(), drawBackground: false, doMouseoverSound: true))
+            {
+                profile.showProductionNotice = !profile.showProductionNotice;
+                Messages.Message((profile.showProductionNotice ? "SM_NutUiNoticeOn" : "SM_NutUiNoticeOff").Translate(), MessageTypeDefOf.SilentInput, false);
+            }
+            GUI.color = Color.white;
+            TooltipHandler.TipRegion(noticeBtn, "SM_NutUiNoticeTip".Translate());
             GUI.color = prev;
         }
 
@@ -127,18 +140,34 @@ namespace StorageMechanism
                 }
 
                 Widgets.DefIcon(new Rect(row.x + 4f, row.y + 5f, 28f, 28f), rec.OutputDef);
+                SMNutritionOrder mealOrder = profile.FindOrder(rec.Id);
+                int lockTarget = mealOrder != null ? mealOrder.maintainTarget : 0;
+                long mealStock = pool.GetTotalCount(rec.OutputDef);
                 string tag = rec.IsPackagedRation ? " [" + "SM_NutTagRation".Translate() + "]" : "";
-                string src = !string.IsNullOrEmpty(rec.SourceMod) ? " · " + rec.SourceMod : "";
-                SMDialogControls.Label(new Rect(row.x + 38f, row.y + 2f, row.width - 134f, 19f), rec.DisplayLabel + tag);
+                float rightReserved = unlocked ? 174f : 94f;
+                SMDialogControls.Label(new Rect(row.x + 38f, row.y + 2f, Math.Max(60f, row.width - 38f - rightReserved), 19f), rec.DisplayLabel + tag);
 
                 GUI.color = unlocked ? SMInventoryVisuals.MutedText : SMInventoryVisuals.AlertCoral;
                 Text.Font = GameFont.Tiny;
                 string sub = unlocked
-                    ? "SM_NutUiRecipeMeta".Translate(rec.NutritionCost.ToString("0.00"), rec.OutputCount, src).ToString()
+                    ? "SM_NutUiRecipeMetaStock".Translate(rec.NutritionCost.ToString("0.00"), rec.OutputCount, SMFormat.Exact(mealStock)).ToString()
                     : "SM_CraftServerNeedResearch".Translate(rec.RequiredResearch.LabelCap).ToString();
-                SMDialogControls.Label(new Rect(row.x + 38f, row.y + 20f, row.width - 134f, 16f), sub);
+                SMDialogControls.Label(new Rect(row.x + 38f, row.y + 20f, Math.Max(60f, row.width - 38f - rightReserved), 16f), sub);
                 Text.Font = GameFont.Small;
                 GUI.color = Color.white;
+
+                if (unlocked)
+                {
+                    Rect lockBtn = new Rect(row.xMax - 170f, row.y + 6f, 78f, 26f);
+                    if (lockTarget > 0) GUI.color = SMInventoryVisuals.AccentCyan;
+                    if (Widgets.ButtonText(lockBtn, "SM_NutUiLockBtn".Translate(lockTarget)))
+                    {
+                        string id = rec.Id;
+                        Find.WindowStack.Add(new Dialog_SMNumber(lockTarget, 9999, true, val => profile.SetMaintainTarget(id, val)));
+                    }
+                    GUI.color = Color.white;
+                    TooltipHandler.TipRegion(lockBtn, "SM_NutUiLockTip".Translate());
+                }
 
                 Rect btn = new Rect(row.xMax - 88f, row.y + 6f, 82f, 26f);
                 if (!unlocked)
@@ -158,7 +187,7 @@ namespace StorageMechanism
                     profile.activeMainRecipeId = rec.Id;
                 }
 
-                TooltipHandler.TipRegion(new Rect(row.x, row.y, row.width - 92f, row.height), rec.Description);
+                TooltipHandler.TipRegion(new Rect(row.x, row.y, Math.Max(40f, row.width - rightReserved), row.height), rec.Description);
                 cy += rowH + 4f;
             }
             GUI.color = prev;
@@ -290,13 +319,13 @@ namespace StorageMechanism
             var seen = new HashSet<ThingDef>();
             foreach (KeyValuePair<ThingDef, List<Thing>> kv in pool.GetIndexedStacks())
             {
-                if (kv.Key != null && Building_NutrientPasteDispenser.IsAcceptableFeedstock(kv.Key) && seen.Add(kv.Key))
+                if (kv.Key != null && SMNutritionProfile.IsRawFeedstockDef(kv.Key) && seen.Add(kv.Key))
                     defs.Add(kv.Key);
             }
             foreach (string defName in profile.forbiddenIngredientDefs)
             {
                 ThingDef d = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-                if (d != null && Building_NutrientPasteDispenser.IsAcceptableFeedstock(d) && seen.Add(d))
+                if (d != null && SMNutritionProfile.IsRawFeedstockDef(d) && seen.Add(d))
                     defs.Add(d);
             }
             defs.Sort((a, b) => pool.GetTotalCount(b).CompareTo(pool.GetTotalCount(a)));

@@ -4,7 +4,7 @@
     <defName>SM_AutonomicLifeChip</defName>
     <label>自律维生芯片</label>
     <labelNoun>一枚自律维生芯片</labelNoun>
-    <description>阶段 III 虚空直连自律维生芯片。以绝对游戏帧差定时监测佩戴者的成瘾、基因依赖、魔鬼素以及日常维持类成瘾品（仙修果、精神茶、啤酒、虫胶、提神剂等），在满足每日安全上限、防过量阈值与戒断方针的前提下，通过 D0 事务直接从本图虚空库存池安全微输服药。</description>
+    <description>An icebox torso micro-infusion chip synced to the map&apos;s void pool. Continuously tracks addictions, genetic dependencies, Luciferium, and daily consumables while enforcing daily caps, rehab rules, and overdose cutoffs—no more missed doses.</description>
     <hediffClass>StorageMechanism.Hediff_SMAutonomicChip</hediffClass>
     <defaultLabelColor>(0.32, 0.90, 0.86)</defaultLabelColor>
     <isBad>false</isBad>
@@ -16,7 +16,7 @@
   <ThingDef ParentName="BodyPartBionicBase">
     <defName>SM_AutonomicLifeChip_Item</defName>
     <label>自律维生芯片</label>
-    <description>阶段 III 躯干微输植入芯片，可接入本图虚空库存池。植入后自动监测成瘾、基因依赖、魔鬼素及日常维持类物品（仙修果、茶类、酒、凝胶、兴奋剂等），内置每日安全剂量上限与防过量熔断，并尊重戒断方针。</description>
+    <description>Because addicts keep forgetting their Luciferium and gene-dependent fighters love collapsing mid-battle from withdrawal, icebox shrank an automated infusion pump into a torso chip wired straight into the map&apos;s void pool.\n\nMonitors addictions, genetic dependencies, Luciferium schedules, and daily consumables (ambrosia, psychite tea, beer, jelly, stimulants) while strictly enforcing daily caps, rehab policies, and overdose cutoffs. Friendly reminder: icebox guarantees this chip remembers pill schedules better than your colonists ever will.</description>
     <techLevel>Spacer</techLevel>
     <costList>
       <Plasteel>15</Plasteel>
@@ -89,7 +89,7 @@
     <defName>SM_NutritionChip</defName>
     <label>营养维生芯片</label>
     <labelNoun>一枚营养维生芯片</labelNoun>
-    <description>阶段 III 虚空直连营养微输芯片。在佩戴者昏迷、卧床休养、处于太空/真空环境作业或濒临饥饿时，严格校验可消化性、饮食政策、婴儿食物及文化基因限制，经由 D0 原子事务直接从本图虚空库存池安全直输营养。</description>
+    <description>An icebox quantum cold-chain nutrition implant (requires a powered Nutrient Matter Synthesizer on the map). Infuses policy-compliant meals directly when food dips below threshold (default 50%) or during coma, bed rest, and vacuum EVA, triggering mood and blind-box buffs.</description>
     <hediffClass>StorageMechanism.Hediff_SMNutritionChip</hediffClass>
     <defaultLabelColor>(0.42, 0.94, 0.58)</defaultLabelColor>
     <isBad>false</isBad>
@@ -101,7 +101,7 @@
   <ThingDef ParentName="BodyPartBionicBase">
     <defName>SM_NutritionChip_Item</defName>
     <label>营养维生芯片</label>
-    <description>阶段 III 躯干营养微输植入芯片，接入本图虚空库存池。昏迷、卧床、太空作业或高饥饿时自动按饮食政策与可消化性直接微输新鲜餐食，免去人工喂食与脱盔风险。</description>
+    <description>Comatose patients, EVA crews stuck inside space helmets, and workaholics who refuse to leave their benches for dinner—icebox had enough and built a void micro-infusion chip that pipes &quot;icebox Special Nutrient Paste&quot; straight into the bloodstream.\n\nRequires a powered Nutrient Matter Synthesizer on the map: proactively feeds whenever food drops below threshold (default 50%, adjustable 20%–85% in Chip Policy) as well as during coma, bed rest, or vacuum EVA, granting full mood and all 12 blind-box buffs. Friendly reminder: don&apos;t ask how paste travels wirelessly into a stomach—icebox calls it quantum cold-chain delivery.</description>
     <techLevel>Spacer</techLevel>
     <costList>
       <Plasteel>12</Plasteel>
@@ -174,7 +174,7 @@
     <defName>SM_DirectLinkChip</defName>
     <label>工匠／医官直连芯片</label>
     <labelNoun>一枚工匠／医官直连芯片</labelNoun>
-    <description>阶段 IV 奇点级神经直连芯片。佩戴者启动工作台制作、手术或医疗救治工序时，无需前往终端，在工序启动瞬间通过 D0 原子事务将锁定原料或医药直输至工位／背包（完整保留制作与手术读条、质量与技能结算，且防中途 EMP 断供吞料，兼容 Common Sense）。</description>
+    <description>An icebox singularity-grade neural direct-link chip. The moment crafting, surgery, or tending begins, needed supplies teleport straight from the void pool to the bench or inventory—skipping terminal hikes while keeping normal speed, quality, XP, and rollback safety.</description>
     <hediffClass>StorageMechanism.Hediff_SMDirectLinkChip</hediffClass>
     <defaultLabelColor>(0.58, 0.78, 1.0)</defaultLabelColor>
     <isBad>false</isBad>
@@ -186,7 +186,7 @@
   <ThingDef ParentName="BodyPartBionicBase">
     <defName>SM_DirectLinkChip_Item</defName>
     <label>工匠／医官直连芯片</label>
-    <description>阶段 IV 躯干奇点直连植入芯片。植入后工匠制作、医生手术与战地救治可在工序启动瞬间将所需原料与医药从虚空库存池直接锁定传输到工位或背包，免走路且零吞料。</description>
+    <description>Watching master crafters and chief surgeons burn half their lives jogging back and forth to terminals pushed icebox to bolt Stage IV singularity direct-link tech straight onto their nervous systems.\n\nThe instant a crafting bill, surgery, or tending job starts, needed ingredients and medicine lock in and materialize straight at the bench or inventory—zero terminal hikes, zero mid-job material loss. Friendly reminder: icebox notes this chip only saves footsteps; it won&apos;t turn a level-0 doctor into a miracle worker.</description>
     <techLevel>Spacer</techLevel>
     <costList>
       <Plasteel>25</Plasteel>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_InstallAutonomicLifeChip.label>установить автономный чип жизнеобеспечения</SM_InstallAutonomicLifeChip.label>
+  <SM_InstallAutonomicLifeChip.description>Установить автономный чип жизнеобеспечения в торс для автоматического микродозирования из пула пустотного хранения.</SM_InstallAutonomicLifeChip.description>
+  <SM_InstallAutonomicLifeChip.jobString>Устанавливает автономный чип жизнеобеспечения.</SM_InstallAutonomicLifeChip.jobString>
+  <SM_RemoveAutonomicLifeChip.label>извлечь автономный чип жизнеобеспечения</SM_RemoveAutonomicLifeChip.label>
+  <SM_RemoveAutonomicLifeChip.description>Безопасно извлечь автономный чип жизнеобеспечения из торса.</SM_RemoveAutonomicLifeChip.description>
+  <SM_RemoveAutonomicLifeChip.jobString>Извлекает автономный чип жизнеобеспечения.</SM_RemoveAutonomicLifeChip.jobString>
+  <SM_InstallNutritionChip.label>установить чип питательного жизнеобеспечения</SM_InstallNutritionChip.label>
+  <SM_InstallNutritionChip.description>Установить чип питательного жизнеобеспечения в торс для прямой подачи питания в коме, на постельном режиме и в космосе.</SM_InstallNutritionChip.description>
+  <SM_InstallNutritionChip.jobString>Устанавливает чип питательного жизнеобеспечения.</SM_InstallNutritionChip.jobString>
+  <SM_RemoveNutritionChip.label>извлечь чип питательного жизнеобеспечения</SM_RemoveNutritionChip.label>
+  <SM_RemoveNutritionChip.description>Безопасно извлечь чип питательного жизнеобеспечения из торса.</SM_RemoveNutritionChip.description>
+  <SM_RemoveNutritionChip.jobString>Извлекает чип питательного жизнеобеспечения.</SM_RemoveNutritionChip.jobString>
+  <SM_InstallDirectLinkChip.label>установить нейрочип прямой связи (мастер/врач)</SM_InstallDirectLinkChip.label>
+  <SM_InstallDirectLinkChip.description>Установить нейрочип прямой связи IV этапа в торс для мгновенной доставки материалов и медикаментов в начале работы без походов к терминалу.</SM_InstallDirectLinkChip.description>
+  <SM_InstallDirectLinkChip.jobString>Устанавливает нейрочип прямой связи (мастер/врач).</SM_InstallDirectLinkChip.jobString>
+  <SM_RemoveDirectLinkChip.label>извлечь нейрочип прямой связи (мастер/врач)</SM_RemoveDirectLinkChip.label>
+  <SM_RemoveDirectLinkChip.description>Безопасно извлечь нейрочип прямой связи из торса.</SM_RemoveDirectLinkChip.description>
+  <SM_RemoveDirectLinkChip.jobString>Извлекает нейрочип прямой связи (мастер/врач).</SM_RemoveDirectLinkChip.jobString>
+</LanguageData>

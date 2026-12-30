@@ -9,7 +9,8 @@ namespace StorageMechanism
         ComaOrUnconscious = 1,
         BedRest = 2,
         SpaceOrVacuum = 3,
-        UrgentStarvation = 4
+        UrgentStarvation = 4,
+        RoutineFeed = 5
     }
 
     public struct SMNutritionEvalInput
@@ -21,6 +22,7 @@ namespace StorageMechanism
         public SMReadinessMode ReadinessMode;
         public float FoodPercentage;
         public float NutritionWanted;
+        public float RoutineTriggerFoodPct;
         public bool IsComaOrDowned;
         public bool IsInBed;
         public bool IsInSpaceOrVacuum;
@@ -53,10 +55,20 @@ namespace StorageMechanism
         public const int DefaultDailyFeedCap = 12;
         public const int MaxUnitsPerFeed = 10;
 
-        public const float ContextTriggerFoodPct = 0.35f;         // Coma / BedRest / Space
+        public const float DefaultRoutineTriggerFoodPct = 0.50f;  // Proactive awake feeding (before 30% walk-off)
+        public const float MinRoutineTriggerFoodPct = 0.20f;
+        public const float MaxRoutineTriggerFoodPct = 0.85f;
+        public const float ContextTriggerFoodPct = 0.35f;         // Coma / BedRest / Space floor
         public const float UrgentStarvationFoodPct = 0.15f;       // Any state emergency
         public const float CriticalStarvationBypassCap = 0.10f;   // Bypasses daily cap when starving
         public const float MinNutritionWanted = 0.05f;
+
+        public static float ClampRoutineTriggerPct(float val)
+        {
+            if (float.IsNaN(val) || float.IsInfinity(val)) return DefaultRoutineTriggerFoodPct;
+            if (val < MinRoutineTriggerFoodPct) return MinRoutineTriggerFoodPct;
+            return val > MaxRoutineTriggerFoodPct ? MaxRoutineTriggerFoodPct : val;
+        }
 
         public static bool CanRunInReadiness(SMReadinessMode mode)
         {
@@ -85,21 +97,30 @@ namespace StorageMechanism
                 return SMNutritionTriggerMode.None;
             }
 
-            if (inp.IsComaOrDowned && inp.FoodPercentage <= ContextTriggerFoodPct)
+            float routinePct = inp.RoutineTriggerFoodPct > 0f
+                ? ClampRoutineTriggerPct(inp.RoutineTriggerFoodPct)
+                : DefaultRoutineTriggerFoodPct;
+            float contextPct = Math.Max(ContextTriggerFoodPct, routinePct);
+
+            if (inp.IsComaOrDowned && inp.FoodPercentage <= contextPct)
             {
                 return SMNutritionTriggerMode.ComaOrUnconscious;
             }
-            if (inp.IsInSpaceOrVacuum && inp.FoodPercentage <= ContextTriggerFoodPct)
+            if (inp.IsInSpaceOrVacuum && inp.FoodPercentage <= contextPct)
             {
                 return SMNutritionTriggerMode.SpaceOrVacuum;
             }
-            if (inp.IsInBed && !inp.IsDrafted && inp.FoodPercentage <= ContextTriggerFoodPct)
+            if (inp.IsInBed && !inp.IsDrafted && inp.FoodPercentage <= contextPct)
             {
                 return SMNutritionTriggerMode.BedRest;
             }
             if (urgent)
             {
                 return SMNutritionTriggerMode.UrgentStarvation;
+            }
+            if (inp.FoodPercentage <= routinePct)
+            {
+                return SMNutritionTriggerMode.RoutineFeed;
             }
             return SMNutritionTriggerMode.None;
         }

@@ -8,7 +8,7 @@
 戰備 战备 武器 裝備 装备 套組 套组 評分 评分 急救 醫療 医疗 戰後 战后 defense|Operations/SMDefense.cs Jobs/SMKitIssue.cs Storage/SMLogisticsPlan.cs UI/Dialog_SMLogistics*.cs
 背包 信標 信标 遠征 远征 商隊 商队 pack beacon|Operations/SMVoidPack.cs Operations/SMCommandField.cs Storage/WorldComponent_SMGlobalGrid.cs Storage/SMCaravanDispatchEngine.cs
 投射 重構 重构 電力 电力 撤離 撤离 forge|Operations/SMExpedition.cs Operations/SMCommandField.cs Operations/SMOperations.cs
-物流 跨圖 跨图 調度 调度 補給 补给 供應 供应 供給 供给 grid|Storage/SMGridBalance.cs Storage/WorldComponent_SMGlobalGrid.cs Buildings/Building_SMSupplyCrate.cs UI/Dialog_SMLogistics*.cs Storage/SMDispatchHistory.cs
+物流 跨圖 跨图 調度 调度 補給 补给 供應 供应 供給 供给 grid|Storage/SMGridBalance.cs Storage/WorldComponent_SMGlobalGrid.cs Buildings/Building_SMSupplyCrate.cs UI/Dialog_SMLogistics*.cs Storage/SMLogisticsPlan.cs
 晶片 芯片 方針 方针 維生 维生 營養 营养 直連 直连 chip|Chips/*.cs UI/Dialog_SMChipPolicy.cs
 庫存 库存 快捷鍵 快捷键 取出 清單 清单 inventory|UI/Dialog_SMInventory.cs UI/SMInventoryInput.cs Storage/MapComponent_StoragePool.Withdraw.cs
 太空 船 黑匣 氣密 气密 氣壓 气压 真空 odyssey|Patches/SMGravshipLifecyclePatch.cs Buildings/Building_SMBlackboxPod.cs Buildings/Building_SMGravPort.cs Storage/SMSafeDropResolver.cs

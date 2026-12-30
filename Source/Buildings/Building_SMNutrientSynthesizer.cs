@@ -101,24 +101,11 @@ namespace StorageMechanism
             }
 
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
-            if (pool == null || pool.ActiveUnitCount <= 0)
-            {
-                SetStatus("SM_CraftStatusNoPool");
-                UpdatePowerDraw(false);
-                return;
-            }
-            if (!pool.AllowsAutoWithdraw || !pool.AllowsHopperContactAbsorb)
-            {
-                SetStatus("SM_CraftStatusSilent");
-                UpdatePowerDraw(false);
-                return;
-            }
-            if (!batchEnabled)
-            {
-                SetStatus("SM_NutSynthStatusStandby");
-                UpdatePowerDraw(false);
-                return;
-            }
+            if (pool == null || pool.ActiveUnitCount <= 0) { SetStatus("SM_CraftStatusNoPool"); UpdatePowerDraw(false); return; }
+            SMNutritionNoticeTracker.TickFlush(Map, pool);
+            SMIceboxFoodPolicyMigration.EnsureIceboxAllowedInExistingPolicies(pool);
+            if (!pool.AllowsAutoWithdraw || !pool.AllowsHopperContactAbsorb) { SetStatus("SM_CraftStatusSilent"); UpdatePowerDraw(false); return; }
+            if (!batchEnabled) { SetStatus("SM_NutSynthStatusStandby"); UpdatePowerDraw(false); return; }
 
             SMNutritionProfile profile = pool.Nutrition;
             if (!string.IsNullOrEmpty(activeOrderRecipeId))
@@ -209,42 +196,45 @@ namespace StorageMechanism
             workRemaining -= WorkStepTicks;
             if (workRemaining > 0f) return;
 
-            bool produced = TrySynthesizeToPoolNow(recipe, out int made);
-            if (produced && made > 0 && activeOrderIsQueued && order.queuedCount > 0)
+            bool produced = TrySynthesizeToPoolNow(recipe, out int made, !activeOrderIsQueued, out bool poolBlocked);
+            if (produced && made > 0)
             {
-                order.queuedCount--;
+                if (activeOrderIsQueued && order.queuedCount > 0) order.queuedCount--;
+                bool doneNow = activeOrderIsQueued ? order.queuedCount <= 0 : pool.GetTotalCount(recipe.OutputDef) >= order.maintainTarget;
+                SMNutritionNoticeTracker.RecordProduced(Map, pool, recipe.OutputDef, made, doneNow);
             }
             ClearActiveOrder();
             UpdatePowerDraw(false);
-            if (!produced) SetStatus("SM_NutSynthStatusNoFeedstock", recipe.DisplayLabel);
+            if (!produced) SetStatus(poolBlocked ? "SM_NutSynthStatusPoolBlocked" : "SM_NutSynthStatusNoFeedstock", recipe.DisplayLabel);
         }
 
         public bool TrySynthesizeToPoolNow(SMNutritionRecipeEntry recipe, out int producedCount)
+            => TrySynthesizeToPoolNow(recipe, out producedCount, false, out _);
+
+        public bool TrySynthesizeToPoolNow(SMNutritionRecipeEntry recipe, out int producedCount, bool requirePoolAcceptance, out bool poolBlocked)
         {
-            producedCount = 0;
+            producedCount = 0; poolBlocked = false;
             if (!IsOperational || recipe?.OutputDef == null || !recipe.IsUnlocked) return false;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(Map);
             if (pool == null || !pool.AllowsAutoWithdraw || !pool.AllowsHopperContactAbsorb) return false;
-
-            if (!TrySynthesizeMealAtomic(pool, pool.Nutrition, recipe, null, out Thing meal) || meal == null)
+            if (!TrySynthesizeMealAtomic(pool, pool.Nutrition, recipe, null, requirePoolAcceptance, out Thing meal, out poolBlocked) || meal == null)
                 return false;
 
-            producedCount = meal.stackCount;
+            IntVec3 drop = InteractionCell.InBounds(Map) ? InteractionCell : Position;
             ThingOwner<Thing> hold = new ThingOwner<Thing>(pool, false, LookMode.Deep);
-            if (!hold.TryAdd(meal, false))
+            try
             {
-                pool.TryRescueOrphan(meal, InteractionCell.InBounds(Map) ? InteractionCell : Position);
-                return true;
+                producedCount = meal.stackCount;
+                if (!hold.TryAdd(meal, false)) { pool.TryRescueOrphan(meal, drop); return true; }
+                if (pool.AllowsIntake(meal) && pool.ComputeAcceptableCount(meal) >= meal.stackCount)
+                    pool.TryStoreFromOwner(hold, meal, meal.stackCount);
+                if (hold.Count > 0)
+                    hold.TryDropAll(drop, Map, ThingPlaceMode.Near, (t, _) => pool.GrantReabsorbLease(t, 2400));
             }
-
-            if (pool.AllowsIntake(meal) && pool.ComputeAcceptableCount(meal) >= meal.stackCount)
+            catch (Exception ex) { Bootstrap.ReportError("NutSynthDeliver", ex); }
+            finally
             {
-                pool.TryStoreFromOwner(hold, meal, meal.stackCount);
-            }
-            if (hold.Count > 0)
-            {
-                IntVec3 drop = InteractionCell.InBounds(Map) ? InteractionCell : Position;
-                hold.TryDropAll(drop, Map, ThingPlaceMode.Near, (t, _) => pool.GrantReabsorbLease(t, 2400));
+                if (meal != null && !meal.Destroyed && !meal.Spawned && meal.holdingOwner == null) pool.TryRescueOrphan(meal, drop);
                 if (hold.Count > 0) pool.RescueAllFromTempOwner(hold, drop);
             }
             return true;
@@ -258,7 +248,11 @@ namespace StorageMechanism
             if (pool == null || !pool.AllowsAutoWithdraw || pool.ActiveUnitCount <= 0) return false;
             SMNutritionRecipeEntry recipe = SMNutritionRegistry.ResolveMainOrDefault(pool.Nutrition.activeMainRecipeId);
             if (recipe == null || recipe.OutputDef == null) return false;
-            return TrySynthesizeMealAtomic(pool, pool.Nutrition, recipe, pawn, out meal);
+            if (SMDiningRoomFoodHelper.TryWithdrawReadyMainMeal(pool, recipe.OutputDef, pawn, this, out meal))
+                return true;
+            if (!TrySynthesizeMealAtomic(pool, pool.Nutrition, recipe, pawn, false, out meal, out _)) return false;
+            if (meal != null && !meal.Destroyed) SMNutritionNoticeTracker.RecordProduced(Map, pool, recipe.OutputDef, meal.stackCount, false);
+            return true;
         }
 
         public bool CanDispenseMainMealForPawn(Pawn pawn, out SMNutritionRecipeEntry recipe)
@@ -269,7 +263,8 @@ namespace StorageMechanism
             if (pool == null || !pool.AllowsAutoWithdraw || pool.ActiveUnitCount <= 0) return false;
             recipe = SMNutritionRegistry.ResolveMainOrDefault(pool.Nutrition.activeMainRecipeId);
             if (recipe == null || recipe.OutputDef == null || !recipe.OutputDef.IsNutritionGivingIngestible) return false;
-            return HasEnoughFeedstock(pool, pool.Nutrition, recipe.NutritionCost, pawn);
+            return SMDiningRoomFoodHelper.HasReadyMainMealInPool(pool, recipe.OutputDef, pawn) ||
+                   HasEnoughFeedstock(pool, pool.Nutrition, recipe.NutritionCost, pawn);
         }
 
         public static bool HasEnoughFeedstock(MapComponent_StoragePool pool, SMNutritionProfile profile, float nutritionCost, Pawn consumer)
@@ -300,67 +295,79 @@ namespace StorageMechanism
             SMNutritionProfile profile,
             SMNutritionRecipeEntry recipe,
             Pawn consumer,
-            out Thing producedMeal)
+            bool requirePoolAcceptance,
+            out Thing producedMeal,
+            out bool poolBlocked)
         {
-            producedMeal = null;
+            producedMeal = null; poolBlocked = false;
             if (recipe?.OutputDef == null || float.IsNaN(recipe.NutritionCost) || float.IsInfinity(recipe.NutritionCost) ||
                 recipe.NutritionCost <= 0.001f || recipe.OutputCount <= 0 || recipe.OutputCount > Math.Max(1, recipe.OutputDef.stackLimit))
                 return false;
             float needed = recipe.NutritionCost - 0.0001f;
+            var planned = new List<(Thing stack, int want, float nut)>(8);
+            foreach (KeyValuePair<ThingDef, List<Thing>> kv in pool.GetIndexedStacks())
+            {
+                if (needed <= 0f) break;
+                if (!profile.AllowsIngredient(kv.Key)) continue;
+                List<Thing> list = kv.Value;
+                for (int i = 0; i < list.Count && needed > 0f; i++)
+                {
+                    Thing s = list[i];
+                    if (s == null || s.Destroyed || !pool.IsStackUsable(s, consumer) || RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
+                    if (!SMNutritionProfile.IsFeedstockAllowedForPawn(s, consumer)) continue;
+                    int avail = pool.AvailableToWithdraw(s, null);
+                    float nut = s.GetStatValue(StatDefOf.Nutrition);
+                    if (avail <= 0 || nut <= 0f) continue;
+                    int want = Math.Min(avail, Math.Max(1, Mathf.CeilToInt(Mathf.Max(0f, needed) / nut)));
+                    if (want <= 0) continue;
+                    planned.Add((s, want, nut));
+                    needed -= want * nut;
+                }
+            }
+            if (needed > 0f) return false;
+
+            float withdrawNeeded = recipe.NutritionCost - 0.0001f;
             ThingOwner<Thing> temp = new ThingOwner<Thing>(pool, false, LookMode.Deep);
             List<ThingDef> usedDefs = new List<ThingDef>(4);
+            Thing meal = null;
             bool committed = false;
             try
             {
-                foreach (KeyValuePair<ThingDef, List<Thing>> kv in pool.GetIndexedStacks())
+                for (int i = 0; i < planned.Count && withdrawNeeded > 0f; i++)
                 {
-                    if (needed <= 0f) break;
-                    if (!profile.AllowsIngredient(kv.Key)) continue;
-                    List<Thing> snap = new List<Thing>(kv.Value);
-                    for (int i = 0; i < snap.Count && needed > 0f; i++)
-                    {
-                        Thing s = snap[i];
-                        if (s == null || s.Destroyed || !pool.IsStackUsable(s, consumer) || RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
-                        if (!SMNutritionProfile.IsFeedstockAllowedForPawn(s, consumer)) continue;
-                        int avail = pool.AvailableToWithdraw(s, null);
-                        float nut = s.GetStatValue(StatDefOf.Nutrition);
-                        if (avail <= 0 || nut <= 0f) continue;
-                        int want = Math.Min(avail, Math.Max(1, Mathf.CeilToInt(Mathf.Max(0f, needed) / nut)));
-                        if (want <= 0) continue;
-                        int moved = pool.TryWithdrawToContainer(this, s, want, temp, out _);
-                        if (moved > 0)
-                        {
-                            needed -= moved * nut;
-                            if (!usedDefs.Contains(s.def)) usedDefs.Add(s.def);
-                        }
-                    }
+                    var p = planned[i];
+                    if (p.stack == null || p.stack.Destroyed) continue;
+                    int moved = pool.TryWithdrawToContainer(this, p.stack, p.want, temp, out _);
+                    if (moved > 0) { withdrawNeeded -= moved * p.nut; if (!usedDefs.Contains(p.stack.def)) usedDefs.Add(p.stack.def); }
                 }
-                if (needed > 0f) return false;
+                if (withdrawNeeded > 0f) return false;
 
-                Thing meal = ThingMaker.MakeThing(recipe.OutputDef);
+                meal = ThingMaker.MakeThing(recipe.OutputDef);
                 if (meal == null) return false;
                 meal.stackCount = Math.Min(Math.Max(1, recipe.OutputCount), Math.Max(1, recipe.OutputDef.stackLimit));
                 CompIngredients compIng = meal.TryGetComp<CompIngredients>();
-                if (compIng != null)
-                {
-                    for (int i = 0; i < usedDefs.Count; i++) compIng.RegisterIngredient(usedDefs[i]);
-                }
+                if (compIng != null) for (int i = 0; i < usedDefs.Count; i++) compIng.RegisterIngredient(usedDefs[i]);
 
-                // Single commit point: guarantee meal delivery before isolated feedstock cleanup & feedback.
+                if (consumer != null)
+                {
+                    FoodPolicy cp = consumer.foodRestriction?.CurrentFoodPolicy;
+                    if ((cp != null && !cp.Allows(meal)) || !FoodUtility.WillEat(consumer, meal, consumer, true, false))
+                    { meal.Destroy(DestroyMode.Vanish); meal = null; return false; }
+                }
+                if (requirePoolAcceptance && (!pool.AllowsIntake(meal) || pool.ComputeAcceptableCount(meal) < meal.stackCount))
+                { meal.Destroy(DestroyMode.Vanish); meal = null; poolBlocked = true; return false; }
+
                 producedMeal = meal;
                 committed = true;
                 try { temp.ClearAndDestroyContents(DestroyMode.Vanish); }
                 catch (Exception ex) { Bootstrap.ReportError("NutSynthCleanup", ex); }
-                try
-                {
-                    SoundDef sfx = ThingDefOf.NutrientPasteDispenser?.building?.soundDispense;
-                    if (sfx != null && Map != null) sfx.PlayOneShot(new TargetInfo(Position, Map));
-                }
+                try { ThingDefOf.NutrientPasteDispenser?.building?.soundDispense?.PlayOneShot(new TargetInfo(Position, Map)); }
                 catch { }
                 return true;
             }
             catch (Exception ex)
             {
+                if (!committed && meal != null && !meal.Destroyed) meal.Destroy(DestroyMode.Vanish);
                 Bootstrap.ReportError("NutSynthAtomic", ex);
                 return false;
             }
@@ -385,25 +392,11 @@ namespace StorageMechanism
             }
         }
 
-        private void ClearActiveOrder()
-        {
-            activeOrderRecipeId = null;
-            activeOrderIsQueued = false;
-            workTotal = 0f;
-            workRemaining = 0f;
-        }
+        private void ClearActiveOrder() { activeOrderRecipeId = null; activeOrderIsQueued = false; workTotal = 0f; workRemaining = 0f; }
 
-        private void UpdatePowerDraw(bool working)
-        {
-            if (powerComp == null) return;
-            powerComp.PowerOutput = working ? -ActivePowerWatts : -StandbyPowerWatts;
-        }
+        private void UpdatePowerDraw(bool working) { if (powerComp != null) powerComp.PowerOutput = working ? -ActivePowerWatts : -StandbyPowerWatts; }
 
-        private void SetStatus(string key, string arg = "")
-        {
-            statusKey = key;
-            statusArg = arg ?? string.Empty;
-        }
+        private void SetStatus(string key, string arg = "") { statusKey = key; statusArg = arg ?? string.Empty; }
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {

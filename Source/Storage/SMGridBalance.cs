@@ -25,8 +25,11 @@ namespace StorageMechanism
             {
                 if (!pool.IsStackUsable(t, null) || SMThingLedgerItemOps.IsUniqueInstance(t)) continue;
                 int free = pool.AvailableToWithdraw(t);
-                if (free <= 0 || (dest != null && (!dest.AllowsIntake(t) || dest.ComputeAcceptableCount(t) <= 0))) continue;
-                avail = free;
+                if (free <= 0) continue;
+                int capacity = dest == null ? t.stackCount : dest.ComputeAcceptableCount(t);
+                int transferable = SMGlobalGridLogic.ComputeTransferCount(free, free, t.stackCount, capacity, false);
+                if (transferable <= 0) continue;
+                avail = transferable;
                 return t;
             }
             return null;
@@ -75,7 +78,7 @@ namespace StorageMechanism
                     if (deficit <= 0) continue;
                     string reason = !dst.IsLinked ? "SM_PreviewDestOffline"
                         : !dst.Pool.Logistics.autoBalance ? "SM_PreviewAutoOff"
-                        : dst.Pool.Ops.planTarget >= 0 ? "SM_PreviewEvacActive"
+                        : dst.Pool.Ops.EvacActive ? "SM_PreviewEvacActive"
                         : !dst.Facts.HasAcceptingUnits ? "SM_PreviewDestFull" : null;
                     if (reason != null)
                     {
@@ -90,15 +93,26 @@ namespace StorageMechanism
                         if (src == dst || src?.Pool == null) continue;
                         var offer = src.Pool.Logistics.rules.Find(r => r.item == wanted.item && r.send);
                         if (offer == null) continue;
-                        bestSrc = src.MapLabel;
-                        if (!src.IsLinked || !src.Pool.Logistics.autoBalance) { blockKey = "SM_PreviewDonorOffline"; continue; }
-                        if (src.Pool.ReadinessMode != SMReadinessMode.Normal || !src.Pool.AllowsAutoWithdraw) { blockKey = "SM_PreviewDonorReadiness"; continue; }
-                        if (src.Pool.Ops.planTarget >= 0) { blockKey = "SM_PreviewEvacActive"; continue; }
+                        string reasonForSource = !src.IsLinked || !src.Pool.Logistics.autoBalance ? "SM_PreviewDonorOffline"
+                            : src.Pool.ReadinessMode != SMReadinessMode.Normal || !src.Pool.AllowsAutoWithdraw ? "SM_PreviewDonorReadiness"
+                            : src.Pool.Ops.EvacActive ? "SM_PreviewEvacActive" : null;
+                        if (reasonForSource != null)
+                        {
+                            if (bestSend == 0) { bestSrc = src.MapLabel; blockKey = reasonForSource; }
+                            continue;
+                        }
                         long avail = Free(src.Pool, def, (long)offer.target + def.stackLimit);
                         int ask = Quota(avail, offer, stored, wanted, def.stackLimit);
                         if (ask > 0) ask = Math.Min(ask, src.Pool.Surplus(def));
-                        if (ask <= 0) { blockKey = "SM_PreviewDonorReserve"; continue; }
-                        if (Pick(src.Pool, def, dst.Pool, out int free) == null) { blockKey = "SM_PreviewDestBlocked"; continue; }
+                        if (ask <= 0 || Pick(src.Pool, def, dst.Pool, out int free) == null)
+                        {
+                            if (bestSend == 0)
+                            {
+                                bestSrc = src.MapLabel;
+                                blockKey = ask <= 0 ? "SM_PreviewDonorReserve" : "SM_PreviewDestBlocked";
+                            }
+                            continue;
+                        }
                         int can = Math.Min(free, ask);
                         if (can > bestSend) { bestSend = can; bestSrc = src.MapLabel; blockKey = "SM_PreviewReady"; }
                     }
@@ -130,7 +144,7 @@ namespace StorageMechanism
                 CollectNodeSnapshots(balanceNodes);
                 foreach (var node in balanceNodes)
                 {
-                    if (node.Pool.Ops.planTarget >= 0 || !node.IsLinked || !node.Pool.Logistics.autoBalance || !node.Facts.HasAcceptingUnits) continue;
+                    if (node.Pool.Ops.EvacActive || !node.IsLinked || !node.Pool.Logistics.autoBalance || !node.Facts.HasAcceptingUnits) continue;
                     foreach (var rule in node.Pool.Logistics.rules)
                         if (rule.receive) requests.Add((node, rule));
                 }
@@ -161,7 +175,7 @@ namespace StorageMechanism
             {
                 if (donorCursor >= balanceNodes.Count) donorCursor = 0;
                 var src = balanceNodes[donorCursor++];
-                if (src.Pool.Ops.planTarget >= 0 || src == dst || !src.IsLinked || !src.Pool.Logistics.autoBalance || !src.Pool.AllowsAutoWithdraw ||
+                if (src.Pool.Ops.EvacActive || src == dst || !src.IsLinked || !src.Pool.Logistics.autoBalance || !src.Pool.AllowsAutoWithdraw ||
                     src.Pool.ReadinessMode != SMReadinessMode.Normal) continue;
                 var offer = src.Pool.Logistics.rules.Find(r => r.item == wanted.item && r.send);
                 if (offer == null) continue;

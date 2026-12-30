@@ -1,71 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_ProtoCore.label>初代分揀中樞</SM_ProtoCore.label>
-  <SM_ProtoCore.description>階段 I 儲能核心，無需高級零件即可建造。通電後為本圖虛空庫存池提供 512 個堆疊槽位，內部食物與有機物資保持原始新鮮度永久凍結。選中後可一路原地不斷電升階至階段 VI 無限容量終極核心。</SM_ProtoCore.description>
+  <SM_ProtoCore.description>因為原版倉庫擺滿兩百個貨架還要開四臺空調實在太蠢了——小人走進倉庫像在跑迷宮，一個空投砸下來整屋玉米當場烤爆米花。\n\nicebox 忍無可忍，拿標準工業零件硬生生焊出了這臺初代虛空倉儲中樞，還順手往殼子裡塞了極寒分揀線圈，運轉時自帶冷氣機效果。通電後立刻提供 512 個永久保鮮的虛空堆疊槽位，核心本身就能當取物口，還能原地不斷電一路升階到無限容量的永恆虛空核心。溫馨提示：開荒期別跟它客氣，什麼都能往裡塞，反正不會壞。</SM_ProtoCore.description>
 
   <SM_FieldRack.label>野戰磁帶集裝架</SM_FieldRack.label>
-  <SM_FieldRack.description>階段 I 擴展存儲架，佔地僅 1×2。通電後為本圖虛空庫存池額外累加 128 個堆疊槽位，內部食物與物資永久保鮮。</SM_FieldRack.description>
+  <SM_FieldRack.description>icebox 早期還沒想通「單核心原地升階」之前畫出來的老古董擴展架（現僅為舊存檔相容保留）。雖然已經退出現役藍圖，但通電後依舊任勞任怨地替虛空庫存池額外提供 128 個永久保鮮槽位，堪稱 icebox 實驗室的活化石。</SM_FieldRack.description>
 
   <SM_Hopper.label>制式吞吐漏斗</SM_Hopper.label>
-  <SM_Hopper.description>階段 I 虛空入庫設施。通電後接收殖民者或搬運機放入的物資，並自動吸入本圖虛空庫存池、立刻騰空格位。物品篩選與搬運優先度統一依附主核心「全圖入庫篩選」。</SM_Hopper.description>
+  <SM_Hopper.description>因為看著滿地亂丟的鋼材、布料和敵人掉下來的破爛衣服實在太讓人強迫症發作，icebox 乾脆造了這個刷滿黃黑警示紋的重型虛空垃圾桶——啊不是，吞吐漏斗。\n\n殖民者或搬運機只要把物資往裡一丟，瞬間吸進虛空池騰出地面；高階研究解鎖後還能直接隔空範圍吸物。更貼心的是，所有吞吐漏斗的收料清單與優先度都完全聽命於主核心「儲存條件」，改一次全圖同步。溫馨提示：icebox 再三提醒，禁止把不聽話的囚犯塞進漏斗裡試圖打包。</SM_Hopper.description>
 
   <SM_Terminal.label>立式配給終端</SM_Terminal.label>
-  <SM_Terminal.description>零配置按需取物終端。通電後，殖民者在建造、工作台製作、醫療救治、手術、進食或加燃料時，會自動走到最近的終端前取出所需物資。點擊下方「虛空庫存」按鈕可隨時搜尋或提取全庫物品。</SM_Terminal.description>
+  <SM_Terminal.description>因為以前殖民者為了拿 1 顆草藥或 5 塊鋼材，總喜歡橫跨半張地圖散步兩小時，走到一半還順便餓到精神崩潰。\n\nicebox 看得血壓飆升，直接做出這臺插電即用的立式虛空提領終端：蓋房、做工、醫療、手術、吃飯、換裝、加燃料，小人全都會自動走到最近的終端領料，再也不用跑斷腿。點開「虛空庫存」還能隨時翻找全圖家當。溫馨提示：擺在餐廳裡能有效吸引小人自己來領飯吃，別問為什麼，問就是 icebox 人因工程學。</SM_Terminal.description>
 
   <SM_WallTerminal.label>嵌牆配給終端</SM_WallTerminal.label>
-  <SM_WallTerminal.description>可直接安裝在牆面上的零配置虛空取物終端，不阻擋通行。通電後，殖民者在車間、餐廳、病房或工地附近可就近走到牆邊取用所需原料、餐食、醫藥或建材。</SM_WallTerminal.description>
+  <SM_WallTerminal.description>「走廊已經窄得像沙丁魚罐頭了，誰還擺得下立式終端啊！」——這是 icebox 當年裝修醫院和廚房時摔掉第三把扳手後的真實心聲。\n\n於是他直接把終端機壓扁嵌進牆裡，完全不佔走道格位，通電即享與立式終端相同的全功能。往病房、餐廳、緊湊車間的牆上一鑲，小人伸手就能從牆裡掏出藥品、食材和武器。溫馨提示：牆拆了終端會跟著掉下來，請勿對著承重牆發洩情緒。</SM_WallTerminal.description>
 
   <SM_FloorAnchor.label>地坪配給錨點</SM_FloorAnchor.label>
-  <SM_FloorAnchor.description>嵌入式 10W 超低功耗地坪取物錨點，與地面齊平、完全不阻擋通行也不佔用建築格位。可鋪設在車間工作台旁、病房走道、餐廳或工地中央，通電後殖民者可就近踩踏錨點自動從虛空庫存池取料。</SM_FloorAnchor.description>
+  <SM_FloorAnchor.description>因為就連嵌牆終端都還得找一面牆來貼，icebox 乾脆把虛空接駁口拍平塞進地板裡——功耗僅 10W，踩在上面完全不卡腳，也不佔一般建築空間。\n\n直接鋪在工作台腳邊、病床走道或露天工地中央，通電後小人低頭就能從腳底下掏出整座倉庫的材料。溫馨提示：別問為什麼人踩在空間折疊口上不會掉進虛空，問就是 icebox 貼了防滑鋼化玻璃。</SM_FloorAnchor.description>
 
   <SM_ArrayCore.label>陣列主控機關</SM_ArrayCore.label>
-  <SM_ArrayCore.description>階段 II 儲能主控核心，由初代分揀中樞原地升級而成。通電後為本圖虛空庫存池提供 2,500 個堆疊槽位，兼具更高結構耐久與穩定吞吐能力。</SM_ArrayCore.description>
+  <SM_ArrayCore.description>當你的殖民地開始囤積上萬單位玉米、幾百件海盜衣服和一整個軍火庫時，初代分揀中樞的 512 格很快就會被塞到冒煙。\n\nicebox 順手把單軸線圈換成多組同步折疊電容陣列，並加厚了極寒散冷模組：由初代核心原地不斷電升階而成，通電即提供 2,500 個永久保鮮槽位，被動降溫更猛、多終端同時提領也絲滑不卡頓。溫馨提示：別再問為什麼它比冰箱還冷，icebox 名字裡都寫著冰盒了。</SM_ArrayCore.description>
 
   <SM_FoldUnit.label>制式折疊貨櫃</SM_FoldUnit.label>
-  <SM_FoldUnit.description>階段 II 高密度擴展貨櫃，佔地僅 1×2。通電後為本圖虛空庫存池額外累加 1,024 個堆疊槽位，內部食物與有機物資永久保持原始新鮮度。</SM_FoldUnit.description>
+  <SM_FoldUnit.description>icebox 早期「貨櫃疊疊樂」時期遺留下來的老式高密度擴展單元（舊存檔相容建築）。雖然後來被單核心原地升階方案取代，通電後仍能老老實實為本圖虛空池額外提供 1,024 個永久保鮮堆疊槽位。</SM_FoldUnit.description>
 
   <SM_PhaseMatrix.label>高密相位矩陣</SM_PhaseMatrix.label>
-  <SM_PhaseMatrix.description>階段 III 宇航級相位儲能核心，由陣列主控機關原地升級而成。通電後提供 12,000 個堆疊槽位，內建 EMP 免疫與太陽閃焰應急超級電容。</SM_PhaseMatrix.description>
+  <SM_PhaseMatrix.description>太陽閃焰一來，全基地斷電、冰箱全滅、防線癱瘓，這誰頂得住？icebox 在被閃焰坑掉第三庫頂級食材後，直接給相位折疊核心套上全包電磁屏蔽裝甲，還硬塞進一顆能撐 8 小時的應急超級電容。\n\n由陣列主控機關原地升階而成，通電提供 12,000 個堆疊槽位，天生免疫 EMP 並自帶閃焰不斷線保護，極寒壓溫火力全開。溫馨提示：現在就算天上太陽發脾氣，icebox 的冷庫照樣給你凍得像南極。</SM_PhaseMatrix.description>
 
-  <SM_GravWall.label MayRequire="ludeon.rimworld.odyssey">艦載重裝儲能艙壁</SM_GravWall.label>
-  <SM_GravWall.description MayRequire="ludeon.rimworld.odyssey">階段 III 反重力船專用氣密重裝艙壁，必須錨定於反重力船甲板（Substructure）上建造，自帶牆內輸電並防太空真空。每格零船艙佔地提供 900HP 裝甲與 384 個虛空堆疊槽位，隨艦起降不丟物。</SM_GravWall.description>
 
-  <SM_GravPort.label MayRequire="ludeon.rimworld.odyssey">艦載艙壁配給口</SM_GravPort.label>
-  <SM_GravPort.description MayRequire="ludeon.rimworld.odyssey">階段 III 反重力船專屬氣密存取一體艙壁（僅限船體 Substructure 建造，900HP，80W，256 槽，不含 8h 超級電容）。可旋轉指定艙內專屬站立格（防建築與堆物覆蓋），船員站於該格既可自動取料，也可直接手遞入庫不落地。</SM_GravPort.description>
 
-  <SM_BlackboxPod.label MayRequire="ludeon.rimworld.odyssey">迫降黑匣子救生艙</SM_BlackboxPod.label>
-  <SM_BlackboxPod.description MayRequire="ludeon.rimworld.odyssey">艦載儲能艙壁或最後一座儲能核心在戰鬥、真空事故或迫降中損毀時自動彈射的高耐久黑匣子救生艙（3,000HP，完全耐火、耐真空、內部物資永久保鮮）。選中後可一鍵回收至虛空庫存池或在加壓室內安全卸出。</SM_BlackboxPod.description>
 
   <SM_AmmoPylon.label>陣地自動供彈樁</SM_AmmoPylon.label>
-  <SM_AmmoPylon.description>階段 III 戰術防線供彈節點（1×1，1,200HP，60W）。通電後自動以 D0 原子事務從虛空庫存池為半徑 12.9 格內的友軍砲塔（原版機槍／迫擊砲及 DMS／VFE 砲塔）秒補彈藥；支援禮讓砲塔管道網與全域戰備防禦模式。</SM_AmmoPylon.description>
+  <SM_AmmoPylon.description>每次大襲擊打到一半，迫擊砲和機槍啞火，搬彈藥的小人剛衝出去就吃了對方一發流彈——icebox 看完這齣悲劇，直接把虛空傳送口架到了戰壕後面。\n\n通電後自動從虛空庫存池替半徑 12.9 格內的友軍砲塔、迫擊砲與相容模組武器即時補彈（涵蓋原版、DMS、VFE 與 CE 隔離橋接）；遇到已接專用彈道管線的砲塔還會自動禮讓，並服從全域戰備模式。溫馨提示：彈藥管夠，但打完別怪 icebox 沒提醒你鋼材見底了。</SM_AmmoPylon.description>
 
   <SM_PodLoader.label>戰術彈射裝填器</SM_PodLoader.label>
-  <SM_PodLoader.description>階段 III 戰術物流裝填節點（1×1，600HP，60W）。通電後自動掃描半徑 10.9 格內待裝填的空投艙與穿梭機，嚴格按物資出庫後 100% 真實原始重量預校驗載重上限，經由 D0 原子事務直接從虛空庫存池秒填剩餘清單，並提供空投艙／旅隊瞬發裝填控制台。</SM_PodLoader.description>
+  <SM_PodLoader.description>排一次十艙空投突襲，殖民者光搬物資就能從天亮搬到天黑，等裝完敵人都老死了。icebox 實在受不了這種龜速後勤，直接造了這臺全自動戰術彈射裝填器。\n\n通電後自動掃描半徑 10.9 格內待命的空投艙與穿梭機，依真實重量精準核對載重上限並從虛空池秒速灌滿清單；開控制台還能為空投與遠行旅隊一鍵瞬發配裝。溫馨提示：icebox 嚴正聲明，本機只負責秒裝貨，空投歪到敵方機槍陣臉上概不負責。</SM_PodLoader.description>
 
   <SM_DecoyCore.label>誘餌偽核機關</SM_DecoyCore.label>
-  <SM_DecoyCore.description>階段 II 戰術誘敵裝甲偽核（2×2，2,200HP，40W）。不提供存儲槽位、不存放任何真實物資，通電廣播後模擬高價值儲能核心電磁特徵，優先吸引半徑 28 格內的海盜與敵對襲擊者集火，保護真正的虛空核心。</SM_DecoyCore.description>
+  <SM_DecoyCore.description>工兵和空投海盜老是精準摸向你的主核心？icebox 笑著拿出一個裡面完全空的厚鐵殼，在裡面塞了全功率電磁訊號擴音器，24 小時朝敵人狂喊「快來打我，這裡面全是白銀和塑鋼！」\n\n本機不存放物資也不提供槽位，但通電後能吸引半徑 28 格內的海盜與工兵優先集火這塊硬骨頭，替真正的儲能核心爭取火力覆蓋時間。溫馨提示：icebox 稱此戰術為「電子稻草人」，對沒帶腦子的海盜特別有效。</SM_DecoyCore.description>
 
-  <SM_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">機兵整備改裝架</SM_MechModBay.label>
-  <SM_MechModBay.description MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">階段 II 機兵與外骨骼整備平台（2×2，1,000HP，120W）。支援友軍機械體右鍵入架停靠鎖定，並直接從本圖虛空庫存池中挑選武器、裝甲或戰術模組建立待施工改裝佇列（與 D0 事務預留聯動，零地面散落、零複製）。</SM_MechModBay.description>
 
   <SM_Singularity.label>奇點折疊核心倉</SM_Singularity.label>
-  <SM_Singularity.description>階段 IV 宏觀奇點核心，由高密相位矩陣原地升級而成。提供 60,000 個堆疊槽位並作為跨地圖並網主樞紐，可繼續升級至階段 V 視界坍縮核心。</SM_Singularity.description>
+  <SM_Singularity.description>當單張地圖的倉庫已經滿足不了你的野心，icebox 直接把一顆微型人造奇點塞進磁場約束環裡——別問這東西為什麼沒把整顆星球吸進去，問就是 icebox 磁環鎖得夠死。\n\n由高密相位矩陣原地升階而成，通電即提供 60,000 個永久保鮮槽位，同時作為「跨地圖虛空並網」與戰術補給箱的主樞紐，讓主基地物資橫跨星區直達前哨。溫馨提示：請勿把手指伸進磁環縫隙，除非你想體驗原子級瘦身。</SM_Singularity.description>
 
   <SM_HorizonCore.label>視界坍縮核心</SM_HorizonCore.label>
-  <SM_HorizonCore.description>階段 V 局部事件視界儲能核心，由奇點折疊核心倉原地升級而成。單台提供 250,000 個堆疊槽位、完全免疫虛空過載與 EMP，可繼續昇華為階段 VI 無限容量永恆虛空核心。</SM_HorizonCore.description>
+  <SM_HorizonCore.description>到了遊戲大後期，整個殖民地的產能堪比星際兵工廠，60,000 格偶爾都會被倉鼠病玩家塞到報警。icebox 眉頭一皺，把奇點再往事件視界邊緣猛壓了一把。\n\n由奇點折疊核心倉原地升階而成，單臺直接提供 250,000 個堆疊槽位，永久免疫 EMP 與虛空過載事件，任憑電網震盪也穩如泰山。溫馨提示：icebox 懷疑這東西已經比大多數小人的格局都大，還可進一步昇華至終局形態。</SM_HorizonCore.description>
 
   <SM_EternityCore.label>永恆虛空核心</SM_EternityCore.label>
-  <SM_EternityCore.description>階段 VI 終極無上限儲能核心，由視界坍縮核心投入巨量戰略材料原地昇華而成。提供真正無限（∞）堆疊槽位、10,000HP 堡壘級無損裝甲、永久免疫 EMP 與虛空過載，是失能機關物流體系的終局奇觀。</SM_EternityCore.description>
+  <SM_EternityCore.description>倉鼠病玩家的終極夢想、物理學家的集體惡夢——icebox 在歷經數百次炸庫實驗後，終於把六片白色複合裝甲環抱的穩定方晶推向了空間折疊的盡頭。\n\n由視界坍縮核心投入巨量戰略物資原地昇華而成，提供真正意義上的無限（∞）堆疊容量、10,000 HP 堡壘裝甲與 -35°C 極寒壓溫，永久免疫 EMP 與虛空過載。溫馨提示：現在你就算把整顆邊緣星球的石頭全挖回家，icebox 也保證它連一格紅燈都不會亮。</SM_EternityCore.description>
 
   <SM_SupplyCrate.label>跨圖戰術補給箱</SM_SupplyCrate.label>
-  <SM_SupplyCrate.description>階段 IV 免電遠征戰術補給箱（1×2，800HP）。接入跨圖並網後可設定食物、醫藥、燃料與耗材目標配額及補給週期，定時從主基地奇點虛空池經 D0 原子扣料補充。支援未載入地圖離線記帳與進圖冪等防重生成。</SM_SupplyCrate.description>
+  <SM_SupplyCrate.description>派遠征隊去分基地挖礦或打前哨戰，最煩的就是每隔兩天要重新打包商隊送飯送藥。icebox 順手在補給箱底焊了顆無源相位信標，插在地上不用拉電線就能偷連家裡的主庫。\n\n接入階段 IV 奇點跨圖並網後，設定食物、醫藥、燃料與耗材配額，即可定時從主基地虛空池自動補貨（也支援本地常備與戰備專用模式）。溫馨提示：別問它為什麼不用電也能傳送物資，icebox 說這是靠奇點那頭倒貼電費。</SM_SupplyCrate.description>
 
   <SM_CraftTerminal.label>自動製作終端</SM_CraftTerminal.label>
-  <SM_CraftTerminal.description>階段 III 機械臂自動加工終端（1×1，可放置於任意工作台前的交互格／原座椅位置）。通電後自動掃描本圖虛空庫存與對應工作台的待辦帳單，經 D0 原子扣料自動加工並將成品直接回存虛空池（尊重「放地上」帳單）。獨立運行時品質上限「極佳」，接入「智造演算主伺服器」後可大幅提速並解鎖大師／傳說品質。關閉開關即可將工作台讓回殖民者。</SM_CraftTerminal.description>
+  <SM_CraftTerminal.description>看著工藝 20 的大師每天坐在精密裝配台前搓幾百個普通零件，icebox 替他心痛了整整三秒，然後直接造了這臺 1×1 雙機械臂自動代工站塞在工作台座椅格上。\n\n通電後自動掃描工作台帳單（同時相容 Mines 2.0、邊緣石油與 DMS 自封裝組裝台），從虛空池扣料加工並將成品直接回庫；獨立運作品質上限為「極佳」，連線「智造演算主伺服器」後可突破大師與傳說品質。隨時關機就能讓小人接手。溫馨提示：本機不會抱怨沒有桌子吃飯，也不會因為餓肚子把你剛做好的裝備砸了。</SM_CraftTerminal.description>
 
   <SM_CraftServer.label>智造演算主伺服器</SM_CraftServer.label>
-  <SM_CraftServer.description>階段 III 起解鎖的 2×2 太空工業算力主機（可自訂命名，並從虛空池原地升階至 Lv.4 永恆算力矩陣）。為全圖自動製作終端提供算力加速（+20%～+110%）、等效技能加成（+2～+8）並突破品質上限：Lv.1 解鎖「大師（4%）」，Lv.2～Lv.4 逐步解鎖「傳說（1.5%→4.5%→10%）」。功耗與排熱會隨並發運轉的製作終端數量急劇攀升；室溫超過 45°C 會熱節流降頻，達 75°C 觸發過熱保護停機，建議部署在極寒核心機房或配備強力製冷。</SM_CraftServer.description>
+  <SM_CraftServer.description>想讓自動製作終端搓出傳說裝備？那得有個夠聰明的大腦來算刀路——icebox 把整整四格機櫃塞滿了超頻太空算力卡，代價是這傢伙耗電像抽水機、發熱像小太陽。\n\n可自訂命名並消耗虛空池物資原地升階至 Lv.4，為全圖自動製作終端提供 +20%～+110% 加工加速與 +2～+8 等效技能，並逐步解鎖大師（4%～32%）與傳說（1.5%～10%）品質；室溫超過 45°C 會降頻、達 75°C 則過熱停機。溫馨提示：icebox 強烈建議把它跟儲能核心擺在同一間房裡，一個負責發燒、一個負責冰敷，剛好打平。</SM_CraftServer.description>
 
   <SM_NutrientSynthesizer.label>營養物質生產機</SM_NutrientSynthesizer.label>
-  <SM_NutrientSynthesizer.description>階段 II 緊湊型 1×1 極寒營養合成反應機（待機 120W／量產 420W）。直接接入本圖虛空庫存池，按核心工作台「營養合成」頁設定的方案與原料過濾規則，即時向殖民者與「營養維生晶片」供餐（營養晶片必須依賴本機通電運作），並支援後台自動批量封裝生存食品、軍用口糧及第三方模組註冊的食物配方。</SM_NutrientSynthesizer.description>
+  <SM_NutrientSynthesizer.description>因為傳統廚房佔地大、廚師還老是食物中毒，而原版營養膏又難吃到讓小人集體發瘋，icebox 乾脆把極寒分子重組核心塞進這臺 1×1 緊湊機體裡（待機 120W／封裝 420W）。\n\n直連虛空池生食即時出餐，主打 +6 心情與 12 種盲盒 Buff 的「icebox特製營養膏」，也可於核心「營養合成」頁鎖定主餐份數、切換各式料理、後台自動封裝軍用口糧，並作為「營養維生晶片」的專屬供餐中樞。溫馨提示：放進餐廳裡，小人肚子餓就會乖乖來排隊領餐，廚房終於不用再洗地板了。</SM_NutrientSynthesizer.description>
 </LanguageData>

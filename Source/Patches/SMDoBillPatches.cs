@@ -94,7 +94,7 @@ namespace StorageMechanism
             }
             if (giver is Building_WorkTableAutonomous)
             {
-                return giver.def.IsMechGestator && bill is Bill_ProductionMech bm && bm.State == FormingState.Gathering && !bill.recipe.allowMixingIngredients;
+                return bill is Bill_Autonomous ba && ba.State == FormingState.Gathering;
             }
             return giver is Building_WorkTable && bill is Bill_Production && !(bill is Bill_Autonomous);
         }
@@ -244,9 +244,19 @@ namespace StorageMechanism
                         }
                     }
                 }
-                if (billGiver is Building_MechGestator gestator && gestator.innerContainer != null)
+                if (billGiver is Building_WorkTableAutonomous autoTable && autoTable.innerContainer != null)
                 {
-                    foreach (Thing inner in gestator.innerContainer)
+                    foreach (Thing inner in autoTable.innerContainer)
+                    {
+                        if (inner != null && !combined.Contains(inner))
+                        {
+                            combined.Add(inner);
+                        }
+                    }
+                }
+                else if (TryGetFortifiedAutonomousContainer(billGiver, out ThingOwner fffContainer))
+                {
+                    foreach (Thing inner in fffContainer)
                     {
                         if (inner != null && !combined.Contains(inner))
                         {
@@ -326,6 +336,32 @@ namespace StorageMechanism
             return t != null && !t.Spawned && t.holdingOwner?.Owner is Building_SMStorageUnit;
         }
 
+        internal static bool IsFortifiedAutonomousTable(Thing t)
+        {
+            if (t == null) return false;
+            Type tp = t.GetType();
+            while (tp != null)
+            {
+                if (string.Equals(tp.FullName, "Fortified.Building_WorkTableAutonomous", StringComparison.Ordinal))
+                    return true;
+                tp = tp.BaseType;
+            }
+            return false;
+        }
+
+        private static bool TryGetFortifiedAutonomousContainer(Thing t, out ThingOwner container)
+        {
+            container = null;
+            if (!IsFortifiedAutonomousTable(t)) return false;
+            try
+            {
+                FieldInfo f = AccessTools.Field(t.GetType(), "innerContainer");
+                container = f?.GetValue(t) as ThingOwner;
+                return container != null && container.Count > 0;
+            }
+            catch { return false; }
+        }
+
         private static void ConvertOrPrepareDoBillJob(Pawn pawn, Bill bill, IBillGiver giver, ref Job __result)
         {
             if (__result == null || __result.def != JobDefOf.DoBill || __result.targetQueueB == null || __result.countQueue == null)
@@ -349,9 +385,12 @@ namespace StorageMechanism
             // Default mode: colonist walks to nearest Terminal to pick up ingredients first!
             // Stage IV SM_DirectLinkChip (or directWorkbenchSupply setting) skips terminal walk and
             // atomically locks & withdraws all bill ingredients at DoBill job start.
+            // Fortified.Building_WorkTableAutonomous uses JobDriver_DoAutonomousBill (not JobDriver_DoBill),
+            // so always route it through SM_FetchDoBillIngredients to hand off FFF_DoAutonomousBill cleanly.
             bool directSetting = StorageMechanismMod.Settings != null && StorageMechanismMod.Settings.directWorkbenchSupply;
             bool hasDirectChip = SMDirectLinkHelper.HasActiveDirectLinkChip(pawn);
-            if (!SMDirectLinkLogic.ShouldSkipTerminalWalkForBill(hasDirectChip, directSetting))
+            bool isFortifiedAuto = IsFortifiedAutonomousTable(giver as Thing);
+            if (isFortifiedAuto || !SMDirectLinkLogic.ShouldSkipTerminalWalkForBill(hasDirectChip, directSetting))
             {
                 if (SMJobDefOf.SM_FetchDoBillIngredients == null)
                 {

@@ -140,4 +140,10 @@
     <reportString>正从营养物质生产机 TargetA 领取餐食。</reportString>
     <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
+  <JobDef MayRequire="ludeon.rimworld.anomaly">
+    <defName>SM_GatherOffering</defName>
+    <driverClass>StorageMechanism.JobDriver_SMGatherOffering</driverClass>
+    <reportString>Collecting ritual offerings from TargetA.</reportString>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
 </Defs>

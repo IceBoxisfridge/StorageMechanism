@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_Research_Tier1.label>野战机电集装</SM_Research_Tier1.label>
-  <SM_Research_Tier1.description>掌握基础的机电虚空收纳原理，可建造初代分拣中枢（512 槽）与制式吞吐漏斗，无需高级零件即可在前期建立永久保鲜的无线虚空仓库。</SM_Research_Tier1.description>
+  <SM_Research_Tier1.description>翻开 icebox 写满涂鸦的第一册《反货架指南》，掌握基础机电虚空收纳原理：无需高级零件即可建造初代分拣中枢（512 槽永久保鲜＋内建取物口）与制式吞吐漏斗，从开局就彻底告别塞满杂物的货架迷宫。</SM_Research_Tier1.description>
 
   <SM_Research_Tier2.label>折叠阵列机关</SM_Research_Tier2.label>
-  <SM_Research_Tier2.description>掌握微电子级空间折叠与阵列协同技术，可将核心原地升级至阶段 II 阵列主控机关（2,500 槽），并解锁立式/嵌墙/地坪终端、诱饵伪核与漏斗范围吸收。</SM_Research_Tier2.description>
+  <SM_Research_Tier2.description>进阶研读 icebox 的空间折叠与人因工程笔记，可将核心原地不断电升级至阶段 II 阵列主控机关（2,500 槽），同步解锁立式／嵌墙／10W 地坪终端、营养物质生产机、诱饵伪核、机兵整备改装架与漏斗隔空范围吸物。</SM_Research_Tier2.description>
 
   <SM_Research_Tier3.label>舰载重装与维生</SM_Research_Tier3.label>
-  <SM_Research_Tier3.description>结合精密装配与高密相位矩阵技术，可将核心原地升级至阶段 III 高密相位矩阵（12,000 槽，EMP 免疫与闪焰超级电容），并解锁供弹桩、空投装填器与自律维生芯片。</SM_Research_Tier3.description>
+  <SM_Research_Tier3.description>解锁 icebox 实验室的军规与自动化工艺：核心原地升阶至阶段 III 高密相位矩阵（12,000 槽，天生 EMP 免疫＋太阳闪焰 8 小时应急超容），并解锁自动制作终端、智造演算主服务器、阵地供弹桩、战术弹射装填器、反重力船储能舱壁与自律／营养维生芯片。</SM_Research_Tier3.description>
 
   <SM_Research_Tier4.label>奇点折叠终章</SM_Research_Tier4.label>
-  <SM_Research_Tier4.description>掌控宏观奇点折叠约束工艺，可将核心原地升级至阶段 IV 奇点折叠核心仓（60,000 槽），并解锁跨地图并网枢纽、跨图定时补给箱与工匠/医官直连芯片。</SM_Research_Tier4.description>
+  <SM_Research_Tier4.description>成功复制 icebox 把微型奇点锁进磁环里的疯狂实验：核心原地升阶至阶段 IV 奇点折叠核心仓（60,000 槽），打通跨地图虚空并网、免电跨图战术补给箱与工匠／医官直连芯片。</SM_Research_Tier4.description>
 
   <SM_Research_Tier5.label>视界坍缩引擎</SM_Research_Tier5.label>
-  <SM_Research_Tier5.description>突破局部事件视界稳定技术，可将奇点核心原地升级至阶段 V 视界坍缩核心（250,000 槽，完全免疫虚空过载事件与 EMP），满足超大型殖民地后期吞吐。</SM_Research_Tier5.description>
+  <SM_Research_Tier5.description>顺着 icebox 在咖啡渍笔记本上留下的事件视界方程式，将奇点核心原地升阶至阶段 V 视界坍缩核心（250,000 槽，永久免疫虚空过载与 EMP），轻松吞下超大型工业殖民地的海啸级产能。</SM_Research_Tier5.description>
 
   <SM_Research_Tier6.label>永恒虚空奇点</SM_Research_Tier6.label>
-  <SM_Research_Tier6.description>抵达失能机关虚空存储技术的终极巅峰：将视界坍缩核心升华为阶段 VI 永恒虚空核心，彻底突破空间上限，获得真正无限槽位（∞）与堡垒级无损装甲。</SM_Research_Tier6.description>
+  <SM_Research_Tier6.description>抵达 icebox 虚空仓储黑科技的终极彼岸：投入巨量战略物资将视界坍缩核心原地升华为阶段 VI 永恒虚空核心，从此彻底挣脱槽位上限（∞ 无限容量）、坐拥 10,000 HP 堡垒装甲与 -35°C 极寒机房。</SM_Research_Tier6.description>
 </LanguageData>

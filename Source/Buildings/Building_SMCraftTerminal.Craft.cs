@@ -233,7 +233,7 @@ namespace StorageMechanism
         {
             int skill = GetCombinedEffectiveSkill(pool, out Building_SMCraftServer server);
             QualityCategory maxQuality = GetMaxProducibleQuality(server);
-            if (!bill.ShouldDoNow() || !SMCraftTerminalLogic.IsBillSupported(bill, skill, maxQuality, out _))
+            if (!bill.ShouldDoNow() || !SMCraftTerminalLogic.IsBillSupported(bill, skill, maxQuality, out _, bench))
             {
                 RefundHeldIngredients(Map, Position);
                 SetStatus("SM_CraftStatusIdle");
@@ -309,7 +309,11 @@ namespace StorageMechanism
             UpdatePowerDraw(false);
             scanCooldown = 0;
 
-            try { bill.Notify_IterationCompleted(null, usedSnapshot); }
+            try
+            {
+                if (bill is Bill_Autonomous) { if (bill.repeatMode == BillRepeatModeDefOf.RepeatCount && --bill.repeatCount <= 0) bill.billStack?.Delete(bill); }
+                else bill.Notify_IterationCompleted(null, usedSnapshot);
+            }
             catch (Exception ex) { Bootstrap.ReportError("CraftTerminalNotifyBill", ex); }
 
             TryCleanupCommittedIngredients();
@@ -319,24 +323,13 @@ namespace StorageMechanism
 
         private void TryCleanupCommittedIngredients()
         {
-            if (heldIngredients == null || heldIngredients.Count == 0)
-            {
-                pendingCleanupAfterCommit = false;
-                return;
-            }
+            if (heldIngredients == null || heldIngredients.Count == 0) { pendingCleanupAfterCommit = false; return; }
             for (int i = heldIngredients.Count - 1; i >= 0; i--)
             {
                 Thing ing = heldIngredients[i];
                 if (ing == null || ing.Destroyed) continue;
-                try
-                {
-                    heldIngredients.Remove(ing);
-                    ing.Destroy(DestroyMode.Vanish);
-                }
-                catch (Exception ex)
-                {
-                    Bootstrap.ReportError("CraftTerminalIngredientCleanup", ex);
-                }
+                try { heldIngredients.Remove(ing); ing.Destroy(DestroyMode.Vanish); }
+                catch (Exception ex) { Bootstrap.ReportError("CraftTerminalIngredientCleanup", ex); }
             }
             pendingCleanupAfterCommit = heldIngredients.Count > 0;
         }

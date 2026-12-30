@@ -41,10 +41,22 @@ foreach ($f in $csFiles) {
 }
 if ($todoHits -gt 15) { Add-Warn "UNFINISHED: ... and $($todoHits - 15) more hits" }
 
+function Get-SMTranslationGate([System.Xml.XmlElement]$Element) {
+    $single = $Element.GetAttribute('MayRequire')
+    $any = $Element.GetAttribute('MayRequireAnyOf')
+    if ($single -and $any) { Add-Fail "L10N_GATE: ambiguous requirement on $($Element.Name)" }
+    if ($single.Contains(',')) { Add-Fail "L10N_GATE: MayRequire cannot represent alternatives on $($Element.Name)" }
+    if ($single) { return "single=$single" }
+    if ($any) { return "any=$any" }
+    return ''
+}
+
 # 2. XML well-formedness & defName prefix/duplicate check
-$xmlDirs = @('About', 'Defs', 'Languages', 'Patches') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
+$xmlDirs = @('About', 'Defs', 'Languages', 'Patches', 'Optional') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
 $xmlFiles = @($xmlDirs | ForEach-Object { Get-ChildItem $_ -Recurse -Filter *.xml -ErrorAction SilentlyContinue })
+$xmlFiles += @(Get-Item -LiteralPath (Join-Path $root 'LoadFolders.xml') -ErrorAction SilentlyContinue)
 $seenDefs = @{}
+$defGates = @{}
 foreach ($xf in $xmlFiles) {
     $rel = $xf.FullName.Substring($root.Length + 1)
     try {
@@ -59,7 +71,8 @@ foreach ($xf in $xmlFiles) {
             $val = $dn.InnerText.Trim()
             if (-not $val) { continue }
             $parentTag = $dn.ParentNode.Name
-            $key = "$parentTag::$val"
+            $key = '{0}::{1}' -f $parentTag,$val
+            $defGates[$key] = Get-SMTranslationGate $dn.ParentNode
             if ($seenDefs.ContainsKey($key)) {
                 Add-Fail "DUP_DEFNAME: $key in $rel (already in $($seenDefs[$key]))"
             } else {
@@ -77,7 +90,7 @@ foreach ($xf in $xmlFiles) {
 # 3. Localization Keyed & DefInjected parity + placeholder + C# key coverage across zh-TW / zh-CN / en
 $langRoot = Join-Path $root 'Languages'
 if (Test-Path $langRoot) {
-    $langs = @('ChineseTraditional', 'ChineseSimplified', 'English')
+    $langs = @('ChineseTraditional', 'ChineseSimplified', 'English', 'Russian')
     $keyMaps = @{}
     foreach ($lg in $langs) {
         $kDir = Join-Path $langRoot "$lg\Keyed"
@@ -144,23 +157,54 @@ if (Test-Path $langRoot) {
     }
 
     # DefInjected parity across zh-TW / zh-CN / en
+    # RimWorld 1.7 ignores MayRequire attributes inside DefInjected.
+    # Compare each translation with both its actual Def and LoadFolders gate.
+    $roots = @{'/' = ''}
+    $folders = Join-Path $root 'LoadFolders.xml'
+    if (!(Test-Path -LiteralPath $folders)) { Add-Fail 'L10N_LOADFOLDERS: missing LoadFolders.xml' }
+    else {
+        [xml]$loadXml = Get-Content -LiteralPath $folders -Raw -Encoding UTF8
+        $entries = $loadXml.SelectNodes('/*/v1.7/li')
+        if (!($entries | Where-Object { $_.InnerText -eq '/' -and !$_.HasAttributes })) {
+            Add-Fail 'L10N_LOADFOLDERS: missing unconditional root'
+        }
+        foreach ($entry in $entries) {
+            $sub = $entry.InnerText.Trim()
+            if ($sub -eq '/') { continue }
+            if ($sub -notmatch '^Optional/[A-Za-z0-9_-]+$' -or $roots.ContainsKey($sub) -or
+                !$entry.GetAttribute('IfModActive') -or $entry.Attributes.Count -ne 1) {
+                Add-Fail "L10N_LOADFOLDERS: invalid or duplicate folder $sub"
+                continue
+            }
+            $ids = $entry.GetAttribute('IfModActive')
+            $roots[$sub] = if ($ids.Contains(',')) { "any=$ids" } else { "single=$ids" }
+        }
+    }
+    foreach ($folder in Get-ChildItem -LiteralPath (Join-Path $root 'Optional') -Directory) {
+        if (!$roots.ContainsKey("Optional/$($folder.Name)")) { Add-Fail "L10N_UNUSED: $($folder.Name)" }
+    }
     $defInjSets = @{}
     foreach ($lg in $langs) {
-        $dDir = Join-Path $langRoot "$lg\DefInjected"
         $set = [System.Collections.Generic.HashSet[string]]::new()
-        if (Test-Path $dDir) {
-            foreach ($df in Get-ChildItem $dDir -Recurse -Filter *.xml -ErrorAction SilentlyContinue) {
-                $defType = $df.Directory.Name
-                try {
-                    [xml]$dd = Get-Content $df.FullName -Raw -Encoding UTF8
-                    if ($dd.LanguageData) {
-                        foreach ($node in $dd.LanguageData.ChildNodes) {
-                            if ($node.NodeType -eq [System.Xml.XmlNodeType]::Element) {
-                                [void]$set.Add("$defType::$($node.Name)")
-                            }
-                        }
+        $paths = @{}
+        foreach ($sub in $roots.Keys) {
+            $baseDir = if ($sub -eq '/') { $root } else { Join-Path $root $sub }
+            $dDir = Join-Path $baseDir "Languages\$lg\DefInjected"
+            if (!(Test-Path -LiteralPath $dDir)) { Add-Fail "L10N_DIR: $sub $lg"; continue }
+            foreach ($df in Get-ChildItem -LiteralPath $dDir -Recurse -Filter *.xml -File) {
+                $relative = $df.FullName.Substring($dDir.Length+1)
+                if ($paths.ContainsKey($relative)) { Add-Fail "L10N_SHADOW: $lg $relative" }
+                $paths[$relative] = $true
+                [xml]$dd = Get-Content -LiteralPath $df.FullName -Raw -Encoding UTF8
+                foreach ($node in $dd.SelectNodes('/LanguageData/*')) {
+                    $key = '{0}::{1}' -f $df.Directory.Name, $node.Name
+                    if (!$set.Add($key)) { Add-Fail "L10N_DUP_INJECTION: $lg $key" }
+                    $declared = Get-SMTranslationGate $node
+                    $defKey = '{0}::{1}' -f $df.Directory.Name, $node.Name.Split('.')[0]
+                    if ($declared -ne $roots[$sub] -or $declared -ne [string]$defGates[$defKey]) {
+                        Add-Fail "L10N_GATE: $lg $key in $sub"
                     }
-                } catch {}
+                }
             }
         }
         $defInjSets[$lg] = $set

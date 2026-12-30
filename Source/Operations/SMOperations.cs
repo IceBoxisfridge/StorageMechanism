@@ -68,6 +68,8 @@ namespace StorageMechanism
         public int readyField, readyBeacon, readyForge, readyEvac, readyAid;
         public long credits;
         public int planTarget = -1, evacuated, evacGoal;
+        internal bool EvacBlocked;
+        internal bool EvacActive => evacuation && planTarget >= 0 && !EvacBlocked;
         public List<int> remaining = new List<int>();
         public List<string> escape = new List<string>();
 
@@ -228,7 +230,7 @@ namespace StorageMechanism
                 if (ops.dress || ops.sweep || ops.alarm || ops.pendingSweep || ops.officers.Any(x => x.changed))
                     DefenseTick(tick);
                 if (!Operational) return;
-                if (ops.evacuation && ops.planTarget >= 0) { EvacuateStep(); return; }
+                if (ops.evacuation && ops.planTarget >= 0 && EvacuateStep()) return;
                 foreach (int lane in ops.order)
                 {
                     if (lane == 0 && ops.medic) AidDoctor(tick);

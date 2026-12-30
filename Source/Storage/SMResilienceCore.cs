@@ -28,6 +28,12 @@ namespace StorageMechanism
     // 3) Void Overload protection (strictly zero destruction; skips unique/quest items)
     public static class SMResilienceLogic
     {
+        internal static bool IsPoweredByEmergencyBus(Thing parent, CompPowerTrader powerComp) =>
+            parent != null && parent.Spawned && !parent.Destroyed && parent.Map != null &&
+            powerComp != null && powerComp.PowerNet != null &&
+            SMResilienceLogic.IsSolarFlareActive(parent.Map) &&
+            (MapComponent_StoragePool.Get(parent.Map)?.HasActiveSupercapBackupOnNet(powerComp.PowerNet) ?? false);
+
         public const int EmShieldInherentTier = 3;
         public const int EmpMinOfflineTicks = 900;
         public const int EmpDefaultOfflineTicks = 1800;

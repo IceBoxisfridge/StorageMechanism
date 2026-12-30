@@ -11,7 +11,8 @@ namespace StorageMechanism
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (Prisoner == null || !pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed)) return false;
+            if (!Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner) ||
+                !pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed)) return false;
             return TryReserveVaultStack();
         }
 
@@ -19,19 +20,19 @@ namespace StorageMechanism
         {
             this.FailOnDestroyedOrNull(TargetIndex.A);
             this.FailOnDestroyedOrNull(TargetIndex.B);
-            this.FailOn(() => Prisoner == null || Prisoner.Dead || !Prisoner.Spawned || !Prisoner.IsPrisonerOfColony);
+            this.FailOn(() => !Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner));
 
             yield return GotoTerminalToil(TargetIndex.A);
 
             Toil take = ToilMaker.MakeToil("WithdrawPrisonerFoodFromPool");
             take.initAction = delegate
             {
-                if (!TryWithdrawAtTerminal(pawn.carryTracker.innerContainer, job.count, out Thing received))
+                if (pawn.carryTracker == null || pawn.carryTracker.CarriedThing != null ||
+                    !TryWithdrawAtTerminal(pawn.carryTracker.innerContainer, job.count, out Thing received) ||
+                    pawn.carryTracker.CarriedThing != received)
                 {
                     EndJobWith(JobCondition.Incompletable);
-                    return;
                 }
-                pawn.carryTracker.TryStartCarry(received);
             };
             take.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return take;
@@ -42,12 +43,20 @@ namespace StorageMechanism
             drop.initAction = delegate
             {
                 Thing carried = pawn.carryTracker?.CarriedThing;
-                if (carried == null || Prisoner == null) return;
+                if (carried == null || carried != TargetStack || !Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner))
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 IntVec3 cell = Prisoner.Position;
                 if (pawn.carryTracker.TryDropCarriedThing(cell, ThingPlaceMode.Near, out Thing dropped, pool != null ? pool.LeasePlacement : null))
                 {
                     pool?.GrantReabsorbLease(dropped, 3600);
+                }
+                else
+                {
+                    EndJobWith(JobCondition.Incompletable);
                 }
             };
             drop.defaultCompleteMode = ToilCompleteMode.Instant;

@@ -14,13 +14,14 @@ namespace StorageMechanism
     {
         private void DrawCaravanTab(Rect rect, MapComponent_StoragePool pool)
         {
-            float leftW = 310f;
+            float leftW = Mathf.Clamp(rect.width - 330f, 200f, 310f);
             Rect leftRect = new Rect(rect.x, rect.y, leftW, rect.height);
             Rect rightRect = new Rect(rect.x + leftW + 12f, rect.y, rect.width - leftW - 12f, rect.height);
 
             Rect subRow = new Rect(leftRect.x, leftRect.y, leftRect.width, 28f);
-            DrawTabButton(new Rect(subRow.x, subRow.y, 150f, 26f), "SM_CaravanModeForming".Translate(cachedFormingLords.Count), caravanMode == CaravanSubMode.Forming, () => { caravanMode = CaravanSubMode.Forming; stagedCounts.Clear(); RefreshCaches(); });
-            DrawTabButton(new Rect(subRow.x + 154f, subRow.y, 156f, 26f), "SM_CaravanModeQuick".Translate(), caravanMode == CaravanSubMode.QuickForm, () => { caravanMode = CaravanSubMode.QuickForm; stagedCounts.Clear(); RefreshCaches(); });
+            float tabWidth = (leftW - 4f) / 2f;
+            DrawTabButton(new Rect(subRow.x, subRow.y, tabWidth, 26f), "SM_CaravanModeForming".Translate(cachedFormingLords.Count), caravanMode == CaravanSubMode.Forming, () => { caravanMode = CaravanSubMode.Forming; stagedCounts.Clear(); RefreshCaches(); });
+            DrawTabButton(new Rect(subRow.x + tabWidth + 4f, subRow.y, tabWidth, 26f), "SM_CaravanModeQuick".Translate(), caravanMode == CaravanSubMode.QuickForm, () => { caravanMode = CaravanSubMode.QuickForm; stagedCounts.Clear(); RefreshCaches(); });
 
             Rect leftBody = new Rect(leftRect.x, leftRect.y + 34f, leftRect.width, leftRect.height - 34f);
             Widgets.DrawMenuSection(leftBody);
@@ -89,16 +90,19 @@ namespace StorageMechanism
             bool overweight = activePawns.Count > 0 && (!remValid || SMPodLoaderLogic.WouldExceedMassCapacity(curMass, maxCap, stagedMass, stagedItems > 0 ? 1 : 0));
 
             float y = DrawMassHeader(rightRect, curMass, maxCap, stagedMass, overweight);
-            Rect pickerRect = new Rect(rightRect.x, y, rightRect.width, rightRect.yMax - y - 42f);
+            bool forming = caravanMode == CaravanSubMode.Forming && selectedCaravanLord != null;
+            bool wrap = forming && rightRect.width < 561f;
+            float footerHeight = wrap ? 72f : 36f;
+            Rect pickerRect = new Rect(rightRect.x, y, rightRect.width, rightRect.yMax - y - footerHeight - 6f);
             DrawPoolItemPicker(pickerRect, pool, remValid ? Math.Max(0f, freeRem - stagedMass) : 0f, remValid, null);
 
-            Rect footer = new Rect(rightRect.x, rightRect.yMax - 36f, rightRect.width, 34f);
+            Rect footer = new Rect(rightRect.x, rightRect.yMax - footerHeight, rightRect.width, footerHeight);
             if (Widgets.ButtonText(new Rect(footer.x, footer.y, 82f, 32f), "SM_PodDialogClearSelBtn".Translate()))
             {
                 stagedCounts.Clear();
             }
 
-            if (caravanMode == CaravanSubMode.Forming && selectedCaravanLord != null)
+            if (forming)
             {
                 if (Widgets.ButtonText(new Rect(footer.x + 90f, footer.y, 150f, 32f), "SM_CaravanFillManifestBtn".Translate()))
                 {
@@ -109,7 +113,7 @@ namespace StorageMechanism
                 }
 
                 bool canLoad = activePawns.Count > 0 && stagedItems > 0 && !overweight;
-                if (Widgets.ButtonText(new Rect(footer.x + 248f, footer.y, 165f, 32f), "SM_CaravanLoadOnlyBtn".Translate(stagedItems), active: canLoad) && canLoad)
+                if (Widgets.ButtonText(new Rect(footer.x + (wrap ? 0f : 248f), footer.y + (wrap ? 36f : 0f), 165f, 32f), "SM_CaravanLoadOnlyBtn".Translate(stagedItems), active: canLoad) && canLoad)
                 {
                     SMLoadOutcome res = SMCaravanDispatchEngine.LoadItemsIntoCaravanPawns(pool, this, activePawns, BuildPlan(), fallbackCell, departImmediately: false, map: map);
                     ShowCaravanToast(res, activePawns.Count, departed: false);
@@ -118,7 +122,7 @@ namespace StorageMechanism
                 }
 
                 bool canForce = remValid && !overweight && (double)curMass <= (double)maxCap;
-                if (Widgets.ButtonText(new Rect(footer.xMax - 140f, footer.y, 140f, 32f), "SM_CaravanForceDepartBtn".Translate(), active: canForce) && canForce)
+                if (Widgets.ButtonText(new Rect(footer.xMax - 140f, footer.y + (wrap ? 36f : 0f), 140f, 32f), "SM_CaravanForceDepartBtn".Translate(), active: canForce) && canForce)
                 {
                     CaravanFormingUtility.ForceCaravanDepart(selectedCaravanLord);
                     Close();

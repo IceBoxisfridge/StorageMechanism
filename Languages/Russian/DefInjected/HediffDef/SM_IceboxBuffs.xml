@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_IceboxBuff_Aim.label>сюрприз-эффект icebox: криофиксация прицела</SM_IceboxBuff_Aim.label>
+  <SM_IceboxBuff_Aim.description>Пустотные микрокристаллы из питательной пасты icebox убирают тремор рук, повышая меткость стрельбы и сокращая задержку прицеливания.</SM_IceboxBuff_Aim.description>
+  <SM_IceboxBuff_Speed.label>сюрприз-эффект icebox: криоразгон</SM_IceboxBuff_Speed.label>
+  <SM_IceboxBuff_Speed.description>Сверхнизкие микродозы разгоняют мышечные волокна ног, заметно ускоряя передвижение и рефлексы уклонения.</SM_IceboxBuff_Speed.description>
+  <SM_IceboxBuff_Work.label>сюрприз-эффект icebox: криопоток</SM_IceboxBuff_Work.label>
+  <SM_IceboxBuff_Work.description>Зрительно-моторная координация переходит в безупречный криогенный поток, ускоряя все виды работ.</SM_IceboxBuff_Work.description>
+  <SM_IceboxBuff_Pain.label>сюрприз-эффект icebox: нуль-кельвиновая анальгезия</SM_IceboxBuff_Pain.label>
+  <SM_IceboxBuff_Pain.description>Охлаждённые микрокристаллы приглушают болевые импульсы и обостряют ясность сознания под огнём.</SM_IceboxBuff_Pain.description>
+  <SM_IceboxBuff_Immunity.label>сюрприз-эффект icebox: криоантитела</SM_IceboxBuff_Immunity.label>
+  <SM_IceboxBuff_Immunity.description>Мгновенно законсервированные активные пептиды ускоряют выработку иммунитета и восстановление во сне.</SM_IceboxBuff_Immunity.description>
+  <SM_IceboxBuff_Melee.label>сюрприз-эффект icebox: ледяной инстинкт</SM_IceboxBuff_Melee.label>
+  <SM_IceboxBuff_Melee.description>Взрывные синаптические рефлексы повышают точность ударов и шанс уклонения в ближнем бою.</SM_IceboxBuff_Melee.description>
+  <SM_IceboxBuff_Research.label>сюрприз-эффект icebox: сверхпроводящий разум</SM_IceboxBuff_Research.label>
+  <SM_IceboxBuff_Research.description>Мятно-лазурные микрокристаллы охлаждают нейронные пути, резко ускоряя исследования и обучение.</SM_IceboxBuff_Research.description>
+  <SM_IceboxBuff_Medical.label>сюрприз-эффект icebox: холодный скальпель</SM_IceboxBuff_Medical.label>
+  <SM_IceboxBuff_Medical.description>Ледяное спокойствие пальцев повышает скорость и качество лечения, а также шанс успеха операций.</SM_IceboxBuff_Medical.description>
+  <SM_IceboxBuff_Craft.label>сюрприз-эффект icebox: морозный ремесленник</SM_IceboxBuff_Craft.label>
+  <SM_IceboxBuff_Craft.description>Высочайшая точность мелкой моторики ускоряет ремесло, кузнечное дело и повышает успех строительства.</SM_IceboxBuff_Craft.description>
+  <SM_IceboxBuff_Social.label>сюрприз-эффект icebox: ледяное обаяние</SM_IceboxBuff_Social.label>
+  <SM_IceboxBuff_Social.description>Свежие молекулярные ароматы усиливают социальное влияние, выгодность цен и навыки переговоров.</SM_IceboxBuff_Social.description>
+  <SM_IceboxBuff_Harvest.label>сюрприз-эффект icebox: морозная жатва</SM_IceboxBuff_Harvest.label>
+  <SM_IceboxBuff_Harvest.description>Ровная выносливость ускоряет сбор урожая и горные работы.</SM_IceboxBuff_Harvest.description>
+  <SM_IceboxBuff_Endurance.label>сюрприз-эффект icebox: пустотный термостаз</SM_IceboxBuff_Endurance.label>
+  <SM_IceboxBuff_Endurance.description>Тонкая пустотная терморегуляция расширяет комфортный диапазон температур, замедляет усталость и успокаивает нервы.</SM_IceboxBuff_Endurance.description>
+</LanguageData>

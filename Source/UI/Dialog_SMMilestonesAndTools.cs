@@ -11,7 +11,8 @@ namespace StorageMechanism
     public sealed class Dialog_SMMilestonesAndTools : SMScrollableWindow
     {
         private readonly Map map;
-        private readonly IntVec3 dropOrigin;
+        private IntVec3 dropOrigin;
+        internal void UpdateDropCell(IntVec3 cell) => dropOrigin = cell;
 
         private int activeTab; // 0 = Milestones, 1 = Skin & LED, 2 = Batch Eject
         private Vector2 msScroll;

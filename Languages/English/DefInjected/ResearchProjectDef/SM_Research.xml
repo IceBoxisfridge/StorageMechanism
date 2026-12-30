@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_Research_Tier1.label>Field Electromechanical Storage</SM_Research_Tier1.label>
-  <SM_Research_Tier1.description>Unlocks early-game void storage without advanced components: Prototype Sorting Core (512 slots) and Standard Intake Hopper.</SM_Research_Tier1.description>
+  <SM_Research_Tier1.description>Crack open Volume I of icebox's doodle-filled "Anti-Shelf Manifesto" to unlock early void storage with zero advanced components: Prototype Sorting Core (512 permanently fresh slots + built-in terminal) and Standard Intake Hopper—farewell forever to sprawling shelf mazes.</SM_Research_Tier1.description>
 
   <SM_Research_Tier2.label>Folded Array Mechanism</SM_Research_Tier2.label>
-  <SM_Research_Tier2.description>Upgrade your core in-place to the Stage II Array Master Core (2,500 slots), and unlock Standing/Wall/Floor supply terminals, Decoy Core, and ranged hopper intake.</SM_Research_Tier2.description>
+  <SM_Research_Tier2.description>Dive into icebox's spatial-folding and ergonomics notes to upgrade your core in-place to the Stage II Array Master Core (2,500 slots), unlocking Standing/Wall/10W Floor terminals, Nutrient Matter Synthesizer, Armored Decoy Core, Mech Modification Bay, and ranged hopper intake.</SM_Research_Tier2.description>
 
   <SM_Research_Tier3.label>Gravship Vault &amp; Life Support</SM_Research_Tier3.label>
-  <SM_Research_Tier3.description>Upgrade your core in-place to the Stage III High-Density Phase Matrix (12,000 slots, EMP immunity &amp; solar-flare supercapacitor), and unlock ammo pylons, pod loaders, and autonomic life-support chips.</SM_Research_Tier3.description>
+  <SM_Research_Tier3.description>Unlock military-grade automation straight from the icebox lab: upgrade in-place to the Stage III High-Density Phase Matrix (12,000 slots, EMP immunity + 8h solar-flare supercapacitor), plus Auto-Fabrication Terminals, Fabrication Mainframe Servers, Ammo Pylons, Pod Loaders, Gravship Bulkheads, and Autonomic/Nutrition Chips.</SM_Research_Tier3.description>
 
   <SM_Research_Tier4.label>Singularity Folding Finale</SM_Research_Tier4.label>
-  <SM_Research_Tier4.description>Master macro-scale singularity fold containment to upgrade your core in-place to the Stage IV Singularity Fold Core (60,000 slots), unlocking the cross-map grid hub, tactical supply crates, and direct-link chips.</SM_Research_Tier4.description>
+  <SM_Research_Tier4.description>Replicate icebox's questionable triumph of bolting a micro-singularity inside magnetic rings: upgrade in-place to the Stage IV Singularity Fold Core (60,000 slots), unlocking the Cross-Map Void Grid, power-free Tactical Supply Crates, and Crafter/Medic Direct-Link Chips.</SM_Research_Tier4.description>
 
   <SM_Research_Tier5.label>Event Horizon Engine</SM_Research_Tier5.label>
-  <SM_Research_Tier5.description>Stabilize a localized event horizon to upgrade the Singularity Core in-place to the Stage V Horizon Collapse Core (250,000 slots, immune to Void Overload and EMP).</SM_Research_Tier5.description>
+  <SM_Research_Tier5.description>Decipher the event-horizon equations scribbled in icebox's coffee-stained notebook to upgrade in-place to the Stage V Horizon Collapse Core (250,000 slots, permanent Void Overload and EMP immunity) built for mega-factory throughput.</SM_Research_Tier5.description>
 
   <SM_Research_Tier6.label>Eternal Void Singularity</SM_Research_Tier6.label>
-  <SM_Research_Tier6.description>Reach the pinnacle of Storage Mechanism engineering: ascend the Horizon Core in-place to the Stage VI Eternal Void Core with truly infinite (∞) stack capacity and fortress-grade armor.</SM_Research_Tier6.description>
+  <SM_Research_Tier6.description>Reach the final frontier of icebox void engineering: pour vast strategic resources into ascending the Horizon Core into the Stage VI Eternal Void Core—truly infinite (∞) capacity, 10,000 HP fortress armor, and -35°C cryo cooling.</SM_Research_Tier6.description>
 </LanguageData>

@@ -215,6 +215,8 @@ namespace StorageMechanism
         public bool allowPlants = true;
         public bool allowMeat = true;
         public bool allowAnimalProducts = true;
+        public bool showProductionNotice = true;
+        public bool iceboxPolicyMigrated = false;
         public HashSet<string> forbiddenIngredientDefs = new HashSet<string>(StringComparer.Ordinal);
         public List<SMNutritionOrder> orders = new List<SMNutritionOrder>();
 
@@ -226,6 +228,8 @@ namespace StorageMechanism
             Scribe_Values.Look(ref allowPlants, "allowPlants", true);
             Scribe_Values.Look(ref allowMeat, "allowMeat", true);
             Scribe_Values.Look(ref allowAnimalProducts, "allowAnimalProducts", true);
+            Scribe_Values.Look(ref showProductionNotice, "showProductionNotice", true);
+            Scribe_Values.Look(ref iceboxPolicyMigrated, "iceboxPolicyMigrated", false);
             Scribe_Collections.Look(ref forbiddenIngredientDefs, "forbiddenIngredientDefs", LookMode.Value);
             Scribe_Collections.Look(ref orders, "orders", LookMode.Deep);
             forbiddenIngredientDefs ??= new HashSet<string>(StringComparer.Ordinal);
@@ -244,9 +248,24 @@ namespace StorageMechanism
             else forbiddenIngredientDefs.Add(defName);
         }
 
+        public static bool IsRawFeedstockDef(ThingDef def)
+        {
+            if (def == null || def.IsDrug || def.ingestible == null) return false;
+            FoodTypeFlags ft = def.ingestible.foodType;
+            if ((ft & (FoodTypeFlags.Meal | FoodTypeFlags.Processed | FoodTypeFlags.Kibble | FoodTypeFlags.Liquor)) != 0)
+                return false;
+            if (!Building_NutrientPasteDispenser.IsAcceptableFeedstock(def)) return false;
+            IReadOnlyList<SMNutritionRecipeEntry> all = SMNutritionRegistry.GetAll();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i]?.OutputDef == def) return false;
+            }
+            return true;
+        }
+
         public bool AllowsIngredient(ThingDef def)
         {
-            if (def == null || !Building_NutrientPasteDispenser.IsAcceptableFeedstock(def)) return false;
+            if (!IsRawFeedstockDef(def)) return false;
             if (IsIngredientForbiddenByDef(def.defName)) return false;
 
             MeatSourceCategory meatCat = FoodUtility.GetMeatSourceCategory(def);
@@ -361,7 +380,7 @@ namespace StorageMechanism
         {
             if (string.IsNullOrEmpty(recipeId) || delta <= 0) return;
             SMNutritionOrder o = GetOrCreateOrder(recipeId);
-            o.queuedCount = Math.Min(9999, o.queuedCount + delta);
+            o.queuedCount = (int)Math.Min(9999L, (long)o.queuedCount + delta);
         }
 
         public void SetMaintainTarget(string recipeId, int target)

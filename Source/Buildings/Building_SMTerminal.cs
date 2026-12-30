@@ -124,11 +124,7 @@ namespace StorageMechanism
 
         public SMTerminalKind TerminalKind => def?.GetModExtension<SMTerminalExtension>()?.terminalKind ?? SMTerminalKind.Standing;
 
-        private bool IsPoweredByEmergencyBus =>
-            Spawned && !Destroyed && Map != null &&
-            powerComp != null && powerComp.PowerNet != null &&
-            SMResilienceLogic.IsSolarFlareActive(Map) &&
-            (MapComponent_StoragePool.Get(Map)?.HasActiveSupercapBackupOnNet(powerComp.PowerNet) ?? false);
+        private bool IsPoweredByEmergencyBus => SMResilienceLogic.IsPoweredByEmergencyBus(this, powerComp);
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn || IsPoweredByEmergencyBus) && (flickComp == null || flickComp.SwitchIsOn);
 
@@ -277,6 +273,39 @@ namespace StorageMechanism
                 sb.Append("SM_InspectTerminalBlocked".Translate());
             }
             return sb.ToString().TrimEnd();
+        }
+    }
+
+    // Stage I-VI storage cores act as built-in touch-accessible withdrawal terminals
+    // so early-game colonies can auto-withdraw immediately after building SM_ProtoCore.
+    public partial class Building_SMStorageUnit : ISMTerminal
+    {
+        public Building AsBuilding => this;
+
+        public virtual SMTerminalKind TerminalKind =>
+            def?.GetModExtension<SMTerminalExtension>()?.terminalKind ?? SMTerminalKind.Standing;
+
+        public virtual PathEndMode AccessPathMode =>
+            SMTerminalRoutingLogic.ResolvePathEndMode(TerminalKind, def != null && def.hasInteractionCell);
+
+        public virtual IntVec3 AccessCell => DropCell.IsValid ? DropCell : Position;
+
+        public virtual bool IsAccessUsable => Spawned && Map != null && DropCell.IsValid;
+
+        public virtual IntVec3 DropCell
+        {
+            get
+            {
+                if (!Spawned || Map == null) return IntVec3.Invalid;
+                IntVec3 fallback = IntVec3.Invalid;
+                foreach (IntVec3 c in GenAdj.CellsAdjacent8Way(this))
+                {
+                    if (!c.InBounds(Map) || !c.Standable(Map)) continue;
+                    if (!SMSafeDropResolver.IsCellInVacuum(Map, c)) return c;
+                    if (!fallback.IsValid) fallback = c;
+                }
+                return SMFeatureGate.Odyssey ? IntVec3.Invalid : fallback;
+            }
         }
     }
 }

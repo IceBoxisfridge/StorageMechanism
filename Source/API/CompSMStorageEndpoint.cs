@@ -49,11 +49,7 @@ namespace StorageMechanism
         public Building AsBuilding => parent as Building;
         public SMTerminalKind TerminalKind => Props != null ? Props.terminalKind : SMTerminalKind.Standing;
 
-        private bool IsPoweredByEmergencyBus =>
-            parent != null && parent.Spawned && !parent.Destroyed && parent.Map != null &&
-            powerComp != null && powerComp.PowerNet != null &&
-            SMResilienceLogic.IsSolarFlareActive(parent.Map) &&
-            (MapComponent_StoragePool.Get(parent.Map)?.HasActiveSupercapBackupOnNet(powerComp.PowerNet) ?? false);
+        private bool IsPoweredByEmergencyBus => SMResilienceLogic.IsPoweredByEmergencyBus(parent, powerComp);
 
         public bool IsPowered
         {

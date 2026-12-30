@@ -80,6 +80,7 @@ namespace StorageMechanism
         public int minMedicineStock = SMChipPolicyLogic.DefaultMinMedicine;
         public int minMealStock = SMChipPolicyLogic.DefaultMinMeals;
         public int minKeyDrugStock = SMChipPolicyLogic.DefaultMinKeyDrugs;
+        public float nutritionTriggerPct = SMNutritionChipLogic.DefaultRoutineTriggerFoodPct;
 
         public SMChipGroupPolicy GetGroup(SMChipPawnGroup group)
         {
@@ -111,6 +112,7 @@ namespace StorageMechanism
             minMedicineStock = SMChipPolicyLogic.ClampThreshold(minMedicineStock, SMChipPolicyLogic.MaxMedicineThreshold);
             minMealStock = SMChipPolicyLogic.ClampThreshold(minMealStock, SMChipPolicyLogic.MaxMealThreshold);
             minKeyDrugStock = SMChipPolicyLogic.ClampThreshold(minKeyDrugStock, SMChipPolicyLogic.MaxKeyDrugThreshold);
+            nutritionTriggerPct = SMNutritionChipLogic.ClampRoutineTriggerPct(nutritionTriggerPct);
         }
 
         public void ExposeData()
@@ -123,6 +125,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref minMedicineStock, "minMedicineStock", SMChipPolicyLogic.DefaultMinMedicine);
             Scribe_Values.Look(ref minMealStock, "minMealStock", SMChipPolicyLogic.DefaultMinMeals);
             Scribe_Values.Look(ref minKeyDrugStock, "minKeyDrugStock", SMChipPolicyLogic.DefaultMinKeyDrugs);
+            Scribe_Values.Look(ref nutritionTriggerPct, "nutritionTriggerPct", SMNutritionChipLogic.DefaultRoutineTriggerFoodPct);
             Clamp();
         }
     }

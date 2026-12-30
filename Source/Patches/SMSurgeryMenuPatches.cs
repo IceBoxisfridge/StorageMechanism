@@ -163,20 +163,29 @@ namespace StorageMechanism
             return false;
         }
 
+        public static int CountAvailablePoolHemogen(Map map)
+        {
+            if (map == null || ThingDefOf.HemogenPack == null) return 0;
+            if (!CanPoolSupplyOperations(map, out MapComponent_StoragePool pool)) return 0;
+            List<Thing> stacks = pool.GetStacksOfDef(ThingDefOf.HemogenPack);
+            if (stacks == null || stacks.Count == 0) return 0;
+            int total = 0;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                Thing s = stacks[i];
+                if (s == null || s.Destroyed || s.stackCount <= 0 || !pool.IsStackUsable(s, null)) continue;
+                int avail = pool.AvailableToWithdraw(s, null);
+                if (avail > 0) total = SMCapacityMath.ClampToInt((long)total + avail);
+            }
+            return total;
+        }
+
         public static int AddPoolHemogenCount(int groundCount, Thing patient)
         {
             if (groundCount > 0 || patient?.MapHeld == null || ThingDefOf.HemogenPack == null) return groundCount;
             try
             {
-                if (!CanPoolSupplyOperations(patient.MapHeld, out MapComponent_StoragePool pool)) return groundCount;
-                List<Thing> stacks = pool.GetStacksOfDef(ThingDefOf.HemogenPack);
-                if (stacks == null || stacks.Count == 0) return groundCount;
-                for (int i = 0; i < stacks.Count; i++)
-                {
-                    Thing s = stacks[i];
-                    if (s != null && !s.Destroyed && s.stackCount > 0 && pool.IsStackUsable(s, null) && pool.AvailableToWithdraw(s, null) > 0)
-                        return 1;
-                }
+                return CountAvailablePoolHemogen(patient.MapHeld) > 0 ? 1 : groundCount;
             }
             catch (Exception ex) { Bootstrap.ReportError("AddPoolHemogenCount", ex); }
             return groundCount;
@@ -227,6 +236,13 @@ namespace StorageMechanism
                         harmony.CreateReversePatcher(mBase, new HarmonyMethod(mStub)).Patch();
                         harmony.Patch(mBlood,
                             postfix: new HarmonyMethod(typeof(SMSurgeryMenuPatches), nameof(BloodTransfusionPostfix)));
+                    }
+                    MethodInfo mBloodCount = AccessTools.Method(typeof(Recipe_BloodTransfusion), nameof(Recipe_BloodTransfusion.GetIngredientCount),
+                        new[] { typeof(IngredientCount), typeof(Bill) });
+                    if (mBloodCount != null)
+                    {
+                        harmony.Patch(mBloodCount,
+                            postfix: new HarmonyMethod(typeof(SMSurgeryMenuPatches), nameof(BloodTransfusionIngredientCountPostfix)));
                     }
                 }
                 catch (Exception ex) { Bootstrap.ReportError("Patch.BloodTransfusionAvailableOnNow", ex); }
@@ -323,6 +339,27 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Bootstrap.ReportError("BloodTransfusionAvailableFromPool", ex);
+            }
+        }
+
+        private static void BloodTransfusionIngredientCountPostfix(IngredientCount ing, Bill bill, ref float __result)
+        {
+            try
+            {
+                if (ThingDefOf.HemogenPack == null || ing?.filter == null || !ing.filter.Allows(ThingDefOf.HemogenPack)) return;
+                if (!(bill is Bill_Medical bm) || !(bm.GiverPawn is Pawn patient) || patient.MapHeld == null) return;
+                Hediff bloodLoss = patient.health?.hediffSet?.GetFirstHediffOfDef(HediffDefOf.BloodLoss);
+                if (bloodLoss == null || bloodLoss.Severity <= 0f) return;
+                int maxNeeded = Math.Max(1, (int)Math.Ceiling(bloodLoss.Severity / 0.35f));
+                if (__result >= maxNeeded) return;
+                int poolPacks = SMSurgeryMenuHelper.CountAvailablePoolHemogen(patient.MapHeld);
+                if (poolPacks <= 0) return;
+                int combined = SMCapacityMath.ClampToInt((long)Math.Round(__result) + poolPacks);
+                __result = Math.Min(maxNeeded, combined);
+            }
+            catch (Exception ex)
+            {
+                Bootstrap.ReportError("BloodTransfusionIngredientCount", ex);
             }
         }
     }

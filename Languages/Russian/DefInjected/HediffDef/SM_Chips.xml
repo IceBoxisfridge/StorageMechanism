@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_AutonomicLifeChip.label>автономный чип жизнеобеспечения</SM_AutonomicLifeChip.label>
+  <SM_AutonomicLifeChip.labelNoun>автономный чип жизнеобеспечения</SM_AutonomicLifeChip.labelNoun>
+  <SM_AutonomicLifeChip.description>Торсовый чип микроинфузии от icebox, синхронизированный с пулом пустоты карты. Постоянно отслеживает зависимости, генетические потребности, люциферий и ежедневные препараты, строго соблюдая дневные лимиты, правила отказа и пороги передозировки — больше никаких пропущенных доз.</SM_AutonomicLifeChip.description>
+  <SM_NutritionChip.label>чип питательного жизнеобеспечения</SM_NutritionChip.label>
+  <SM_NutritionChip.labelNoun>чип питательного жизнеобеспечения</SM_NutritionChip.labelNoun>
+  <SM_NutritionChip.description>Квантовый криогенный имплант питания от icebox (требует подключённый к питанию синтезатор питательных веществ на карте). Подаёт разрешённые политикой блюда при падении сытости ниже порога (по умолчанию 50%), а также в коме, на постельном режиме и при выходе в вакуум, активируя бонусы настроения и сюрприз-эффекты.</SM_NutritionChip.description>
+  <SM_DirectLinkChip.label>нейрочип прямой связи (мастер/врач)</SM_DirectLinkChip.label>
+  <SM_DirectLinkChip.labelNoun>нейрочип прямой связи (мастер/врач)</SM_DirectLinkChip.labelNoun>
+  <SM_DirectLinkChip.description>Нейрочип сингулярной прямой связи от icebox. В момент начала крафта, операции или лечения нужные материалы и медикаменты телепортируются прямо из пула пустоты на верстак или в инвентарь — без походов к терминалу, с сохранением обычной скорости, качества, опыта и безопасного отката.</SM_DirectLinkChip.description>
+</LanguageData>

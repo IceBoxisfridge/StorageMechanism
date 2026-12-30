@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_NutRec_IceboxPaste.label>фирменная питательная паста icebox</SM_NutRec_IceboxPaste.label>
+  <SM_NutRec_IceboxPaste.description>Фирменный хит прямо от icebox! Криомолекулярная пересборка превращает 0,3 сырой питательности в 0,9 питательности охлаждённого мятно-лазурного мусса с +6 к настроению и 12 сюрприз-эффектами, оставляя ванильную пасту далеко позади.</SM_NutRec_IceboxPaste.description>
+  <SM_NutRec_SimpleMeal.label>Простое блюдо</SM_NutRec_SimpleMeal.label>
+  <SM_NutRec_SimpleMeal.description>Надёжная горячая еда для консерваторов, которые всё ещё любят жевать: преобразует 0,5 сырой питательности в 1 простое блюдо с гарантией 0% пищевых отравлений от icebox.</SM_NutRec_SimpleMeal.description>
+  <SM_NutRec_FineMeal.label>Вкусное блюдо</SM_NutRec_FineMeal.label>
+  <SM_NutRec_FineMeal.description>Преобразует 0,55 сырой питательности в 1 вкусное блюдо (+5 к настроению) без громоздкой плиты и подгоревшего риса — то, что icebox называет «безболезненной высокой кухней».</SM_NutRec_FineMeal.description>
+  <SM_NutRec_LavishMeal.label>Шикарное блюдо</SM_NutRec_LavishMeal.label>
+  <SM_NutRec_LavishMeal.description>Молекулярная гастрономия для придирчивых дворян и израненных ветеранов: преобразует 1,0 сырой питательности в 1 шикарное блюдо (+12 к настроению). icebox признаёт, что это дорого, но всё равно дешевле, чем поселенец, крушащий ваше ядро в припадке ярости.</SM_NutRec_LavishMeal.description>
+  <SM_NutRec_SurvivalPack.label>Сухпаёк (рацион)</SM_NutRec_SurvivalPack.label>
+  <SM_NutRec_SurvivalPack.description>Официальный экспедиционный рацион icebox: преобразует 0,65 сырой питательности в 1 не портящийся сухпаёк прямо в пул пустоты — больше никакой панической готовки перед отправкой каравана.</SM_NutRec_SurvivalPack.description>
+  <SM_NutRec_Pemmican.label>Пеммикан (партия)</SM_NutRec_Pemmican.label>
+  <SM_NutRec_Pemmican.description>Походное топливо для ранней и средней игры, прессуется партиями по 16 штук. Жёстковато для зубов, зато icebox гарантирует, что караван пересечёт континент без порчи припасов.</SM_NutRec_Pemmican.description>
+</LanguageData>

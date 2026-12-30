@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -16,17 +17,24 @@ namespace StorageMechanism
         private static readonly MethodInfo foodInRoomMethod =
             AccessTools.Method(typeof(WorkGiver_Warden_DeliverFood), "FoodAvailableInRoomTo");
 
+        internal static bool CanDeliverTo(Pawn warden, Pawn prisoner)
+        {
+            return warden?.Map != null && warden.Faction == Faction.OfPlayer &&
+                prisoner != null && prisoner.Spawned && !prisoner.Dead && prisoner.Map == warden.Map &&
+                prisoner.IsPrisonerOfColony && prisoner.guest.PrisonerIsSecure && !prisoner.InAggroMentalState &&
+                !prisoner.IsForbidden(warden) && !prisoner.IsFormingCaravan() &&
+                prisoner.guest.CanBeBroughtFood && prisoner.Position.IsInPrisonCell(prisoner.Map) &&
+                prisoner.needs?.food != null && !WardenFeedUtility.ShouldBeFed(prisoner);
+        }
+
         private static void Postfix(WorkGiver_Warden_DeliverFood __instance, Pawn pawn, Thing t, bool forced, ref Job __result)
         {
             if (__result != null || pawn == null || SMJobDefOf.SM_DeliverPrisonerFoodFromPool == null) return;
             try
             {
                 Pawn prisoner = t as Pawn;
-                if (prisoner == null || !prisoner.IsPrisonerOfColony || !prisoner.Spawned || prisoner.Dead ||
-                    pawn.Faction != Faction.OfPlayer || pawn.Map == null || prisoner.Map != pawn.Map ||
-                    !prisoner.guest.CanBeBroughtFood || !prisoner.Position.IsInPrisonCell(prisoner.Map) ||
-                    prisoner.needs?.food == null || prisoner.needs.food.CurLevelPercentage >= prisoner.needs.food.PercentageThreshHungry + 0.02f ||
-                    WardenFeedUtility.ShouldBeFed(prisoner))
+                if (!CanDeliverTo(pawn, prisoner) ||
+                    prisoner.needs.food.CurLevelPercentage >= prisoner.needs.food.PercentageThreshHungry + 0.02f)
                 {
                     return;
                 }
@@ -34,7 +42,7 @@ namespace StorageMechanism
                     return;
 
                 Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
-                if (!pawn.CanReserveAndReach(prisoner, PathEndMode.ClosestTouch, maxDanger, 1, -1, null, forced)) return;
+                if (!pawn.CanReserveAndReach(prisoner, PathEndMode.OnCell, pawn.NormalMaxDanger())) return;
 
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
                 if (pool == null || !pool.AllowsAutoWithdraw) return;

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_MechModBay.label MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">機兵整備改裝架</SM_MechModBay.label>
+  <SM_MechModBay.description MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">給機兵和外骨骼換個武器要滿地找零件，打完架還得排隊等機械師一個個慢慢敲？icebox 乾脆焊了一座雙側液壓整備改裝架，把維修間和軍火庫直接合體。\n\n通電後相容各類友軍機械體、DMS 人型機兵、外骨骼駕駛員與無人機：既可右鍵或一鍵召喚進架，從虛空池直選武器裝甲模組免落地改裝；開啟「自動進架維修」後，受損機兵更會自己乖乖停進來享受 4 倍速液壓快修，修滿自動歸隊。溫馨提示：icebox 測試時差點把自家掃地機改裝成重砲台，請各位司令官克制。</SM_MechModBay.description>
+</LanguageData>

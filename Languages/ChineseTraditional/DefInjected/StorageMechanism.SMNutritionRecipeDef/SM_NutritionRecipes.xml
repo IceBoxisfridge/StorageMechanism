@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SM_NutRec_IceboxPaste.label>icebox特製營養膏</SM_NutRec_IceboxPaste.label>
-  <SM_NutRec_IceboxPaste.description>使用極寒分子重組技術將虛空池生食高效合成為冰盒特製營養膏（0.3 營養換 0.9 營養，+6 心情與 12 種隨機盲盒 Buff）。</SM_NutRec_IceboxPaste.description>
+  <SM_NutRec_IceboxPaste.description>icebox 鎮店招牌！靠極寒分子重組把 0.3 營養生食硬生生變出 0.9 營養的薄荷青微晶慕斯，自帶 +6 心情與 12 種隨機盲盒 Buff，性價比直接把原版營養膏按在地上摩擦。</SM_NutRec_IceboxPaste.description>
   <SM_NutRec_SimpleMeal.label>簡易食物</SM_NutRec_SimpleMeal.label>
-  <SM_NutRec_SimpleMeal.description>標準合成熱餐，穩定消耗 0.5 營養生食製作 1 份簡易食物。</SM_NutRec_SimpleMeal.description>
+  <SM_NutRec_SimpleMeal.description>給懷念熱飯熱菜的保守派殖民者準備的標準熱餐：消耗 0.5 營養生食快速合成 1 份簡易食物，icebox 親手把食物中毒機率焊死在 0%。</SM_NutRec_SimpleMeal.description>
   <SM_NutRec_FineMeal.label>精緻食物</SM_NutRec_FineMeal.label>
-  <SM_NutRec_FineMeal.description>均衡調味的合成精緻餐點，消耗 0.55 營養生食製作 1 份精緻食物（+5 心情）。</SM_NutRec_FineMeal.description>
+  <SM_NutRec_FineMeal.description>消耗 0.55 營養生食即可分子烹調出 1 份精緻食物（+5 心情），不佔灶台也不用擔心廚師手滑把米飯煮糊——icebox 稱之為「無痛精緻餐」。</SM_NutRec_FineMeal.description>
   <SM_NutRec_LavishMeal.label>奢華食物</SM_NutRec_LavishMeal.label>
-  <SM_NutRec_LavishMeal.description>高成本分子烹調奢華料理，消耗 1.0 營養生食製作 1 份奢華食物（+12 心情）。</SM_NutRec_LavishMeal.description>
+  <SM_NutRec_LavishMeal.description>給挑嘴貴族與剛打完硬仗的英雄準備的頂級分子宴席：消耗 1.0 營養生食產出 1 份奢華食物（+12 心情）。icebox 溫馨提示：雖然很奢侈，但比小人精神崩潰砸核心划算多了。</SM_NutRec_LavishMeal.description>
   <SM_NutRec_SurvivalPack.label>包裝生存食品（封存軍糧）</SM_NutRec_SurvivalPack.label>
-  <SM_NutRec_SurvivalPack.description>真空常溫封存遠征軍用口糧，永不腐敗。消耗 0.65 營養生食自動封裝 1 份並存入虛空池。</SM_NutRec_SurvivalPack.description>
+  <SM_NutRec_SurvivalPack.description>icebox 遠征後勤指定口糧：消耗 0.65 營養生食自動真空封裝 1 份永不腐敗的生存食品並直存虛空池，商隊出門再也不必手忙腳亂臨時炒菜。</SM_NutRec_SurvivalPack.description>
   <SM_NutRec_Pemmican.label>壓縮乾糧（封存批次）</SM_NutRec_Pemmican.label>
-  <SM_NutRec_Pemmican.description>長效脫水壓縮乾糧（每次產出 16 份），適合前期商隊與應急儲備。</SM_NutRec_Pemmican.description>
+  <SM_NutRec_Pemmican.description>前中期遠行與應急囤糧神器（每批一次壓出 16 份脫水壓縮乾糧），啃起來雖然有點考驗牙口，但 icebox 保證它能陪你一路走到地圖另一頭。</SM_NutRec_Pemmican.description>
 </LanguageData>

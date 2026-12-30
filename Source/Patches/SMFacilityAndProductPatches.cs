@@ -9,55 +9,6 @@ using Verse.Sound;
 
 namespace StorageMechanism
 {
-    // 1. Workbench finished product direct-to-vault deposit (when enabled in settings or pawn wears Stage IV Direct-Link Chip).
-    [HarmonyPatch(typeof(Toils_Recipe), "FinishRecipeAndStartStoringProduct")]
-    internal static class Patch_DirectWorkbenchProductDeposit
-    {
-        private static void Postfix(TargetIndex productIndex, ref Toil __result)
-        {
-            if (__result == null || __result.initAction == null) return;
-            Toil toil = __result;
-            Action origInit = toil.initAction;
-            toil.initAction = delegate
-            {
-                Pawn actor = toil.actor;
-                Job origJob = actor?.CurJob;
-                Bill origBill = origJob?.bill;
-                BillStoreModeDef origStoreMode = origBill?.GetStoreMode();
-                Thing origProduct = origJob != null && productIndex != TargetIndex.None ? origJob.GetTarget(productIndex).Thing : null;
-                if (origProduct == null || origProduct.Destroyed) origProduct = actor?.carryTracker?.CarriedThing;
-
-                origInit();
-                try
-                {
-                    if (actor == null || !actor.Spawned || actor.Map == null || origProduct == null || origProduct.Destroyed) return;
-                    bool settingOn = StorageMechanismMod.Settings != null && StorageMechanismMod.Settings.directProductDeposit;
-                    if (!settingOn && !SMDirectLinkHelper.HasActiveDirectLinkChip(actor)) return;
-                    if (origStoreMode == BillStoreModeDefOf.DropOnFloor || origStoreMode == BillStoreModeDefOf.SpecificStockpile) return;
-
-                    MapComponent_StoragePool pool = MapComponent_StoragePool.Get(actor.Map);
-                    if (pool == null || !pool.AllowsHopperContactAbsorb || pool.ActiveUnitCount <= 0) return;
-                    if (origProduct.stackCount <= 0 || !pool.AllowsIntake(origProduct)) return;
-                    if (pool.ComputeAcceptableCount(origProduct) < origProduct.stackCount) return;
-
-                    int stored = 0;
-                    if (actor.carryTracker != null && actor.carryTracker.CarriedThing == origProduct)
-                        stored = pool.TryStoreFromOwner(actor.carryTracker.innerContainer, origProduct, origProduct.stackCount);
-                    else if (origProduct.Spawned && origProduct.Map == actor.Map)
-                        stored = pool.TryStoreSpawned(origProduct);
-
-                    if (stored > 0 && (origProduct.Destroyed || !origProduct.Spawned))
-                    {
-                        Job curJob = actor.CurJob;
-                        if (curJob != null && (curJob == origJob || curJob.targetA.Thing == origProduct))
-                            actor.jobs.EndCurrentJob(JobCondition.Succeeded);
-                    }
-                }
-                catch (Exception ex) { Bootstrap.ReportError("DirectWorkbenchProductDeposit", ex); }
-            };
-        }
-    }
-
     // 2. Vanilla Nutrient Paste Dispenser vault integration when adjacent to any active SM terminal or hopper.
     internal static class SMNutrientPasteBridge
     {
@@ -112,24 +63,33 @@ namespace StorageMechanism
         }
 
         public static bool HasEnoughPoolFeedstock(Building_NutrientPasteDispenser disp, MapComponent_StoragePool pool)
+            => TryPlanPoolFeedstock(disp, pool, null);
+
+        // Availability checks use the same selection as dispensing without allocating a plan.
+        internal static bool TryPlanPoolFeedstock(Building_NutrientPasteDispenser disp, MapComponent_StoragePool pool,
+            List<(Thing stack, int want, float nut)> planned)
         {
             float needed = disp.def.building.nutritionCostPerDispense - 0.0001f;
-            float found = 0f;
+
             foreach (KeyValuePair<ThingDef, List<Thing>> kv in pool.GetIndexedStacks())
             {
-                if (kv.Key == null || !Building_NutrientPasteDispenser.IsAcceptableFeedstock(kv.Key)) continue;
+                if (needed <= 0f) break;
+                if (kv.Key == null || !SMNutritionProfile.IsRawFeedstockDef(kv.Key)) continue;
                 List<Thing> list = kv.Value;
-                for (int i = 0; i < list.Count; i++)
+                for (int i = 0; i < list.Count && needed > 0f; i++)
                 {
                     Thing s = list[i];
                     if (s == null || s.Destroyed || !pool.IsStackUsable(s, null) || RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
                     int avail = pool.AvailableToWithdraw(s, null);
-                    if (avail <= 0) continue;
-                    found += avail * s.GetStatValue(StatDefOf.Nutrition);
-                    if (found >= needed) return true;
+                    float nut = s.GetStatValue(StatDefOf.Nutrition);
+                    if (avail <= 0 || nut <= 0f) continue;
+                    int want = Math.Min(avail, Math.Max(1, Mathf.CeilToInt(Mathf.Max(0f, needed) / nut)));
+                    if (want <= 0) continue;
+                    planned?.Add((s, want, nut));
+                    needed -= want * nut;
                 }
             }
-            return false;
+            return needed <= 0f;
         }
 
         public static Thing ConvertVanillaPasteToIcebox(Thing vanillaMeal)
@@ -195,35 +155,23 @@ namespace StorageMechanism
             // Only let vanilla consume from hoppers when hoppers ALONE have enough nutrition (prevents partial-hopper loss).
             if (SMNutrientPasteBridge.HasEnoughVanillaHopperFeedstock(__instance)) return true;
 
-            float needed = __instance.def.building.nutritionCostPerDispense - 0.0001f;
+            var planned = new List<(Thing stack, int want, float nut)>(8);
+            if (!SMNutrientPasteBridge.TryPlanPoolFeedstock(__instance, pool, planned)) return false;
+
+            float withdrawNeeded = __instance.def.building.nutritionCostPerDispense - 0.0001f;
             ThingOwner<Thing> temp = new ThingOwner<Thing>(pool, false, LookMode.Deep);
             List<ThingDef> ingredients = new List<ThingDef>(4);
             bool committed = false;
             try
             {
-                foreach (KeyValuePair<ThingDef, List<Thing>> kv in pool.GetIndexedStacks())
+                for (int i = 0; i < planned.Count && withdrawNeeded > 0f; i++)
                 {
-                    if (needed <= 0f) break;
-                    if (kv.Key == null || !Building_NutrientPasteDispenser.IsAcceptableFeedstock(kv.Key)) continue;
-                    List<Thing> snap = new List<Thing>(kv.Value);
-                    for (int i = 0; i < snap.Count && needed > 0f; i++)
-                    {
-                        Thing s = snap[i];
-                        if (s == null || s.Destroyed || !pool.IsStackUsable(s, null) || RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
-                        int avail = pool.AvailableToWithdraw(s, null);
-                        float nut = s.GetStatValue(StatDefOf.Nutrition);
-                        if (avail <= 0 || nut <= 0f) continue;
-                        int want = Math.Min(avail, Math.Max(1, Mathf.CeilToInt(Mathf.Max(0f, needed) / nut)));
-                        if (want <= 0) continue;
-                        int moved = pool.TryWithdrawToContainer(__instance, s, want, temp, out _);
-                        if (moved > 0)
-                        {
-                            needed -= moved * nut;
-                            if (!ingredients.Contains(s.def)) ingredients.Add(s.def);
-                        }
-                    }
+                    var p = planned[i];
+                    if (p.stack == null || p.stack.Destroyed) continue;
+                    int moved = pool.TryWithdrawToContainer(__instance, p.stack, p.want, temp, out _);
+                    if (moved > 0) { withdrawNeeded -= moved * p.nut; if (!ingredients.Contains(p.stack.def)) ingredients.Add(p.stack.def); }
                 }
-                if (needed > 0f) return false;
+                if (withdrawNeeded > 0f) return false;
                 Thing meal = ThingMaker.MakeThing(SMNutrientPasteBridge.ResolveIceboxPasteDef());
                 if (meal == null) return false;
                 CompIngredients compIng = meal.TryGetComp<CompIngredients>();
@@ -259,10 +207,7 @@ namespace StorageMechanism
                         }
                     }
                     catch (Exception ex) { Bootstrap.ReportError("NutrientPasteRollback", ex); }
-                    finally
-                    {
-                        if (temp.Count > 0) pool.RescueAllFromTempOwner(temp, __instance.Position);
-                    }
+                    finally { if (temp.Count > 0) pool.RescueAllFromTempOwner(temp, __instance.Position); }
                 }
             }
         }
@@ -287,8 +232,9 @@ namespace StorageMechanism
     internal static class Patch_BestFoodSourceIceboxPaste
     {
         private static void Postfix(
-            Pawn getter, Pawn eater, bool desperate, bool allowForbidden, bool allowSociallyImproper,
-            bool allowDispenserFull, FoodPreferability minPrefOverride, ref Thing __result)
+            Pawn getter, Pawn eater, bool desperate, ref ThingDef foodDef, FoodPreferability maxPref,
+            bool allowForbidden, bool allowSociallyImproper, bool allowDispenserFull,
+            FoodPreferability minPrefOverride, ref Thing __result)
         {
             try
             {
@@ -300,11 +246,13 @@ namespace StorageMechanism
                 FoodPreferability minPref = minPrefOverride != FoodPreferability.Undefined ? minPrefOverride : FoodPreferability.DesperateOnly;
                 bool eaterWantsIcebox = iceboxDef.ingestible != null &&
                     iceboxDef.ingestible.preferability >= minPref &&
+                    iceboxDef.ingestible.preferability <= maxPref &&
                     eater.WillEat(iceboxDef, getter, careIfNotAcceptableForTitle: true);
 
                 if (__result is Building_NutrientPasteDispenser chosen && SMNutrientPasteBridge.HasAdjacentVaultLink(chosen, out _))
                 {
-                    if (!eaterWantsIcebox) __result = null;
+                    if (!eaterWantsIcebox) { __result = null; foodDef = null; }
+                    else if (foodDef == null) foodDef = iceboxDef;
                     return;
                 }
                 if (__result != null || !eaterWantsIcebox) return;
@@ -321,11 +269,12 @@ namespace StorageMechanism
                     if (disp.Faction != getter.Faction && disp.Faction != getter.HostFaction) continue;
                     if (!allowForbidden && disp.IsForbidden(getter)) continue;
                     if (!allowSociallyImproper && !disp.IsSociallyProper(getter)) continue;
+                    if (!disp.InteractionCell.InBounds(getter.Map) || !disp.InteractionCell.Standable(getter.Map)) continue;
                     if (!getter.CanReach(disp.InteractionCell, PathEndMode.OnCell, maxDanger)) continue;
                     int d = (disp.Position - getter.Position).LengthHorizontalSquared;
                     if (d < bestDistSq) { bestDistSq = d; best = disp; }
                 }
-                if (best != null) __result = best;
+                if (best != null) { __result = best; foodDef = iceboxDef; }
             }
             catch (Exception ex) { Bootstrap.ReportError("BestFoodSourceIceboxPaste", ex); }
         }

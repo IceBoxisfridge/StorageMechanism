@@ -4,6 +4,12 @@
 
 | 日期 | 症狀 | 根因 | 修復方式與檔案 |
 |---|---|---|---|
+| 2026-12-30 | 多名小人分屬不同允許區並各自使用按需架時，若不限區小人正在等待某架的在途搬運，受限區小人的另一座按需架完全無法補貨 | `SMShelfDemand.SelectRequest` 逆序掃描請求時，只要首筆命中的固定用量請求觸發 `WaitForInbound` 便直接 `return null`，阻斷其餘小人的請求；且多格空按需架同刻重複查尋 | v2.0.4 改為於單次 `TickSupplyShelves` 內以暫態 `deferredRequests` 延後該筆請求並續查其餘小人，同時透過 `waitingPawns` 與 `PickGeneralRequest` 抑制同小人一般提示繞過等待（`SMShelfDemand.cs`、`SMSupplyShelf.cs`）。 |
+| 2026-12-30 | 普通架有 2 件，按需架 7 件需要 12 件時有時仍補 5 件 | 原版 HaulToCell 正將 2 件搬到按需架，固定用量搜尋跳過已預留或手持堆 | v2.0.3 的 SMShelfDemand 檢查同種材料的在途搬運，在有限時間內等待並重查缺口。 |
+| 2026-12-30 | 儀式取貨途中讀回時，第二名小人可認領最後一枚碎片 | 原版恢復工作時未重新呼叫預留入口，暫時認領未存檔 | v2.0.2 在 MapComponent_StoragePool.FinalizeInit 的庫存修復後，由 JobDriver_SMGatherOffering 重新檢查有效工作與預留。 |
+| 2026-12-30 | 固定用量需要 12 件，架上剩 7 件卻不補 | 按需架只以材料種類判斷，常備架出貨也會清掉同類需求 | v2.0.2 在 SMShelfDemand 與 SMSupplyShelf 區分搜尋，按人複查剩餘缺口，選用沒有同類物品的格子。 |
+| 2026-12-30 | 僅啟用《異邪》時，18 筆翻譯指向不存在的定義 | 1.7 的 DefInjectionPackage 不處理節點上的 MayRequire | v2.0.1 採 LoadFolders.xml 及 Optional 的 IfModActive 條件載入三語，更新打包、同步及檢查。 |
+| 2026-12-29 | 核心有碎片，祭品與停用互動仍缺料 | 物品離圖後，數量欄無法提供可達的實物 | v2.0.0 新增 SMStockAccess、SMRitualSupply、JobDriver_SMGatherOffering、SMShardInteraction 和可選 SMSupplyShelf、SMShelfDemand。查詢不出庫，指定工作與供應架走 D0。只查地圖的模組仍需上架。 |
 | 2026-12-22 | 小人補燃料時偶爾「只站著不動（Standing）」250 tick 循環，日誌出現大量預留失敗 | 地面無燃料時，`RefuelWorkGiverUtility.RefuelJob` 仍回傳 `targetB = Invalid` 的非 null Job | 攔截無效 fuel 目標並正確導向虛空終端取燃料（`Source/Patches/SMColonistWorkPatches.cs`、`Source/Jobs/SMUpgradeJobs.cs`） |
 | 2026-12-22 | T6 無限容量核心下黑市容量計算溢位、購買重入、高風險邊界漏洞（三模型審查） | `long.MaxValue + freedSlots` 溢位、未鎖購買重入、異常路徑 staging 未清理、唯一裝備誤拆 | 加入飽和加法、重入鎖、`try/finally` staging 退款、唯一物保護與 VE 載具回滾（`SMBlackMarketService.cs`、`JobDriver_SMFetchForBill.cs`、`SMVehicleAndFactoryBridge.cs` 等） |
 | 2026-12-22 | 未啟用 Odyssey / Biotech / DMS 等 DLC 或選配模組時，相關 Def、Patch 與 UI 仍會載入 | 缺少統一條件載入與功能閘門 | 新增 `Source/Core/SMFeatureGate.cs`（支援 `_steam`/`_copy` 後綴），於 `Defs/` 與三語 `DefInjected` 加上 `MayRequire` / `MayRequireAnyOf`，未啟用即封存 |
@@ -26,3 +32,9 @@
 | 2026-12-26 | 嵌牆終端 `SM_WallTerminal` 貼圖未貼牆、飄在格子另一側 | 四向貼圖與 `Placeworker_AttachedToWall` 朝向反轉 180°，且缺 `drawOffset*` 與呼吸燈偏移 | 對調四向基礎與 `_light` 貼圖、修正 `GenerateTextures.ps1`、補上四向 `drawOffset` 並在 `CompSMBreathingLight.PostDraw` 套用 `DrawOffsetForRot` |
 | 2026-12-26 | 艦載艙壁與配給口可在陸地隨意建造且性價比碾壓陸地 2×2 核心 | `SM_GravWallBase` 僅需 `Heavy` 地基、1,800HP/1,024 槽/20W 且白嫖 8h 超容 | 改為 `Substructure` 專屬地基＋`BasicGravtech`＋重力輕板、調平為 900HP / 384&256槽 / 40W&80W / 無 8h 超容，並將 `SM_GravPort` 升級為可旋轉專屬站立格存取一體口 |
 | 2026-12-27 | 小人健康「手術」分頁感應不到儲能核心內的醫藥、仿生義體、晶片、藥物與血包，導致手術選項隱藏或灰化 | 原版 `RecipeDef.PotentiallyMissingIngredients`、`HealthCardUtility.CanDoRecipeWithMedicineRestriction` 與 `Recipe_BloodTransfusion.AvailableOnNow` 僅掃描地面 `Map.listerThings`，未查詢虛空池 | 新增 `Source/Patches/SMSurgeryMenuPatches.cs`（於 `Bootstrap` 隔離掛載三組補丁），讓手術選單、醫療等級警告與輸血條件均能感應虛空池內可用且未鎖定之醫療物資（並於 `TestSM190` 補回歸測試） |
+| 2026-12-28 | 營養維生晶片僅在極度飢餓才偶發觸發、舊檔小人飲食政策未勾選 `SM_IceboxNutrientPaste` 且自動產餐易重覆浪費 | 缺少日常飽食門檻（50%）主動觸發與主餐常備鎖定；舊檔飲食政策未自動納入新食品 | 新增 20%–85% 可調飽食主動微輸（預設 50%）、主餐庫存鎖定、左上角顯眼產出提示鈕與一次性飲食政策遷移（`Hediff_SMNutritionChip.cs`、`Dialog_SMNutritionPanel.cs`、`SMNutritionRuntimeHelpers.cs`） |
+| 2026-12-28 | GPT-6.3 全庫審查發現 6 項 P0 隱患（肉乾循環、幼童藥物過量、`BestFoodSourceOnMap` 漏填 `foodDef`、直連成品回存搶先於原版初始化、輸血需求數與合成餐落地異常） | 多處邊界條件未涵蓋幼童 `BodySize`、反射參數順序與 `PostInit` 時序 | 一次修復全部 6 項 P0 與 12 項 P1 並重跑全套 13 組無頭測試（`SMSurgeryMenuPatches.cs`、`SMFacilityAndProductPatches.cs`、`SMNutritionSynthesizerPatches.cs`、`SMChipPreventiveAndCombat.cs` 等） |
+| 2026-12-28 | 每次進遊戲容易重複跳出啟動更新彈窗，且舊文字版教學不易直觀上手 | 掛載主選單且自動開啟時未立即持久化 `lastReleaseSeen`，缺乏直接永久關閉選項與附日期紀錄 | 改採與 Achtung! 相同的 `Game.FinalizeInit` ＋ `Root.Update` 進檔彈出機制，搭配 DMS 三頁卡片式附日期介面與雙層永久關閉開關，自動開啟即記已讀（`Dialog_SMWhatsNew.cs`、`SMReleaseNotice.cs`） |
+| 2026-12-29 | v1.9.2 依數量排序時連點取錯物品 | 出庫和預留都會改變排序，取空會讓下一列補位 | Dialog_SMInventory 取物時按 RowKey 對齊新資料，取空留無物品參照的灰列，手動重排或切換檢視才清除。TestSM180 驗證數量交錯、補貨、分堆與捲動位置。 |
+| 2026-12-29 | 1.9.3 供餐、換裝、查緝、撤離與庫存介面 | 冷卻方向顛倒、負熱度增量無效、無進度撤離阻塞排程、分堆及面板快取範圍不正確 | 修正觸發、降熱、轉運及顯示，對齊供餐條件與成品接收。實機情境見 NEXT.md。 |
+| 2026-12-29 | FoodFromVault 尋路紅字 | 1.9.1 將座標交給 InteractionCell | 餐廳與一般終端共用 CanReachTerminal，艦載口才以指定格 OnCell 尋路。 |

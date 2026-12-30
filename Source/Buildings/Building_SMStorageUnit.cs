@@ -81,11 +81,7 @@ namespace StorageMechanism
 
         internal PowerNet PowerNet => powerComp?.PowerNet;
 
-        private bool IsPoweredByEmergencyBus =>
-            Spawned && !Destroyed && Map != null &&
-            powerComp != null && powerComp.PowerNet != null &&
-            SMResilienceLogic.IsSolarFlareActive(Map) &&
-            (MapComponent_StoragePool.Get(Map)?.HasActiveSupercapBackupOnNet(powerComp.PowerNet) ?? false);
+        private bool IsPoweredByEmergencyBus => SMResilienceLogic.IsPoweredByEmergencyBus(this, powerComp);
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn || IsRunningOnSupercapacitor || IsPoweredByEmergencyBus) && (flickComp == null || flickComp.SwitchIsOn);
 

@@ -136,6 +136,21 @@ namespace StorageMechanism
                 return true;
             }
 
+            if (swapResult.Outcome == SMMechModSwapOutcome.TransientFailure)
+            {
+                order.transientFailures++;
+                if (order.transientFailures >= 3)
+                {
+                    swapResult.Outcome = SMMechModSwapOutcome.PermanentFailure;
+                    if (string.IsNullOrEmpty(swapResult.FailReasonKey))
+                        swapResult.FailReasonKey = "SM_MechBayFailUnavailable";
+                }
+                else
+                {
+                    order.workDone = Mathf.Max(0f, order.workTotal - 60f);
+                }
+            }
+
             if (swapResult.Outcome == SMMechModSwapOutcome.PermanentFailure)
             {
                 order.status = SMMechModOrderStatus.Cancelled;
@@ -150,6 +165,63 @@ namespace StorageMechanism
             return false;
         }
 
+        public FloatMenuOption BuildMechFloatOption(Pawn selPawn)
+        {
+            if (!SMFeatureGate.MechBay || selPawn == null || Faction != Faction.OfPlayer) return null;
+            if (dockedMech == selPawn && HasDockedMech)
+                return new FloatMenuOption("SM_MechBayFloatUndock".Translate(LabelShort), delegate { UndockMech("float_menu", true); });
+
+            if (!SMMechModSoftBridge.IsMechOrExosuitUnit(selPawn)) return null;
+            if (!CanAcceptMech(selPawn, out string failReasonKey, allowDrafted: true))
+                return new FloatMenuOption("SM_MechBayFloatEnterDisabled".Translate(LabelShort, failReasonKey.Translate()), null);
+            if (!selPawn.CanReach(DockCell, PathEndMode.OnCell, Danger.Deadly))
+                return new FloatMenuOption("SM_MechBayFloatEnterDisabled".Translate(LabelShort, "NoPath".Translate()), null);
+
+            return new FloatMenuOption("SM_MechBayFloatEnter".Translate(LabelShort), delegate
+            {
+                OrderMechToDock(selPawn, forAutoRepair: false);
+            });
+        }
+
+        internal void OrderMechToDock(Pawn mech, bool forAutoRepair)
+        {
+            if (mech == null || !mech.Spawned || mech.Dead) return;
+            JobDef jobDef = DefDatabase<JobDef>.GetNamedSilentFail("SM_EnterMechModBay");
+            if (jobDef == null) return;
+            if (mech.drafter != null && mech.Drafted) mech.drafter.Drafted = false;
+            Job job = JobMaker.MakeJob(jobDef, this);
+            job.count = forAutoRepair ? 1 : 0;
+            mech.jobs?.TryTakeOrderedJob(job, JobTag.Misc);
+        }
+
+        private void OpenSummonMechMenu()
+        {
+            if (Map == null) return;
+            List<Pawn> pawns = Map.mapPawns?.SpawnedPawnsInFaction(Faction.OfPlayer);
+            List<FloatMenuOption> opts = new List<FloatMenuOption>();
+            if (pawns != null)
+            {
+                for (int i = 0; i < pawns.Count; i++)
+                {
+                    Pawn p = pawns[i];
+                    if (p == null || !SMMechModSoftBridge.IsMechOrExosuitUnit(p)) continue;
+                    if (!CanAcceptMech(p, out _, allowDrafted: true)) continue;
+                    if (!p.CanReach(DockCell, PathEndMode.OnCell, Danger.Deadly)) continue;
+                    bool damaged = SMMechBayAutoRepair.NeedsRepair(p, out float hpPct);
+                    string label = damaged
+                        ? p.LabelShortCap + " (" + Mathf.RoundToInt(hpPct * 100f) + "%)"
+                        : p.LabelShortCap;
+                    Pawn target = p;
+                    opts.Add(new FloatMenuOption(label, delegate { OrderMechToDock(target, forAutoRepair: false); }));
+                }
+            }
+            if (opts.Count == 0)
+            {
+                opts.Add(new FloatMenuOption("SM_MechBaySummonNone".Translate(), null));
+            }
+            Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
         {
             foreach (FloatMenuOption opt in base.GetFloatMenuOptions(selPawn)) yield return opt;
@@ -161,25 +233,10 @@ namespace StorageMechanism
                 yield break;
             }
 
-            bool isMechOrExosuit = SMMechModSoftBridge.IsMechOrExosuitUnit(selPawn);
-            if (isMechOrExosuit)
+            if (SMMechModSoftBridge.IsMechOrExosuitUnit(selPawn))
             {
-                if (!CanAcceptMech(selPawn, out string failReasonKey))
-                {
-                    yield return new FloatMenuOption("SM_MechBayFloatEnterDisabled".Translate(LabelShort, failReasonKey.Translate()), null);
-                    yield break;
-                }
-                if (!selPawn.CanReach(DockCell, PathEndMode.OnCell, Danger.Deadly))
-                {
-                    yield return new FloatMenuOption("SM_MechBayFloatEnterDisabled".Translate(LabelShort, "NoPath".Translate()), null);
-                    yield break;
-                }
-                yield return new FloatMenuOption("SM_MechBayFloatEnter".Translate(LabelShort), delegate
-                {
-                    JobDef jobDef = DefDatabase<JobDef>.GetNamedSilentFail("SM_EnterMechModBay");
-                    if (jobDef == null) return;
-                    selPawn.jobs?.TryTakeOrderedJob(JobMaker.MakeJob(jobDef, this), JobTag.Misc);
-                });
+                FloatMenuOption opt = BuildMechFloatOption(selPawn);
+                if (opt != null) yield return opt;
                 yield break;
             }
 

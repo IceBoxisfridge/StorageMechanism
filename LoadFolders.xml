@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<loadFolders>
+  <v1.7>
+    <li>/</li>
+    <li IfModActive="ludeon.rimworld.anomaly">Optional/Anomaly</li>
+    <li IfModActive="ludeon.rimworld.biotech">Optional/Biotech</li>
+    <li IfModActive="ludeon.rimworld.odyssey">Optional/Odyssey</li>
+    <li IfModActive="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">Optional/Mech</li>
+  </v1.7>
+</loadFolders>

@@ -10,6 +10,24 @@
 
 ---
 
+## v2.0.5（2026-12-30）完整俄語本地化、虛空供應架與《異邪》儀式支援（特別感謝：Яндекс.Мразь）
+
+- **完整俄語本地化（Русский）**：新增全部 26 份俄語翻譯檔（含主介面 1,053 組 Keyed 字串、17 份核心 DefInjected 與 8 份 Anomaly / Biotech / Mech / Odyssey 選配條件翻譯），並通過 RimWorld 1.7 無 DLC 與全 DLC 實機俄語載入零錯誤驗證。
+- **v2.0.0–v2.0.4 累積更新**：新增「虛空供應架（常備補貨／僅按需補貨）」（含在途搬運防重複補貨、多小人與不同允許區並行排程修正）、《異邪》儀式祭品與碎片互動取料支援（含讀檔預留恢復），以及依已啟用 DLC 條件載入翻譯（`LoadFolders.xml` + `Optional/`）消除未裝 DLC 翻譯警告。
+- **特別感謝 / Special Thanks / Особая благодарность**：感謝 Steam 工坊玩家 **Яндекс.Мразь** 留言提出俄語本地化建議（Special thanks to **Яндекс.Мразь** for requesting Russian localization / Особая благодарность **Яндекс.Мразь** за запрос русской локализации）。
+
+## v1.9.1（2026-12-28）Achtung! 進檔彈窗機制與附日期三頁教學、散熱再平衡、DMS 組裝台相容與深度修復
+
+- **Achtung! 同款觸發機制 ＆ 附日期三頁教學彈窗**：改以 `Game.FinalizeInit` ＋ `Root.Update` 於進入存檔完成載入後自動彈出（不再於主選單打擾），搭配 DMS 三頁卡片式介面（更新重點／快速教學／操作速查）、版本日期徽章（`v1.9.1 | 2026-12-28`）與雙層免打擾開關。
+- **智造散熱再平衡 ＆ DMS 自封裝組裝台相容**：調降智造演算主伺服器發熱並強化核心極寒降溫，同階同房即可打平室溫；自動製作終端免改第三方模組直接相容 DMS 自封裝機兵組裝台。
+- **營養晶片主動供餐 ＆ 主餐庫存鎖定**：營養維生晶片支援 50% 飽食度主動微輸（晶片方針可調 20%–85%）；營養合成頁新增主餐常備鎖定與顯眼左上角產出提示鈕，同步修復 6 項 P0 深度審查隱患、精簡程式至 153 檔並全面重寫 27 件物品文案與非 AI 藍圖封面。
+
+## v1.9.1 (2026-12-28) Achtung!-Style Trigger, Dated 3-Tab Guide, Thermal Rebalance, DMS Compat & Audit Fixes
+
+- **Achtung!-Style Trigger & Dated 3-Tab Guide**: Pops up once per release right after entering a colony via `Game.FinalizeInit` + `Root.Update` (never on the Main Menu), presenting the 3-tab DMS card UI with explicit release dates (`v1.9.1 | 2026-12-28`), immediate seen persistence, and a permanent opt-out checkbox.
+- **Thermal Rebalance & DMS Constructor Support**: Reduced Mainframe Server heat and boosted Core cryo cooling to balance naturally in the same room; Auto-Fabrication Terminals now operate DMS Sealed-Automatroid Constructors cleanly without modifying third-party mods.
+- **Proactive Nutrition Chips, Meal Locking & Audit Hardening**: Added 50% proactive feeding (20%–85% configurable), main-meal stock locking, top-left production notice toggle, 6 P0 deep-audit fixes, codebase slimming (163 → 153 `.cs`), rewritten 3-language item descriptions, and a non-AI DMS blueprint cover.
+
 ## 1.7.0 全日常閉環、極寒低溫機房、軌道靜默博弈與 CE 實裝
 
 - **日常最後一公里全打通**：地面商隊／訪客／徵稅官交易接入虛空池；新增獄卒送飯、馴獸訓練領料、前中期原版藥物策略、工作台成品直接回庫、V 鍵打包建築一鍵安裝，以及營養膏機、生長槽、血袋與生物塑形艙直連。

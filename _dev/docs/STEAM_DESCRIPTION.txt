@@ -1,13 +1,11 @@
-[h1]儲能機關 The Storage Mechanism（RimWorld 1.7）[/h1]
-[quote][b]上半部：繁體中文 ｜ Scroll down for English.[/b][/quote]
+[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.0.5）[/h1]
+[quote][b]繁體中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
 
-[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/01_CoreProgression.png[/img]
-
-[h1]【繁體中文完整指南】[/h1]
-[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存隔離[/b]，內建[b]繁中／簡中／EN[/b]。
+[h1]【繁體中文指南】[/h1]
+[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存隔離[/b]，內建[b]繁中／簡中／EN／Русский[/b] 四語。
 
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
-單核心原地不斷電升階、一鍵拉料，已研究核心支援分基地直建；運作中自帶[b]極寒機房降溫[/b]（-4°C～-35°C，可開關）：
+單核心原地不斷電升階、一鍵拉料，已研究核心支援分基地直建；運作中自帶[b]極寒機房降溫[/b]（-4°C～-35°C，可開關，同房自然打平主伺服器發熱）：
 [table]
 [tr][th]階[/th][th]核心[/th][th]容量[/th][th]電/HP[/th][th]解鎖（*未裝自動封存）[/th][/tr]
 [tr][td][b]I[/b][/td][td]初代分揀中樞[/td][td][b]512[/b][/td][td]150W/600[/td][td]虛空庫（自帶終端）、保鮮、漏斗[/td][/tr]
@@ -18,30 +16,22 @@
 [tr][td][b]VI[/b][/td][td]永恆虛空核心[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]無限容量、10,000HP、伺服器 Lv.4[/td][/tr]
 [/table]
 
-[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/04_AutoCrafting_Pipeline.png[/img]
-
-[h2]二、v1.9 智造・營養・統一工作台與日常閉環[/h2]
+[h2]二、核心系統與物流總覽[/h2]
 [list]
-[*][b]自動製作終端 × 智造主伺服器[/b]：1×1 終端放於工作台座椅格自動掃帳單加工回庫（小人避讓不搶台）；2×2 主伺服器可命名並升階 Lv.1→Lv.4（+110% 速度、+8 技能、解鎖大師 32%／傳說 10%），45°C 降頻／75°C 停機，聯動極寒核心機房散熱。
-[*][b]1×1 營養生產機 × icebox 特製營養膏[/b]：直連虛空生食供餐與封存軍糧（支援 XML/C# 擴充），硬派綁定營養晶片；icebox 營養膏享 +6 心情＋12 種盲盒 Buff。
-[*][b]統一工作台（I / U 鍵＋底部主欄）[/b]：整合庫存、生產、營養、黑市、戰備、跨圖與換膚；支援智慧搜尋、快捷檢視、打包直裝、一鍵換裝與青色框選回收。
-[*][b]漏斗依附主核心[/b]：移除單台儲存分頁，由主核心「全圖入庫篩選」統一管控品項、品質／耐久／污衣過濾與全圖搬運優先度，一鍵同步全部漏斗。
-[*][b]D0 帳本與全日常閉環[/b]：保留原始實體＋[b]安全冷凍層[/b]＋幽靈自癒；自動支援建造、製作（成品直存）、醫療、[b]手術頁面直連感應核心義體／晶片／醫藥／血包[/b]、進食、換衣、燃料、維修、囚犯／馴獸／藥物／生長槽／塑形艙、軌道＆地面商隊交易。
-[*][b]反重力船*・防禦・跨圖・外觀[/b]：Odyssey 900HP 氣密艙壁／存取一體配給口／黑匣子；供彈樁、誘餌、三態閘門、軌道查緝靜默博弈、三晶片、機兵架*、跨圖並網／補給箱、空投／旅隊秒填、夜間黑市、8 換膚、財富隱匿與三檔預設。
-[*][b]相容（零硬依賴）[/b]：前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容 Odyssey/Biotech/Royalty/Ideology、[b]Mines 2.0[/b]、[b]Rimefeller[/b]、[b]CE[/b]、VVE/VFE、CeleTech、PUAH、DMS/Exosuit、VoidVault、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline；附 API＋一行 XML。
+[*][b]自動製作終端 × 智造主伺服器[/b]：1×1 終端置於工作台座椅格自動加工回庫（相容 Mines 2.0、Rimefeller、DMS 組裝台）；2×2 主伺服器 Lv.1→Lv.4（+110% 速、+8 技能、大師／傳說），45°C 降頻／75°C 停機，聯動極寒核心散熱。
+[*][b]1×1 營養生產機 × icebox 營養膏[/b]：直連生食供餐、主餐鎖定與封存軍糧，硬派綁定營養晶片（50% 主動微輸，20%–85% 可調）；icebox 膏享 +6 心情＋12 種盲盒 Buff。
+[*][b]虛空供應架與《異邪》儀式支援[/b]：原版最高優先貨架可開「虛空供應架」（常備／僅按需補貨，支援在途防重補與多允許區並行）；《異邪》祭品、黃金立方體與方尖碑皆可取用核心材料。
+[*][b]統一工作台（I / U 鍵）與 D0 閉環[/b]：整合庫存／營養／生產／黑市／戰備／跨圖／換膚，主核心統一同步漏斗規則；D0 帳本＋安全冷凍層＋幽靈自癒，支援建造、製作直存、醫療、[b]手術頁面感應核心義體／醫藥／血包[/b]、換衣、燃料、維修、囚犯／馴獸／生長槽／塑形艙與軌道地面交易。
+[*][b]反重力船*・防禦・機兵架*・相容[/b]：Odyssey 900HP 艙壁／配給口／黑匣子；供彈樁、誘餌、三態閘門、軌道查緝靜默、三晶片、萬用機兵架*（自動維修）、跨圖並網、空投／旅隊瞬發、8 換膚與三檔預設。唯一前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容全 DLC、Mines 2.0、Rimefeller、CE、VVE/VFE、CeleTech、PUAH、DMS/Exosuit、VoidVault、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline。
 [/list]
-
-[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/05_Thermal_And_IceboxPaste.png[/img]
 
 [hr][/hr]
 
-[h1]【ENGLISH COMPLETE GUIDE】[/h1]
-[b]DMS-styled[/b] void storage, auto-fabrication, nutrient synthesis, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN[/b]).
-
-[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/02_SystemArchitecture.png[/img]
+[h1]【ENGLISH GUIDE】[/h1]
+[b]DMS-styled[/b] void storage, auto-fabrication, nutrient synthesis, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN / RU[/b]).
 
 [h2]1. 6-Tier Single-Core Upgrade (512 → ∞)[/h2]
-Upgrade in-place with zero downtime (or direct-build researched cores at outposts). Active cores chill rooms (-4°C to -35°C, toggleable):
+In-place zero-downtime upgrades (or direct-build researched cores at outposts); toggleable cryo room cooling (-4°C to -35°C):
 [table]
 [tr][th]Tier[/th][th]Core[/th][th]Slots[/th][th]Power/HP[/th][th]Unlocks (*auto-sealed if absent)[/th][/tr]
 [tr][td][b]I[/b][/td][td]Prototype[/td][td][b]512[/b][/td][td]150W/600[/td][td]Void pool (built-in terminal), fresh, Hopper[/td][/tr]
@@ -52,22 +42,27 @@ Upgrade in-place with zero downtime (or direct-build researched cores at outpost
 [tr][td][b]VI[/b][/td][td]Eternal[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]Infinite slots, 10,000 HP, Server Lv.4[/td][/tr]
 [/table]
 
-[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/03_TextureGallery.png[/img]
-
 [h2]2. Key Systems & Compatibility[/h2]
 [list]
-[*][b]Auto-Fabrication & Server[/b]: 1×1 terminals on workbench chair cells auto-craft from void stock; 2×2 renameable server upgrades Lv.1→Lv.4 (+110% speed, +8 skill, Masterwork/Legendary), cooled by your cryo core room (45°C throttle / 75°C shutdown).
-[*][b]Nutrient Synth & Icebox Paste[/b]: 1×1 dispenser & ration packager hard-linked to Nutrition Chips; +6 mood Icebox Paste with 12 random buffs (XML/C# extensible).
-[*][b]Unified Workbench (I / U)[/b]: Inspector drawer, smart search, 1-click minified install/equip, Void Area Sweep, and single-source Main Core filter & priority synced to all hoppers.
-[*][b]Colony Loops & Surgery Sensing[/b]: D0 ledger + Cryo Vault; supplies builds, bills, tending, [b]Health Operations menu (implants/meds/drugs/hemogen)[/b], meals, apparel, fuel, repair, warden/taming/drug/vat/pod/trade loops.
-[*][b]Gravship*, Defense & Logistics[/b]: Odyssey 900HP bulkheads/ports/blackboxes, Ammo Pylons, Decoy, 3-State Gate, Orbital Scan evasion, 3 Chips, Mech Bay*, Cross-Map Grid, Pod/Caravan Loader, Black Market & 8 skins.
-[*][b]API & Compat[/b]: Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat: Odyssey/Biotech/Royalty/Ideology, [b]Mines 2.0[/b], [b]Rimefeller[/b], [b]CE[/b], VVE/VFE, CeleTech, PUAH, DMS/Exosuit, VoidVault, Common Sense, Replace Stuff, TradeHelper, Reel's Turret Pipeline.
-[*][b]GitHub[/b]: [url=https://github.com/IceBoxisfridge/StorageMechanism]github.com/IceBoxisfridge/StorageMechanism[/url]
+[*][b]Auto-Fab & Server[/b]: 1×1 chair-cell terminals auto-craft from void stock (incl. Mines 2.0, Rimefeller & DMS constructors); 2×2 renameable server Lv.1→Lv.4 (+110% speed, +8 skill, Masterwork/Legendary) balanced with cryo core cooling.
+[*][b]Nutrient Synth & Chips[/b]: 1×1 dispenser & ration packager with main-meal locking, hard-linked to proactive Nutrition Chips (50% default, 20%–85%); +6 mood Icebox Paste with 12 buffs.
+[*][b]Void Supply Shelf & Anomaly[/b]: Top-priority vanilla shelves support Standby or On-Demand restock (inbound-aware, multi-zone safe); Anomaly rituals & shard/cube/obelisk actions draw from the pool.
+[*][b]Unified Workbench (I / U) & Loops[/b]: D0 ledger + Cryo Vault; supplies builds, bills, tending, [b]Health Operations[/b], meals, apparel, fuel, repair, warden/taming/vat/pod/trade loops & unified Main Core hopper filter.
+[*][b]Gravship*, Defense, Mech Bay* & Compat[/b]: Odyssey bulkheads/ports/blackboxes, Ammo Pylons, Decoy, Orbital Scan evasion, 3 Chips, auto-repair Mech Bay*, Cross-Map Grid, Pod/Caravan Loader & 8 skins. Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat with all DLCs, Mines 2.0, Rimefeller, CE, VVE/VFE, CeleTech, PUAH, DMS/Exosuit, VoidVault & more. [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub[/url]
 [/list]
 
-[img]https://raw.githubusercontent.com/IceBoxisfridge/StorageMechanism/main/docs/images/06_v190_NewAssets_Gallery.png[/img]
+[hr][/hr]
+
+[h1]【РУССКИЙ ОБЗОР】[/h1]
+В [b]v2.0.5[/b] добавлена полная русская локализация (интерфейс, постройки, исследования, чипы, питание и все DLC-модули). 6 уровней ядра (512 → ∞), атомарный учёт D0, автопроизводство, синтезатор питания, пустотные стеллажи снабжения, ритуалы Anomaly, модули гравикорабля Odyssey и док мехов Biotech/DMS. Требуется только [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
 
 [hr][/hr]
-[quote][b]💬 意見徵集 / Feedback[/b]
+
+[h2]更新特別感謝 / Special Thanks / Особая благодарность[/h2]
+[list]
+[*][b]Яндекс.Мразь[/b] — 感謝提出俄語本地化建議，促成 v2.0.5 完整俄語翻譯。 / For requesting Russian localization (v2.0.5). / За запрос русской локализации (v2.0.5)!
+[/list]
+
+[quote][b]意見徵集 / Feedback[/b]
 • 繁／簡：歡迎留言提建議，好點子會採納！
-• EN/JP/KR/RU: Ideas welcome! アイデア歓迎！아이디어 환영! Идеи приветствуются![/quote]
+• EN / JP / KR / RU: Ideas welcome! アイデア歓迎！아이디어 환영! Идеи приветствуются![/quote]

@@ -282,15 +282,32 @@ namespace StorageMechanism
             outStacks.Add(stack);
         }
 
-        private static float ComputeProjectedOverdoseDelta(ThingDef def)
+        private bool HasChemicalDependencyFor(ChemicalDef chem)
+        {
+            if (!SMFeatureGate.Biotech || chem == null || pawn?.health?.hediffSet?.hediffs == null) return false;
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is Hediff_ChemicalDependency dep && dep.chemical == chem) return true;
+            }
+            return false;
+        }
+
+        private float ComputeProjectedOverdoseDelta(ThingDef def)
         {
             if (def == null || !def.IsDrug) return 0f;
             CompProperties_Drug dp = def.GetCompProperties<CompProperties_Drug>();
             if (dp == null) return 0f;
-            float maxOffset = Math.Max(0f, dp.overdoseSeverityOffset.max);
-            // Account for random large-overdose risk on hard drugs so chip never risks lethal spikes.
-            if (dp.largeOverdoseChance > 0f) maxOffset = Math.Max(maxOffset, 0.35f);
-            return maxOffset;
+            float bodySize = pawn != null ? pawn.BodySize : 0f;
+            HediffDef odDef = DefDatabase<HediffDef>.GetNamedSilentFail("ChemicalOverdose");
+            Hediff od = odDef != null ? pawn?.health?.hediffSet?.GetFirstHediffOfDef(odDef) : null;
+            float curOd = od != null ? od.Severity : 0f;
+            return SMAutonomicChipLogic.ComputeProjectedOverdoseDelta(
+                dp.overdoseSeverityOffset.max,
+                dp.largeOverdoseChance,
+                bodySize,
+                curOd,
+                HasChemicalDependencyFor(dp.chemical));
         }
 
         private bool ShouldTakeScheduledEntry(DrugPolicyEntry entry)

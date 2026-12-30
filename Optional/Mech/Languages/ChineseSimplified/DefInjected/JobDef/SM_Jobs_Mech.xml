@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_EnterMechModBay.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">正在停靠至 TargetA 进行机兵整备。</SM_EnterMechModBay.reportString>
+  <SM_DoMechModWork.reportString MayRequireAnyOf="ludeon.rimworld.biotech,aoba.deadmanswitch.core,aoba.exosuit.framework">正在 TargetA 为停靠机兵执行原子改装。</SM_DoMechModWork.reportString>
+</LanguageData>

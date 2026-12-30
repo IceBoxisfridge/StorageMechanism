@@ -1,0 +1,1069 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SM_ModName>Механизм хранения (The Storage Mechanism)</SM_ModName>
+  <SM_OpenVaultLabel>Пул хранения</SM_OpenVaultLabel>
+  <SM_OpenVaultDesc>Открыть инвентарь Механизма хранения на карте для поиска, просмотра и ручной выгрузки предметов.</SM_OpenVaultDesc>
+  <SM_InspectSlots>Ячейки блока: {0} / {1} (Всего на карте: {2} / {3})</SM_InspectSlots>
+  <SM_InspectPool>Пул пустоты карты: {0} / {1} яч. (активных блоков: {2}, терминалов: {3})</SM_InspectPool>
+  <SM_InspectOffline>Обесточено или отключено (пустотный обмен приостановлен)</SM_InspectOffline>
+  <SM_InspectHopperReady>Активен: сброшенные предметы автоматически поглощаются в пул пустоты</SM_InspectHopperReady>
+  <SM_InspectHopperFull>Пул пустоты полон: постройте дополнительные блоки хранения</SM_InspectHopperFull>
+  <SM_SearchPlaceholder>Поиск по названию или defName:</SM_SearchPlaceholder>
+  <SM_ClearSearch>Сброс</SM_ClearSearch>
+  <SM_InventoryRowCount>x{0} (своб. {1})</SM_InventoryRowCount>
+  <SM_DumpButton>Взять</SM_DumpButton>
+  <SM_SeparateStacks>По стопкам</SM_SeparateStacks>
+  <SM_SeparateStacksHint>Показывать каждую стопку отдельно. Осматривайте снаряжение через карточку перед извлечением.</SM_SeparateStacksHint>
+  <SM_OneStack>Одна стопка</SM_OneStack>
+  <SM_AmountBounds>Введите целое число от 1 до {0}.</SM_AmountBounds>
+  <SM_PartialWithdraw>Извлечено {1} из {2} × {0}. Проверьте резервы и свободные клетки выгрузки.</SM_PartialWithdraw>
+  <SM_DumpButtonTooltip>ЛКМ — стопка, Ctrl+ЛКМ — 1 шт., Shift+ЛКМ — всё, ПКМ — указать количество. Строки остаются на месте при извлечении.</SM_DumpButtonTooltip>
+  <SM_DumpSliderTitle>Выгрузить {0} — выберите количество (доступно {1})</SM_DumpSliderTitle>
+  <SM_DumpConfirmBatch>Выгрузить всё доступное количество {0}? ({1} стопок, всего {2} шт.)</SM_DumpConfirmBatch>
+  <SM_DumpErrNotCurrentMap>Нельзя выгрузить: пул хранения не находится на текущей активной карте.</SM_DumpErrNotCurrentMap>
+  <SM_DumpErrNoSafeCell>Нельзя выгрузить: нет безопасной герметичной клетки. Предметы остались в хранилище.</SM_DumpErrNoSafeCell>
+  <SM_DumpErrReserved>Нельзя выгрузить: выбранные предметы зарезервированы или недоступны.</SM_DumpErrReserved>
+  <SM_DumpSuccess>Выгружено на землю: {0} × {1}.</SM_DumpSuccess>
+  <SM_EmptyVault>Пул пустоты пуст (перенесите предметы в подключённый приёмный бункер для загрузки).</SM_EmptyVault>
+  <SM_SettingSlotMultiplier>Множитель вместимости блоков хранения: {0}x</SM_SettingSlotMultiplier>
+  <SM_SettingSlotPreview>Итоговая вместимость ядер: I {0} / II {1} / III {2} / IV {3} / V {4} / VI {5} яч.</SM_SettingSlotPreview>
+  <SM_SettingHopperTicks>Интервал поглощения бункера: {0} тиков</SM_SettingHopperTicks>
+  <SM_SettingDirectWorkbench>Прямая беспроводная подача на верстаки (выкл.: поселенцы идут к ближайшему ядру или терминалу; вкл. частично дублирует нейрочип прямой связи IV этапа)</SM_SettingDirectWorkbench>
+  <SM_MigrateVVLabel>Перенести предметы из VoidVault</SM_MigrateVVLabel>
+  <SM_MigrateVVDesc>Атомарно переносит предметы на этой карте из VoidVault в пул Механизма хранения. Безопасно останавливается при нехватке места, оставляя остаток в VoidVault без потерь и дублирования.</SM_MigrateVVDesc>
+  <SM_MigrateVVDisabledNoActive>Перенос невозможен: на этой карте нет активного разрешённого блока Механизма хранения.</SM_MigrateVVDisabledNoActive>
+  <SM_MigrateVVConfirm>Перенести {0} стопок (всего {1} шт.) из VoidVault на этой карте в Механизм хранения? В пуле свободно {2} яч. (занято {3} / {4}). При нехватке места перенос безопасно остановится и сохранит остаток в VoidVault.</SM_MigrateVVConfirm>
+  <SM_MigrateVVSuccessAll>Перенос из VoidVault завершён: перемещено {0} стопок ({1} шт.). VoidVault на этой карте пуст! Когда на других картах тоже не останется вещей, можно разобрать старые постройки и отключить VoidVault.</SM_MigrateVVSuccessAll>
+  <SM_MigrateVVSuccessAllOtherMaps>Перенос из VoidVault на этой карте завершён ({0} стопок / {1} шт.), но на других картах ещё есть предметы VoidVault. Переключитесь на них и перенесите вещи перед отключением VoidVault.</SM_MigrateVVSuccessAllOtherMaps>
+  <SM_MigrateVVPartialFull>Перемещено {0} стопок ({1} шт.). В VoidVault осталось {2} стопок ({3} шт.). Проверьте фильтры карты и свободные ячейки.</SM_MigrateVVPartialFull>
+  <SM_MigrateVVNoneMovedFull>Ничего не перемещено. В VoidVault осталось {0} стопок ({1} шт.). Проверьте фильтры карты и свободные ячейки.</SM_MigrateVVNoneMovedFull>
+  <SM_MigrateVVEmpty>В VoidVault на этой карте нет предметов для переноса.</SM_MigrateVVEmpty>
+  <SM_MigrateVVAborted>Перенос из VoidVault прерван из-за ошибки или расхождения подсчёта (перемещено {0} шт., осталось {1} шт.). НЕ отключайте VoidVault — сначала проверьте Player.log.</SM_MigrateVVAborted>
+  <SM_MigrateVVHasIneligible>Перенесено {0} стопок ({1} шт.), но в VoidVault осталось {2} непереносимых объектов (пешки/трупы). Освободите их перед отключением VoidVault.</SM_MigrateVVHasIneligible>
+  <SM_MigrateVVMapChanged>Перенос отменён: целевая карта больше не активна.</SM_MigrateVVMapChanged>
+  <SM_DevFinishAllResearchBtn>DEV: завершить все исследования SM</SM_DevFinishAllResearchBtn>
+  <SM_DebugFinishAllResearchDone>[DEV] Завершены все {0} исследований Механизма хранения.</SM_DebugFinishAllResearchDone>
+  <SM_DebugFinishAllResearchNone>[DEV] Все исследования Механизма хранения уже завершены.</SM_DebugFinishAllResearchNone>
+  <SM_DebugFinishSingleResearchDone>[DEV] Исследование завершено: {0}.</SM_DebugFinishSingleResearchDone>
+  <SM_DebugFinishSingleResearchAlreadyDone>[DEV] Исследование «{0}» уже завершено.</SM_DebugFinishSingleResearchAlreadyDone>
+  <SM_DebugDoneTag> [Готово]</SM_DebugDoneTag>
+  <SM_UpgradeGizmoLabel>Улучшить до: {0}</SM_UpgradeGizmoLabel>
+  <SM_UpgradeGizmoDesc>Улучшить этот блок на месте до «{0}»: {1} яч., доп. материалы: {2}, работа: {3}. Все хранимые предметы остаются на месте без потерь и перестройки, а состояние питания и выключателя сохраняется.</SM_UpgradeGizmoDesc>
+  <SM_UpgradeCancelLabel>Отменить улучшение</SM_UpgradeCancelLabel>
+  <SM_UpgradeCancelDesc>Отменить улучшение на месте и вернуть все доставленные материалы.</SM_UpgradeCancelDesc>
+  <SM_UpgradePullFromPoolLabel>Взять материалы из пула</SM_UpgradePullFromPoolLabel>
+  <SM_UpgradePullFromPoolDesc>Забрать недостающие материалы улучшения напрямую из пула пустоты карты (без затрат времени поселенцев).</SM_UpgradePullFromPoolDesc>
+  <SM_UpgradeDevInstantLabel>DEV: мгновенно завершить улучшение</SM_UpgradeDevInstantLabel>
+  <SM_UpgradeDevInstantDesc>Только для разработчика: мгновенно завершить улучшение на месте без учёта недостающих материалов (все хранимые вещи сохраняются).</SM_UpgradeDevInstantDesc>
+  <SM_UpgradeInspectNeedMats>Улучшение до {0}: ожидание материалов ({1})</SM_UpgradeInspectNeedMats>
+  <SM_UpgradeInspectWorking>Улучшение до {0}: выполнено {1}%</SM_UpgradeInspectWorking>
+  <SM_UpgradeStarted>Начато улучшение на месте: {0} → {1} (хранимые предметы не затронуты)</SM_UpgradeStarted>
+  <SM_UpgradeCancelled>Улучшение {0} → {1} отменено; материалы возвращены</SM_UpgradeCancelled>
+  <SM_UpgradeComplete>Улучшение завершено: {0} → {1} (все предметы сохранены)</SM_UpgradeComplete>
+  <SM_UpgradePulledMaterials>Из пула пустоты получено материалов улучшения: {0}</SM_UpgradePulledMaterials>
+  <SM_UpgradeNoPoolMaterials>В пуле пустоты нет доступных материалов для улучшения</SM_UpgradeNoPoolMaterials>
+  <SM_UpgradeCostNone>Доп. материалы не требуются</SM_UpgradeCostNone>
+  <SM_ReadinessGizmoLabel>Готовность: {0}</SM_ReadinessGizmoLabel>
+  <SM_ReadinessGizmoDesc>Переключить общекартовый режим готовности Механизма хранения:\n• Обычный режим: полный автоприём, радиусное всасывание, боепитание и обычная выдача\n• Боевая оборона: замораживает радиусную уборку бункеров, оставляя боепитание и медпомощь\n• Аварийная тишина: приостанавливает весь автообмен и безопасно снимает активные резервы</SM_ReadinessGizmoDesc>
+  <SM_ReadinessNormal>Обычный режим</SM_ReadinessNormal>
+  <SM_ReadinessCombatDefense>Боевая оборона</SM_ReadinessCombatDefense>
+  <SM_ReadinessEmergencySilent>Аварийная тишина</SM_ReadinessEmergencySilent>
+  <SM_ReadinessSwitched>Режим готовности переключён на: {0}</SM_ReadinessSwitched>
+  <SM_ReadinessSilentReleased>Включена «Аварийная тишина»: автообмен приостановлен, снято резервов: {0}.</SM_ReadinessSilentReleased>
+  <SM_InspectReadinessBanner>Режим готовности: {0}</SM_InspectReadinessBanner>
+  <SM_HopperRangeGizmoLabel>Радиус приёма: {0} кл.</SM_HopperRangeGizmoLabel>
+  <SM_HopperRangeGizmoContact>Радиус приёма: только контакт</SM_HopperRangeGizmoContact>
+  <SM_HopperRangeGizmoDesc>Настроить радиус автопоглощения с земли для этого бункера (0 = только клетка бункера; 1–5 клеток требуют исследование II этапа «Механизм свёрнутого массива»).</SM_HopperRangeGizmoDesc>
+  <SM_HopperRangeNeedTier2>Требуется исследование «Механизм свёрнутого массива» для открытия радиусного приёма (1–5 кл.).</SM_HopperRangeNeedTier2>
+  <SM_HopperRangeOptionContact>0 кл. (только контакт)</SM_HopperRangeOptionContact>
+  <SM_HopperRangeOptionCells>Радиус {0} кл.</SM_HopperRangeOptionCells>
+  <SM_HopperConfigGizmoLabel>Правила бункера</SM_HopperConfigGizmoLabel>
+  <SM_HopperConfigGizmoDesc>Настроить радиус поглощения, порог остатка на земле (Keep Stock) и диагностику отказов этого бункера (фильтр предметов и приоритет переноски полностью задаются главным ядром).</SM_HopperConfigGizmoDesc>
+  <SM_HopperConfigTitle>Правила поглощения бункера и диагностика</SM_HopperConfigTitle>
+  <SM_HopperCfgRadius>Радиус поглощения: {0}</SM_HopperCfgRadius>
+  <SM_HopperCfgKeepStock>Остаток на земле (Keep Stock): {0} (предметы того же типа в количестве &lt;= порога остаются на земле)</SM_HopperCfgKeepStock>
+  <SM_HopperCfgDiagHeader>Диагностика отказов (последнее сканирование):</SM_HopperCfgDiagHeader>
+  <SM_HopperCfgDiagEmpty>В радиусе нет отклонённых предметов.</SM_HopperCfgDiagEmpty>
+  <SM_HopperCfgReset>Сбросить</SM_HopperCfgReset>
+  <SM_HopperCfgClose>Закрыть</SM_HopperCfgClose>
+  <SM_InspectHopperRange>Радиус приёма: {0} кл.</SM_InspectHopperRange>
+  <SM_InspectHopperContactOnly>Радиус приёма: только контакт</SM_InspectHopperContactOnly>
+  <SM_InspectHopperKeepStock>Остаток на земле: {0}</SM_InspectHopperKeepStock>
+  <SM_InspectHopperRejectHeader>Отклонено: {0}</SM_InspectHopperRejectHeader>
+  <SM_HoverRejectLabel>Отклонено: {0}</SM_HoverRejectLabel>
+  <SM_RejectTainted>Одежда с трупа</SM_RejectTainted>
+  <SM_RejectBiocoded>Биокодированное оружие</SM_RejectBiocoded>
+  <SM_RejectQuality>Качество вне диапазона</SM_RejectQuality>
+  <SM_RejectHitPoints>Прочность вне диапазона</SM_RejectHitPoints>
+  <SM_RejectStorageFilter>Заблокировано фильтром бункера</SM_RejectStorageFilter>
+  <SM_RejectForeignStorage>Защита ячейки чужого склада</SM_RejectForeignStorage>
+  <SM_RejectBuildingCell>Защита клетки постройки</SM_RejectBuildingCell>
+  <SM_RejectReabsorbLease>Защита от всасывания: осталось {0} с</SM_RejectReabsorbLease>
+  <SM_RejectCombatDefense>Заморожено режимом «Боевая оборона»</SM_RejectCombatDefense>
+  <SM_RejectEmergencySilent>Пауза в режиме «Аварийная тишина»</SM_RejectEmergencySilent>
+  <SM_RejectKeepStock>Действует остаток на земле (&lt;={0})</SM_RejectKeepStock>
+  <SM_RejectPoolFull>Пул пустоты полон</SM_RejectPoolFull>
+  <SM_RejectForbidden>Предмет запрещён</SM_RejectForbidden>
+  <SM_RejectReserved>Зарезервировано поселенцем</SM_RejectReserved>
+  <SM_CryoSealedMsg>{0} уничтожено; {1} стопок ({2} шт.) безопасно запечатаны в локальном криохранилище (целые блоки не затронуты).</SM_CryoSealedMsg>
+  <SM_CryoThawGizmoLabel>Разморозить криохранилище ({0})</SM_CryoThawGizmoLabel>
+  <SM_CryoThawGizmoDesc>Разморозить {0} защищённых стопок ({1} шт.) из локального криохранилища обратно в пул пустоты карты. При нехватке места остаток останется безопасно замороженным.</SM_CryoThawGizmoDesc>
+  <SM_CryoThawSuccessAll>Криохранилище полностью разморожено: восстановлено {0} стопок ({1} шт.) в пул пустоты.</SM_CryoThawSuccessAll>
+  <SM_CryoThawPartial>Восстановлено {0} стопок ({1} шт.). Осталось заморожено стопок: {2}. Проверьте фильтры карты и свободные ячейки.</SM_CryoThawPartial>
+  <SM_CryoThawNoneFull>Осталось заморожено стопок: {0}. Проверьте фильтры карты и свободное место.</SM_CryoThawNoneFull>
+  <SM_CryoInspectBanner>В криохранилище: {0} стопок ({1} шт.)</SM_CryoInspectBanner>
+  <SM_SettingHidePoolWealth>Скрытие богатства: исключить предметы в пуле пустоты и криохранилище из богатства колонии</SM_SettingHidePoolWealth>
+  <SM_OnboardingTitle>Механизм хранения запущен</SM_OnboardingTitle>
+  <SM_OnboardingBody>Ваше первое ядро Механизма хранения вышло в сеть!\n\n• Хранение: постройте подключённый приёмный бункер, чтобы поглощать принесённые или ближайшие предметы в пул пустоты с вечной свежестью. Все бункеры автоматически следуют фильтру приёма и приоритету главного ядра.\n• Выдача: само ядро работает как точка выдачи уже с I этапа; на II этапе откроются настенные терминалы и 10-ваттные половые якоря для мастерских, госпиталей и столовых. Нажмите I или U (или кнопку «Склад» на нижней панели), чтобы открыть единую панель управления.\n• Безопасность: уничтоженные блоки запечатывают груз в криохранилище или капсулу-чёрный ящик без потерь; во время рейдов включайте «Боевую оборону», чтобы остановить радиусную уборку бункеров.</SM_OnboardingBody>
+  <SM_DevDiagTitle>Механизм хранения — диагностика разработчика и журнал (500 записей)</SM_DevDiagTitle>
+  <SM_DevDiagTabOverview>Обзор и самовосстановление</SM_DevDiagTabOverview>
+  <SM_DevDiagTabAudit>Журнал аудита ({0}/500)</SM_DevDiagTabAudit>
+  <SM_DevDiagOpenBtn>DEV-диагн.</SM_DevDiagOpenBtn>
+  <SM_DevDiagPoolStats>Ячейки: {0} / {1} | Активно: блоков {2} / терминалов {3} / бункеров {4}</SM_DevDiagPoolStats>
+  <SM_DevDiagGateStats>Готовность: {0} | Скрытие богатства: {1} | Активных резервов: {2} | Защит от всасывания: {3}</SM_DevDiagGateStats>
+  <SM_DevDiagTxStats>Журнал транзакций (изол.): Подтверждено {0} / Откатов {1} / Ожидает {2} / Буфер {3}</SM_DevDiagTxStats>
+  <SM_DevDiagCryoStats>Локальное криохранилище: {0} стопок ({1} шт.)</SM_DevDiagCryoStats>
+  <SM_DevDiagSelfHealStats>Поэтапное самовосстановление (тик {0}): Пустых/уничт. {1} · Дубликатов {2} · Сирот {3} · Очищено {4}</SM_DevDiagSelfHealStats>
+  <SM_DevDiagRunSelfHeal>Запустить самовосстановление</SM_DevDiagRunSelfHeal>
+  <SM_DevDiagSelfHealDone>Самовосстановление завершено: исправлено проблем — {0}.</SM_DevDiagSelfHealDone>
+  <SM_DevDiagThawNow>Разморозить криохранилище</SM_DevDiagThawNow>
+  <SM_DevDiagClearAudit>Очистить журнал (500 записей)</SM_DevDiagClearAudit>
+  <SM_DevDiagAuditEmpty>Записей аудита пока нет.</SM_DevDiagAuditEmpty>
+  <SM_DevDiagYes>Вкл.</SM_DevDiagYes>
+  <SM_DevDiagNo>Выкл.</SM_DevDiagNo>
+  <SM_DevDiagClose>Закрыть</SM_DevDiagClose>
+  <SM_InspectTerminalBlocked>Клетка доступа заблокирована (уберите препятствия для выдачи)</SM_InspectTerminalBlocked>
+  <SM_SettingOrbitalTradeDirectDeposit>Прямой приём товаров орбитальной торговли в пул пустоты (при заполнении падают в капсулах)</SM_SettingOrbitalTradeDirectDeposit>
+  <SM_InspectGravPortRole>Корабельное мини-ядро + герметичный переборочный терминал</SM_InspectGravPortRole>
+  <SM_BlackboxDeployedTitle>Развёрнута капсула-чёрный ящик</SM_BlackboxDeployedTitle>
+  <SM_BlackboxDeployedBody>При уничтожении {0} аварийный чёрный ящик автоматически запечатал {1} стопок ({2} шт.) в огнеупорную и вакуумостойкую спасательную капсулу с 3 000 ОЗ. Восстановите энергоснабжение и ёмкость хранилища, затем выберите капсулу для возврата груза.</SM_BlackboxDeployedBody>
+  <SM_BlackboxRecoverLabel>Вернуть в пул ({0})</SM_BlackboxRecoverLabel>
+  <SM_BlackboxRecoverDesc>Атомарно перенести {0} стопок ({1} шт.) из спасательной капсулы-чёрного ящика обратно в пул пустоты карты. После опустошения капсула разбирается автоматически.</SM_BlackboxRecoverDesc>
+  <SM_BlackboxRecoverAll>Все {0} стопок ({1} шт.) восстановлены из капсулы-чёрного ящика.</SM_BlackboxRecoverAll>
+  <SM_BlackboxRecoverPartial>Восстановлено {0} стопок ({1} шт.). Осталось запечатано стопок: {2}. Проверьте фильтры карты и свободные ячейки.</SM_BlackboxRecoverPartial>
+  <SM_BlackboxRecoverFull>В чёрном ящике осталось запечатано стопок: {0}. Проверьте питание пула, ёмкость и фильтры.</SM_BlackboxRecoverFull>
+  <SM_BlackboxUnloadLabel>Безопасно выгрузить содержимое</SM_BlackboxUnloadLabel>
+  <SM_BlackboxUnloadDesc>Безопасно выгрузить запечатанный груз на ближайшие герметичные клетки в помещении с защитой от повторного поглощения.</SM_BlackboxUnloadDesc>
+  <SM_BlackboxUnloadDone>Безопасно выгружено {0} стопок ({1} шт.) из капсулы-чёрного ящика.</SM_BlackboxUnloadDone>
+  <SM_BlackboxInspectOrigin>Запечатано из: {0}</SM_BlackboxInspectOrigin>
+  <SM_BlackboxInspectContents>Груз чёрного ящика: {0} стопок ({1} шт., вечно свежие / вакуумостойкие)</SM_BlackboxInspectContents>
+  <SM_AmmoPylonThresholdLabel>Пополнять при {0}%</SM_AmmoPylonThresholdLabel>
+  <SM_AmmoPylonThresholdDesc>Переключить порог пополнения турелей (25% / 50% / 75% / 90%). Турели в радиусе ниже {0}% автоматически пополняются из пула пустоты.</SM_AmmoPylonThresholdDesc>
+  <SM_AmmoPylonYieldPipeLabel>Уступать конвейерам</SM_AmmoPylonYieldPipeLabel>
+  <SM_AmmoPylonYieldPipeDesc>Если включено, уступает турелям с активными лентами подачи (например, Reel's Turret Pipeline) выше аварийного порога 15% и автоматически подключается при опустошении лент.</SM_AmmoPylonYieldPipeDesc>
+  <SM_AmmoPylonInspect>Порог пополнения: {0}% | Всего пополнений: {1} | Уступлено лентам: {2}</SM_AmmoPylonInspect>
+  <SM_AmmoPylonPausedSilent>Режим «Аварийная тишина»: автоподача боеприпасов приостановлена</SM_AmmoPylonPausedSilent>
+  <SM_DecoyBroadcastLabel>Трансляция ложного сигнала</SM_DecoyBroadcastLabel>
+  <SM_DecoyBroadcastDesc>Если включено, излучает ложную сигнатуру ядра, приманивая враждебных рейдеров в радиусе 28 клеток к этой бронированной приманке на 2 200 ОЗ.</SM_DecoyBroadcastDesc>
+  <SM_DecoyInspectActive>Трансляция приманки активна (радиус {0} кл., предметы не хранятся)</SM_DecoyInspectActive>
+  <SM_DecoyInspectStandby>Приманка в режиме ожидания (не привлекает врагов)</SM_DecoyInspectStandby>
+  <SM_DecoyInspectOffline>Приманка отключена (нет питания; не привлекает врагов)</SM_DecoyInspectOffline>
+  <SM_EmpResistedMote>ЭМ-защита</SM_EmpResistedMote>
+  <SM_EmpOfflineMsg>{0} поражено ЭМИ и отключено на {1} с (все хранимые предметы безопасно запечатаны).</SM_EmpOfflineMsg>
+  <SM_EmShieldNeedMaterials>Недостаточно материалов в пуле пустоты: для ЭМ-экранирования требуется пласталь ×{0} и компоненты ×{1}.</SM_EmShieldNeedMaterials>
+  <SM_EmShieldAppliedMsg>ЭМ-экранирование нанесено на {0}; получен постоянный иммунитет к ЭМИ.</SM_EmShieldAppliedMsg>
+  <SM_ApplyEmShieldLabel>Нанести ЭМ-экранирование</SM_ApplyEmShieldLabel>
+  <SM_ApplyEmShieldDesc>Потратить пласталь ×{0} и компоненты ×{1} из пула пустоты для покрытия этого блока I/II этапа, давая постоянный иммунитет к ЭМИ и сокращая время перегрева при перегрузке.</SM_ApplyEmShieldDesc>
+  <SM_EmShieldNeedTier3>Требуется исследование II этапа («Механизм свёрнутого массива») для открытия ЭМ-экранирования.</SM_EmShieldNeedTier3>
+  <SM_InspectEmpOffline>Отключено ЭМИ: восстановление через {0} с (вещи в безопасности)</SM_InspectEmpOffline>
+  <SM_InspectEmShieldInherent>ЭМ-защита: встроенный иммунитет III+ этапа</SM_InspectEmShieldInherent>
+  <SM_InspectEmShieldCoated>ЭМ-защита: нанесено покрытие (иммунитет к ЭМИ)</SM_InspectEmShieldCoated>
+  <SM_SupercapInspectActive>⚡ Резерв при солнечной вспышке: {0}% (осталось {1} ч)</SM_SupercapInspectActive>
+  <SM_SupercapInspectDepleted>Аварийный суперконденсатор разряжен (0%); зарядится после вспышки</SM_SupercapInspectDepleted>
+  <SM_SupercapInspectStandby>Аварийный суперконденсатор: {0}% (запас на вспышку {1} ч)</SM_SupercapInspectStandby>
+  <SM_InspectOverloadThrottle>Троттлинг перегрузки пустоты: осталось {0} с (уникальные вещи защищены)</SM_InspectOverloadThrottle>
+  <SM_OverloadLetterTitle>Сработала защита от перегрузки пустоты</SM_OverloadLetterTitle>
+  <SM_OverloadLetterBody>{0} зафиксировало скачок перегрузки пустоты и активировало аварийную защиту:\n\n• Включён тепловой троттлинг на {1} с; ни один предмет не уничтожен.\n• Безопасно сброшено {2} заменимых массовых предметов на герметичный пол с защитой от повторного поглощения.\n• Строго пропущено и защищено уникальных / квестовых / экипировочных стопок: {3}.</SM_OverloadLetterBody>
+  <SM_ChipDosedMote>Микродоза чипа: {0}</SM_ChipDosedMote>
+  <SM_ChipTipDailyDoses>Доз сегодня: {0} / {1} (всего: {2})</SM_ChipTipDailyDoses>
+  <SM_ChipTipLastDose>Последняя доза: {0}</SM_ChipTipLastDose>
+  <SM_ChipTipPausedSilent>Режим «Аварийная тишина»: автодозирование чипа приостановлено</SM_ChipTipPausedSilent>
+  <SM_ChipTipModes>Профилактика: {0} | Боевая помощь: {1}</SM_ChipTipModes>
+  <SM_ChipModeOn>ВКЛ</SM_ChipModeOn>
+  <SM_ChipModeOff>ВЫКЛ</SM_ChipModeOff>
+  <SM_ChipHemostasisMote>Полевой гемостаз ({0})</SM_ChipHemostasisMote>
+  <SM_ChipPreventiveTendMote>Профилактика ({0})</SM_ChipPreventiveTendMote>
+  <SM_ChipHypothermiaMote>Стабилизация переохлаждения ({0})</SM_ChipHypothermiaMote>
+  <SM_NutritionFedMote>Питание введено: {0}</SM_NutritionFedMote>
+  <SM_NutritionTipDaily>Введений сегодня: {0} / {1} (всего: {2})</SM_NutritionTipDaily>
+  <SM_NutritionTipLastFood>Последнее блюдо: {0}</SM_NutritionTipLastFood>
+  <SM_DirectLinkTipCount>Всего доставок по прямой связи: {0}</SM_DirectLinkTipCount>
+  <SM_DirectLinkTipLast>Последняя цель прямой связи: {0}</SM_DirectLinkTipLast>
+  <SM_ChipPolicyGizmoLabel>Политика чипов</SM_ChipPolicyGizmoLabel>
+  <SM_ChipPolicyGizmoDesc>Открыть панель политики чипов карты для настройки прав поселенцев, пленников и гостей, а также оповещений о нехватке запасов и пробуждения заданий.</SM_ChipPolicyGizmoDesc>
+  <SM_ChipPolicyTitle>Механизм хранения — политика чипов и контроль запасов</SM_ChipPolicyTitle>
+  <SM_ChipPolicyGroupSection>Разрешения чипов по группам (враги всегда заблокированы)</SM_ChipPolicyGroupSection>
+  <SM_ChipGroupColonists>Поселенцы</SM_ChipGroupColonists>
+  <SM_ChipGroupPrisoners>Пленники</SM_ChipGroupPrisoners>
+  <SM_ChipGroupGuests>Гости / постояльцы</SM_ChipGroupGuests>
+  <SM_ChipFeatAutonomicDrugs>Автономные препараты (зависимость / гены / ежедневные)</SM_ChipFeatAutonomicDrugs>
+  <SM_ChipFeatPreventive>Профилактический режим (инфекция / чума / переохлаждение)</SM_ChipFeatPreventive>
+  <SM_ChipFeatCombatAid>Боевая первая помощь (гемостаз / боль / стимуляторы)</SM_ChipFeatCombatAid>
+  <SM_ChipFeatNutrition>Инфузия питания (кома / постельный режим / космос)</SM_ChipFeatNutrition>
+  <SM_ChipFeatDirectLink>Прямая подача для мастеров и врачей</SM_ChipFeatDirectLink>
+  <SM_ChipPolicyStockSection>Оповещения о нехватке и автопробуждение заданий без дублей</SM_ChipPolicyStockSection>
+  <SM_ChipLowStockEnable>Включить оповещения о нехватке припасов жизнеобеспечения</SM_ChipLowStockEnable>
+  <SM_ChipAutoWakeupEnable>Автоматически возобновлять приостановленные задания верстаков при нехватке (без дублей)</SM_ChipAutoWakeupEnable>
+  <SM_ChipStockThresholdRow>Порог для «{0}»: {1} (в пуле: {2})</SM_ChipStockThresholdRow>
+  <SM_StockCatMedicine>Медикаменты</SM_StockCatMedicine>
+  <SM_StockCatMeals>Блюда</SM_StockCatMeals>
+  <SM_StockCatKeyDrugs>Ключевые препараты</SM_StockCatKeyDrugs>
+  <SM_LowStockMsg>Нехватка в пуле пустоты: {0} осталось {1} (ниже порога {2}).</SM_LowStockMsg>
+  <SM_AutoBillWakeupMsg>Автопробуждение при нехватке: возобновлено задание «{0}» на {1}.</SM_AutoBillWakeupMsg>
+  <SM_AlertLowChipStockLabel>Мало припасов для чипов</SM_AlertLowChipStockLabel>
+  <SM_AlertLowChipStockHeader>Следующие припасы жизнеобеспечения в пуле пустоты опустились ниже порогов политики чипов:</SM_AlertLowChipStockHeader>
+  <SM_AlertLowChipStockLine>• {0}: {1} / порог {2}</SM_AlertLowChipStockLine>
+
+  <!-- S26 Mech Modification Bay -->
+  <SM_MechBayFailOffline>отсек обесточен или отключён</SM_MechBayFailOffline>
+  <SM_MechBayFailForbidden>отсек запрещён</SM_MechBayFailForbidden>
+  <SM_MechBayFailOccupied>отсек занят другим механоидом</SM_MechBayFailOccupied>
+  <SM_MechBayFailInvalidMech>недопустимый целевой механоид</SM_MechBayFailInvalidMech>
+  <SM_MechBayFailNotPlayerMech>стыковаться могут только дружественные механоиды</SM_MechBayFailNotPlayerMech>
+  <SM_MechBayFailNotMech>к этому отсеку могут стыковаться только механоиды</SM_MechBayFailNotMech>
+  <SM_MechBayFailMechIncapacitated>механоид выведен из строя или в психическом срыве</SM_MechBayFailMechIncapacitated>
+  <SM_MechBayFailNoPool>на карте нет активного пула пустотного хранения</SM_MechBayFailNoPool>
+  <SM_MechBayFailInvalidItem>предмет не подходит для модификации механоида</SM_MechBayFailInvalidItem>
+  <SM_MechBayFailNoMech>сначала пристыкуйте дружественного механоида</SM_MechBayFailNoMech>
+  <SM_MechBayFailEmergencySilent>нельзя резервировать предметы в режиме «Аварийная тишина»</SM_MechBayFailEmergencySilent>
+  <SM_MechBayFailQueueFull>очередь модификаций заполнена</SM_MechBayFailQueueFull>
+  <SM_MechBayFailAlreadyQueued>предмет уже находится в очереди модификаций</SM_MechBayFailAlreadyQueued>
+  <SM_MechBayFailUnavailable>предмет недоступен или зарезервирован другой задачей</SM_MechBayFailUnavailable>
+  <SM_MechBaySlotWeapon>Оружие</SM_MechBaySlotWeapon>
+  <SM_MechBaySlotApparel>Броня</SM_MechBaySlotApparel>
+  <SM_MechBaySlotModule>Модуль</SM_MechBaySlotModule>
+  <SM_MechBayFloatEnter>Пристыковаться к {0} для обслуживания</SM_MechBayFloatEnter>
+  <SM_MechBayFloatEnterDisabled>Нельзя пристыковаться к {0} ({1})</SM_MechBayFloatEnterDisabled>
+  <SM_MechBayFloatUndock>Отстыковаться от {0}</SM_MechBayFloatUndock>
+  <SM_MechBayOpenSelectorLabel>Выбрать детали</SM_MechBayOpenSelectorLabel>
+  <SM_MechBayOpenSelectorDesc>Просматривать оружие, броню и модули напрямую в пуле пустоты и ставить модификации в очередь с резервированием D0 (без сброса на пол).</SM_MechBayOpenSelectorDesc>
+  <SM_MechBayUndockLabel>Отстыковать меха</SM_MechBayUndockLabel>
+  <SM_MechBayUndockDesc>Освободить {0} из отсека и немедленно снять все ожидающие резервы D0 в пуле пустоты.</SM_MechBayUndockDesc>
+  <SM_MechBayClearQueueLabel>Очистить очередь ({0})</SM_MechBayClearQueueLabel>
+  <SM_MechBayClearQueueDesc>Отменить все запланированные модификации и снять их резервы D0 в пуле пустоты.</SM_MechBayClearQueueDesc>
+  <SM_MechBayInspectOffline>Статус отсека: отключён (требуется питание и выключатель)</SM_MechBayInspectOffline>
+  <SM_MechBayInspectIdle>Статус отсека: свободен (выберите дружественного механоида и нажмите ПКМ для стыковки)</SM_MechBayInspectIdle>
+  <SM_MechBayAutoRepairLabel>Автостыковка на ремонт</SM_MechBayAutoRepairLabel>
+  <SM_MechBayAutoRepairDesc>Если включено, повреждённые дружественные механоиды, человекоподобные мехи, дроны экзокостюмов и свободные пилоты экзокостюмов автоматически стыкуются для ускоренного ремонта и уходят после полного восстановления.</SM_MechBayAutoRepairDesc>
+  <SM_MechBaySummonLabel>Вызвать меха в отсек</SM_MechBaySummonLabel>
+  <SM_MechBaySummonDesc>Выбрать любого совместимого дружественного механоида, человекоподобного меха или экзокостюм на карте для немедленной стыковки (автоматически снимает призыв).</SM_MechBaySummonDesc>
+  <SM_MechBaySummonNone>Нет подходящих дружественных мехов или экзокостюмов</SM_MechBaySummonNone>
+  <SM_MechBayInspectDocked>Пристыкован механоид: {0}</SM_MechBayInspectDocked>
+  <SM_MechBayInspectRepairing>Авторемонт (целостность: {0}%)</SM_MechBayInspectRepairing>
+  <SM_MechBayInspectQueue>Очередь: {0} / {1} (далее: {2})</SM_MechBayInspectQueue>
+  <SM_MechBayInspectQueueEmpty>Очередь: пусто (нажмите «Выбрать детали» для подбора из пула)</SM_MechBayInspectQueueEmpty>
+  <SM_MechBayDialogTitle>{0} — подбор пустотных модификаций</SM_MechBayDialogTitle>
+  <SM_MechBayDialogDockedHeader>Пристыкован: {0}  |  Очередь: {1} / {2}</SM_MechBayDialogDockedHeader>
+  <SM_MechBayDialogNoMechBanner>Механоид не пристыкован: доступен предпросмотр деталей пула; нажмите ПКМ по отсеку дружественным механоидом для стыковки.</SM_MechBayDialogNoMechBanner>
+  <SM_MechBayDialogSearch>Поиск:</SM_MechBayDialogSearch>
+  <SM_MechBayFilterAll>Все</SM_MechBayFilterAll>
+  <SM_MechBayPoolHeader>Доступные детали в пуле пустоты ({0})</SM_MechBayPoolHeader>
+  <SM_MechBayQueueHeader>Очередь модификаций ({0} / {1})</SM_MechBayQueueHeader>
+  <SM_MechBayPoolEmpty>Подходящее оружие, броня или модули в пуле пустоты этой карты не найдены.</SM_MechBayPoolEmpty>
+  <SM_MechBayQueueEmpty>Очередь модификаций пуста. Нажмите «В очередь» слева, чтобы зарезервировать предмет через D0.</SM_MechBayQueueEmpty>
+  <SM_MechBayQueueBtn>В очередь</SM_MechBayQueueBtn>
+  <SM_MechBayQueuedTag>В очереди</SM_MechBayQueuedTag>
+  <SM_MechBayReservedTag>Резерв</SM_MechBayReservedTag>
+  <SM_MechBayCancelOrderBtn>Отмена</SM_MechBayCancelOrderBtn>
+  <SM_MechBayClearAllBtn>Очистить</SM_MechBayClearAllBtn>
+  <SM_MechBayQueueHint>Детали в очереди закрепляются в пуле пустоты резервами D0 (без копий и хлама на полу). Призыв или отстыковка безопасно снимают все резервы.</SM_MechBayQueueHint>
+  <SM_MechBayQueuedMsg>Зарезервировано {0} для {1}.</SM_MechBayQueuedMsg>
+  <SM_MechBayQueueFailMsg>Не удалось добавить модификацию: {0}</SM_MechBayQueueFailMsg>
+
+  <!-- S27 Atomic Mech Modification Swap & Worker Servicing -->
+  <SM_MechBaySwapFailNoEquipSlot>у механоида нет совместимого слота оружия</SM_MechBaySwapFailNoEquipSlot>
+  <SM_MechBaySwapFailNoApparelSlot>у механоида нет совместимого слота брони</SM_MechBaySwapFailNoApparelSlot>
+  <SM_MechBaySwapFailNoModuleSlot>у механоида нет совместимого слота модуля</SM_MechBaySwapFailNoModuleSlot>
+  <SM_MechBaySwapFailEquipRejected>установка снаряжения отклонена; выполнен атомарный откат без потерь</SM_MechBaySwapFailEquipRejected>
+  <SM_MechBaySwapFailBiocoded>предмет биокодирован на другого носителя и не может быть установлен</SM_MechBaySwapFailBiocoded>
+  <SM_MechBaySwapFailLockedApparel>у механоида закреплена одежда в конфликтующем слоте</SM_MechBaySwapFailLockedApparel>
+  <SM_MechBayFailWorkerUnavailable>работник недоступен</SM_MechBayFailWorkerUnavailable>
+  <SM_MechBayFailNoWorkableOrder>в очереди нет доступных к выполнению модификаций</SM_MechBayFailNoWorkableOrder>
+  <SM_MechBayFailNoWorkCell>рабочая клетка обслуживания отсека недоступна или занята</SM_MechBayFailNoWorkCell>
+  <SM_MechBayFailWorkerIncapable>неспособен к модификации (нужны моторика и ремесло)</SM_MechBayFailWorkerIncapable>
+  <SM_MechBaySwapDoneMsg>Модификация меха завершена: {0} атомарно экипировал {1} (старых предметов возвращено в пул: {2}).</SM_MechBaySwapDoneMsg>
+  <SM_MechBaySwapDoneWithFallbackMsg>Модификация меха завершена: {0} атомарно экипировал {1} (возвращено в пул: {2}, безопасно выгружено/спасено: {3}).</SM_MechBaySwapDoneWithFallbackMsg>
+  <SM_MechBaySwapFailMsg>Модификация меха отменена ({0}): {1}</SM_MechBaySwapFailMsg>
+  <SM_MechBayFloatWork>Модифицировать {0}: {1}</SM_MechBayFloatWork>
+  <SM_MechBayFloatWorkDisabled>Нельзя обслужить {0} ({1})</SM_MechBayFloatWorkDisabled>
+  <SM_MechBayInspectProgress>Прогресс модификации: {0}%</SM_MechBayInspectProgress>
+
+  <!-- S28 DMS/Exosuit Soft Bridge & Minify Guard -->
+  <SM_MechBayGuardOccupied>Нельзя переносить, упаковывать или разбирать отсек, пока пристыкован механоид или есть очередь (сначала отстыкуйте)</SM_MechBayGuardOccupied>
+  <SM_MechBayBridgeActive>Активен мягкий мост: {0}</SM_MechBayBridgeActive>
+  <SM_MechBaySwapFailExosuitMismatch>модуль экзокостюма несовместим с пристыкованным механоидом или каркасом</SM_MechBaySwapFailExosuitMismatch>
+  <SM_MechBayFailMarkedForRemoval>отсек помечен на разборку или перенос</SM_MechBayFailMarkedForRemoval>
+
+  <!-- S29 RingBuffer Telemetry & Depletion Forecast -->
+  <SM_TelemetryGizmoLabel>Телеметрия и прогноз</SM_TelemetryGizmoLabel>
+  <SM_TelemetryGizmoDesc>Открыть суточные/сезонные графики и прогноз истощения с учётом резервов D0 в пути для пула пустоты карты.</SM_TelemetryGizmoDesc>
+  <SM_TelemetryReportTitle>Телеметрия пустотного хранилища и прогноз истощения</SM_TelemetryReportTitle>
+  <SM_TelemetryDailyBtn>Дни (15 д.)</SM_TelemetryDailyBtn>
+  <SM_TelemetrySeasonalBtn>Сезоны (4 кв.)</SM_TelemetrySeasonalBtn>
+  <SM_TelemetrySampleNowBtn>Снять замер</SM_TelemetrySampleNowBtn>
+  <SM_TelemetryMetricSlots>Всего ячеек</SM_TelemetryMetricSlots>
+  <SM_TelemetryMetricFood>Еда</SM_TelemetryMetricFood>
+  <SM_TelemetryMetricMedicine>Медикаменты</SM_TelemetryMetricMedicine>
+  <SM_TelemetryMetricFuel>Топливо</SM_TelemetryMetricFuel>
+  <SM_TelemetryMetricSteel>Сталь</SM_TelemetryMetricSteel>
+  <SM_TelemetryMetricComponents>Компоненты</SM_TelemetryMetricComponents>
+  <SM_TelemetryChartHeaderSlots>{0}  |  Сейчас: {1} / {2}  |  Замеров: {3}/{4}</SM_TelemetryChartHeaderSlots>
+  <SM_TelemetryChartHeaderRes>{0}  |  Факт: {1}  |  В пути D0: {2}  |  Замеров: {3}/{4}</SM_TelemetryChartHeaderRes>
+  <SM_TelemetryNoData>Замеры телеметрии ещё не записаны. Нажмите «Снять замер» или дождитесь суточного цикла (60 000 тиков).</SM_TelemetryNoData>
+  <SM_TelemetrySingleSampleHint>Базовая точка записана (1 замер). Тренды и расход появятся после следующего суточного цикла.</SM_TelemetrySingleSampleHint>
+  <SM_TelemetryPointTipSlots>{0}: занято {1} / {2} яч.</SM_TelemetryPointTipSlots>
+  <SM_TelemetryPointTipRes>{0} — {1}: {2}</SM_TelemetryPointTipRes>
+  <SM_TelemetryDayAxis>Д{0}</SM_TelemetryDayAxis>
+  <SM_TelemetryQuadrumAxis>К{0}</SM_TelemetryQuadrumAxis>
+  <SM_TelemetryForecastHeader>Прогноз истощения (за вычетом резервов D0 в пути)</SM_TelemetryForecastHeader>
+  <SM_TelemetryColResource>Ресурс</SM_TelemetryColResource>
+  <SM_TelemetryColPhysical>Запас</SM_TelemetryColPhysical>
+  <SM_TelemetryColReserved>В пути</SM_TelemetryColReserved>
+  <SM_TelemetryColNetAvail>Свободно</SM_TelemetryColNetAvail>
+  <SM_TelemetryColRate>Расход/день</SM_TelemetryColRate>
+  <SM_TelemetryColDays>Хватит на</SM_TelemetryColDays>
+  <SM_TelemetryColStatus>Статус</SM_TelemetryColStatus>
+  <SM_TelemetryRatePerDay>{0}/д</SM_TelemetryRatePerDay>
+  <SM_TelemetryDaysZero>0,0 д.</SM_TelemetryDaysZero>
+  <SM_TelemetryDaysStable>Стабильно</SM_TelemetryDaysStable>
+  <SM_TelemetryDaysValue>{0} д.</SM_TelemetryDaysValue>
+  <SM_TelemetryStatusDepleted>Исчерпано</SM_TelemetryStatusDepleted>
+  <SM_TelemetryStatusCritical>Критично</SM_TelemetryStatusCritical>
+  <SM_TelemetryStatusWarning>Внимание</SM_TelemetryStatusWarning>
+  <SM_TelemetryStatusSafe>В норме</SM_TelemetryStatusSafe>
+  <SM_TelemetryStatusStable>Стабильно</SM_TelemetryStatusStable>
+  <SM_TelemetryStatusCollecting>Сбор данных</SM_TelemetryStatusCollecting>
+  <SM_TelemetryRowTooltip>{0}  |  Расход за 3 д.: {1}  |  За 7 д.: {2}  |  Взвешенный: {3}  (суточных замеров: {4})</SM_TelemetryRowTooltip>
+  <SM_TelemetryFooterHint>Автозамер каждые игровые сутки (60 000 тиков) в кольцевой буфер фиксированной длины (15 дней / 4 квадрума, без раздувания памяти). Взвешенный расход = 65% за 3 дня + 35% за 7 дней.</SM_TelemetryFooterHint>
+  <SM_TelemetryDebugSampledMsg>[DEV] Замер телеметрии записан (Дни: {0}/15, Сезоны: {1}/4).</SM_TelemetryDebugSampledMsg>
+  <SM_TelemetryDebugSampleSkippedMsg>[DEV] Замер телеметрии пропущен: текущий день раньше последнего записанного (Д{0}).</SM_TelemetryDebugSampleSkippedMsg>
+
+  <!-- S30 Stage IV Cross-Map Global Grid -->
+  <SM_GlobalGridGizmoLabel>Межкартовая сеть</SM_GlobalGridGizmoLabel>
+  <SM_GlobalGridGizmoDesc>Открыть панель межкартовой пустотной сети IV этапа для просмотра связанных колоний/гравикораблей и атомарного получения удалённых предметов через D0.</SM_GlobalGridGizmoDesc>
+  <SM_GlobalGridTitle>Межкартовая сеть пустотного хранения (IV этап)</SM_GlobalGridTitle>
+  <SM_GlobalGridStatusOnline>СЕТЬ В СЕТИ</SM_GlobalGridStatusOnline>
+  <SM_GlobalGridStatusOffline>СЕТЬ ОТКЛЮЧЕНА</SM_GlobalGridStatusOffline>
+  <SM_GlobalGridWorldToggle>Включить мировую сеть</SM_GlobalGridWorldToggle>
+  <SM_GlobalGridMapToggle>Подключить эту карту</SM_GlobalGridMapToggle>
+  <SM_GlobalGridSummary>Связано карт: {0}  |  Ячейки: {1} / {2}</SM_GlobalGridSummary>
+  <SM_GlobalGridOfflineBanner>Межкартовая связь неактивна: {0}</SM_GlobalGridOfflineBanner>
+  <SM_GlobalGridNodesHeader>Загруженные узлы колоний и флота ({0}) — нажмите на удалённый узел для фильтра</SM_GlobalGridNodesHeader>
+  <SM_GlobalGridLocalTag>{0} (Текущая)</SM_GlobalGridLocalTag>
+  <SM_GlobalGridNodeLinked>Подключено</SM_GlobalGridNodeLinked>
+  <SM_GlobalGridSearch>Поиск:</SM_GlobalGridSearch>
+  <SM_GlobalGridAllRemoteBtn>Все удалённые карты</SM_GlobalGridAllRemoteBtn>
+  <SM_GlobalGridRefreshBtn>Обновить</SM_GlobalGridRefreshBtn>
+  <SM_GlobalGridNoRemoteItems>На других подключённых картах нет доступных для передачи предметов.</SM_GlobalGridNoRemoteItems>
+  <SM_GlobalGridPullOneBtn>Забрать</SM_GlobalGridPullOneBtn>
+  <SM_GlobalGridPull1Btn>x1</SM_GlobalGridPull1Btn>
+  <SM_GlobalGridPullStackBtn>x{0}</SM_GlobalGridPullStackBtn>
+  <SM_GlobalGridPullAllBtn>Всё</SM_GlobalGridPullAllBtn>
+  <SM_GlobalGridPullSuccessMsg>Межкартовая передача D0 завершена: получено {0}× {1} с карты {2}.</SM_GlobalGridPullSuccessMsg>
+  <SM_GlobalGridPullDestFullMsg>Передача заблокирована. Проверьте фильтр приёма и свободные ячейки этой карты.</SM_GlobalGridPullDestFullMsg>
+  <SM_GlobalGridPullFailedMsg>Межкартовая передача безопасно прервана ({0}).</SM_GlobalGridPullFailedMsg>
+  <SM_GlobalGridRoleHub>Узел сингулярности (T4)</SM_GlobalGridRoleHub>
+  <SM_GlobalGridRoleRelay>Корабельный ретранслятор (GravPort)</SM_GlobalGridRoleRelay>
+  <SM_GlobalGridRoleNone>Нет сетевого ядра</SM_GlobalGridRoleNone>
+  <SM_GlobalGridReasonNoTier4>Не завершено исследование IV этапа (Финал свёртывания сингулярности)</SM_GlobalGridReasonNoTier4>
+  <SM_GlobalGridReasonGlobalOff>Мировая межкартовая сеть отключена</SM_GlobalGridReasonGlobalOff>
+  <SM_GlobalGridReasonNoHub>Нет активного узлового ядра сингулярности IV этапа в сети</SM_GlobalGridReasonNoHub>
+  <SM_GlobalGridReasonTransit>Заблокировано на время взлёта/посадки гравикорабля</SM_GlobalGridReasonTransit>
+  <SM_GlobalGridReasonMapOff>Эта карта изолирована (подключение выключено)</SM_GlobalGridReasonMapOff>
+  <SM_GlobalGridReasonNoCore>На этой карте требуется активное ядро сингулярности или порт гравикорабля</SM_GlobalGridReasonNoCore>
+  <SM_GlobalGridReasonSilent>Изолировано при режиме готовности «Аварийная тишина»</SM_GlobalGridReasonSilent>
+  <SM_GlobalGridReasonUnloaded>Карта не загружена</SM_GlobalGridReasonUnloaded>
+
+  <!-- S31 Cross-Map Tactical Supply Crate -->
+  <SM_SupplyCrateConfigLabel>Квоты снабжения</SM_SupplyCrateConfigLabel>
+  <SM_SupplyCrateConfigDesc>Настроить целевые квоты расходников и интервал пополнения для этого межкартового тактического ящика снабжения.</SM_SupplyCrateConfigDesc>
+  <SM_SupplyCrateAutoToggleDesc>Автоматически пополнять заданные квоты из связанных узлов IV этапа каждый цикл (учитывает пропущенные циклы при выгруженной карте без дублирования при возврате).</SM_SupplyCrateAutoToggleDesc>
+  <SM_SupplyCrateResupplyNowLabel>Пополнить сейчас</SM_SupplyCrateResupplyNowLabel>
+  <SM_SupplyCrateResupplyNowDesc>Немедленно пополнить квоты этого ящика из связанных узлов сингулярности IV этапа через атомарное изъятие D0.</SM_SupplyCrateResupplyNowDesc>
+  <SM_SupplyCrateUnloadLabel>Выгрузить припасы</SM_SupplyCrateUnloadLabel>
+  <SM_SupplyCrateUnloadDesc>Безопасно выгрузить все припасы из этого ящика на ближайшие герметичные клетки с 30-секундной защитой от повторного поглощения.</SM_SupplyCrateUnloadDesc>
+  <SM_SupplyCrateNoQuotasMsg>Квоты снабжения ещё не заданы. Сначала откройте «Квоты снабжения».</SM_SupplyCrateNoQuotasMsg>
+  <SM_SupplyCrateOfflineMsg>Невозможно пополнить ящик: {0}</SM_SupplyCrateOfflineMsg>
+  <SM_SupplyCrateManualDoneMsg>Тактический ящик пополнен на {0} шт. по межкартовой связи D0.</SM_SupplyCrateManualDoneMsg>
+  <SM_SupplyCrateManualNoneMsg>Предметы не переданы (квоты уже выполнены, ящик полон или в узлах нет запасов).</SM_SupplyCrateManualNoneMsg>
+  <SM_SupplyCrateAutoDeliveredMsg>{0} получил плановое межкартовое пополнение: {1} шт.</SM_SupplyCrateAutoDeliveredMsg>
+  <SM_SupplyCrateUnloadedMsg>Безопасно выгружено {0} шт. из тактического ящика снабжения.</SM_SupplyCrateUnloadedMsg>
+  <SM_SupplyCrateInspectStored>Хранится: {0}/{1} стопок ({2} шт.)</SM_SupplyCrateInspectStored>
+  <SM_SupplyCrateInspectSchedule>Пополнение каждые {0} д. ({1})  |  Следующий цикл через {2} ч</SM_SupplyCrateInspectSchedule>
+  <SM_SupplyCrateAutoOn>Авто ВКЛ</SM_SupplyCrateAutoOn>
+  <SM_SupplyCrateAutoOff>Авто ВЫКЛ</SM_SupplyCrateAutoOff>
+  <SM_SupplyCrateInspectOnline>Связь с сетью: в сети (правил квот: {0})</SM_SupplyCrateInspectOnline>
+  <SM_SupplyCrateInspectOffline>Связь с сетью: отключена ({0})</SM_SupplyCrateInspectOffline>
+  <SM_SupplyCrateDialogTitle>Настройка ящика снабжения — {0}</SM_SupplyCrateDialogTitle>
+  <SM_SupplyCrateIntervalLabel>Цикл пополнения:</SM_SupplyCrateIntervalLabel>
+  <SM_SupplyCrateDaysBtn>{0} д.</SM_SupplyCrateDaysBtn>
+  <SM_SupplyCrateQuickAddLabel>Быстрое добавление:</SM_SupplyCrateQuickAddLabel>
+  <SM_SupplyCrateQuotaHeader>Настроенные квоты ({0} / {1})</SM_SupplyCrateQuotaHeader>
+  <SM_SupplyCrateQuotaEmpty>Квоты не заданы. Нажмите «Быстрое добавление» выше или выберите складываемые припасы справа.</SM_SupplyCrateQuotaEmpty>
+  <SM_SupplyCrateAddHeader>Добавить припасы</SM_SupplyCrateAddHeader>
+  <SM_SupplyCrateAddBtn>Добавить</SM_SupplyCrateAddBtn>
+  <SM_PodLoaderAutoLabel>Автозагрузка: {0}</SM_PodLoaderAutoLabel>
+  <SM_PodLoaderAutoDesc>Если включено, сканирует транспортные капсулы и челноки в радиусе 10,9 клеток каждые 60 тиков, проверяя 100% реальной массы перед заполнением списков из пула пустоты через D0.</SM_PodLoaderAutoDesc>
+  <SM_PodLoaderScanNowLabel>Сканировать и загрузить</SM_PodLoaderScanNowLabel>
+  <SM_PodLoaderScanNowDesc>Немедленно просканировать ближайшие транспортные капсулы и челноки в радиусе 10,9 клеток и выполнить одну атомарную загрузку D0 с проверкой 100% реальной массы.</SM_PodLoaderScanNowDesc>
+  <SM_PodLoaderOpenDialogLabel>Загрузка капсул / каравана</SM_PodLoaderOpenDialogLabel>
+  <SM_PodLoaderOpenDialogDesc>Открыть консоль мгновенной загрузки капсул/челноков и отправки караванов со строгой проверкой 100% реальной массы по грузоподъёмности.</SM_PodLoaderOpenDialogDesc>
+  <SM_PodLoaderInspectAuto>Автозагрузка: {0} (радиус {1})  |  Загружено: {2} шт. ({3} кг)</SM_PodLoaderInspectAuto>
+  <SM_PodLoaderInspectOverweight>Блокировка перегруза: {0} позиций превысили лимит массы транспорта</SM_PodLoaderInspectOverweight>
+  <SM_PodLoaderScanLoadedMsg>Тактический загрузчик атомарно загрузил {0} шт. ({1} кг).</SM_PodLoaderScanLoadedMsg>
+  <SM_PodLoaderScanBlockedMsg>Подходящие предметы не загружены либо остаток заблокирован лимитом 100% реальной массы (заблокировано: {0}).</SM_PodLoaderScanBlockedMsg>
+  <SM_PodLoaderNeedTier3>Требуется исследование III этапа («Хранилище гравикорабля и жизнеобеспечение») или тактический загрузчик капсул.</SM_PodLoaderNeedTier3>
+  <SM_PodLoaderNeedCore>На карте нет активного ядра хранения, либо включена «Аварийная тишина» / блокировка полёта гравикорабля.</SM_PodLoaderNeedCore>
+  <SM_PodDialogTitle>Консоль мгновенной загрузки капсул и караванов</SM_PodDialogTitle>
+  <SM_PodDialogTabPods>Загрузка капсул / челноков</SM_PodDialogTabPods>
+  <SM_PodDialogTabCaravan>Мгновенная отправка каравана</SM_PodDialogTabCaravan>
+  <SM_PodDialogNoTransporters>На этой карте нет транспортных капсул или челноков игрока.</SM_PodDialogNoTransporters>
+  <SM_PodDialogMassBar>Проверка реальной массы (100%): {0} / {1} кг (выбрано +{2} кг)</SM_PodDialogMassBar>
+  <SM_PodDialogOverweightWarn>ПЕРЕГРУЗ ЗАБЛОКИРОВАН! Расчётная масса превышает предел; загрузка отключена.</SM_PodDialogOverweightWarn>
+  <SM_PodDialogFillManifestBtn>Заполнить список груза</SM_PodDialogFillManifestBtn>
+  <SM_PodDialogDirectLoadBtn>Атомарно загрузить ({0})</SM_PodDialogDirectLoadBtn>
+  <SM_PodDialogClearSelBtn>Очистить</SM_PodDialogClearSelBtn>
+  <SM_PodDialogMaxByMassBtn>Макс.</SM_PodDialogMaxByMassBtn>
+  <SM_PodDialogDirectLoadedMsg>Атомарно загружено {0} шт. ({1} кг) в {2}.</SM_PodDialogDirectLoadedMsg>
+  <SM_PodDialogDirectBlockedMsg>Загрузка не завершена: мешает лимит массы, резерв или вместимость контейнера (загружено: {0}).</SM_PodDialogDirectBlockedMsg>
+  <SM_CaravanModeForming>Собирающийся караван ({0})</SM_CaravanModeForming>
+  <SM_CaravanModeQuick>Быстрый сбор и выход</SM_CaravanModeQuick>
+  <SM_CaravanNoForming>На карте сейчас не собирается караван. Переключитесь на «Быстрый сбор и выход».</SM_CaravanNoForming>
+  <SM_CaravanSelectPawnsHeader>Выберите поселенцев и вьючных животных (выбрано {0}  |  Груз {1} кг)</SM_CaravanSelectPawnsHeader>
+  <SM_CaravanFillManifestBtn>Заполнить список каравана</SM_CaravanFillManifestBtn>
+  <SM_CaravanLoadOnlyBtn>Загрузить в рюкзаки ({0})</SM_CaravanLoadOnlyBtn>
+  <SM_CaravanInstantDepartBtn>Мгновенный выход ({0} пеш. / {1} предм.)</SM_CaravanInstantDepartBtn>
+  <SM_CaravanForceDepartBtn>Отправить сейчас</SM_CaravanForceDepartBtn>
+  <SM_CaravanNoPawnsSelected>Выберите хотя бы одного способного поселенца.</SM_CaravanNoPawnsSelected>
+  <SM_CaravanLoadedMsg>Загружено {0} шт. ({1} кг) в инвентарь каравана с проверкой 100% реальной массы.</SM_CaravanLoadedMsg>
+  <SM_CaravanDepartedMsg>Караван мгновенно отправлен (участников: {0}, предметов: {1}, {2} кг).</SM_CaravanDepartedMsg>
+  <SM_CaravanDepartFailedMsg>Мгновенная отправка каравана не удалась или выявлен перегруз; все выбранные вещи атомарно возвращены в пул пустоты.</SM_CaravanDepartFailedMsg>
+  <SM_BlackMarketHeatCold>Холодно</SM_BlackMarketHeatCold>
+  <SM_BlackMarketHeatElevated>Повышен</SM_BlackMarketHeatElevated>
+  <SM_BlackMarketHeatHigh>Высокий</SM_BlackMarketHeatHigh>
+  <SM_BlackMarketHeatCritical>Критический</SM_BlackMarketHeatCritical>
+  <SM_BlackMarketGizmoLabel>Рация чёрного рынка</SM_BlackMarketGizmoLabel>
+  <SM_BlackMarketGizmoDesc>Открыть шифрованный ночной канал чёрного рынка (21:00–05:00) для атомарных сделок контрабандой D0 напрямую из пула пустоты.</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>Открыть шифрованный ночной канал чёрного рынка (21:00–05:00). Текущий след/нагрев: {0}% ({1}).</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketInspectHeat>Уровень следа чёрного рынка: {0}% ({1})</SM_BlackMarketInspectHeat>
+  <SM_BlackMarketTitle>Ночная рация чёрного рынка</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>Местное время {0}:00  |  Ночное окно ОТКРЫТО (21:00–05:00)</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>Местное время {0}:00  |  Закрыто (откроется через {1} ч в 21:00)</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTabBuy>Купить контрабанду</SM_BlackMarketTabBuy>
+  <SM_BlackMarketTabSell>Сбыть излишки</SM_BlackMarketTabSell>
+  <SM_BlackMarketSilverAndHeat>Серебро в пуле: {0}  |  Нагрев: {1}% ({2})  |  Риск перехвата: {3}%</SM_BlackMarketSilverAndHeat>
+  <SM_BlackMarketHeatHint>Естественный спад: -{0}%/день  |  Сделок: {1}  |  Перехватов: {2}</SM_BlackMarketHeatHint>
+  <SM_BlackMarketCallBtn>Настроить частоту</SM_BlackMarketCallBtn>
+  <SM_BlackMarketSessionOpenedMsg>Шифрованный эфир чёрного рынка пойман: сегодня доступно предложений контрабанды — {0}.</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionRemain>Канал активен: осталось {0} ч</SM_BlackMarketSessionRemain>
+  <SM_BlackMarketCooldownRemain>Перезарядка рации: осталось {0} ч</SM_BlackMarketCooldownRemain>
+  <SM_BlackMarketNoOffers>В сегодняшнем эфире больше нет подходящих предложений.</SM_BlackMarketNoOffers>
+  <SM_BlackMarketContrabandTag>Контрабанда</SM_BlackMarketContrabandTag>
+  <SM_BlackMarketPriceCol>{0} Ag</SM_BlackMarketPriceCol>
+  <SM_BlackMarketStockCol>Запас: {0}</SM_BlackMarketStockCol>
+  <SM_BlackMarketMaxBtn>Макс.</SM_BlackMarketMaxBtn>
+  <SM_BlackMarketAllBtn>Всё</SM_BlackMarketAllBtn>
+  <SM_BlackMarketNoSellable>В пуле пустоты нет доступных незарезервированных предметов для сбыта.</SM_BlackMarketNoSellable>
+  <SM_BlackMarketBuyOkMsg>Куплено {0} ×{1} за {2} серебра (+{3}% нагрева -> {4}%).</SM_BlackMarketBuyOkMsg>
+  <SM_BlackMarketSellOkMsg>Сбыто {0} ×{1} за {2} серебра (+{3}% нагрева -> {4}%).</SM_BlackMarketSellOkMsg>
+  <SM_BlackMarketDenyResearch>Требуется исследование II этапа («Механизм свёрнутого массива») для доступа к шифрованной рации чёрного рынка.</SM_BlackMarketDenyResearch>
+  <SM_BlackMarketDenyNoCore>На карте нет активного подключённого ядра хранения.</SM_BlackMarketDenyNoCore>
+  <SM_BlackMarketDenySilent>Заблокировано в режиме готовности «Аварийная тишина».</SM_BlackMarketDenySilent>
+  <SM_BlackMarketDenyDaytime>Канал чёрного рынка открыт только ночью (21:00–05:00). Откроется через {0} ч.</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyCooldown>Приёмопередатчик остывает (осталось {0} ч).</SM_BlackMarketDenyCooldown>
+  <SM_BlackMarketDenyNoSession>Сегодня эфир не пойман. Нажмите «Настроить частоту» в ночные часы.</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenySilver>Недостаточно свободного серебра в пуле пустоты.</SM_BlackMarketDenySilver>
+  <SM_BlackMarketDenySpace>Расчёт заблокирован. Проверьте фильтр приёма карты и свободные ячейки для товаров или серебра.</SM_BlackMarketDenySpace>
+  <SM_BlackMarketDenyStock>Недостаточно свободного запаса предмета в пуле пустоты.</SM_BlackMarketDenyStock>
+  <SM_BlackMarketDenyGeneric>Сделку на чёрном рынке не удалось завершить.</SM_BlackMarketDenyGeneric>
+  <SM_BlackMarketTraceTitle>Сигнал чёрного рынка перехвачен!</SM_BlackMarketTraceTitle>
+  <SM_BlackMarketTraceBodyRaid>Враждебные рейдеры запеленговали ваши шифрованные передачи чёрного рынка при {0}% нагрева и уже идут в атаку! Канал экстренно заблокирован, часть нагрева рассеялась.</SM_BlackMarketTraceBodyRaid>
+  <SM_BlackMarketTraceBodyLockout>Враждебные перехватчики запеленговали ваши передачи чёрного рынка при {0}% нагрева! Рация выполнила аварийный сброс частот и ушла в 24-часовую радиотишину.</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketDebugResetMsg>[DEV] Нагрев чёрного рынка и перезарядка рации сброшены.</SM_BlackMarketDebugResetMsg>
+  <SM_BlackMarketDebugHeatMsg>[DEV] Нагрев чёрного рынка увеличен до {0}%.</SM_BlackMarketDebugHeatMsg>
+  <SM_S34GizmoLabel>Вехи и скины</SM_S34GizmoLabel>
+  <SM_S34GizmoDesc>Просмотр вех хранения колонии (открыто {0}/{1}), настройка скинов построек и цвета пульсирующих светодиодов, а также безопасная пакетная выгрузка.</SM_S34GizmoDesc>
+  <SM_S34DialogTitle>Вехи, скины и безопасная пакетная выгрузка</SM_S34DialogTitle>
+  <SM_S34MilestoneSummary>Открыто вех: {0} / {1}</SM_S34MilestoneSummary>
+  <SM_S34TabMilestones>Вехи</SM_S34TabMilestones>
+  <SM_S34TabAppearance>Скин и цвет LED</SM_S34TabAppearance>
+  <SM_S34TabBatchEject>Пакетная выгрузка</SM_S34TabBatchEject>
+  <SM_S34UnlockedTag>Открыто</SM_S34UnlockedTag>
+  <SM_S34LockedTag>Закрыто</SM_S34LockedTag>
+  <SM_S34RewardLabel>Награда: {0}</SM_S34RewardLabel>
+  <SM_MilestoneUnlockedMsg>Открыта веха Механизма хранения: {0}! Теперь доступна тема «{1}».</SM_MilestoneUnlockedMsg>
+  <SM_MsFirstVaultTitle>Первое хранилище</SM_MsFirstVaultTitle>
+  <SM_MsFirstVaultDesc>Проведите суммарно 500 предметов через реестр пустотного хранения.</SM_MsFirstVaultDesc>
+  <SM_MsLogisticsTitle>Промышленная логистика</SM_MsLogisticsTitle>
+  <SM_MsLogisticsDesc>Проведите суммарно 10 000 предметов через реестр пустотного хранения.</SM_MsLogisticsDesc>
+  <SM_MsMegaCapTitle>Свёрнутая мегаструктура</SM_MsMegaCapTitle>
+  <SM_MsMegaCapDesc>Достигните 4 096 ячеек хранения на одной карте.</SM_MsMegaCapDesc>
+  <SM_MsChipTitle>Автономный страж</SM_MsChipTitle>
+  <SM_MsChipDesc>Выполните 10 срабатываний автономных, боевых, питательных или прямосвязных чипов.</SM_MsChipDesc>
+  <SM_MsMechTitle>Инженер мехов</SM_MsMechTitle>
+  <SM_MsMechDesc>Завершите 3 атомарные замены в отсеке модификации мехов.</SM_MsMechDesc>
+  <SM_MsGridTitle>Федеративная сеть</SM_MsGridTitle>
+  <SM_MsGridDesc>Завершите 5 межкартовых передач по глобальной сети.</SM_MsGridDesc>
+  <SM_MsBlackMarketTitle>Теневой брокер</SM_MsBlackMarketTitle>
+  <SM_MsBlackMarketDesc>Завершите 5 сделок по ночной рации чёрного рынка.</SM_MsBlackMarketDesc>
+  <SM_MsSingularityTitle>Мастер сингулярности</SM_MsSingularityTitle>
+  <SM_MsSingularityDesc>Достигните 65 536 ячеек хранения на одной карте.</SM_MsSingularityDesc>
+  <SM_ThemeDefaultCyan>Холодная сталь DMS (бирюза)</SM_ThemeDefaultCyan>
+  <SM_ThemeEmeraldMatrix>Изумрудная матрица</SM_ThemeEmeraldMatrix>
+  <SM_ThemeAmberGold>Янтарное промышленное золото</SM_ThemeAmberGold>
+  <SM_ThemeCobaltIce>Кобальтовая арктическая сталь</SM_ThemeCobaltIce>
+  <SM_ThemeForgeCrimson>Багровая броня кузни</SM_ThemeForgeCrimson>
+  <SM_ThemeQuantumViolet>Квантовая фиолетовая фаза</SM_ThemeQuantumViolet>
+  <SM_ThemeObsidianNeon>Обсидиановый теневой неон</SM_ThemeObsidianNeon>
+  <SM_ThemeSolarPlatinum>Солнечная платина сингулярности</SM_ThemeSolarPlatinum>
+  <SM_S34ThemeHeader>Пресеты скинов построек и светодиодов</SM_S34ThemeHeader>
+  <SM_S34ThemeDefaultHint>Доступно всегда</SM_S34ThemeDefaultHint>
+  <SM_S34NeedMilestone>Требуется веха: {0}</SM_S34NeedMilestone>
+  <SM_S34ApplyBtn>Применить</SM_S34ApplyBtn>
+  <SM_S34ActiveBtn>Активно</SM_S34ActiveBtn>
+  <SM_S34ThemeAppliedMsg>Применена визуальная тема «{0}», обновлено построек хранения: {1}.</SM_S34ThemeAppliedMsg>
+  <SM_S34CustomLedHeader>Пользовательский цвет пульсирующего LED</SM_S34CustomLedHeader>
+  <SM_S34ApplyCustomLedBtn>Применить цвет LED</SM_S34ApplyCustomLedBtn>
+  <SM_S34ResetLedBtn>Цвет LED по теме</SM_S34ResetLedBtn>
+  <SM_S34CustomLedAppliedMsg>Пользовательский цвет пульсирующего LED применён ко всем постройкам Механизма хранения.</SM_S34CustomLedAppliedMsg>
+  <SM_S34CustomLedResetMsg>Цвет пульсирующего LED сброшен к значению активной темы.</SM_S34CustomLedResetMsg>
+  <SM_S34AppearanceNote>Темы окрашивают все ядра, стойки и терминалы игрока и сохраняются в сохранениях. Янтарный и аварийный сигналы всё равно перекрывают цвет LED при заполнении &gt;= 90% или работе от суперконденсатора.</SM_S34AppearanceNote>
+  <SM_S34CatAll>Все</SM_S34CatAll>
+  <SM_S34CatResources>Ресурсы</SM_S34CatResources>
+  <SM_S34CatFood>Еда</SM_S34CatFood>
+  <SM_S34CatMedicine>Медицина</SM_S34CatMedicine>
+  <SM_S34CatWeapons>Оружие</SM_S34CatWeapons>
+  <SM_S34CatApparel>Одежда</SM_S34CatApparel>
+  <SM_S34CatDrugs>Препараты</SM_S34CatDrugs>
+  <SM_S34CatOther>Прочее</SM_S34CatOther>
+  <SM_S34BatchLimitLabel>Стопок за партию: {0}</SM_S34BatchLimitLabel>
+  <SM_S34LeaseLabel>Защита: {0} с</SM_S34LeaseLabel>
+  <SM_S34SkipProtectedLabel>Пропускать уникальные и квестовые вещи</SM_S34SkipProtectedLabel>
+  <SM_S34EjectPreviewSummary>Найдено свободных стопок: {0} ({1} шт.)  |  Следующая партия: до {2} стопок</SM_S34EjectPreviewSummary>
+  <SM_S34ExecuteEjectBtn>Безопасная выгрузка ({0})</SM_S34ExecuteEjectBtn>
+  <SM_S34EjectDoneMsg>Безопасно выгружено {0} стопок ({1} шт.) на герметичный пол с защитой от всасывания на {2} с.</SM_S34EjectDoneMsg>
+  <SM_S34EjectPartialMsg>Безопасно выгружено {0} стопок ({1} шт.); остановлено досрочно из-за нехватки свободных герметичных клеток.</SM_S34EjectPartialMsg>
+  <SM_S34EjectEmpty>В пуле пустоты нет подходящих незарезервированных стопок.</SM_S34EjectEmpty>
+  <SM_S34DebugUnlockAllMsg>[DEV] Открыты все вехи и визуальные темы Механизма хранения.</SM_S34DebugUnlockAllMsg>
+  <SM_EndpointInspectLinked>Узел пустотного хранилища подключён ({0} / {1} яч.)</SM_EndpointInspectLinked>
+  <SM_EndpointInspectOffline>Узел пустотного хранилища отключён</SM_EndpointInspectOffline>
+  <SM_MapFilter>Фильтр приёма карты</SM_MapFilter>
+  <SM_MapFilterHint>Задаёт, какие предметы могут поступать в пул пустоты этой карты, и автоматически задаёт приоритет переноски для всех бункеров. Уже хранимые вещи остаются доступны; отключите для снятия ограничений.</SM_MapFilterHint>
+  <SM_MapFilterRejected>Заблокировано фильтром приёма карты</SM_MapFilterRejected>
+  <SM_FilterDisable>Отключить фильтр</SM_FilterDisable>
+  <SM_FilterApply>Применить фильтр</SM_FilterApply>
+  <SM_SortName>По названию</SM_SortName>
+  <SM_SortAvailable>Сначала свободные</SM_SortAvailable>
+  <SM_NoMatches>Нет подходящих предметов. Очистите поиск или измените фильтр.</SM_NoMatches>
+  <SM_ClearAuditConfirm>Очистить все записи аудита для этой карты?</SM_ClearAuditConfirm>
+  <SM_MapFilterActive>Фильтр карты ({0})</SM_MapFilterActive>
+  <SM_AllowedTypes>Типов: {0}</SM_AllowedTypes>
+  <SM_FilterLoadPreset>Загрузить пресет</SM_FilterLoadPreset>
+  <SM_FilterSavePreset>Сохранить пресет</SM_FilterSavePreset>
+  <SM_FilterPresetSavedMsg>Текущий фильтр приёма (типов: {0}) сохранён как пресет по умолчанию для новых карт.</SM_FilterPresetSavedMsg>
+  <SM_LogTitle>Логистика</SM_LogTitle>
+  <SM_LogIntro>Просмотр запасов, снабжение и оборона, выдача комплектов и настройка автопередач.</SM_LogIntro>
+  <SM_LogOverview>Обзор колонии</SM_LogOverview>
+  <SM_LogCabinets>Снабжение и оборона</SM_LogCabinets>
+  <SM_LogKits>Комплекты</SM_LogKits>
+  <SM_LogRoutes>Передачи между картами</SM_LogRoutes>
+  <SM_LogYesterday>Расход вчера</SM_LogYesterday>
+  <SM_LogToday>Расход сегодня</SM_LogToday>
+  <SM_LogForecastHint>Только загруженные хранилища. Исходящие включают передачи и выдачи с момента обновления. Прогноз дней опирается на чистые тренды за 3 и 7 дней.</SM_LogForecastHint>
+  <SM_LogAutoAlert>Мобилизация при угрозе</SM_LogAutoAlert>
+  <SM_LogPrepare>Мобилизовать сейчас</SM_LogPrepare>
+  <SM_LogAlarmHint>Мобилизация включает «Боевую оборону» и заполняет включённые ящики обороны. Возвращайтесь в обычный режим вручную или дождитесь снятия автотревоги после устранения угроз. Задайте квоты на снаряды, медикаменты или сталь; нажмите на предмет в ящике, чтобы взять его.</SM_LogAlarmHint>
+  <SM_LogNoCrate>Постройте тактический ящик снабжения IV этапа на этой карте, затем выберите режим локального запаса или обороны.</SM_LogNoCrate>
+  <SM_LogKeep>Локальный запас</SM_LogKeep>
+  <SM_LogDefense>Резерв обороны</SM_LogDefense>
+  <SM_LogTimed>Плановая сеть</SM_LogTimed>
+  <SM_LogAuto>Автопополнение</SM_LogAuto>
+  <SM_LogKeepHint>Поддерживать квоты локально. Нажмите на предмет ниже, чтобы забрать его.</SM_LogKeepHint>
+  <SM_LogDefenseHint>Локальное пополнение во время «Боевой обороны». Ручное доступно всегда.</SM_LogDefenseHint>
+  <SM_LogDispensed>Из ящика выдано: {0} из {1}.</SM_LogDispensed>
+  <SM_LogDispenseHint>Нажмите на название, чтобы взять</SM_LogDispenseHint>
+  <SM_LogMobilized>{0}: мобилизация выполнена. Ящиков обороны: {1}, выдано предметов: {2}.</SM_LogMobilized>
+  <SM_LogNewKit>Новый комплект</SM_LogNewKit>
+  <SM_LogName>Комплект {0}</SM_LogName>
+  <SM_LogRemove>Удалить</SM_LogRemove>
+  <SM_LogDeleteKit>Удалить комплект «{0}»? Уже выданное снаряжение останется у поселенцев.</SM_LogDeleteKit>
+  <SM_LogPawn>Выбрать поселенца</SM_LogPawn>
+  <SM_LogIssue>Выдать комплект</SM_LogIssue>
+  <SM_LogKitHelp>Создайте комплект: добавьте основное оружие, одежду и медикаменты справа, нажмите на число для правки. Выберите поселенца и выдайте приказ у терминала. Текущее снаряжение может быть заменено.</SM_LogKitHelp>
+  <SM_LogKitNote>Приоритет качеству, затем прочности. Пропускает надетое, защищённое и несовместимое снаряжение.</SM_LogKitNote>
+  <SM_LogKitResult>Назначено задач: {0}, уже выдано: {1}, не выполнено: {2}.</SM_LogKitResult>
+  <SM_LogKitUnavailable>Проверьте доступность поселенца, состав комплекта и режим «Аварийная тишина».</SM_LogKitUnavailable>
+  <SM_LogQueued>Сначала завершите текущую выдачу или очередь приказов.</SM_LogQueued>
+  <SM_LogNoTerminal>Нет достижимого активного терминала. Постройте или запитайте терминал хранения на карте.</SM_LogNoTerminal>
+  <SM_LogOneWeapon>В комплекте допускается только одно основное оружие. Сначала удалите старое.</SM_LogOneWeapon>
+  <SM_LogItems>Снаряжение × запас</SM_LogItems>
+  <SM_LogAutoRoute>Включить автопередачи</SM_LogAutoRoute>
+  <SM_LogGrid>Настройки сети</SM_LogGrid>
+  <SM_LogRouteHelp>Включите передачи и добавьте одинаковый предмет на обеих связанных картах. Задайте цель и переключите «Вход» или «Выход». Отправитель удерживает свою цель, получатель добирает до своей. Оборона ставит экспорт на паузу.</SM_LogRouteHelp>
+  <SM_LogRouteNote>Подчёркнутые направления активны. Новые правила выключены по умолчанию. «Аварийная тишина» приостанавливает передачи.</SM_LogRouteNote>
+  <SM_LogStock>Предмет × запас</SM_LogStock>
+  <SM_LogTarget>Цель</SM_LogTarget>
+  <SM_LogDirection>Направление</SM_LogDirection>
+  <SM_LogIn>Вход</SM_LogIn>
+  <SM_LogOut>Выход</SM_LogOut>
+  <SM_LogApply>Применить</SM_LogApply>
+  <SM_OCenter>Командный центр</SM_OCenter>
+  <SM_OAdviser>Советник и узлы</SM_OAdviser>
+  <SM_OFactory>Производство</SM_OFactory>
+  <SM_OWallet>Казна и хранилище</SM_OWallet>
+  <SM_OCombat>Бой и рейтинги</SM_OCombat>
+  <SM_OBag>Ранцы и маяк</SM_OBag>
+  <SM_OTechnology>Проекция и кузня</SM_OTechnology>
+  <SM_OEvac>Эвакуация</SM_OEvac>
+  <SM_OAudit>Активность</SM_OAudit>
+  <SM_ORefresh>Обновить</SM_ORefresh>
+  <SM_OStored>В хранилище</SM_OStored>
+  <SM_OSpend>Доступно</SM_OSpend>
+  <SM_OHint>Выберите предмет и количество выше. Наведите на строку для подробностей.</SM_OHint>
+  <SM_ONotify>Ежедневные уведомления советника при обнаружении рисков</SM_ONotify>
+  <SM_OReport>Требует внимания</SM_OReport>
+  <SM_ONormal>Сейчас нет тревог по запасам, оружию или устройствам.</SM_ONormal>
+  <SM_OUnarmed>Поселенцев без оружия: {0}</SM_OUnarmed>
+  <SM_OOutside>Поселенцев вне зоны покрытия: {0}</SM_OOutside>
+  <SM_OOffline>Отключённых хранилищ: {0}</SM_OOffline>
+  <SM_OMap>Показать оверлей</SM_OMap>
+  <SM_ONetwork>Статус и позиции устройств</SM_ONetwork>
+  <SM_OMapHint>Бирюзовые кольца отмечают радиус проекции, жёлтые — бункеры, красные — отключённые или непокрытые цели. Линии ведут к ядру. До 32 колец. Нажмите снова, чтобы скрыть.</SM_OMapHint>
+  <SM_OOnline>В сети</SM_OOnline>
+  <SM_OOff>Откл.</SM_OOff>
+  <SM_OLocate>Найти устройство</SM_OLocate>
+  <SM_OPriority>Приоритет ресурсов</SM_OPriority>
+  <SM_OPriorityHint>Стрелки меняют порядок, в котором автозадачи используют запасы каждый цикл. Текущие резервы соблюдаются.</SM_OPriorityHint>
+  <SM_OMedic>Экстренные медикаменты</SM_OMedic>
+  <SM_ODress>Автоэкипировка в простое и возврат после боя</SM_ODress>
+  <SM_OProjects>Материалы для стройки</SM_OProjects>
+  <SM_OProduce>Производство</SM_OProduce>
+  <SM_OActivity>Недавняя активность</SM_OActivity>
+  <SM_OFilter>Фильтр по выбранному предмету</SM_OFilter>
+  <SM_OIn>Приход</SM_OIn>
+  <SM_OOut>Расход</SM_OOut>
+  <SM_OStockOnly>В наличии</SM_OStockOnly>
+  <SM_OSelect>Выбрать</SM_OSelect>
+  <SM_ONeed>Осталось</SM_ONeed>
+  <SM_OTarget>Цель</SM_OTarget>
+  <SM_OFactoryHint>Выберите предмет, доступный рецепт и цель. На местном верстаке создастся стандартное задание «до числа». Удалённые или приостановленные задания не пересоздаются автоматически.</SM_OFactoryHint>
+  <SM_OSetTarget>Задать цель производства</SM_OSetTarget>
+  <SM_OStopBill>Приостановить задание</SM_OStopBill>
+  <SM_ORecycle>Автопереплавка</SM_ORecycle>
+  <SM_ORecycleHint>Применяется к подходящему незащищённому снаряжению этого типа, включая вещи на земле. Переплавка уничтожает исходник. Сначала заблокируйте нужные вещи.</SM_ORecycleHint>
+  <SM_OLowHP>Прочность &lt;= 35%</SM_OLowHP>
+  <SM_OLowQ>Плохое или ужасное</SM_OLowQ>
+  <SM_OBuildToggle>Подвозить стройматериалы и защищать их от продажи и отправки</SM_OBuildToggle>
+  <SM_OBuildHint>Чертежи и каркасы за вычетом запасов на земле. Выкладывает по одной стопке за цикл рядом со стройкой в пределах 30 клеток от терминала. Строители завершают работу.</SM_OBuildHint>
+  <SM_OBuildNow>Выложить стопку</SM_OBuildNow>
+  <SM_OMoved>Перемещено предметов или стопок: {0}.</SM_OMoved>
+  <SM_ONoRecipe>На карте нет открытого рецепта или свободного слота заданий.</SM_ONoRecipe>
+  <SM_ODuplicate>Целевое задание для этого рецепта уже существует. Проверьте верстак.</SM_ODuplicate>
+  <SM_OBillOK>Задание настроено. Проверьте верстак.</SM_OBillOK>
+  <SM_OCash>Резерв серебра</SM_OCash>
+  <SM_OHeld>Зарезервировано</SM_OHeld>
+  <SM_OUnavailable>В резерве или недоступно</SM_OUnavailable>
+  <SM_OWalletHint>Баланс берётся из реального серебра в хранилище. Доступное для трат серебро исключает резервы и неснижаемый остаток. Снизьте остаток, чтобы высвободить средства.</SM_OWalletHint>
+  <SM_ORules>Правила запасов</SM_ORules>
+  <SM_OLock>Блок.</SM_OLock>
+  <SM_OUnlock>Разблок.</SM_OUnlock>
+  <SM_OEssential>Эвакуировать первым</SM_OEssential>
+  <SM_OKeep>Остаток</SM_OKeep>
+  <SM_OSell>Сбывать излишки</SM_OSell>
+  <SM_OPrice>Мин. серебра за шт.</SM_OPrice>
+  <SM_OFree>Доступный излишек</SM_OFree>
+  <SM_OSaleHint>Выставляет по одной подходящей стопке излишков на правило по цене не ниже минимума. Подтверждайте во время активного сеанса чёрного рынка. Остатки ограничивают отправки и продажи. Блокировки запрещают изъятие из хранилища.</SM_OSaleHint>
+  <SM_OSales>Очередь автопродаж</SM_OSales>
+  <SM_OOffer>Проверить сделку</SM_OOffer>
+  <SM_OConfirmSale>Продать по этой цене? Нагрев чёрного рынка может привлечь рейд.</SM_OConfirmSale>
+  <SM_OSession>Предложение изменилось или нет активного сеанса рынка.</SM_OSession>
+  <SM_OSpecific>Индивидуальные блокировки снаряжения</SM_OSpecific>
+  <SM_OSweep>Собирать разрешённое снаряжение и боеприпасы после боя</SM_OSweep>
+  <SM_OAlert>Мобилизация при угрозе</SM_OAlert>
+  <SM_OSweepNow>Собрать партию</SM_OSweepNow>
+  <SM_OWarHint>Медикаменты отправляются свободным врачам рядом с истекающими кровью пациентами. Сбор пропускает запрещённые, зарезервированные и складированные предметы. Мобилизация экипирует свободных назначенных поселенцев на текущей карте.</SM_OWarHint>
+  <SM_OAssign>Назначить боевые комплекты</SM_OAssign>
+  <SM_OPick>Выбрать поселенца</SM_OPick>
+  <SM_OChooseKit>Назначить комплект</SM_OChooseKit>
+  <SM_OClear>Снять</SM_OClear>
+  <SM_OEdit>Изм.</SM_OEdit>
+  <SM_OPending>Отслеживается исходное снаряжение. Возврат ожидает поселенца и вещи.</SM_OPending>
+  <SM_OCancelRestore>Отменить возврат</SM_OCancelRestore>
+  <SM_OScores>Рекомендации по оружию</SM_OScores>
+  <SM_OScoreHint>Оценка учитывает навык, урон, дальность, качество и прочность. Урон указан за выстрел или УВС в ближнем бою. Особые эффекты могут менять результат.</SM_OScoreHint>
+  <SM_ODamage>Урон</SM_ODamage>
+  <SM_ORange>Дальность</SM_ORange>
+  <SM_OAidSent>Отправлены медикаменты к {0} для {1}.</SM_OAidSent>
+  <SM_OSlots>яч.</SM_OSlots>
+  <SM_OEnableBag>Включить личные ранцы на этой карте</SM_OEnableBag>
+  <SM_OBagHint>Доступ открывает любой имплант хранилища. Исследования III/IV/V дают 5/15/30 ячеек. IV открывает пополнение, V — выдачу в караване, VI — удалённое пополнение. Привяжите базу, затем задайте квоты. Заполнение тратит заряд аккумуляторов.</SM_OBagHint>
+  <SM_OLink>Привязать к карте</SM_OLink>
+  <SM_OWait>Осталось тиков</SM_OWait>
+  <SM_OFill>Наполнить</SM_OFill>
+  <SM_OSaveQuota>Сохранить квоту</SM_OSaveQuota>
+  <SM_ORefill>Автопополнение</SM_ORefill>
+  <SM_OTake>Взять</SM_OTake>
+  <SM_OReturn>Вернуть</SM_OReturn>
+  <SM_ORecovery>Возврат ранцев</SM_ORecovery>
+  <SM_ORecoveryHint>Вещи можно вернуть на привязанную базу даже после потери поселенца или импланта. Возврат всего отключает автопополнение. Опустошите все ранцы перед понижением уровня.</SM_ORecoveryHint>
+  <SM_OReturnAll>Вернуть всё</SM_OReturnAll>
+  <SM_OConfirmReturn>Вернуть содержимое этого ранца в хранилище? Излишек останется в ранце.</SM_OConfirmReturn>
+  <SM_OBeacon>Экспедиционный маяк</SM_OBeacon>
+  <SM_OEnableBeacon>Включить снабжение экспедиций</SM_OEnableBeacon>
+  <SM_OBeaconHint>Возьмите неустановленный нейрочип прямой связи в качестве маяка. Отправляйте припасы с привязанной базы IV этапа. Ограничено весом, зарядом и перезарядкой.</SM_OBeaconHint>
+  <SM_OBeam>Отправить</SM_OBeam>
+  <SM_OEnergy>Энергия и перезарядка</SM_OEnergy>
+  <SM_OPower>Расход энергии</SM_OPower>
+  <SM_OCooldown>Тиков перезарядки</SM_OCooldown>
+  <SM_OEnergyHint>Цикл настроек. Базовый расход батарей в Вт·д: локальный ранец 8, удалённый ранец 100, маяк 80, проекция 30, кузня 150. Перезарядка действует на всё, кроме локального наполнения ранца.</SM_OEnergyHint>
+  <SM_OField>Полевая проекция</SM_OField>
+  <SM_OEnableField>Включить проекцию</SM_OEnableField>
+  <SM_OFieldHint>III+ этап. Выберите припас и количество, затем укажите разведанную клетку в радиусе 30 клеток от ядра или терминала. Выкладывает до одной стопки рядом.</SM_OFieldHint>
+  <SM_OTargetCell>Выбрать точку</SM_OTargetCell>
+  <SM_OForge>Кузня материи</SM_OForge>
+  <SM_OEnableForge>Включить кузню VI этапа</SM_OEnableForge>
+  <SM_OForgeHint>Подходят только ресурсы из списка. Преобразование возвращает 60% очков с округлением вниз. Для компонентов требуется исследование «Производство». Очки привязаны к этой карте.</SM_OForgeHint>
+  <SM_OConvert>Переработать</SM_OConvert>
+  <SM_OMake>Создать</SM_OMake>
+  <SM_OConfirmConvert>Преобразование безвозвратно уничтожит сырьё. Продолжить?</SM_OConfirmConvert>
+  <SM_OEnableEvac>Включить эвакуацию с этой карты</SM_OEnableEvac>
+  <SM_OEvacHint>Сначала уходят приоритетные вещи, затем медикаменты и готовые блюда. Привязанные корабли идут первыми. До четырёх стопок за проход. Нехватка или заполнение ставят передачу на паузу. Вы сами управляете вылетом и экипажем.</SM_OEvacHint>
+  <SM_OCaravan>Загрузка каравана и капсул</SM_OCaravan>
+  <SM_OStopEvac>Остановить эвакуацию</SM_OStopEvac>
+  <SM_ODestination>Принимающая база</SM_ODestination>
+  <SM_ONoDest>Нет связанного пункта назначения. Проверьте питание, сеть и вместимость.</SM_ONoDest>
+  <SM_OShip>Корабль</SM_OShip>
+  <SM_OStart>Начать эвакуацию</SM_OStart>
+  <SM_OConfirmEvac>Переместить припасы на этот пункт назначения? При остановке уже доставленные грузы останутся на месте.</SM_OConfirmEvac>
+  <SM_OEvacDone>Эвакуация завершена. Передано предметов: {0}.</SM_OEvacDone>
+  <SM_OEmpty>Нет подходящих предметов или излишков.</SM_OEmpty>
+  <SM_OBlocked>Проверьте переключатели, этап, перезарядку, вес, резервы и безопасные клетки выгрузки.</SM_OBlocked>
+  <SM_OPowerFail>Нет активного ядра или недостаточно заряда подключённых аккумуляторов.</SM_OPowerFail>
+  <SM_ODone>Готово.</SM_ODone>
+  <SM_OSwitch>Переключить питание</SM_OSwitch>
+  <SM_OCancelFlick>Отменить переключение</SM_OCancelFlick>
+  <SM_OHome>Опустошите ранец на исходной базе перед перепривязкой.</SM_OHome>
+  <SM_WhatsNewTitle>Обновления и справка</SM_WhatsNewTitle>
+  <SM_WhatsNewSubtitle>Высокоплотное пустотное хранение · Автопроизводство · Питание и чипы жизнеобеспечения</SM_WhatsNewSubtitle>
+  <SM_WhatsNewOpenHub>Открыть панель управления</SM_WhatsNewOpenHub>
+  <SM_WhatsNewAuto>Показывать обновления и справку один раз на версию при входе в колонию (как в Achtung!)</SM_WhatsNewAuto>
+  <SM_WhatsNewDontShowAgain>Больше не показывать для этой версии</SM_WhatsNewDontShowAgain>
+  <SM_WhatsNewNeverAuto>Никогда не открывать автоматически при обновлениях</SM_WhatsNewNeverAuto>
+  <SM_WhatsNewNotes>Что нового</SM_WhatsNewNotes>
+  <SM_WhatsNewGuide>Быстрый старт</SM_WhatsNewGuide>
+  <SM_WhatsNewTips>Советы и клавиши</SM_WhatsNewTips>
+  <SM_WhatsNewCurrentRelease>Текущая версия  v{0}  (Обновлено: {1})</SM_WhatsNewCurrentRelease>
+  <SM_WhatsNewHistoryHeading>Последние обновления с датами</SM_WhatsNewHistoryHeading>
+  <!-- SM-release 2.0.5 -->
+  <SM_WhatsNewHighlights>Добавлена полная русская локализация: интерфейс, постройки, исследования, чипы, синтез питания и все опциональные модули DLC\nОсобая благодарность: Яндекс.Мразь за запрос русской локализации</SM_WhatsNewHighlights>
+  <SM_WhatsNewSteps>Постройте первое ядро и бункер | Изучите «Полевое электромеханическое хранение», постройте прототип сортировочного ядра и приёмный бункер, затем подключите питание. Ядро сразу служит точкой выдачи и улучшается на месте вплоть до бесконечного ядра вечной пустоты.\nНастройте фильтр приёма карты | Откройте «Фильтр склада» на главном ядре, чтобы задать допустимые предметы и приоритет переноски сразу для всех бункеров карты; еда в хранилище не портится.\nОткройте единую панель управления | Нажмите I или U (либо кнопку «Склад» на нижней панели) для открытия/закрытия окна; зажмите Shift, если выбранная постройка использует ту же клавишу. Боковое меню ведёт к инвентарю, питанию, производству, казне, чипам и межкартовой логистике.\nРасширьте терминалы и автоматизацию | На II этапе разместите настенные терминалы и 10-ваттные половые якоря у верстаков, госпиталей и столовых. На III этапе ставьте терминалы автопроизводства на стулья верстаков (включая Mines 2.0, Rimefeller и автономные конструкторы DMS) вместе с главным сервером.\nЗафиксируйте блюда и включите чипы | Постройте синтезатор питательных веществ, задайте целевой запас основного блюда во вкладке «Питание» и настройте права групп плюс порог 50% для чипов питания в «Политике чипов».</SM_WhatsNewSteps>
+  <SM_WhatsNewTipsBody>Быстрое извлечение из инвентаря | Нажмите на любой предмет для осмотра, выбора «Взять 1 / стопку / своё / всё» или мгновенной установки упакованных построек. На кнопке выдачи: ЛКМ = 1 стопка, Ctrl = 1 шт., Shift = всё, ПКМ = своё число.\nЗащитите ценные запасы | Нажмите «Блок.» в инспекторе инвентаря, чтобы защитить редкое оружие, броню и резервы от верстаков и автопродажи на чёрном рынке.\nУведомления и криобаланс | Переключатель «Уведомления слева: ВКЛ/ВЫКЛ» находится в правом верхнем углу вкладки «Питание»; ставьте ядро хранения и главный сервер в одной комнате, чтобы криоохлаждение уравновешивало нагрев сервера.\nБоевая оборона и аварийное спасение | Во время рейдов переключите готовность на «Боевую оборону», чтобы остановить сбор бункеров. Уничтоженные ядра и переборки запечатывают всё в криохранилище или чёрный ящик без потерь.\nВсегда можно открыть снова | Даже если отключить автопоказ навсегда, вы всегда откроете эту справку кнопкой «Обновления и справка» внизу слева панели управления или в настройках мода.</SM_WhatsNewTipsBody>
+  <SM_WhatsNewHistory>v1.9.1 (2026-12-28) | Добавлено трёхстраничное руководство, фиксация запаса блюд и авторемонт мехов. Обновлено охлаждение серверов и поддержка DMS.\nv1.9.0 (2026-12-27) | Добавлены терминал автопроизводства III этапа, главный сервер ур. 1–4, синтезатор питания 1×1, паста icebox с 12 баффами, единые правила бункеров и видимость для хирургии.\nv1.8.1 (2026-12-27) | Добавлено окно обновлений, исправлены клавиши I/U и добавлена бирюзовая иконка пустотного сбора.\nv1.8.0 (2026-12-26) | Введена единая панель управления, правая панель быстрого осмотра, полоса телеметрии и кнопка на нижней панели.\nv1.7.0 (2026-12-26) | Добавлены наземная торговля караванами, циклы надзирателей/животных/препаратов, криоохлаждение ядер, уклонение от сканирования и мост боепитания Combat Extended.</SM_WhatsNewHistory>
+  <SM_HopperEffectiveRuleHint>Правила предметов, качества, прочности, трупной одежды, биокода и приоритета переноски строго наследуются от фильтра приёма главного ядра; ниже настраиваются только радиус и остаток на земле этого бункера.</SM_HopperEffectiveRuleHint>
+  <SM_HopperCopyLabel>Копировать настройки бункера</SM_HopperCopyLabel>
+  <SM_HopperCopyDesc>Скопировать радиус поглощения и порог остатка на земле этого бункера.</SM_HopperCopyDesc>
+  <SM_HopperCopiedMsg>Пространственные настройки бункера скопированы.</SM_HopperCopiedMsg>
+  <SM_HopperPasteLabel>Вставить настройки бункера</SM_HopperPasteLabel>
+  <SM_HopperPasteDesc>Применить скопированный радиус поглощения и порог остатка к этому бункеру.</SM_HopperPasteDesc>
+  <SM_HopperPastedMsg>Пространственные настройки бункера применены.</SM_HopperPastedMsg>
+  <SM_HubTitle>Консоль управления</SM_HubTitle>
+  <SM_HubDesc>Единая консоль с боковым меню для обзора, телеметрии, производства, казны, чёрного рынка, обороны, чипов, межкартовой сети, экспедиций и скинов.</SM_HubDesc>
+  <SM_HubSecOverview>Обзор</SM_HubSecOverview>
+  <SM_HubSecProduction>Производство</SM_HubSecProduction>
+  <SM_HubSecEconomy>Казна и рынок</SM_HubSecEconomy>
+  <SM_HubSecDefense>Оборона и чипы</SM_HubSecDefense>
+  <SM_HubSecLogistics>Сеть и вылазки</SM_HubSecLogistics>
+  <SM_HubSecSystem>Скины и система</SM_HubSecSystem>
+  <SM_HubSubStatus>Обзор колонии</SM_HubSubStatus>
+  <SM_HubSubForecast>Расход</SM_HubSubForecast>
+  <SM_HubSubTelemetry>Графики телеметрии</SM_HubSubTelemetry>
+  <SM_HubSubFactory>Задания и подвоз</SM_HubSubFactory>
+  <SM_HubSubWallet>Казна и правила</SM_HubSubWallet>
+  <SM_HubSubBlackMarket>Ночной чёрный рынок</SM_HubSubBlackMarket>
+  <SM_HubSubCombat>Оборона и экипировка</SM_HubSubCombat>
+  <SM_HubSubCrates>Ящики и тревоги</SM_HubSubCrates>
+  <SM_HubSubKits>Комплекты экипировки</SM_HubSubKits>
+  <SM_HubSubChips>Политика чипов</SM_HubSubChips>
+  <SM_HubSubGrid>Межкартовая сеть</SM_HubSubGrid>
+  <SM_HubSubRoutes>Маршруты и прогноз</SM_HubSubRoutes>
+  <SM_HubSubPacks>Пустотные ранцы</SM_HubSubPacks>
+  <SM_HubSubPods>Капсулы и караваны</SM_HubSubPods>
+  <SM_HubSubEvac>Эвакуация</SM_HubSubEvac>
+  <SM_HubSubTech>Проекция и кузня</SM_HubSubTech>
+  <SM_HubSubSkins>Вехи и скины</SM_HubSubSkins>
+  <SM_HubSubAudit>Журнал аудита</SM_HubSubAudit>
+  <SM_SortQuality>По качеству</SM_SortQuality>
+  <SM_SortValue>По цене</SM_SortValue>
+  <SM_SortHitPoints>По прочности</SM_SortHitPoints>
+  <SM_SortMenuHint>Выберите порядок сортировки инвентаря (закреплённые всегда сверху).</SM_SortMenuHint>
+  <SM_InvPinShort>Закр.</SM_InvPinShort>
+  <SM_InvLockShort>Блок.</SM_InvLockShort>
+  <SM_InvMenuWithdraw>Извлечь количество...</SM_InvMenuWithdraw>
+  <SM_InvMenuPin>Закрепить сверху</SM_InvMenuPin>
+  <SM_InvMenuUnpin>Открепить</SM_InvMenuUnpin>
+  <SM_InvMenuConfigHub>Настроить в консоли управления...</SM_InvMenuConfigHub>
+  <SM_OSilverShort>Серебро</SM_OSilverShort>
+  <SM_OPointsShort>Очк.</SM_OPointsShort>
+  <SM_BlackMarketBuyPreview>Цена: {0} серебра | Доступно после: {1} -&gt; {2}</SM_BlackMarketBuyPreview>
+  <SM_BlackMarketReserveProtected>Защищённый резерв казны: {0} серебра</SM_BlackMarketReserveProtected>
+  <SM_OMissLocked>Заблокировано (разблокируйте для возврата)</SM_OMissLocked>
+  <SM_OMissForbidden>Запрещено на земле</SM_OMissForbidden>
+  <SM_OMissOccupied>Слот занят другим снаряжением</SM_OMissOccupied>
+  <SM_OMissBusy>Ожидание освобождения поселенца</SM_OMissBusy>
+  <SM_OMissGround>На земле, ожидает подбора</SM_OMissGround>
+  <SM_OMissVault>В пуле пустоты, ожидает выдачи</SM_OMissVault>
+  <SM_OMissHeldBy>У/на {0} (только поиск, не снимается)</SM_OMissHeldBy>
+  <SM_OMissLost>Не найдено на карте (уничтожено или покинуло карту)</SM_OMissLost>
+  <SM_LogPreviewBtn>Прогноз</SM_LogPreviewBtn>
+  <SM_LogPreviewTitle>Прогноз межкартовых передач (только чтение, запасы не меняются)</SM_LogPreviewTitle>
+  <SM_LogPreviewHint>Показывает дефицит каждой связанной колонии, карту-донора, объём передачи и ограничивающую причину.</SM_LogPreviewHint>
+  <SM_LogPreviewEmpty>Нет ожидающих дефицитов межкартовых передач.</SM_LogPreviewEmpty>
+  <SM_LogPreviewNumbers>Нужно {0} / Отправка {1}</SM_LogPreviewNumbers>
+  <SM_PreviewDestOffline>Получатель не подключён или в офлайне</SM_PreviewDestOffline>
+  <SM_PreviewAutoOff>Автопередача отключена</SM_PreviewAutoOff>
+  <SM_PreviewEvacActive>Пауза во время эвакуации</SM_PreviewEvacActive>
+  <SM_PreviewDestFull>У получателя нет подходящих ячеек хранения</SM_PreviewDestFull>
+  <SM_PreviewNoDonor>Не настроена карта-донор для отправки</SM_PreviewNoDonor>
+  <SM_PreviewDonorOffline>Донор отключён или автопередача выключена</SM_PreviewDonorOffline>
+  <SM_PreviewDonorReadiness>Донор в режиме обороны или аварийной тишины</SM_PreviewDonorReadiness>
+  <SM_PreviewDonorReserve>Запас донора на уровне или ниже резерва</SM_PreviewDonorReserve>
+  <SM_PreviewDestBlocked>Фильтр получателя отклоняет предмет или нет места</SM_PreviewDestBlocked>
+  <SM_PreviewReady>Готово к передаче</SM_PreviewReady>
+  <SM_GravPortSpotBlocked>Внутренняя клетка стояния порта гравикорабля заблокирована или вне карты.</SM_GravPortSpotBlocked>
+  <SM_GravPortSpotMustBeShipInterior>Клетка стояния порта гравикорабля должна быть обращена внутрь несущего каркаса.</SM_GravPortSpotMustBeShipInterior>
+  <SM_GravPortIntakeLabel>Корабельный автоприём</SM_GravPortIntakeLabel>
+  <SM_GravPortIntakeDesc>Если включено, экипаж и роботы-носильщики сдают разбросанные предметы прямо в пул пустоты с клетки стояния без захламления палубы.</SM_GravPortIntakeDesc>
+  <SM_GravPortIntakeOn>Автоприём: вкл.</SM_GravPortIntakeOn>
+  <SM_GravPortIntakeOff>Автоприём: выкл.</SM_GravPortIntakeOff>
+  <SM_PresetHardcore>Хардкор-индустрия</SM_PresetHardcore>
+  <SM_PresetStandard>Стандарт (рекомендуется)</SM_PresetStandard>
+  <SM_PresetCasual>Лёгкий минимализм</SM_PresetCasual>
+  <SM_SettingDirectProduct>Прямая отправка продукции верстаков в пул пустоты (автоматически с нейрочипом IV этапа; уважает «Бросить на пол»)</SM_SettingDirectProduct>
+  <SM_SettingGroundTrade>Доступ наземных караванов / гостей / сборщиков дани к хранилищу (уважает резерв серебра и блокировки)</SM_SettingGroundTrade>
+  <SM_SettingCryoCooling>Криофазовое охлаждение ядер (активные ядра поглощают тепло помещения от −4 °C на T1 до −35 °C на T6)</SM_SettingCryoCooling>
+  <SM_InvMenuInstall>Извлечь и установить постройку...</SM_InvMenuInstall>
+  <SM_InspectCryoCooling>Криофазовое охлаждение: цель {0}°C</SM_InspectCryoCooling>
+  <SM_InspectOrbitalScan>Орбитальное ЭМ-сканирование через {0} ч (включите «Аварийную тишину» для уклонения)</SM_InspectOrbitalScan>
+  <SM_ScanWarnTitle>Приближается орбитальное ЭМ-сканирование</SM_ScanWarnTitle>
+  <SM_ScanWarnBody>Высокий нагрев рации чёрного рынка привлёк орбитальный патруль. Сканирование завершится через {0} ч.\n\nПереключите ядро в режим «Аварийная тишина» до окончания таймера, чтобы избежать обнаружения и сбросить нагрев, иначе вам грозит штраф серебром и рост уровня следа.</SM_ScanWarnBody>
+  <SM_ScanEvadedTitle>Уклонение от орбитального сканирования</SM_ScanEvadedTitle>
+  <SM_ScanEvadedBody>Ваше ядро вовремя перешло в режим «Аварийная тишина». Спутник потерял сигнал, а нагрев чёрного рынка снизился на {0} (теперь {1}).</SM_ScanEvadedBody>
+  <SM_ScanDetectedTitle>Орбитальное сканирование засекло сигнал</SM_ScanDetectedTitle>
+  <SM_ScanDetectedBody>Ваше ядро продолжало трансляцию в момент завершения сканирования! Списан штраф {0} доступного серебра (резерв казны защищён), а нагрев вырос до {1}.</SM_ScanDetectedBody>
+  <SM_SweepDesignatorLabel>Пустотный сбор области</SM_SweepDesignatorLabel>
+  <SM_SweepDesignatorDesc>Выделите рамкой разбросанные на земле или поле боя предметы, чтобы втянуть подходящие стопки прямо в пул пустоты D0 (пропускает склады и зарезервированные вещи).</SM_SweepDesignatorDesc>
+  <SM_SweepErrOffline>Для пустотного сбора области требуется активное ядро хранения (не в режиме «Аварийная тишина»).</SM_SweepErrOffline>
+  <SM_SweepErrNoPower>Недостаточно заряда аккумуляторов в сети ядра (требуется {0} Вт·ч за стопку) для пустотного сбора.</SM_SweepErrNoPower>
+  <SM_SweepCooldownMsg>Пустотный сбор перезаряжается (осталось {0} с).</SM_SweepCooldownMsg>
+  <SM_SweepDoneMsg>Пустотный сбор принял стопок: {0} ({1} шт.).</SM_SweepDoneMsg>
+  <SM_SweepNothingMsg>В выделенной области нет подходящих непривязанных предметов.</SM_SweepNothingMsg>
+  <SM_GravPortSweepLabel>Очистить палубу корабля</SM_GravPortSweepLabel>
+  <SM_GravPortSweepDesc>Предполётный сбор в один клик: втягивает все подходящие разбросанные предметы на несущем каркасе гравикорабля в корабельный пул пустоты.</SM_GravPortSweepDesc>
+  <SM_GravPortSweepDoneMsg>Сбор по палубе принял стопок: {0} ({1} шт.).</SM_GravPortSweepDoneMsg>
+  <SM_GravPortSupplyLabel>Сеть и снабжение вылазок</SM_GravPortSupplyLabel>
+  <SM_GravPortSupplyDesc>Открыть консоль управления сразу на межкартовой сети и логистике для пополнения или выгрузки трофеев.</SM_GravPortSupplyDesc>
+  <SM_UnavailReasonSilent>Активен режим «Аварийная тишина»; выдача приостановлена.</SM_UnavailReasonSilent>
+  <SM_UnavailReasonLocked>Предмет заблокирован; разблокируйте для извлечения.</SM_UnavailReasonLocked>
+  <SM_UnavailReasonKeep>Защищено квотой остатка; извлекать можно только излишек.</SM_UnavailReasonKeep>
+  <SM_UnavailReasonClaimed>Сейчас зарезервировано поселенцем или верстаком.</SM_UnavailReasonClaimed>
+  <SM_UnavailReasonGeneric>Сейчас нет доступного к выдаче запаса (проверьте питание, блокировку или остаток).</SM_UnavailReasonGeneric>
+  <SM_QuickFilterAll>Все статусы</SM_QuickFilterAll>
+  <SM_QuickFilterPinned>Только закреплённые</SM_QuickFilterPinned>
+  <SM_QuickFilterLocked>Только заблокированные</SM_QuickFilterLocked>
+  <SM_QuickFilterMinified>Только упакованные</SM_QuickFilterMinified>
+  <SM_QuickFilterBtn>Фильтр</SM_QuickFilterBtn>
+  <SM_QuickFilterBtnHint>Быстро отфильтровать закреплённые, заблокированные или упакованные постройки, либо открыть фильтр приёма карты.</SM_QuickFilterBtnHint>
+  <SM_HudCapacityTooltip>Ячейки пула пустоты: {0} / {1}\nАктивных ядер/блоков: {2}  |  Активных терминалов: {3}</SM_HudCapacityTooltip>
+  <SM_InspectorStacksCount>Стопок: {0}</SM_InspectorStacksCount>
+  <SM_InspectorAvailLabel>Своб. / Всего</SM_InspectorAvailLabel>
+  <SM_InspectorQualityLabel>Качество</SM_InspectorQualityLabel>
+  <SM_InspectorHpLabel>Прочность</SM_InspectorHpLabel>
+  <SM_InspectorValueLabel>Цена / Всего</SM_InspectorValueLabel>
+  <SM_InspectorTakeOne>Взять 1</SM_InspectorTakeOne>
+  <SM_InspectorTakeStack>Стопка ({0})</SM_InspectorTakeStack>
+  <SM_InspectorTakeCustom>Своё число...</SM_InspectorTakeCustom>
+  <SM_InspectorTakeAll>Взять всё</SM_InspectorTakeAll>
+  <SM_InspectorKeepLabel>Остаток</SM_InspectorKeepLabel>
+  <SM_InspectorKeepNone>Нет</SM_InspectorKeepNone>
+  <SM_InspectorSetKeep>Задать</SM_InspectorSetKeep>
+  <SM_InspectorClearKeep>Сброс</SM_InspectorClearKeep>
+  <SM_InspectorSellOn>Продажа: вкл.</SM_InspectorSellOn>
+  <SM_InspectorSellOff>Продажа: выкл.</SM_InspectorSellOff>
+  <SM_InspectorOpenPolicy>Полные квоты в «Казна и рынок» -&gt;</SM_InspectorOpenPolicy>
+  <SM_InspectorTitle>Быстрый инспектор</SM_InspectorTitle>
+  <SM_InspectorEmptyHint>Нажмите на строку предмета слева, чтобы увидеть качество, прочность и цену, извлечь в один клик, установить упакованную постройку или задать остаток.</SM_InspectorEmptyHint>
+  <SM_InspectorSummary>Показано: {0} · закреплено: {1} · заблокировано: {2}</SM_InspectorSummary>
+  <SM_InspectorToggleBtn>Детали</SM_InspectorToggleBtn>
+  <SM_InspectorToggleHint>Показать или скрыть правую панель быстрого осмотра и действий.</SM_InspectorToggleHint>
+  <SM_InvRowEmpty>Пусто</SM_InvRowEmpty>
+  <SM_InvOrderHeld>Строки закреплены · Живой подсчёт · ЛКМ=стопка · Ctrl=1 · Shift=всё · ПКМ=число</SM_InvOrderHeld>
+  <SM_InvResort>Пересортировать</SM_InvResort>
+  <SM_InvResortHint>Убрать пустые строки, применить текущую сортировку и вернуться к началу списка.</SM_InvResortHint>
+  <SM_InvLegendBar>Подсказка: ЛКМ — осмотр · ПКМ — меню · Взять: ЛКМ=стопка / Ctrl=1 / Shift=всё / ПКМ=ползунок · Ctrl+F поиск</SM_InvLegendBar>
+  <SM_BadgeSell>П</SM_BadgeSell>
+  <SM_BadgeSellTip>Включена автопродажа излишков</SM_BadgeSellTip>
+  <SM_BadgeKeep>Р</SM_BadgeKeep>
+  <SM_BadgeKeepTip>Квота остатка: {0} (серебро защищено везде; для прочих действует на автопродажу и межкартовую отправку)</SM_BadgeKeepTip>
+  <SM_BadgeInstall>У</SM_BadgeInstall>
+  <SM_HubShortInv>Скл</SM_HubShortInv>
+  <SM_HubShortOverview>Обз</SM_HubShortOverview>
+  <SM_HubShortProd>Прз</SM_HubShortProd>
+  <SM_HubShortEcon>Экн</SM_HubShortEcon>
+  <SM_HubShortDef>Обр</SM_HubShortDef>
+  <SM_HubShortLogi>Сеть</SM_HubShortLogi>
+  <SM_HubShortSys>Сис</SM_HubShortSys>
+  <SM_HubBrandShort>Склад</SM_HubBrandShort>
+  <SM_HudAutoPauseHint>Автоматически ставить игру на паузу при открытии панели Механизма хранения.</SM_HudAutoPauseHint>
+  <SM_HudPauseOn>Пауза:вкл</SM_HudPauseOn>
+  <SM_HudPauseOff>Пауза:выкл</SM_HudPauseOff>
+  <SM_HudSilverKeep>Ag {0} (Р:{1})</SM_HudSilverKeep>
+  <SM_HudSilverOnly>Ag {0}</SM_HudSilverOnly>
+  <SM_HudSilverTooltip>Доступное серебро: {0}\nРезерв казны: {1}\nНажмите, чтобы открыть «Казна и рынок».</SM_HudSilverTooltip>
+  <SM_HudScanAlert>ТРЕВОГА: орбитальное ЭМ-сканирование завершится через {0} ч. Перейдите в «Аварийную тишину»!</SM_HudScanAlert>
+  <SM_HudSwitchSilentBtn>В тишину сейчас</SM_HudSwitchSilentBtn>
+  <SM_HudCryoAlert>В криохранилище защищено стопок: {0}. Добавьте или почините блоки для разморозки.</SM_HudCryoAlert>
+  <SM_HubCollapseSidebar>&lt;&lt; Свернуть</SM_HubCollapseSidebar>
+  <SM_HubCollapseSidebarTip>Переключить полную боковую панель и компактную ленту.</SM_HubCollapseSidebarTip>
+  <SM_SettingShowMainTab>Показывать кнопку «Склад» на нижней панели (появляется при наличии ядра/терминала на карте, с индикатором тревог)</SM_SettingShowMainTab>
+  <SM_SettingVaultAutoPause>Автопауза игры при открытии единой панели Механизма хранения</SM_SettingVaultAutoPause>
+  <SM_SettingVaultAutoFocus>Автофокус на строке поиска при открытии инвентаря (ввод сразу пойдёт в поиск; Esc закрывает окно)</SM_SettingVaultAutoFocus>
+  <SM_CraftPlaceNeedBenchSpot>Необходимо разместить на клетке взаимодействия (месте стула) верстака.</SM_CraftPlaceNeedBenchSpot>
+  <SM_CraftSkipUnsupported>Пропущен особый рецепт: {0} (требуется поселенец)</SM_CraftSkipUnsupported>
+  <SM_CraftSkipSkill>Недостаточный навык для {0} (улучшите этап ядра для роста навыка)</SM_CraftSkipSkill>
+  <SM_CraftStatusIdle>Ожидание (80 Вт): до следующего сканирования заданий</SM_CraftStatusIdle>
+  <SM_CraftStatusOffline>Отключён: нет питания или выключен</SM_CraftStatusOffline>
+  <SM_CraftStatusPaused>Пауза: верстак освобождён для поселенцев</SM_CraftStatusPaused>
+  <SM_CraftStatusNoPool>Ожидание: на карте нет активного ядра хранения</SM_CraftStatusNoPool>
+  <SM_CraftStatusSilent>Пауза: пул пустоты в режиме «Аварийная тишина»</SM_CraftStatusSilent>
+  <SM_CraftStatusNoBench>Не привязан: поставьте на клетку взаимодействия верстака</SM_CraftStatusNoBench>
+  <SM_CraftStatusBenchOffline>Ожидание: {0} обесточен, без топлива или сломан</SM_CraftStatusBenchOffline>
+  <SM_CraftStatusBillPaused>Задание приостановлено: {0} (сырьё сохранено)</SM_CraftStatusBillPaused>
+  <SM_CraftStatusWorking>Производство (650 Вт): {0}</SM_CraftStatusWorking>
+  <SM_CraftStatusNoBills>Ожидание (80 Вт): на верстаке нет активных заданий</SM_CraftStatusNoBills>
+  <SM_CraftStatusMissingMats>Не хватает сырья для {0} (проверьте запас, блокировки и остатки)</SM_CraftStatusMissingMats>
+  <SM_CraftToggleLabel>Автопроизводство</SM_CraftToggleLabel>
+  <SM_CraftToggleDesc>Если включено, автоматически выполняет задания на связанном верстаке; выключите, чтобы вернуть верстак поселенцам.</SM_CraftToggleDesc>
+  <SM_CraftCancelLabel>Отмена и возврат</SM_CraftCancelLabel>
+  <SM_CraftCancelDesc>Прервать текущий цикл изготовления и безопасно вернуть списанное сырьё в пул пустоты.</SM_CraftCancelDesc>
+  <SM_CraftCancelledMsg>Автопроизводство отменено; сырьё возвращено в пул пустоты.</SM_CraftCancelledMsg>
+  <SM_CraftNoBenchShort>Нет</SM_CraftNoBenchShort>
+  <SM_CraftInspectProgress>Автопроизводство: {0} ({1}%)</SM_CraftInspectProgress>
+  <SM_CraftInspectSpecsV2>Навык ур. {0} · Скорость {1}% (потолок: {2}) | Связан: {3}</SM_CraftInspectSpecsV2>
+  <SM_CraftInspectLinkedServer>Сервер: {0}</SM_CraftInspectLinkedServer>
+  <SM_CraftServerDefaultName>Главный сервер производства</SM_CraftServerDefaultName>
+  <SM_CraftServerRenameLabel>Переименовать сервер</SM_CraftServerRenameLabel>
+  <SM_CraftServerRenameDesc>Задать собственное имя для этого главного сервера автопроизводства.</SM_CraftServerRenameDesc>
+  <SM_CraftServerRenamePrompt>Введите имя сервера (оставьте пустым для сброса):</SM_CraftServerRenamePrompt>
+  <SM_CraftServerRenamedMsg>Сервер переименован: {0}</SM_CraftServerRenamedMsg>
+  <SM_CraftServerCostFmt>{0} пластали + {1} золота + {2} продв. комп.</SM_CraftServerCostFmt>
+  <SM_CraftServerUpgradeLabel>Улучшить до ур. {0}</SM_CraftServerUpgradeLabel>
+  <SM_CraftServerUpgradeDesc>Списать материалы прямо из пула пустоты карты для улучшения на месте до ур. {0} (имя сохранится).\nЦена: {1}\nБонус: +{2}% к скорости, +{3} к навыку, потолок качества повышен до «{4}».</SM_CraftServerUpgradeDesc>
+  <SM_CraftServerNeedResearch>Требуется исследование: {0}</SM_CraftServerNeedResearch>
+  <SM_CraftServerUpgradeConfirm>Улучшить {0} на месте до ур. {1}?\nБудет списано из пула пустоты: {2}</SM_CraftServerUpgradeConfirm>
+  <SM_CraftServerUpgradeNoPool>Улучшение недоступно: пул пустоты карты отключён или в режиме «Аварийная тишина».</SM_CraftServerUpgradeNoPool>
+  <SM_CraftServerUpgradeMissing>Недостаточно ресурсов в пуле пустоты: не хватает {0} ×{1}.</SM_CraftServerUpgradeMissing>
+  <SM_CraftServerUpgradedMsg>{0} улучшен! Все терминалы автопроизводства на карте получили усиленный вычислительный бонус.</SM_CraftServerUpgradedMsg>
+  <SM_CraftServerRolePrimary>Основной</SM_CraftServerRolePrimary>
+  <SM_CraftServerRoleStandby>Резерв</SM_CraftServerRoleStandby>
+  <SM_CraftServerInspectHead>{0} [{1}] | Терминалы производства: {2} работают / {3} в сети</SM_CraftServerInspectHead>
+  <SM_CraftServerInspectBonus>Ускорение расчётов: +{0}% скорость · +{1} навык | Качество: Шедевр {2}% / Легендарное {3}%</SM_CraftServerInspectBonus>
+  <SM_CraftServerInspectThermalOk>Темп. комнаты: {0}°C (100% частоты · тепло +{1}/с)</SM_CraftServerInspectThermalOk>
+  <SM_CraftServerInspectThrottle>Троттлинг перегрева: {0}°C ({1}% частоты · тепло +{2}/с — усильте охлаждение)</SM_CraftServerInspectThrottle>
+  <SM_CraftServerInspectOverheat>АВАРИЙНЫЙ ПЕРЕГРЕВ: {0}°C (отключение при 75°C, запуск ниже 60°C)</SM_CraftServerInspectOverheat>
+  <SM_HubSecNutrition>Питание</SM_HubSecNutrition>
+  <SM_HubShortNut>Еда</SM_HubShortNut>
+  <SM_NutSynthStatusIdle>Ожидание (120 Вт): готов к выдаче блюд и фасовке</SM_NutSynthStatusIdle>
+  <SM_NutSynthStatusStandby>Фасовка на паузе (живая выдача и связь с чипами активны)</SM_NutSynthStatusStandby>
+  <SM_NutSynthStatusWorking>Фасовка: {0}</SM_NutSynthStatusWorking>
+  <SM_NutSynthStatusNoFeedstock>Недостаточно сырья для {0} (проверьте пул и фильтр)</SM_NutSynthStatusNoFeedstock>
+  <SM_NutSynthFloatEat>Взять и съесть {0} из синтезатора</SM_NutSynthFloatEat>
+  <SM_NutSynthBatchToggleLabel>Автофасовка рационов</SM_NutSynthBatchToggleLabel>
+  <SM_NutSynthBatchToggleDesc>Автоматически фасует заказанные рационы и целевые запасы обратно в пул пустоты. Выключите, чтобы оставить только прямую выдачу блюд и питание чипов.</SM_NutSynthBatchToggleDesc>
+  <SM_NutSynthOpenPanelLabel>Профили питания</SM_NutSynthOpenPanelLabel>
+  <SM_NutSynthOpenPanelDesc>Открыть вкладку «Питание» в единой панели управления для настройки блюд, фильтров сырья и партий сухпайков.</SM_NutSynthOpenPanelDesc>
+  <SM_NutSynthInspectMain>Активное блюдо: {0}</SM_NutSynthInspectMain>
+  <SM_NutSynthInspectChipLink>Связь с чипами питания: {0}</SM_NutSynthInspectChipLink>
+  <SM_NutSynthChipOnline>Подключён и активен</SM_NutSynthChipOnline>
+  <SM_ChipTipSynthLinked>Связан с активным синтезатором питания (синтез по запросу)</SM_ChipTipSynthLinked>
+  <SM_ChipTipNeedSynthesizer>ПАУЗА: требуется подключённый к питанию синтезатор питательных веществ на карте</SM_ChipTipNeedSynthesizer>
+  <SM_NutUiStatusOnline>Синтезаторов в сети: {0} · Чипы питания подключены · Пул сюрприз-эффектов icebox: {1}</SM_NutUiStatusOnline>
+  <SM_NutUiStatusMissing>ВНИМАНИЕ: на карте нет подключённого синтезатора питания 1×1! Чипы питания и фасовка рационов остановлены.</SM_NutUiStatusMissing>
+  <SM_NutUiPresetsLabel>Пресеты:</SM_NutUiPresetsLabel>
+  <SM_NutPresetDaily>Будни icebox</SM_NutPresetDaily>
+  <SM_NutPresetMorale>Высокий настрой</SM_NutPresetMorale>
+  <SM_NutPresetRation>Сухпайки в поход</SM_NutPresetRation>
+  <SM_NutPresetApplied>Применён пресет питания: {0}</SM_NutPresetApplied>
+  <SM_NutUiMainMealHead>Основное блюдо и профиль чипов (поддержка рецептов XML / API сторонних модов)</SM_NutUiMainMealHead>
+  <SM_NutTagRation>Рацион</SM_NutTagRation>
+  <SM_NutUiLocked>Закр.</SM_NutUiLocked>
+  <SM_NutUiSelected>Активно</SM_NutUiSelected>
+  <SM_NutUiUseAsMain>Выбрать</SM_NutUiUseAsMain>
+  <SM_NutUiRationsHead>Фасованная еда и армейские сухпайки (автосохранение в пул пустоты)</SM_NutUiRationsHead>
+  <SM_NutUiCustomQty>Своё...</SM_NutUiCustomQty>
+  <SM_NutUiMaintainBtn>Держ:{0}</SM_NutUiMaintainBtn>
+  <SM_NutUiIngHead>Фильтр сырого сырья пула пустоты (общий для синтезатора и чипов)</SM_NutUiIngHead>
+  <SM_NutUiAllowPlants>Разрешить растения / урожай</SM_NutUiAllowPlants>
+  <SM_NutUiAllowMeat>Разрешить мясо</SM_NutUiAllowMeat>
+  <SM_NutUiAllowAnimalProd>Разрешить яйца / молоко</SM_NutUiAllowAnimalProd>
+  <SM_NutUiAllowInsect>Разрешить мясо жуков</SM_NutUiAllowInsect>
+  <SM_NutUiAllowHuman>Разрешить человечину</SM_NutUiAllowHuman>
+  <SM_NutUiResetBlacklist>Сбросить исключения</SM_NutUiResetBlacklist>
+  <SM_NutUiNoFeedstockInPool>В пуле пустоты сейчас нет подходящего сырого сырья.</SM_NutUiNoFeedstockInPool>
+  <SM_RfStatusConsole>Автономное управление консолью: {0}</SM_RfStatusConsole>
+  <SM_RfStatusDrilling>Автобурение скважины: {0} (автоподача стали из пула)</SM_RfStatusDrilling>
+  <SM_RfStatusDrilled>Бурение скважины завершено: {0} (ожидание 80 Вт)</SM_RfStatusDrilled>
+  <SM_RfStatusAutoclave>Связан с автоклавом: {0} (автозагрузка и приём готового)</SM_RfStatusAutoclave>
+  <SM_RfStatusSiphon>Связан с сифоном химтоплива: {0} (автоподача химтоплива)</SM_RfStatusSiphon>
+  <SM_RfStatusIdle>Станок Rimefeller простаивает: {0}</SM_RfStatusIdle>
+  <SM_FilterGizmoMapLabel>Фильтр склада</SM_FilterGizmoMapLabel>
+  <SM_FilterGizmoMapDesc>Открыть общекартовый фильтр приёма главного ядра и приоритет бункеров (автоматически синхронизируется со всеми бункерами карты).</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoHopperDesc>Открыть общекартовый фильтр приёма главного ядра (все бункеры строго следуют правилам и приоритету главного ядра).</SM_FilterGizmoHopperDesc>
+  <SM_FilterHopperPriorityBtn>Приоритет бункеров карты: {0}</SM_FilterHopperPriorityBtn>
+  <SM_FilterQuickAll>Разрешить всё</SM_FilterQuickAll>
+  <SM_FilterQuickNone>Запретить всё</SM_FilterQuickNone>
+  <SM_FilterQuickResources>Ресурсы и сырьё</SM_FilterQuickResources>
+  <SM_FilterQuickClean>Без трупов / с трупа</SM_FilterQuickClean>
+  <SM_FilterSyncedAllMsg>Фильтр склада применён и синхронизирован со всеми бункерами карты ({0}).</SM_FilterSyncedAllMsg>
+  <SM_HudSweepShort>Сбор</SM_HudSweepShort>
+  <SM_InvFilterBtn>Фильтр склада</SM_InvFilterBtn>
+  <SM_InvFilterBtnActive>Фильтр ({0})</SM_InvFilterBtnActive>
+  <SM_InvQuickWearBtn>Надеть на {0} сейчас</SM_InvQuickWearBtn>
+  <SM_InvQuickEquipBtn>Вооружить {0} сейчас</SM_InvQuickEquipBtn>
+  <SM_InvQuickEquipMsg>Извлечено {1} и отдана команда {0} экипировать.</SM_InvQuickEquipMsg>
+  <SM_InvIntakeForbidBtn>Запретить приём (в чёрный список)</SM_InvIntakeForbidBtn>
+  <SM_InvIntakeAllowBtn>Приём запрещён (нажмите, чтобы разрешить)</SM_InvIntakeAllowBtn>
+  <SM_InvIntakeForbidMsg>Предмет {0} исключён из фильтра склада карты; бункеры больше не будут его поглощать.</SM_InvIntakeForbidMsg>
+  <SM_InvIntakeAllowMsg>Предмет {0} снова разрешён в фильтре склада карты.</SM_InvIntakeAllowMsg>
+  <SM_NutSynthStatusPoolBlocked>Автоподдержание на паузе: {0} нельзя поместить в пул (проверьте фильтр или место)</SM_NutSynthStatusPoolBlocked>
+  <SM_NutPresetAppliedCleared>Применён пресет питания: {0} (сброшено старых целей сухпайков: {1}).</SM_NutPresetAppliedCleared>
+  <SM_NutUiRationRowV2>{0} | Запас: {1} (~{2} чел.-дн.) · В очереди: {3} · Цель: {4}</SM_NutUiRationRowV2>
+  <SM_NutUiCalcBtn>Расчёт</SM_NutUiCalcBtn>
+  <SM_NutUiCalcOption>{0} посел. × {1} дн. (+15% запас) -&gt; держать {2} ({3} пит.)</SM_NutUiCalcOption>
+  <SM_NutUiCalcSetMsg>Цель автоподдержания для {0} установлена на {1}.</SM_NutUiCalcSetMsg>
+  <SM_CraftCancelledDroppedMsg>Отменено и приостановлено: в пул возвращено {0}, на пол выгружено {1}.</SM_CraftCancelledDroppedMsg>
+  <SM_InvLockItem>Заблокировать предмет</SM_InvLockItem>
+  <SM_InvUnlockItem>Разблокировать предмет</SM_InvUnlockItem>
+  <SM_InvLockAll>Заблокировать все этого типа</SM_InvLockAll>
+  <SM_InvUnlockAll>Разблокировать все этого типа</SM_InvUnlockAll>
+  <SM_InvLockPartial>Заблок. {0}/{1} · Снять со строки</SM_InvLockPartial>
+  <SM_InspectorSellDisabledTip>Серебро и предметы, не подлежащие продаже на чёрном рынке, нельзя отметить для автопродажи.</SM_InspectorSellDisabledTip>
+  <SM_ChipNutritionTriggerRow>Порог автокормления чипа питания: {0}%</SM_ChipNutritionTriggerRow>
+  <SM_NutritionTipTriggerPct>Порог автокормления: сытость &lt;= {0}%</SM_NutritionTipTriggerPct>
+  <SM_NutritionTipBlockedPolicy>Пауза: текущее основное блюдо запрещено диетой или предпочтениями</SM_NutritionTipBlockedPolicy>
+  <SM_NutritionTipBlockedFeedstock>Пауза: в пуле пустоты недостаточно разрешённого сырья</SM_NutritionTipBlockedFeedstock>
+  <SM_NutUiNoticeOn>Уведомления слева: ВКЛ</SM_NutUiNoticeOn>
+  <SM_NutUiNoticeOff>Уведомления слева: ВЫКЛ</SM_NutUiNoticeOff>
+  <SM_NutUiNoticeTip>Если включено, синтезатор питания показывает компактное сгруппированное уведомление в левом верхнем углу с числом готовых порций и текущим запасом в хранилище.</SM_NutUiNoticeTip>
+  <SM_NutUiRecipeMetaStock>Расход {0} пит. -&gt; x{1} · Запас {2}</SM_NutUiRecipeMetaStock>
+  <SM_NutUiLockBtn>Фикс:{0}</SM_NutUiLockBtn>
+  <SM_NutUiLockTip>Зафиксировать целевой запас порций в пуле пустоты (0 отключает): синтезатор автоматически добирает запас ниже цели для поселенцев и чипов питания.</SM_NutUiLockTip>
+  <SM_NutSynthProducedNotice>Синтезатор питания произвёл: {0} ×{1} (в хранилище: {2})</SM_NutSynthProducedNotice>
+  <SM_OEvacBlocked>Эвакуация приостановлена. Пункт назначения недоступен или груз не проходит. Прочие работы возобновлены; передачи повторятся автоматически.</SM_OEvacBlocked>
+  <SM_CaravanRollbackIncomplete>Часть припасов не удалось вернуть. Проверьте рюкзаки каравана, хранилище и землю рядом.</SM_CaravanRollbackIncomplete>
+  <SM_ShardUnavailable>Не удалось собрать достаточно осколков. Проверьте запас, доступ к терминалу и свободные безопасные клетки выгрузки.</SM_ShardUnavailable>
+  <SM_SupplyShelf>Пустотный стеллаж снабжения</SM_SupplyShelf>
+  <SM_SupplyShelfDesc>Поставлять разрешённые складываемые материалы из активного терминала. В обычном режиме держит по одной стопке каждого материала и пополняет после расхода. Этими вещами могут пользоваться поселенцы и другие моды. Отключение оставляет вещи на месте.</SM_SupplyShelfDesc>
+  <SM_SupplyShelfPriority>Сначала установите приоритет склада «Критический».</SM_SupplyShelfPriority>
+  <SM_SupplyOnDemand>Пополнение по запросу</SM_SupplyOnDemand>
+  <SM_SupplyOnDemandDesc>Запрашивать материалы, когда стандартный поиск конкретного предмета не находит его или поиск фиксированного количества находит слишком мало. Предпросмотр тоже может создать запрос. Фильтры и свободные ячейки действуют как обычно. Повторите поиск после доставки. Для осколков Anomaly используйте обычный режим или запускайте ритуал/деактивацию напрямую.</SM_SupplyOnDemandDesc>
+</LanguageData>

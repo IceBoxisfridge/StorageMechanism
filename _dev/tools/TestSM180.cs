@@ -37,10 +37,71 @@ internal static class TestSM180
 
     static bool QuietVerbose(ref bool __result) { __result = false; return false; }
 
+    static void CheckWithdrawalOrder()
+    {
+        const BindingFlags priv = BindingFlags.Instance | BindingFlags.NonPublic;
+        Type dialog = typeof(Dialog_SMInventory);
+        Type row = dialog.GetNestedType("DisplayRow", BindingFlags.NonPublic);
+        object window = RuntimeHelpers.GetUninitializedObject(dialog);
+        System.Collections.IList NewList(string name)
+        {
+            FieldInfo f = dialog.GetField(name, priv);
+            object value = Activator.CreateInstance(f.FieldType);
+            f.SetValue(window, value);
+            return (System.Collections.IList)value;
+        }
+        var rows = NewList("rows");
+        var input = NewList("incomingRows");
+        dialog.GetField("slotByKey", priv).SetValue(window,
+            new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal));
+        object Row(string key, long count)
+        {
+            object r = Activator.CreateInstance(row);
+            row.GetField("RowKey").SetValue(r, key);
+            row.GetField("Label").SetValue(r, "Same label");
+            row.GetField("Def").SetValue(r, new ThingDef());
+            row.GetField("AvailableTotal").SetValue(r, count);
+            return r;
+        }
+        void Merge() => dialog.GetMethod("MergeRowsInPlace", priv).Invoke(window, null);
+        void Hold(object r) => dialog.GetMethod("HoldForWithdrawal", priv).Invoke(window, new[] { r });
+        object Field(int i, string name) => row.GetField(name).GetValue(rows[i]);
+        var scroll = dialog.GetField("scrollPos", priv);
+        scroll.SetValue(window, new Vector2(0, 720));
+        rows.Add(Row("Steel|Steel", 150));
+        rows.Add(Row("#71", 100));
+        rows.Add(Row("#72", 90));
+        Hold(rows[0]);
+        input.Add(Row("#72", 90));
+        input.Add(Row("#71", 100));
+        input.Add(Row("Steel|Steel", 75));
+        Merge();
+        Check((long)Field(0, "AvailableTotal") == 75 && (string)Field(0,"RowKey") == "Steel|Steel", "150 -> 75 stays above 100");
+        Check((string)Field(1,"RowKey") == "#71" && (string)Field(2,"RowKey") == "#72", "same labels keep separate stack IDs");
+        Hold(rows[1]);
+        input.Add(Row("WoodLog|Wood", 500));
+        input.Add(Row("#72", 89));
+        Merge();
+        Check(rows.Count == 4 && (string)Field(3,"RowKey") == "WoodLog|Wood", "new stock appends");
+        Check(Field(0,"Def") == null && Field(1,"Def") == null && (long)Field(1,"AvailableTotal") == 0 &&
+            ((System.Collections.IList)Field(1,"Stacks")).Count == 0 && Field(1,"Representative") == null, "empty slots have no targets");
+        Check((string)Field(2,"RowKey") == "#72" && (long)Field(2,"AvailableTotal") == 89, "empty rows do not shift next button");
+        input.Add(Row("Steel|Steel", 360));
+        input.Add(Row("#72", 0));
+        Merge();
+        Check((long)Field(0,"AvailableTotal") == 360 && Field(2,"Def") != null, "restock reuses slot, reserved row remains live");
+        Check(((Vector2)scroll.GetValue(window)).y == 720 && input.Count == 0, "keep scroll across withdrawals");
+        dialog.GetMethod("ResetRowOrder", priv).Invoke(window, null);
+        Check(!(bool)dialog.GetField("holdRowOrder", priv).GetValue(window) &&
+            (long)dialog.GetField("cachedRevision", priv).GetValue(window) == -1 &&
+            ((Vector2)scroll.GetValue(window)).y == 0, "explicit sort forces fresh list from top");
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void Run()
     {
         var h = new Harmony("local.sm180.check");
+        CheckWithdrawalOrder();
         h.Patch(AccessTools.PropertyGetter(typeof(Prefs), "LogVerbose"), prefix: new HarmonyMethod(typeof(TestSM180), nameof(QuietVerbose)));
 
         // 1. Visual helper alert levels & colors
@@ -118,8 +179,9 @@ internal static class TestSM180
         Check(!(bool)recordMethod.Invoke(null, new object[] { "1.8.0", "1.8.1", false }), "unchecked keeps popup enabled");
         Check(!(bool)recordMethod.Invoke(null, new object[] { "1.8.1", "1.8.1", true }), "already seen skipped");
         Check(!(bool)recordMethod.Invoke(null, new object[] { "2.0.0", "1.8.1", true }), "downgrade does not overwrite");
-        var mmPatch = typeof(SMReleaseNotice).Assembly.GetType("StorageMechanism.Patch_MainMenuReleaseNotice", false);
-        Check(mmPatch != null, "Patch_MainMenuReleaseNotice registered");
+        var initPatch = typeof(SMReleaseNotice).Assembly.GetType("StorageMechanism.Patch_GameFinalizeInitReleaseNotice", false);
+        var rootPatch = typeof(SMReleaseNotice).Assembly.GetType("StorageMechanism.Patch_RootUpdateReleaseNotice", false);
+        Check(initPatch != null && rootPatch != null, "Achtung-style Game.FinalizeInit + Root.Update release notice patches registered");
 
         // 5. v1.8.0 UI settings Scribe roundtrip & legacy defaults
         var settings = new StorageMechanismSettings

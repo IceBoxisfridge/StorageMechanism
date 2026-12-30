@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
  [Parameter(Position=0)][ValidateSet('Status','Focus','Logs','Tools','History','Version','Verify','Stage','Package','SyncCheck')][string]$Action='Status',
- [Parameter(Position=1)][string]$Topic='', [string]$NewVersion, [string]$Summary, [string]$SummaryCN, [string]$SummaryEN, [string]$WorkDir
+ [Parameter(Position=1)][string]$Topic='', [string]$NewVersion, [string]$Summary, [string]$SummaryCN, [string]$SummaryEN, [string]$SummaryRU, [string]$WorkDir
 )
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
@@ -18,7 +18,7 @@ $compiler='toolchain\roslyn\pkg\tasks\netcore\bincore'
 $localDesktop="$env:USERPROFILE\Desktop\StorageMechanism_Mod"
 $version=([xml][IO.File]::ReadAllText($about)).ModMetaData.modVersion
 $history=@(Select-String -LiteralPath $changes -Pattern '^## v' -Encoding UTF8 | ForEach-Object {$_.Line})
-$noteFiles=@('ChineseTraditional','ChineseSimplified','English') | ForEach-Object {"$root\Languages\$_\Keyed\SM_Keys.xml"}
+$noteFiles=@('ChineseTraditional','ChineseSimplified','English','Russian') | ForEach-Object {"$root\Languages\$_\Keyed\SM_Keys.xml"}
 function Test-SMMetadata {
     foreach ($note in $noteFiles){
         $raw=[IO.File]::ReadAllText($note)
@@ -95,7 +95,11 @@ function Set-SMVersion {
         $SummaryEN=$Summary
         Write-Warning '未提供 -SummaryEN，英文頁暫用原文。交付前請補譯 SM_WhatsNewHighlights。'
     }
-    $notes=@($Summary,$SummaryCN,$SummaryEN)
+    if([string]::IsNullOrWhiteSpace($SummaryRU)){
+        $SummaryRU=$SummaryEN
+        Write-Warning '未提供 -SummaryRU，俄文頁暫用英文原文。交付前請補譯 SM_WhatsNewHighlights。'
+    }
+    $notes=@($Summary,$SummaryCN,$SummaryEN,$SummaryRU)
     for($i=0;$i -lt $noteFiles.Count;$i++){
         $file=$noteFiles[$i]
         $encoded=[Security.SecurityElement]::Escape($notes[$i].Trim())
@@ -105,7 +109,7 @@ function Set-SMVersion {
         $null=[xml]$next[$file]
     }
     $next[$about]=$sources[$about].Replace("<modVersion>$version</modVersion>","<modVersion>$NewVersion</modVersion>").Replace("（v$version）","（v$NewVersion）").Replace("Mechanism (v$version)","Mechanism (v$NewVersion)")
-    $next[$core]=$sources[$core].Replace('const string Version = "'+$version+'"','const string Version = "'+$NewVersion+'"')
+    $next[$core]=[regex]::Replace($sources[$core].Replace('const string Version = "'+$version+'"','const string Version = "'+$NewVersion+'"'),'const string ReleaseDate = "[^"]*"','const string ReleaseDate = "'+$date+'"')
     $next[$draft]=[regex]::Replace($sources[$draft],'("changenote"\s+")[^"]*"',{param($m) $m.Groups[1].Value+'v'+$NewVersion+' '+$Summary+'"'})
     $nl=[Environment]::NewLine
     $next[$changes]=$sources[$changes].Insert($sources[$changes].IndexOf($history[0]),"## v$NewVersion $Summary（$date）$nl$nl- $Summary$nl$nl")

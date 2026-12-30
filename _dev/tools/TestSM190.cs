@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using HarmonyLib;
 using RimWorld;
 using StorageMechanism;
 using Verse;
@@ -266,5 +268,247 @@ internal static class TestSM190
         var ic = new IngredientCount { filter = slotFilter };
         var dummyRecipe = new RecipeDef { fixedIngredientFilter = slotFilter };
         Check(ReferenceEquals(repMethod?.Invoke(null, new object[] { dummyRecipe, ic }), medCheap), "representative missing def picks cheapest allowed def");
+
+        // 16. Nutrition chip 50% routine feed trigger, IceboxPaste priority, and main-meal stock locking
+        var awakeAt49 = new SMNutritionEvalInput
+        {
+            NowTick = 10000,
+            LastFeedTick = -1,
+            DailyFeedsUsed = 0,
+            DailyFeedCap = 12,
+            ReadinessMode = SMReadinessMode.Normal,
+            FoodPercentage = 0.49f,
+            NutritionWanted = 0.45f,
+            RoutineTriggerFoodPct = 0.50f
+        };
+        Check(SMNutritionChipLogic.EvaluateTrigger(awakeAt49) == SMNutritionTriggerMode.RoutineFeed, "awake pawn at 49% triggers RoutineFeed");
+        awakeAt49.FoodPercentage = 0.55f;
+        Check(SMNutritionChipLogic.EvaluateTrigger(awakeAt49) == SMNutritionTriggerMode.None, "awake pawn at 55% does not trigger at 50% threshold");
+        awakeAt49.RoutineTriggerFoodPct = 0.65f;
+        Check(SMNutritionChipLogic.EvaluateTrigger(awakeAt49) == SMNutritionTriggerMode.RoutineFeed, "custom 65% threshold triggers at 55%");
+        awakeAt49.FoodPercentage = 0.12f;
+        Check(SMNutritionChipLogic.EvaluateTrigger(awakeAt49) == SMNutritionTriggerMode.UrgentStarvation, "starving pawn at 12% still classifies as UrgentStarvation");
+        Check(Math.Abs(SMNutritionChipLogic.ClampRoutineTriggerPct(float.NaN) - 0.50f) < 0.001f, "NaN nutrition trigger clamps to 50%");
+
+        var defRaw = new ThingDef { defName = "RawRice", ingestible = new IngestibleProperties { preferability = FoodPreferability.RawBad } };
+        var defSimple = new ThingDef { defName = "MealSimple", ingestible = new IngestibleProperties { preferability = FoodPreferability.MealSimple } };
+        var defFine = new ThingDef { defName = "MealFine", ingestible = new IngestibleProperties { preferability = FoodPreferability.MealFine } };
+        var defLavish = new ThingDef { defName = "MealLavish", ingestible = new IngestibleProperties { preferability = FoodPreferability.MealLavish } };
+        var defIcebox = new ThingDef { defName = "SM_IceboxNutrientPaste", ingestible = new IngestibleProperties { preferability = FoodPreferability.MealFine } };
+        Check(SMNutritionFoodChoiceLogic.ShouldPreferSynthesizer(defRaw, defIcebox, defIcebox), "synthesizer IceboxPaste beats raw food in vault");
+        Check(SMNutritionFoodChoiceLogic.ShouldPreferSynthesizer(defSimple, defIcebox, defIcebox), "synthesizer IceboxPaste beats MealSimple");
+        Check(SMNutritionFoodChoiceLogic.ShouldPreferSynthesizer(defFine, defIcebox, defIcebox), "synthesizer IceboxPaste beats ordinary MealFine");
+        Check(!SMNutritionFoodChoiceLogic.ShouldPreferSynthesizer(defLavish, defIcebox, defIcebox), "synthesizer IceboxPaste yields to MealLavish");
+        Check(!SMNutritionFoodChoiceLogic.ShouldPreferSynthesizer(defIcebox, defIcebox, defIcebox), "stocked vault IceboxPaste stays on closer terminal");
+        Check(SMNutritionFoodChoiceLogic.ScoreVaultFoodBonus(defIcebox, defIcebox) > 0f && SMNutritionFoodChoiceLogic.ScoreVaultFoodBonus(defFine, defIcebox) == 0f, "vault score bonus favors IceboxPaste over MealFine");
+        var lockProf = new SMNutritionProfile();
+        lockProf.SetMaintainTarget("SM_NutRec_IceboxPaste", 15);
+        Check(lockProf.showProductionNotice && lockProf.FindOrder("SM_NutRec_IceboxPaste")?.maintainTarget == 15, "main meal IceboxPaste supports demand lock & notice defaults ON");
+
+        // 17. Verified autonomous worktable compat (DMS_AutoConstructor) & Core-vs-Server thermal equilibrium
+        var defAutoCtor = new ThingDef { defName = "DMS_AutoConstructorSmall", thingClass = typeof(Building_WorkTableAutonomous) };
+        var defUnknownAuto = new ThingDef { defName = "Mod_UnknownAutoBench", thingClass = typeof(Building_WorkTableAutonomous) };
+        var defGestator = new ThingDef { defName = "MechGestator", thingClass = typeof(Building_MechGestator) };
+        Check(SMCraftTerminalLogic.IsSupportedWorkTableDef(defAutoCtor), "verified DMS_AutoConstructorSmall is supported");
+        Check(!SMCraftTerminalLogic.IsSupportedWorkTableDef(defUnknownAuto), "unverified third-party Building_WorkTableAutonomous stays excluded");
+        Check(!SMCraftTerminalLogic.IsSupportedWorkTableDef(defGestator), "Building_MechGestator stays excluded");
+        // Same-tier core cooling/sec (2 * ComputeCoolingEnergy per 0.5s tick) balances same-tier server heat/sec
+        float t3CoolPerSec = SMCryoCoolingLogic.ComputeCoolingEnergy(3, false, 20f, 500) * 2f;
+        float lv1Heat4 = SMCraftServerLogic.ComputeHeatPerSecond(1, 4);
+        float t6CoolPerSec = SMCryoCoolingLogic.ComputeCoolingEnergy(6, false, 20f, 5000) * 2f;
+        float lv4Heat8 = SMCraftServerLogic.ComputeHeatPerSecond(4, 8);
+        float lv4Heat16 = SMCraftServerLogic.ComputeHeatPerSecond(4, 16);
+        Check(t3CoolPerSec > lv1Heat4, "T3 core cooling balances Lv.1 server with 4 active terminals");
+        Check(t6CoolPerSec > lv4Heat8, "T6 core cooling balances Lv.4 server with 8 active terminals");
+        Check(lv4Heat16 > t6CoolPerSec, "16-terminal mega cluster still exceeds single T6 core cooling");
+
+        // 18. GPT-6.3 P0/P1 audit regression checks: P0-01 feedstock loop guard & P0-02 child BodySize overdose guard
+        var defPemmican = new ThingDef { defName = "Pemmican", ingestible = new IngestibleProperties { foodType = FoodTypeFlags.Processed, preferability = FoodPreferability.MealSimple } };
+        var defMeal = new ThingDef { defName = "MealFine", ingestible = new IngestibleProperties { foodType = FoodTypeFlags.Meal, preferability = FoodPreferability.MealFine } };
+        Check(!SMNutritionProfile.IsRawFeedstockDef(defPemmican), "P0-01: processed Pemmican rejected as synthesizer feedstock");
+        Check(!SMNutritionProfile.IsRawFeedstockDef(defMeal), "P0-01: cooked Meal rejected as synthesizer feedstock");
+        float childGoJuiceDelta = SMAutonomicChipLogic.ComputeProjectedOverdoseDelta(0.35f, 0.005f, 0.35f, 0.20f, false);
+        Check(!SMAutonomicChipLogic.IsOverdoseSafe(0.20f, childGoJuiceDelta, false), "P0-02: child BodySize 0.35 GoJuice blocked before lethal overdose");
+        float invalidBodyDelta = SMAutonomicChipLogic.ComputeProjectedOverdoseDelta(0.20f, 0f, 0f, 0f, false);
+        Check(!SMAutonomicChipLogic.IsOverdoseSafe(0f, invalidBodyDelta, true), "P0-02: invalid BodySize<=0 fail-closed blocked");
+        float adultFreshGoJuice = SMAutonomicChipLogic.ComputeProjectedOverdoseDelta(0.35f, 0.005f, 1.0f, 0f, false);
+        Check(SMAutonomicChipLogic.IsOverdoseSafe(0f, adultFreshGoJuice, false), "P0-02: healthy adult at 0 overdose still allowed GoJuice");
+        float adultMidOdGoJuice = SMAutonomicChipLogic.ComputeProjectedOverdoseDelta(0.35f, 0.005f, 1.0f, 0.20f, false);
+        Check(!SMAutonomicChipLogic.IsOverdoseSafe(0.20f, adultMidOdGoJuice, false), "P0-02: adult with existing overdose blocked from largeOverdoseChance drug");
+        CheckStockAccess();
+        CheckAnomalyHooks();
+        CheckShelfDemand();
+    }
+
+    static void CheckStockAccess()
+    {
+        var stock = typeof(Building_SMCraftTerminal).Assembly.GetType("StorageMechanism.SMStockAccess", true);
+        var count = AccessTools.Method(stock, "TransferCount", new[] { typeof(int), typeof(int), typeof(int), typeof(int) });
+        Check(count != null && count.ReturnType == typeof(int), "stock transfer count signature");
+        int Transfer(int missing, int available, int surplus, int limit)
+            => (int)count.Invoke(null, new object[] { missing, available, surplus, limit });
+
+        Check(Transfer(5 - 3, 20, 15, 5) == 2, "refill only the missing two units");
+        Check(Transfer(5 - 7, 20, 15, 5) == 0, "overstocked shelf pulls nothing");
+        Check(Transfer(5, 1, 20, 5) == 1, "last available unit");
+        Check(Transfer(5, 20, 2, 5) == 2, "respect protected stock");
+        Check(Transfer(100, 200, 150, 75) == 75, "limit transfer to one stack");
+        Check(Transfer(0, 1, 1, 1) == 0 && Transfer(1, 0, 1, 1) == 0, "no demand or no stock");
+        Check(Transfer(1, 1, 0, 1) == 0 && Transfer(1, 1, 1, 0) == 0, "no surplus or no capacity");
+        Check(Transfer(1, -1, 1, 1) == 0 && Transfer(1, 1, -1, 1) == 0 &&
+            Transfer(1, 1, 1, int.MinValue) == 0, "negative inputs cannot generate a transfer");
+        Check(Transfer(int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue) == int.MaxValue, "no overflow");
+
+        var query = AccessTools.Method(stock, "Count", new[] { typeof(Map), typeof(Pawn), typeof(ThingFilter), typeof(ThingDef), typeof(int) });
+        var find = AccessTools.Method(stock, "Find", new[] { typeof(Map), typeof(Pawn), typeof(ThingFilter), typeof(ThingDef),
+            typeof(Thing).MakeByRefType(), typeof(ISMTerminal).MakeByRefType(), typeof(int).MakeByRefType() });
+        Check(query != null && find != null, "stock availability and lookup signatures");
+        Check((int)query.Invoke(null, new object[] { null, null, null, null, 5 }) == 0, "no map means zero available");
+        object[] args = { null, null, null, null, null, null, 0 };
+        Check(!(bool)find.Invoke(null, args) && args[4] == null && args[5] == null && (int)args[6] == 0,
+            "no map means no stack or terminal");
+    }
+
+    static int testTick;
+    static bool FakeTick(ref int __result) { __result = testTick; return false; }
+
+    static void CheckShelfDemand()
+    {
+        var pool = new MapComponent_StoragePool(null);
+        var type = pool.GetType();
+        var harmony = new Harmony("local.sm190.shelf");
+        harmony.Patch(AccessTools.Method(type, "NowTick"), prefix: new HarmonyMethod(typeof(TestSM190), nameof(FakeTick)));
+        var shelf = (Building_Storage)RuntimeHelpers.GetUninitializedObject(typeof(Building_Storage));
+        var requests = (Dictionary<ThingDef, int>)AccessTools.Field(type, "shelfRequests").GetValue(pool);
+        var note = AccessTools.Method(type, "NoteMissing");
+        var toggle = AccessTools.Method(type, "ToggleDemand");
+        var active = AccessTools.Method(type, "HasShelfRequests");
+        void Record(ThingDef d) => note.Invoke(pool, new object[] { d });
+        void Switch() => toggle.Invoke(pool, new object[] { shelf });
+        bool Pending() => (bool)active.Invoke(pool, null);
+        ThingDef NewMaterial(int id) => new ThingDef { defName = "ExampleMod_Alloy" + id,
+            category = ThingCategory.Item, stackLimit = 75, stuffProps = new StuffProperties() };
+        var alloy = NewMaterial(1);
+        testTick = 1;
+        Record(alloy);
+        Check(requests.Count == 0, "no request on old saves");
+        AccessTools.Field(type, "supplyShelves").SetValue(pool, new List<Building_Storage> { shelf });
+        Record(alloy);
+        Check(requests.Count == 0, "regular stocking ignores search hints");
+        Switch();
+        alloy.stackLimit = 1;
+        Record(alloy);
+        alloy.stackLimit = 75;
+        alloy.ingestible = new IngestibleProperties();
+        Record(alloy);
+        Check(requests.Count == 0, "unique and edible items excluded");
+        alloy.ingestible = null;
+        Record(alloy);
+        testTick = 20;
+        Record(alloy);
+        Check(requests.Count == 1 && requests[alloy] == 20, "modded material hints coalesce and refresh");
+        testTick = 6020;
+        Check(Pending(), "request valid through 6000 ticks");
+        testTick++;
+        Check(!Pending(), "stale request expires");
+        var fixedSearch = AccessTools.Method(type, "NoteIngredients");
+        var pawn = (Pawn)RuntimeHelpers.GetUninitializedObject(typeof(Pawn));
+        var found = new List<Thing> { (Thing)RuntimeHelpers.GetUninitializedObject(typeof(Thing)) };
+        found[0].stackCount = 7;
+        void Ask(int id, int count) {
+            pawn.thingIDNumber = id;
+            fixedSearch.Invoke(pool, new object[] { pawn, alloy, count, found });
+        }
+        Ask(1, 12); Ask(1, 12); Ask(2, 14); found[0].stackCount = 14; Ask(2, 14);
+        Check(Pending(), "satisfying second pawn keeps first pawn's shortage");
+        Ask(1, 12);
+        Check(!Pending(), "retries coalesce and resolve independently");
+        for (int i = 0; i < 40; i++) Record(NewMaterial(100 + i));
+        Check(requests.Count == 32, "demand queue bounded");
+        Switch();
+        Check(!Pending(), "disabling final demand shelf discards hints");
+        Check(pool.PendingTxCount == 0 && pool.TxStagingCount == 0 && pool.CommittedTxCount == 0,
+            "search hints do not start withdrawals");
+
+        void Mock(string name, string prefix) => harmony.Patch(AccessTools.Method(type, name),
+            prefix: new HarmonyMethod(typeof(TestSM190), prefix));
+        harmony.Patch(AccessTools.PropertyGetter(typeof(Find), "TickManager"),
+            prefix: new HarmonyMethod(typeof(TestSM190), nameof(SkipTickManager)));
+        Mock("IsStackUsable", nameof(SimulateUsable));
+        Mock("AvailableToWithdraw", nameof(SimulateOne));
+        Mock("TryWithdrawToGround", nameof(SimulateBlockedDrop));
+        var item = (ThingWithComps)RuntimeHelpers.GetUninitializedObject(typeof(ThingWithComps));
+        item.def = alloy;
+        item.stackCount = 1;
+        var deliver = AccessTools.Method(type.Assembly.GetType("StorageMechanism.SMStockAccess"), "Deliver");
+        var totals = (Dictionary<Thing, int>)AccessTools.Field(type, "reservedTotals").GetValue(pool);
+        var revision = pool.ReservationRevision;
+        bool Attempt(int n) => (bool)deliver.Invoke(null, new object[] { pool, item, n, IntVec3.Zero, null });
+        Check(!Attempt(2) && totals.Count == 0, "partial claim released when exact count unavailable");
+        Check(!Attempt(1) && totals.Count == 0 && pool.ReservationRevision >= revision + 4,
+            "failed placement releases the actual pool claim");
+        Check(item.stackCount == 1 && pool.CommittedTxCount == 0, "blocked delivery does not consume stock");
+
+        var reqType = type.GetNestedType("ShelfRequest", BindingFlags.NonPublic);
+        var listType = typeof(List<>).MakeGenericType(reqType);
+        var pickGen = AccessTools.Method(type, "PickGeneralRequest");
+        object MakeReq(int pid) { var r = Activator.CreateInstance(reqType); AccessTools.Field(reqType, "pawnId").SetValue(r, pid); return r; }
+        var genList = (System.Collections.IList)Activator.CreateInstance(listType);
+        var rP1 = MakeReq(1); var rP2 = MakeReq(2); var rAnon = MakeReq(-1);
+        genList.Add(rP1); genList.Add(rP2); // newest first (reversed scan order)
+        Check(ReferenceEquals(pickGen.Invoke(null, new object[] { genList, null }), rP2), "general selection prefers oldest eligible request");
+        Check(ReferenceEquals(pickGen.Invoke(null, new object[] { genList, new HashSet<int> { 1 } }), rP2), "waiting pawn skips only its own general hint");
+        Check(ReferenceEquals(pickGen.Invoke(null, new object[] { genList, new HashSet<int> { 2 } }), rP1), "non-waiting pawn still selected when oldest waits");
+        Check(pickGen.Invoke(null, new object[] { genList, new HashSet<int> { 1, 2 } }) == null, "all waiting pawns return null general hint");
+        genList.Clear(); genList.Add(rP1); genList.Add(rAnon);
+        Check(ReferenceEquals(pickGen.Invoke(null, new object[] { genList, new HashSet<int> { 1 } }), rAnon), "anonymous general hint remains eligible");
+    }
+
+    static bool SkipTickManager() => false;
+    static bool SimulateUsable(ref bool __result) { __result = true; return false; }
+    static bool SimulateOne(ref int __result) { __result = 1; return false; }
+    static bool SimulateBlockedDrop(ref bool __result) { __result = false; return false; }
+
+    static bool EnableAnomaly(ref bool __result)
+    {
+        __result = true;
+        return false;
+    }
+
+    static void CheckAnomalyHooks()
+    {
+        var asm = typeof(Building_SMCraftTerminal).Assembly;
+        Type driver = asm.GetType("StorageMechanism.JobDriver_SMGatherOffering", true);
+        Check(typeof(JobDriver_SMTerminalBase).IsAssignableFrom(driver) && !driver.IsAbstract,
+            "offering job uses the terminal reservation driver");
+        Check(driver.GetMethod("TryMakePreToilReservations")?.DeclaringType == driver, "offering job validates reservations");
+        var jobs = File.ReadAllText(Path.Combine("Defs", "JobDefs", "SM_Jobs.xml"));
+        Check(jobs.Contains("<defName>SM_GatherOffering</defName>") &&
+            jobs.Contains("<driverClass>" + driver.FullName + "</driverClass>"), "offering JobDef points to driver");
+
+        var harmony = new Harmony("local.sm190.anomaly");
+        harmony.Patch(AccessTools.PropertyGetter(typeof(SMFeatureGate), "Anomaly"),
+            prefix: new HarmonyMethod(typeof(TestSM190), nameof(EnableAnomaly)));
+        foreach (string name in new[] { "SMRitualSupply", "SMRitualOfferingJob", "SMShardInteraction", "SMObeliskDelivery", "SMCubeDelivery", "SMSupplyShelfGizmo", "SMShelfClosestMiss", "SMShelfIngredientMiss" })
+            harmony.CreateClassProcessor(asm.GetType("StorageMechanism." + name, true)).Patch();
+
+        var targets = harmony.GetPatchedMethods().ToList();
+        bool Patched(Type type, string name) => targets.Any(method => method.DeclaringType == type && method.Name == name);
+        Check(Patched(typeof(Building_Storage), "GetGizmos"), "enable shelf command");
+        Check(Patched(typeof(GenClosest), "ClosestThingReachable"), "listen for exact searches");
+        Check(Patched(typeof(Verse.AI.HaulAIUtility), "FindFixedIngredientCount"), "listen for ingredient searches");
+        Check(Patched(typeof(PsychicRitualDef), "OfferingReachable"), "ritual availability hook");
+        Check(Patched(typeof(JobGiver_GatherOfferingsForPsychicRitual), "TryGiveJob"), "ritual gathering hook");
+        Check(Patched(typeof(CompGoldenCube), "CanInteract") && Patched(typeof(CompObeliskDeactivationInteractor), "CanInteract"),
+            "both shard interaction checks");
+        Check(Patched(typeof(CompObeliskDeactivationInteractor), "OrderDeactivation"), "obelisk delivery hook");
+        Check(!Patched(typeof(CompGoldenCube), "OrderDeactivation"), "opening cube confirmation cannot release stock");
+        var accepted = targets.OfType<MethodInfo>().Where(m => m.DeclaringType?.DeclaringType == typeof(CompGoldenCube) &&
+            m.Name.StartsWith("<OrderDeactivation>b__", StringComparison.Ordinal)).ToList();
+        Check(accepted.Count == 1 && accepted[0].ReturnType == typeof(void) && accepted[0].GetParameters().Length == 0,
+            "one void cube confirmation callback with no arguments");
+        var closure = accepted[0].DeclaringType;
+        Check(AccessTools.Field(closure, "pawn")?.FieldType == typeof(Pawn) &&
+            AccessTools.Field(closure, "<>4__this")?.FieldType == typeof(CompGoldenCube), "cube callback captures pawn and cube");
     }
 }
