@@ -17,14 +17,23 @@ namespace StorageMechanism
         private static readonly MethodInfo foodInRoomMethod =
             AccessTools.Method(typeof(WorkGiver_Warden_DeliverFood), "FoodAvailableInRoomTo");
 
-        internal static bool CanDeliverTo(Pawn warden, Pawn prisoner)
+        internal static bool CanDeliverTo(Pawn warden, Pawn prisoner, bool forHemogen = false)
         {
-            return warden?.Map != null && warden.Faction == Faction.OfPlayer &&
-                prisoner != null && prisoner.Spawned && !prisoner.Dead && prisoner.Map == warden.Map &&
-                prisoner.IsPrisonerOfColony && prisoner.guest.PrisonerIsSecure && !prisoner.InAggroMentalState &&
-                !prisoner.IsForbidden(warden) && !prisoner.IsFormingCaravan() &&
-                prisoner.guest.CanBeBroughtFood && prisoner.Position.IsInPrisonCell(prisoner.Map) &&
-                prisoner.needs?.food != null && !WardenFeedUtility.ShouldBeFed(prisoner);
+            if (warden?.Map == null || warden.Faction != Faction.OfPlayer ||
+                prisoner == null || !prisoner.Spawned || prisoner.Dead || prisoner.Map != warden.Map ||
+                !prisoner.IsPrisonerOfColony || prisoner.guest == null || !prisoner.guest.PrisonerIsSecure ||
+                prisoner.InAggroMentalState || prisoner.IsForbidden(warden) || prisoner.IsFormingCaravan() ||
+                !prisoner.guest.CanBeBroughtFood || !prisoner.Position.IsInPrisonCell(prisoner.Map) ||
+                WardenFeedUtility.ShouldBeFed(prisoner))
+            {
+                return false;
+            }
+            if (forHemogen)
+            {
+                Gene_Hemogen gene = prisoner.genes?.GetFirstGeneOfType<Gene_Hemogen>();
+                return gene != null && gene.hemogenPacksAllowed && gene.ShouldConsumeHemogenNow();
+            }
+            return prisoner.needs?.food != null;
         }
 
         private static void Postfix(WorkGiver_Warden_DeliverFood __instance, Pawn pawn, Thing t, bool forced, ref Job __result)

@@ -442,22 +442,28 @@
   <SM_BlackMarketHeatElevated>警戒</SM_BlackMarketHeatElevated>
   <SM_BlackMarketHeatHigh>高危</SM_BlackMarketHeatHigh>
   <SM_BlackMarketHeatCritical>暴露</SM_BlackMarketHeatCritical>
-  <SM_BlackMarketGizmoLabel>夜间黑市电台</SM_BlackMarketGizmoLabel>
-  <SM_BlackMarketGizmoDesc>打开加密夜间黑市频道（21:00–05:00），直接与虚空库存池进行 D0 原子走私交易。</SM_BlackMarketGizmoDesc>
-  <SM_BlackMarketGizmoDescHeat>打开加密夜间黑市频道（21:00–05:00）。当前被追查热度：{0}%（{1}）。</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketGizmoLabel>黑市电台</SM_BlackMarketGizmoLabel>
+  <SM_BlackMarketGizmoDesc>打开加密黑市频道（每 3–7 天随机开启一次，结束后冷却 3–7 天），直接与虚空库存池进行 D0 原子走私交易。</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>打开加密黑市频道（每 3–7 天随机开启一次，结束后冷却 3–7 天）。当前被追查热度：{0}%（{1}）。</SM_BlackMarketGizmoDescHeat>
   <SM_BlackMarketInspectHeat>黑市追查热度：{0}%（{1}）</SM_BlackMarketInspectHeat>
-  <SM_BlackMarketTitle>夜间黑市电台</SM_BlackMarketTitle>
-  <SM_BlackMarketTimeOpen>本地 {0}:00  |  夜间窗口开放（21:00–05:00）</SM_BlackMarketTimeOpen>
-  <SM_BlackMarketTimeClosed>本地 {0}:00  |  频道静默（{1} 小时后于 21:00 开放）</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTitle>加密黑市电台</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>本地 {0}:00  |  黑市窗口开放</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>本地 {0}:00  |  频道静默（{1} 小时后开放）</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketWindowOpen>黑市频道开放中  |  剩余 {0} 小时（结束后冷却 3–7 天）</SM_BlackMarketWindowOpen>
+  <SM_BlackMarketWindowCooldown>频道静默冷却中  |  预计 {0} 后随机开启</SM_BlackMarketWindowCooldown>
+  <SM_BlackMarketAutoOpenedToast>黑市加密频道已开启！本次提供 {0} 项走私货单，开放 {1} 小时。</SM_BlackMarketAutoOpenedToast>
+  <SM_BlackMarketDaysUnit>{0} 天</SM_BlackMarketDaysUnit>
+  <SM_BlackMarketHoursUnit>{0} 小时</SM_BlackMarketHoursUnit>
   <SM_BlackMarketTabBuy>走私采购</SM_BlackMarketTabBuy>
   <SM_BlackMarketTabSell>黑市销赃</SM_BlackMarketTabSell>
   <SM_BlackMarketSilverAndHeat>虚空池白银：{0}  |  追查热度：{1}%（{2}）  |  被追查概率：{3}%</SM_BlackMarketSilverAndHeat>
   <SM_BlackMarketHeatHint>自然衰减：-{0}%/天  |  累计交易：{1} 笔  |  触发追查：{2} 次</SM_BlackMarketHeatHint>
   <SM_BlackMarketCallBtn>呼叫黑市频道</SM_BlackMarketCallBtn>
-  <SM_BlackMarketSessionOpenedMsg>加密黑市频道已接通：今晚提供 {0} 项稀有/走私货单。</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionOpenedMsg>加密黑市频道已接通：本次提供 {0} 项稀有/走私货单。</SM_BlackMarketSessionOpenedMsg>
   <SM_BlackMarketSessionRemain>频道在线：剩余 {0} 小时</SM_BlackMarketSessionRemain>
   <SM_BlackMarketCooldownRemain>电台冷却：剩余 {0} 小时</SM_BlackMarketCooldownRemain>
-  <SM_BlackMarketNoOffers>今晚黑市货单已售罄或无匹配项。</SM_BlackMarketNoOffers>
+  <SM_BlackMarketCooldownRemainDays>电台冷却中：距下次开启剩余 {0}</SM_BlackMarketCooldownRemainDays>
+  <SM_BlackMarketNoOffers>本次黑市货单已售罄或无匹配项。</SM_BlackMarketNoOffers>
   <SM_BlackMarketContrabandTag>走私</SM_BlackMarketContrabandTag>
   <SM_BlackMarketPriceCol>{0} 银</SM_BlackMarketPriceCol>
   <SM_BlackMarketStockCol>余量：{0}</SM_BlackMarketStockCol>
@@ -466,19 +472,20 @@
   <SM_BlackMarketNoSellable>虚空库存池内暂无可销赃的未预留物品。</SM_BlackMarketNoSellable>
   <SM_BlackMarketBuyOkMsg>已采购 {0} ×{1}，支付 {2} 白银（+{3}% 热度 → {4}%）。</SM_BlackMarketBuyOkMsg>
   <SM_BlackMarketSellOkMsg>已销赃 {0} ×{1}，收入 {2} 白银（+{3}% 热度 → {4}%）。</SM_BlackMarketSellOkMsg>
-  <SM_BlackMarketDenyResearch>需要完成阶段 II 研究（折叠阵列机关）方可解锁夜间黑市电台。</SM_BlackMarketDenyResearch>
+  <SM_BlackMarketDenyResearch>需要完成阶段 II 研究（折叠阵列机关）方可解锁加密黑市电台。</SM_BlackMarketDenyResearch>
   <SM_BlackMarketDenyNoCore>当前地图没有在线通电的储能核心。</SM_BlackMarketDenyNoCore>
   <SM_BlackMarketDenySilent>紧急静默模式下已切断黑市无线电通信。</SM_BlackMarketDenySilent>
-  <SM_BlackMarketDenyDaytime>黑市频道仅在夜间（21:00–05:00）开放，距下次开放还有 {0} 小时。</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyDaytime>黑市频道当前尚未开放，距下次开放还有 {0} 小时。</SM_BlackMarketDenyDaytime>
   <SM_BlackMarketDenyCooldown>加密收发器冷却中（剩余 {0} 小时）。</SM_BlackMarketDenyCooldown>
-  <SM_BlackMarketDenyNoSession>今晚尚未建立黑市链路，请在夜间时段点击「呼叫黑市频道」。</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenyCooldownDays>黑市电台冷却中，预计 {0} 后再次随机开启。</SM_BlackMarketDenyCooldownDays>
+  <SM_BlackMarketDenyNoSession>当前尚未建立黑市链路，请等待每 3–7 天的随机开启或于冷却结束后呼叫频道。</SM_BlackMarketDenyNoSession>
   <SM_BlackMarketDenySilver>虚空库存池内可用白银不足。</SM_BlackMarketDenySilver>
   <SM_BlackMarketDenySpace>无法结算，请检查全图入库筛选和剩余槽位是否允许接收货物或白银。</SM_BlackMarketDenySpace>
   <SM_BlackMarketDenyStock>虚空库存池内可用物品数量不足。</SM_BlackMarketDenyStock>
   <SM_BlackMarketDenyGeneric>黑市交易未能完成。</SM_BlackMarketDenyGeneric>
   <SM_BlackMarketTraceTitle>黑市信号遭到追查！</SM_BlackMarketTraceTitle>
-  <SM_BlackMarketTraceBodyRaid>敌对势力在 {0}% 追查热度下三角定位了你的夜间黑市信号并派出了袭击部队！黑市频道已进入紧急静默冷却，部分追查热度已消散。</SM_BlackMarketTraceBodyRaid>
-  <SM_BlackMarketTraceBodyLockout>敌对监听网在 {0}% 追查热度下锁定了你的加密频段！收发器已自动执行紧急跳频静默，电台将锁定 24 小时。</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketTraceBodyRaid>敌对势力在 {0}% 追查热度下三角定位了你的黑市信号并派出了袭击部队！黑市频道已进入紧急静默冷却，部分追查热度已消散。</SM_BlackMarketTraceBodyRaid>
+  <SM_BlackMarketTraceBodyLockout>敌对监听网在 {0}% 追查热度下锁定了你的加密频段！收发器已自动执行紧急跳频静默，电台将重新冷却 3–7 天。</SM_BlackMarketTraceBodyLockout>
   <SM_BlackMarketDebugResetMsg>[DEV] 已重置黑市追查热度与电台冷却。</SM_BlackMarketDebugResetMsg>
   <SM_BlackMarketDebugHeatMsg>[DEV] 黑市追查热度已提升至 {0}%。</SM_BlackMarketDebugHeatMsg>
   <SM_S34GizmoLabel>里程碑与换肤</SM_S34GizmoLabel>
@@ -548,10 +555,11 @@
   <SM_EndpointInspectLinked>虚空存储端点已接入（{0} / {1} 槽）</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>虚空存储端点离线</SM_EndpointInspectOffline>
   <SM_MapFilter>全图入库筛选</SM_MapFilter>
-  <SM_MapFilterHint>决定哪些物品可存入本地图的虚空池与搬运优先级，应用后自动同步至全图所有吞吐漏斗。现有库存仍可取用，停用可解除全图限制。</SM_MapFilterHint>
+  <SM_MapFilterHint>决定哪些物品可存入本地图的虚空池与搬运优先级，勾选或切换后实时自动应用并同步全图吞吐漏斗。现有库存仍可取用，停用可解除全图限制。</SM_MapFilterHint>
   <SM_MapFilterRejected>全图入库筛选拒收</SM_MapFilterRejected>
   <SM_FilterDisable>停用全图筛选</SM_FilterDisable>
   <SM_FilterApply>应用筛选</SM_FilterApply>
+  <SM_FilterAutoApplyHint>变更将实时自动应用并同步全图漏斗</SM_FilterAutoApplyHint>
   <SM_SortName>按名称排序</SM_SortName>
   <SM_SortAvailable>可用量优先</SM_SortAvailable>
   <SM_NoMatches>没有符合条件的物品，请清除搜索或更改筛选。</SM_NoMatches>
@@ -754,8 +762,8 @@
   <SM_WhatsNewTips>操作速查</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>最新版本  v{0}  （更新日期：{1}）</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>近期版本更新记录（附日期）</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.0.5 -->
-  <SM_WhatsNewHighlights>新增完整俄语本地化翻译，涵盖主界面、建筑、科技、芯片、营养合成与各 DLC 选配定义\n特别感谢：Яндекс.Мразь 提出俄语本地化建议</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.0 -->
+  <SM_WhatsNewHighlights>原版 1.7 核心层无痛适配完全体（迫击炮／炮塔供弹、全域医疗、造型站与油漆、互动物件备料、任务可见性、超凡与异种基因植入、囚犯／血袋、随身药物与库存配额、出门干粮）＋ 终端按需取料与 16 款第三方桥接（含 DMS Synthriada 基因塔）＋ 黑市改为每 3–7 天随机开启并附左上角提示 ＋ 存储规则栏比照原版实时自动应用。</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>开局建核与吞料斗｜完成阶段 I 研究「野战机电集装」后，建造「初代分拣中枢」与「制式吞吐漏斗」并通电。核心本体即具取物功能，原地不断电可一路升阶至无限容量「永恒虚空核心」。\n设置全图入库筛选｜打开主核心的「储存条件」即可统一控制全图所有吞吐漏斗的收料清单与搬运优先级；入库的食材与有机物资永久冻结新鲜度。\n打开统一控制台｜按 I 或 U（或点底部「储能机关」按钮）打开控制台，再按一次关闭；若与选中建筑撞键，按住 Shift 强制打开。左侧导航涵盖库存、营养、生产、钱袋黑市、芯片与跨图远征。\n布置终端与智造产线｜阶段 II 起可在车间、病房与餐厅布置嵌墙终端或 10W 地坪锚点；阶段 III 在工作台座椅格摆上「自动制作终端」（支持原版工作台、Mines 2.0、边缘石油与 DMS 自封装组装台）并搭配「智造演算主服务器」全自动加工。\n开启营养锁定与芯片维生｜建造「营养物质生产机」后，于「营养合成」页为主餐设置锁定份数并开启左上角提示；植入「自律／营养／工匠直连」芯片后，可在「芯片方针」自定义分群权限与 50% 喂食门槛。</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>库存取出快捷手势｜点击物品右侧可选取 1 个／1 组／自定义／全部，或一键直接安装打包建筑；直接点取出按钮时：左键 1 组、Ctrl 1 个、Shift 全部、右键自定义数量。\n锁定物品防误用与防误卖｜在库存检视器点「锁定」即可保护稀有武器、装备或预留物资，避免被工作台消耗或列入黑市自动待售。\n营养提示与极寒机房｜「营养合成」页右上角有显眼的「左上角产出提示：开／关」切换钮；将储能核心与智造主服务器同房摆放即可由极寒制冷自然打平发热。\n防御与紧急救援｜遇袭时于控制台一键切换「战备防御」可冻结漏斗外出扫地；若核心或船舱壁被毁，物资会封存进安全冷冻层或迫降黑匣子救生舱，零丢失。\n随时重开本说明｜即使勾选不再自动弹出，随时都能从控制台左下角「更新与教学」或 Mod 设置页重新打开本窗口。</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v1.9.1（2026-12-28）｜新增三页教程、主餐常备与机兵自动维修，调整智造散热及 DMS 兼容性。\nv1.9.0（2026-12-27）｜新增阶段 III 自动制作终端、Lv.1–Lv.4 智造演算主服务器、1×1 营养物质生产机、icebox 特制营养膏与 12 种盲盒 Buff、吞吐漏斗全图统一规则与手术页面医疗感应。\nv1.8.1（2026-12-27）｜新增自动更新提示、修复 I / U 热键双向开关与青色「虚空框选回收」专属图标。\nv1.8.0（2026-12-26）｜推出一键统一控制台、右侧快捷检视抽屉、视觉容量仪表列与底部主菜单栏入口。\nv1.7.0（2026-12-26）｜打通地面商队、狱卒送饭、牧场与药物策略全闭环，新增极寒机房降温、轨道查缉静默与 CE 供弹桥接。</SM_WhatsNewHistory>
@@ -1016,7 +1024,7 @@
   <SM_RfStatusSiphon>已联动化燃虹吸口：{0}（自动从虚空池注入化燃）</SM_RfStatusSiphon>
   <SM_RfStatusIdle>边缘石油设备待机中：{0}</SM_RfStatusIdle>
   <SM_FilterGizmoMapLabel>储存条件</SM_FilterGizmoMapLabel>
-  <SM_FilterGizmoMapDesc>打开本图主核心「全图入库筛选」与全图漏斗搬运优先级，应用后自动同步所有吞吐漏斗。</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoMapDesc>打开本图主核心「全图入库筛选」与全图漏斗搬运优先级，变更后实时自动应用并同步所有吞吐漏斗。</SM_FilterGizmoMapDesc>
   <SM_FilterGizmoHopperDesc>打开本图主核心「全图入库筛选」（所有吞吐漏斗的储存规则与搬运优先级均完全依附主核心）。</SM_FilterGizmoHopperDesc>
   <SM_FilterHopperPriorityBtn>全图漏斗优先级：{0}</SM_FilterHopperPriorityBtn>
   <SM_FilterQuickAll>全允许</SM_FilterQuickAll>
@@ -1062,6 +1070,8 @@
   <SM_CaravanRollbackIncomplete>旅队物资未完全退回。请核对成员背包、库存与附近地面。</SM_CaravanRollbackIncomplete>
   <SM_ShardUnavailable>无法备齐碎片，请检查库存、终端和可到达的安全落点。</SM_ShardUnavailable>
   <SM_SupplyShelf>虚空供应架</SM_SupplyShelf>
+  <SM_TerminalDemand>终端按需取料</SM_TerminalDemand>
+  <SM_TerminalDemandDesc>全图生效，默认关闭。小人通过原版搜索找不到指定的可堆叠材料，且该材料未指定供应架时，系统可在小人能到达的终端旁放出最多一堆材料，再次搜索。指定数量时只补足缺额。预览也会触发取料。</SM_TerminalDemandDesc>
   <SM_SupplyShelfDesc>从可用终端补出符合本架筛选的可堆叠材料。常备模式每种一堆，用完再补。架上实物可供小人及其他模组取用。停用后保留已出库的物品。</SM_SupplyShelfDesc>
   <SM_SupplyShelfPriority>请先将货架的储存优先级设为最高。</SM_SupplyShelfPriority>
   <SM_SupplyOnDemand>仅按需补货</SM_SupplyOnDemand>

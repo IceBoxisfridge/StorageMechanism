@@ -234,6 +234,7 @@ namespace StorageMechanism
                     if (mBase != null && mStub != null && mBlood != null)
                     {
                         harmony.CreateReversePatcher(mBase, new HarmonyMethod(mStub)).Patch();
+                        BaseSurgeryReversePatched = true;
                         harmony.Patch(mBlood,
                             postfix: new HarmonyMethod(typeof(SMSurgeryMenuPatches), nameof(BloodTransfusionPostfix)));
                     }
@@ -324,7 +325,9 @@ namespace StorageMechanism
             }
         }
 
-        private static bool BaseSurgeryAvailableOnNow(Recipe_Surgery instance, Thing thing, BodyPartRecord part) => false;
+        internal static bool BaseSurgeryReversePatched { get; private set; }
+
+        internal static bool BaseSurgeryAvailableOnNow(Recipe_Surgery instance, Thing thing, BodyPartRecord part) => false;
 
         private static void BloodTransfusionPostfix(Recipe_BloodTransfusion __instance, Thing thing, BodyPartRecord part, ref bool __result)
         {

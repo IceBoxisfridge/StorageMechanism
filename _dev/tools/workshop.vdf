@@ -6,5 +6,5 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v2.0.5 (2026-12-30): Added full Russian localization (26 XML files, verified in RimWorld 1.7 Core-only & full-DLC with 0 errors), plus v2.0.0–v2.0.4 Void Supply Shelf (Standby & On-Demand), Anomaly ritual/shard support, and conditional DLC translation loading. Special Thanks / 更新特別感謝 / Особая благодарность: Яндекс.Мразь!"
+	"changenote"		"v2.1.0 原版 1.7 核心層無痛適配完全體＋終端按需取料＋16 款第三方相容（含 DMS Synthriada 基因塔）＋黑市 3-7 天隨機開啟與左上角提示＋儲存規則比照原版即時自動套用"
 }

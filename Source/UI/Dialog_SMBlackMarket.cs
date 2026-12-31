@@ -77,26 +77,36 @@ namespace StorageMechanism
             }
 
             int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            SMBlackMarketEngine.TickAutoSchedule(map, pool, now);
             SMBlackMarketState state = pool.BlackMarket;
             state.SyncDecay(now);
 
             float y = inRect.y;
 
-            // Header bar: Title + Local Time + Pool Silver
+            // Header bar: Title + Random Schedule Window Status
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, y, 420f, 32f), "SM_BlackMarketTitle".Translate());
+            Widgets.Label(new Rect(inRect.x, y, 360f, 32f), "SM_BlackMarketTitle".Translate());
             Text.Font = GameFont.Small;
 
-            int hour = SMBlackMarketEngine.GetLocalHour(map);
-            bool isNight = SMBlackMarketLogic.IsNightHour(hour);
+            bool isOpen = state.IsSessionActiveAt(now);
             long silver = SMBlackMarketEngine.GetPoolSilverCount(pool);
 
-            GUI.color = isNight ? ColCold : ColElevated;
+            GUI.color = isOpen ? ColCold : ColElevated;
             Text.Anchor = TextAnchor.MiddleRight;
-            string timeLabel = isNight
-                ? "SM_BlackMarketTimeOpen".Translate(hour.ToString("00"))
-                : "SM_BlackMarketTimeClosed".Translate(hour.ToString("00"), SMBlackMarketLogic.HoursUntilNightOpen(hour));
-            Widgets.Label(new Rect(inRect.x + 420f, y, inRect.width - 452f, 28f), timeLabel);
+            string timeLabel;
+            if (isOpen)
+            {
+                timeLabel = "SM_BlackMarketWindowOpen".Translate(FormatHours(state.SessionExpiresTick - now));
+            }
+            else if (state.CooldownTicksRemaining(now) > 0)
+            {
+                timeLabel = "SM_BlackMarketWindowCooldown".Translate(FormatWaitDuration(state.CooldownTicksRemaining(now)));
+            }
+            else
+            {
+                timeLabel = FormatDenyReason(SMBlackMarketEngine.CheckAccess(map, requireActiveSession: false));
+            }
+            Widgets.Label(new Rect(inRect.x + 360f, y, inRect.width - 392f, 28f), timeLabel);
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = Color.white;
             y += 34f;
@@ -173,11 +183,7 @@ namespace StorageMechanism
             {
                 if (Widgets.ButtonText(btnRect, "SM_BlackMarketCallBtn".Translate()))
                 {
-                    if (SMBlackMarketEngine.TryOpenSession(map, out SMBlackMarketAccessCheck openCheck))
-                    {
-                        Messages.Message("SM_BlackMarketSessionOpenedMsg".Translate(state.Offers.Count), MessageTypeDefOf.PositiveEvent, false);
-                    }
-                    else
+                    if (!SMBlackMarketEngine.TryOpenSession(map, out SMBlackMarketAccessCheck openCheck))
                     {
                         Messages.Message(FormatDenyReason(openCheck), MessageTypeDefOf.RejectInput, false);
                     }
@@ -193,13 +199,11 @@ namespace StorageMechanism
             string subStatus;
             if (state.IsSessionActiveAt(now))
             {
-                float remHrs = (state.SessionExpiresTick - now) / (float)SMBlackMarketLogic.TicksPerHour;
-                subStatus = "SM_BlackMarketSessionRemain".Translate(remHrs.ToString("0.0"));
+                subStatus = "SM_BlackMarketSessionRemain".Translate(FormatHours(state.SessionExpiresTick - now));
             }
             else if (state.CooldownTicksRemaining(now) > 0)
             {
-                float cdHrs = state.CooldownTicksRemaining(now) / (float)SMBlackMarketLogic.TicksPerHour;
-                subStatus = "SM_BlackMarketCooldownRemain".Translate(cdHrs.ToString("0.0"));
+                subStatus = "SM_BlackMarketCooldownRemainDays".Translate(FormatWaitDuration(state.CooldownTicksRemaining(now)));
             }
             else
             {
@@ -412,6 +416,24 @@ namespace StorageMechanism
             }
         }
 
+        private static string FormatHours(int ticks)
+        {
+            if (ticks <= 0) return "0.0";
+            float hrs = ticks / (float)SMBlackMarketLogic.TicksPerHour;
+            return hrs < 0.1f ? "<0.1" : hrs.ToString("0.0");
+        }
+
+        private static string FormatWaitDuration(int ticks)
+        {
+            if (ticks <= 0) return "0";
+            if (ticks >= SMBlackMarketLogic.TicksPerDay)
+            {
+                float days = ticks / (float)SMBlackMarketLogic.TicksPerDay;
+                return "SM_BlackMarketDaysUnit".Translate(days.ToString("0.0")).ToString();
+            }
+            return "SM_BlackMarketHoursUnit".Translate(FormatHours(ticks)).ToString();
+        }
+
         private static string FormatDenyReason(SMBlackMarketAccessCheck c)
         {
             switch (c.Reason)
@@ -420,7 +442,7 @@ namespace StorageMechanism
                 case SMBlackMarketDenyReason.NoActiveCore: return "SM_BlackMarketDenyNoCore".Translate();
                 case SMBlackMarketDenyReason.EmergencySilent: return "SM_BlackMarketDenySilent".Translate();
                 case SMBlackMarketDenyReason.DaytimeClosed: return "SM_BlackMarketDenyDaytime".Translate(c.HoursUntilOpen);
-                case SMBlackMarketDenyReason.OnCooldown: return "SM_BlackMarketDenyCooldown".Translate((c.WaitTicks / (float)SMBlackMarketLogic.TicksPerHour).ToString("0.0"));
+                case SMBlackMarketDenyReason.OnCooldown: return "SM_BlackMarketDenyCooldownDays".Translate(FormatWaitDuration(c.WaitTicks));
                 case SMBlackMarketDenyReason.NoActiveSession: return "SM_BlackMarketDenyNoSession".Translate();
                 case SMBlackMarketDenyReason.InsufficientSilver: return "SM_BlackMarketDenySilver".Translate();
                 case SMBlackMarketDenyReason.InsufficientPoolSpace: return "SM_BlackMarketDenySpace".Translate();

@@ -52,7 +52,12 @@ namespace StorageMechanism
         {
             StorageSettings ss = GetStoreSettings();
             if (ss?.filter == null) return;
-            if (mapFilter == null) ss.filter.SetAllowAll(GetParentStoreSettings()?.filter);
+            if (mapFilter == null)
+            {
+                ThingFilter reset = new ThingFilter();
+                reset.SetAllowAll(GetParentStoreSettings()?.filter);
+                ss.filter.CopyAllowancesFrom(reset);
+            }
             else if (!ReferenceEquals(mapFilter, ss.filter)) ss.filter.CopyAllowancesFrom(mapFilter);
             if (Spawned && Map != null) Notify_SettingsChanged();
         }

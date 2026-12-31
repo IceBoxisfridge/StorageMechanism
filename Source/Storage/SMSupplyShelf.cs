@@ -53,6 +53,7 @@ namespace StorageMechanism
                 {
                     demandShelves?.Remove(shelf);
                     supplyShelves.RemoveAt(shelfCursor);
+                    ClearDemandRequestsIfIdle();
                     return;
                 }
                 shelfCursor++;
@@ -82,9 +83,11 @@ namespace StorageMechanism
         }
 
         internal static bool ShelfMaterial(ThingDef d)
+            => BasicMaterial(d) && (d.CountAsResource || d.IsStuff);
+
+        private static bool BasicMaterial(ThingDef d)
             => d != null && d.category == ThingCategory.Item && d.stackLimit > 1 && d.ingestible == null &&
-               d != ThingDefOf.Silver && !d.IsApparel && !d.IsWeapon && !d.MadeFromStuff &&
-               (d.CountAsResource || d.IsStuff);
+               d != ThingDefOf.Silver && !d.IsApparel && !d.IsWeapon && !d.MadeFromStuff;
 
         private bool FillShelfSlot(Building_Storage shelf, IntVec3 cell, bool demand)
         {
@@ -96,6 +99,10 @@ namespace StorageMechanism
                     !shelf.GetStoreSettings().filter.Allows(def)) continue;
                 // Keep Direct placement separate from existing stacks and their reservations.
                 if (demand && cell.GetFirstThing(map, def) != null) continue;
+                ShelfRequest request = null;
+                int missing = 0;
+                Pawn requester = null;
+                bool requestResolved = false;
                 foreach (var item in pair.Value)
                 {
                     if (!IsStackUsable(item, null) || SMThingLedgerItemOps.IsUniqueInstance(item) ||
@@ -104,13 +111,17 @@ namespace StorageMechanism
                     int take = SMStockAccess.TransferCount(item.stackCount, AvailableToWithdraw(item),
                         Surplus(def), def.stackLimit);
                     if (take <= 0) continue;
-                    ShelfRequest request = null;
-                    int missing = 0;
                     if (demand)
                     {
-                        request = SelectRequest(def, cell, out missing);
+                        if (!requestResolved)
+                        {
+                            request = SelectRequest(def, cell, out missing, out requester);
+                            requestResolved = true;
+                        }
                         if (request == null || (request.count == 0 && stockedOnShelf.Contains(def))) break;
+                        if (requester != null && !IsStackUsable(item, requester)) continue;
                         take = Math.Min(take, missing);
+                        if (request.singleStack && take < missing) continue;
                     }
                     // Withdrawal can invalidate the index even on rollback. Stop enumerating.
                     if (SMStockAccess.Deliver(this, item, take, cell, out _) && request != null &&

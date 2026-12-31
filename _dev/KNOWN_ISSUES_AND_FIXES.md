@@ -4,6 +4,9 @@
 
 | 日期 | 症狀 | 根因 | 修復方式與檔案 |
 |---|---|---|---|
+| 2026-12-31 | 殖民者受限於僅包含供應架或終端的允許區、而後端儲能核心位於該允許區外時，按需供應架與終端取料會被誤判不可用而餓死，且雙格空架單刻重複查詢多次 | RimWorld 1.7 `ForbidUtility.IsForbidden(Thing, Pawn)` 對未生成物品亦檢查 `t.PositionHeld.IsForbidden(pawn)`（即所屬 `Building_SMStorageUnit.Position` 的允許區），而 `IsStackUsable(stack, pawn)` 直接呼叫 `unit.IsForbidden(pawn)`／`stack.IsForbidden(pawn)`；同時 `FillShelfSlot` 逐堆重複呼叫 `SelectRequest` | v2.1.0 於 `MapComponent_StoragePool.Queries.cs` 改查 `unit.IsForbidden(Faction.OfPlayer) \|\| stack.IsForbidden(Faction.OfPlayer)` 搭配 `IsStackForbiddenForPawnLord`（允許區統一由小人實際前往的終端／供應架把關），並於 `SMSupplyShelf.cs` 將 `SelectRequest` 快取於單次 `(def, cell)`（`test88` 38/38 `bugsObserved=0`，Codex PASS）。 |
+| 2026-12-31 | 終端按需取料開啟後，若地圖他處有被禁用、允許區外、超出半徑或他人預留之同類堆即無法補貨；且裝填彈藥（`ReloadableUtility`）、原版／模組塗裝、VEF 加工分類／多品項燃料、Fortified／DMS／肥料／金屬基因等直掃 `ListerThings` 工作不會觸發補貨 | v2.0.7 以 `ThingsOfDef(def).Count != 0` 粗略阻斷一般搜尋，且僅攔截 `singleDef` 查詢與 `FindFixedIngredientCount` | v2.0.8 改以 `HasReachableGroundCandidate`／`HasReachableSingleStack`（含 `CanReserve \|\| IsProtectedFromReabsorb` 防搬運循環）重驗地面候選，新增 `minCount`／`singleStack`／`targetId` 守衛、原版 `ReloadableUtility` 與 `WorkGiver_Paint*` 掛鉤，以及零硬依賴軟反射橋接 `SMDemandCompatHooks*.cs`（`SMTerminalDemand.cs`、`SMShelfDemand.cs`、`SMSupplyShelf.cs`）。 |
+| 2026-12-30 | 使用 Pick Up And Haul 時，普通架搬往按需架的 2 件可能與核心補貨重疊；且多物串聯取貨（`FindMoreToHaul`）、途中開啟按需架篩選改道，或卸他物至同按需儲格時，背包內已登記貨物仍會提前重複補貨 | 2.0.5 只看原版 HaulToCell；初版 2.0.6 在 `HaulToInventory` 僅核對舊 `targetB`/`targetQueueB`，卸貨中又受 `CanReserveNew` 自鎖而略過搬運者自己預留的按需格 | v2.0.6 的 `SMShelfDemand.cs` 與 `SMPuahInbound.cs` 區分地面取貨（核對預留目的格）與背包已登記貨物（`WillUnloadToDemandShelf`／`CanStoreAfterActive` 檢查最高優先級儲格與卸完當前手持物後的剩餘空間），同級普通架競爭時保守不等待。 |
 | 2026-12-30 | 多名小人分屬不同允許區並各自使用按需架時，若不限區小人正在等待某架的在途搬運，受限區小人的另一座按需架完全無法補貨 | `SMShelfDemand.SelectRequest` 逆序掃描請求時，只要首筆命中的固定用量請求觸發 `WaitForInbound` 便直接 `return null`，阻斷其餘小人的請求；且多格空按需架同刻重複查尋 | v2.0.4 改為於單次 `TickSupplyShelves` 內以暫態 `deferredRequests` 延後該筆請求並續查其餘小人，同時透過 `waitingPawns` 與 `PickGeneralRequest` 抑制同小人一般提示繞過等待（`SMShelfDemand.cs`、`SMSupplyShelf.cs`）。 |
 | 2026-12-30 | 普通架有 2 件，按需架 7 件需要 12 件時有時仍補 5 件 | 原版 HaulToCell 正將 2 件搬到按需架，固定用量搜尋跳過已預留或手持堆 | v2.0.3 的 SMShelfDemand 檢查同種材料的在途搬運，在有限時間內等待並重查缺口。 |
 | 2026-12-30 | 儀式取貨途中讀回時，第二名小人可認領最後一枚碎片 | 原版恢復工作時未重新呼叫預留入口，暫時認領未存檔 | v2.0.2 在 MapComponent_StoragePool.FinalizeInit 的庫存修復後，由 JobDriver_SMGatherOffering 重新檢查有效工作與預留。 |
@@ -38,3 +41,7 @@
 | 2026-12-29 | v1.9.2 依數量排序時連點取錯物品 | 出庫和預留都會改變排序，取空會讓下一列補位 | Dialog_SMInventory 取物時按 RowKey 對齊新資料，取空留無物品參照的灰列，手動重排或切換檢視才清除。TestSM180 驗證數量交錯、補貨、分堆與捲動位置。 |
 | 2026-12-29 | 1.9.3 供餐、換裝、查緝、撤離與庫存介面 | 冷卻方向顛倒、負熱度增量無效、無進度撤離阻塞排程、分堆及面板快取範圍不正確 | 修正觸發、降熱、轉運及顯示，對齊供餐條件與成品接收。實機情境見 NEXT.md。 |
 | 2026-12-29 | FoodFromVault 尋路紅字 | 1.9.1 將座標交給 InteractionCell | 餐廳與一般終端共用 CanReachTerminal，艦載口才以指定格 OnCell 尋路。 |
+
+## 2026-12-31｜終端按需取料 2.0.7
+
+未配置供應架時，核心材料已離開地圖索引。開啟終端按需取料後，指定材料的搜尋失敗會留下短期提示，每 120 刻檢查並以 SMStockAccess 實際送貨。固定缺口取代同人同物的一般提示，避免取走後再次出庫。開關關閉時忽略新增的區域優先搜尋，開啟時在入列前剔除無庫存項。實測 test60 重現關閉時由貨架誤補，test61 修正後通過。

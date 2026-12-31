@@ -18,8 +18,10 @@ namespace StorageMechanism
 
         private readonly Map map;
         private readonly ThingFilterUI.UIState state = new ThingFilterUI.UIState();
-        private readonly ThingFilter draft = new ThingFilter();
-        private StoragePriority draftPriority = StoragePriority.Important;
+        private readonly ThingFilter liveFilter;
+        private StoragePriority currentPriority = StoragePriority.Important;
+        private bool suppressSync;
+        private bool dirty;
 
         public override Vector2 InitialSize => new Vector2(680f, 690f);
 
@@ -67,20 +69,51 @@ namespace StorageMechanism
             absorbInputAroundWindow = true;
             doCloseX = true;
             draggable = true;
+            liveFilter = new ThingFilter(OnFilterMutated);
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-            ThingFilter source = pool?.IntakeFilter;
-            if (source == null) draft.SetAllowAll(null);
-            else draft.CopyAllowancesFrom(source);
-            draftPriority = pool != null ? pool.HopperPriority : StoragePriority.Important;
+            suppressSync = true;
+            try
+            {
+                ThingFilter source = pool?.IntakeFilter;
+                if (source == null) liveFilter.SetAllowAll(null);
+                else liveFilter.CopyAllowancesFrom(source);
+            }
+            finally { suppressSync = false; }
+            currentPriority = pool != null ? pool.HopperPriority : StoragePriority.Important;
         }
 
-        private void OpenPriorityMenu()
+        private void OnFilterMutated()
+        {
+            if (!suppressSync) dirty = true;
+        }
+
+        private void FlushLiveFilter(MapComponent_StoragePool pool)
+        {
+            if (!dirty || pool == null) return;
+            dirty = false;
+            ThingFilter snapshot = new ThingFilter();
+            snapshot.CopyAllowancesFrom(liveFilter);
+            pool.SetIntakeFilter(snapshot);
+        }
+
+        public override void PostClose()
+        {
+            base.PostClose();
+            if (map != null && !map.Disposed)
+                FlushLiveFilter(MapComponent_StoragePool.Get(map));
+        }
+
+        private void OpenPriorityMenu(MapComponent_StoragePool pool)
         {
             List<FloatMenuOption> opts = new List<FloatMenuOption>(ValidPriorities.Length);
             for (int i = 0; i < ValidPriorities.Length; i++)
             {
                 StoragePriority prio = ValidPriorities[i];
-                opts.Add(new FloatMenuOption(prio.Label().CapitalizeFirst(), () => draftPriority = prio));
+                opts.Add(new FloatMenuOption(prio.Label().CapitalizeFirst(), () =>
+                {
+                    currentPriority = prio;
+                    pool?.SetHopperPriority(prio);
+                }));
             }
             Find.WindowStack.Add(new FloatMenu(opts));
         }
@@ -94,69 +127,92 @@ namespace StorageMechanism
             }
             var pool = MapComponent_StoragePool.Get(map);
             if (pool == null) { Close(); return; }
+            currentPriority = pool.HopperPriority;
+
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(rect.x, rect.y, rect.width - 270f, 34f), "SM_MapFilter".Translate());
             Text.Font = GameFont.Small;
             if (Widgets.ButtonText(new Rect(rect.xMax - 260f, rect.y + 2f, 124f, 28f), "SM_FilterLoadPreset".Translate()))
             {
                 ThingFilter preset = SMDefaultIntakePreset.BuildDefaultFilter();
-                if (preset != null) draft.CopyAllowancesFrom(preset);
+                if (preset != null)
+                {
+                    liveFilter.CopyAllowancesFrom(preset);
+                    dirty = true;
+                }
             }
             if (Widgets.ButtonText(new Rect(rect.xMax - 130f, rect.y + 2f, 130f, 28f), "SM_FilterSavePreset".Translate()))
             {
-                if (SMDefaultIntakePreset.SaveAsDefaultPreset(draft))
+                if (SMDefaultIntakePreset.SaveAsDefaultPreset(liveFilter))
                 {
-                    Messages.Message("SM_FilterPresetSavedMsg".Translate(draft.AllowedDefCount), MessageTypeDefOf.PositiveEvent, false);
+                    Messages.Message("SM_FilterPresetSavedMsg".Translate(liveFilter.AllowedDefCount), MessageTypeDefOf.PositiveEvent, false);
                 }
             }
             Widgets.Label(new Rect(rect.x, rect.y + 36f, rect.width, 44f), "SM_MapFilterHint".Translate());
 
-            // 4 one-click quick preset buttons for effortless storage rule setup
+            // 4 one-click quick preset buttons — take effect immediately like vanilla storage tab
             float qy = rect.y + 82f;
             float qw = (rect.width - 18f) / 4f;
             if (Widgets.ButtonText(new Rect(rect.x, qy, qw, 26f), "SM_FilterQuickAll".Translate()))
-                draft.SetAllowAll(null);
+            {
+                liveFilter.SetAllowAll(null);
+                dirty = true;
+            }
             if (Widgets.ButtonText(new Rect(rect.x + qw + 6f, qy, qw, 26f), "SM_FilterQuickNone".Translate()))
-                draft.SetDisallowAll();
+            {
+                liveFilter.SetDisallowAll();
+                dirty = true;
+            }
             if (Widgets.ButtonText(new Rect(rect.x + (qw + 6f) * 2f, qy, qw, 26f), "SM_FilterQuickResources".Translate()))
-                ApplyResourcesOnlyPreset(draft);
+            {
+                ApplyResourcesOnlyPreset(liveFilter);
+                dirty = true;
+            }
             if (Widgets.ButtonText(new Rect(rect.x + (qw + 6f) * 3f, qy, qw, 26f), "SM_FilterQuickClean".Translate()))
-                ExcludeCorpsesAndTainted(draft);
+            {
+                ExcludeCorpsesAndTainted(liveFilter);
+                dirty = true;
+            }
 
+            FloatRange prevHp = liveFilter.AllowedHitPointsPercents;
+            QualityRange prevQuality = liveFilter.AllowedQualityLevels;
             ThingFilterUI.DoThingFilterConfigWindow(
                 new Rect(rect.x, rect.y + 114f, rect.width, rect.height - 196f),
-                state, draft, null, map: map);
+                state, liveFilter, null, map: map);
+            if (prevHp != liveFilter.AllowedHitPointsPercents || prevQuality != liveFilter.AllowedQualityLevels)
+                dirty = true;
+            if (dirty) FlushLiveFilter(pool);
 
             float infoY = rect.yMax - 72f;
-            string allowed = "SM_AllowedTypes".Translate(draft.AllowedDefCount);
+            string allowed = "SM_AllowedTypes".Translate(liveFilter.AllowedDefCount);
             SMDialogControls.Label(new Rect(rect.x, infoY + 4f, rect.width - 250f, 24f), allowed);
             if (Widgets.ButtonText(new Rect(rect.xMax - 244f, infoY, 244f, 28f),
-                "SM_FilterHopperPriorityBtn".Translate(draftPriority.Label().CapitalizeFirst())))
+                "SM_FilterHopperPriorityBtn".Translate(currentPriority.Label().CapitalizeFirst())))
             {
-                OpenPriorityMenu();
+                OpenPriorityMenu(pool);
             }
 
             float y = rect.yMax - 36f;
-            if (pool.IntakeFilter != null &&
+            bool hasFilter = pool.IntakeFilter != null;
+            if (hasFilter &&
                 Widgets.ButtonText(new Rect(rect.x, y, 175f, 32f), "SM_FilterDisable".Translate()))
             {
-                pool.SetHopperPriority(draftPriority);
+                dirty = false;
                 pool.SetIntakeFilter(null);
                 Close();
                 return;
             }
-            if (Widgets.ButtonText(new Rect(rect.xMax - 280f, y, 130f, 32f), "Cancel".Translate()))
+            float hintX = hasFilter ? rect.x + 185f : rect.x;
+            float hintW = hasFilter ? rect.width - 325f : rect.width - 140f;
+            Color prevColor = GUI.color;
+            GUI.color = new Color(0.55f, 0.88f, 0.65f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(hintX, y, hintW, 32f), "SM_FilterAutoApplyHint".Translate());
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = prevColor;
+
+            if (Widgets.ButtonText(new Rect(rect.xMax - 130f, y, 130f, 32f), "Close".Translate()))
             {
-                Close();
-                return;
-            }
-            if (Widgets.ButtonText(new Rect(rect.xMax - 144f, y, 144f, 32f), "SM_FilterApply".Translate()))
-            {
-                pool.SetHopperPriority(draftPriority);
-                pool.SetIntakeFilter(draft);
-                int hoppers = pool.ActiveHopperCount;
-                if (hoppers > 0)
-                    Messages.Message("SM_FilterSyncedAllMsg".Translate(hoppers), MessageTypeDefOf.PositiveEvent, false);
                 Close();
             }
         }

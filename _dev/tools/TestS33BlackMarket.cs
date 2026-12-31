@@ -138,16 +138,22 @@ internal static class TestS33BlackMarket
         Check(!c3.Allowed && c3.Reason == SMBlackMarketDenyReason.EmergencySilent, "blocks in Emergency Silent");
 
         var c4 = SMBlackMarketLogic.EvaluateAccess(true, true, false, 14, 1000, 0, 0, false);
-        Check(!c4.Allowed && c4.Reason == SMBlackMarketDenyReason.DaytimeClosed && c4.HoursUntilOpen == 7, "blocks daytime with 7h wait");
+        Check(c4.Allowed && c4.Reason == SMBlackMarketDenyReason.None, "daytime no longer blocks black market opening");
 
         var c5 = SMBlackMarketLogic.EvaluateAccess(true, true, false, 22, 1000, 26000, 0, false);
         Check(!c5.Allowed && c5.Reason == SMBlackMarketDenyReason.OnCooldown && c5.WaitTicks == 25000, "blocks call on cooldown");
 
+        var c5b = SMBlackMarketLogic.EvaluateAccess(true, true, false, 14, 1000, 200000, 61000, false);
+        Check(!c5b.Allowed && c5b.Reason == SMBlackMarketDenyReason.OnCooldown && c5b.WaitTicks == 199000, "blocks reopening while already active and scheduled");
+
         var c6 = SMBlackMarketLogic.EvaluateAccess(true, true, false, 22, 1000, 0, 0, true);
         Check(!c6.Allowed && c6.Reason == SMBlackMarketDenyReason.NoActiveSession, "blocks trade without session");
 
-        var c7 = SMBlackMarketLogic.EvaluateAccess(true, true, false, 22, 1000, 0, 21000, true);
-        Check(c7.Allowed && c7.Reason == SMBlackMarketDenyReason.None, "allows trade during active night session");
+        var c6b = SMBlackMarketLogic.EvaluateAccess(true, true, false, 14, 1000, 200000, 0, true);
+        Check(!c6b.Allowed && c6b.Reason == SMBlackMarketDenyReason.OnCooldown && c6b.WaitTicks == 199000, "blocks trade during cooldown with wait ticks");
+
+        var c7 = SMBlackMarketLogic.EvaluateAccess(true, true, false, 12, 1000, 260000, 61000, true);
+        Check(c7.Allowed && c7.Reason == SMBlackMarketDenyReason.None, "allows trade anytime during active session");
 
         Check(SMBlackMarketLogic.ComputeBuyUnitPrice(100f, 1.35f) == 135, "buy price 100 * 1.35 = 135");
         Check(SMBlackMarketLogic.ComputeBuyUnitPrice(float.NaN) == 10, "NaN buy price safe default");
@@ -161,10 +167,16 @@ internal static class TestS33BlackMarket
         Check(SMBlackMarketLogic.ComputeRequiredSlots(3, 1) == 3, "3 unique => 3 slots");
         Check(SMBlackMarketLogic.ComputeRequiredSlots(int.MaxValue, 500) == 4294968, "large qty does not overflow int");
 
-        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(21) == 20000, "21:00 gets full 8h session");
-        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(3) == 5000, "03:00 clamps to 2h until 05:00 dawn");
-        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(4) == 2500, "04:00 clamps to 1h until 05:00 dawn");
-        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(12) == 0, "12:00 daytime gets 0 session duration");
+        Check(SMBlackMarketLogic.RollCooldownTicks(0.0) == SMBlackMarketLogic.MinCooldownTicks, "roll 0.0 => 3 days (180000 ticks)");
+        Check(SMBlackMarketLogic.RollCooldownTicks(1.0) == SMBlackMarketLogic.MaxCooldownTicks, "roll 1.0 => 7 days (420000 ticks)");
+        Check(SMBlackMarketLogic.RollCooldownTicks(0.5) == 300000, "roll 0.5 => 5 days (300000 ticks)");
+        Check(SMBlackMarketLogic.RollCooldownTicks(double.NaN) == 300000, "NaN roll falls back to 5-day midpoint");
+        Check(SMBlackMarketLogic.ClampCooldownTicks(1000) == SMBlackMarketLogic.MinCooldownTicks, "clamp low cooldown to 3 days");
+        Check(SMBlackMarketLogic.ClampCooldownTicks(999999) == SMBlackMarketLogic.MaxCooldownTicks, "clamp high cooldown to 7 days");
+
+        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(21) == SMBlackMarketLogic.OpenWindowDurationTicks, "21:00 gets full 24h open window");
+        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(3) == SMBlackMarketLogic.OpenWindowDurationTicks, "03:00 gets full 24h open window");
+        Check(SMBlackMarketLogic.ComputeSessionDurationTicks(12) == SMBlackMarketLogic.OpenWindowDurationTicks, "12:00 gets full 24h open window");
     }
 
     private static void TestStateLifecycle()
@@ -173,6 +185,7 @@ internal static class TestS33BlackMarket
         st.SyncDecay(10000);
         CheckNear(st.Heat, 0f, 0.001f, "initial heat 0");
         Check(!st.IsSessionActiveAt(10000), "no initial session");
+        Check(!st.ScheduleInitialized, "schedule not initialized initially");
 
         // Test reverse tick / time jump safety
         st.SyncDecay(5000);
@@ -180,5 +193,51 @@ internal static class TestS33BlackMarket
         st.SyncDecay(70000);
         CheckNear(st.Heat, 0f, 0.001f, "0 heat stays 0 after decay");
         Check(st.CooldownTicksRemaining(70000) == 0, "initial cooldown 0");
+
+        // Initial 3-7 day schedule
+        InvokeInternal(st, "ScheduleNextOpen", 70000 + SMBlackMarketLogic.MinCooldownTicks);
+        Check(st.ScheduleInitialized, "ScheduleNextOpen marks initialized");
+        Check(st.CooldownTicksRemaining(70000) == SMBlackMarketLogic.MinCooldownTicks, "cooldown reflects scheduled open");
+
+        // Auto-open session: 24h open window, then 3-7d cooldown, no call heat added
+        int openTick = 250000;
+        int cdTicks = SMBlackMarketLogic.RollCooldownTicks(0.5); // 5 days = 300000
+        var sampleOffers = new System.Collections.Generic.List<SMBlackMarketOffer>
+        {
+            new SMBlackMarketOffer { defName = "Steel", unitPrice = 10, stockRemaining = 25 }
+        };
+        InvokeInternal(st, "SetNewSession", openTick, sampleOffers, cdTicks, false);
+        Check(st.IsSessionActiveAt(openTick), "session active immediately at openTick");
+        Check(st.SessionExpiresTick == openTick + SMBlackMarketLogic.OpenWindowDurationTicks, "open window lasts 60000 ticks (24h)");
+        Check(st.NextCallAllowedTick == st.SessionExpiresTick + cdTicks, "next open is 3-7d after window closes");
+        CheckNear(st.Heat, 0f, 0.001f, "auto-open does not add call heat");
+
+        // Reverse tick during active session clamps window <= 24h and cooldown <= 7d
+        st.SyncDecay(openTick - 200000);
+        Check(st.SessionExpiresTick <= (openTick - 200000) + SMBlackMarketLogic.OpenWindowDurationTicks, "reverse tick clamps sessionExpiresTick <= 24h");
+        Check(st.NextCallAllowedTick <= Math.Max(st.SessionExpiresTick, openTick - 200000) + SMBlackMarketLogic.MaxCooldownTicks, "reverse tick clamps nextCallAllowedTick <= 7d");
+
+        // Manual call adds base call heat
+        InvokeInternal(st, "SetNewSession", openTick + 500000, sampleOffers, 1000, true);
+        CheckNear(st.Heat, SMBlackMarketLogic.CallBaseHeat, 0.01f, "manual open adds CallBaseHeat");
+        Check(st.NextCallAllowedTick == st.SessionExpiresTick + SMBlackMarketLogic.MinCooldownTicks, "short cooldown clamped to 3 days");
+
+        // Post-trace penalty closes window and enforces 3-7d cooldown
+        InvokeInternal(st, "ApplyPostTracePenalty", openTick + 510000, 360000);
+        Check(!st.IsSessionActiveAt(openTick + 510000), "trace lockout terminates session");
+        Check(st.NextCallAllowedTick == openTick + 510000 + 360000, "trace lockout enforces rolled 3-7d cooldown");
+
+        // Debug reset clears cooldown & heat while keeping schedule initialized
+        InvokeInternal(st, "DebugReset", openTick + 520000);
+        CheckNear(st.Heat, 0f, 0.001f, "DebugReset clears heat");
+        Check(st.NextCallAllowedTick == openTick + 520000, "DebugReset allows immediate opening");
+        Check(st.ScheduleInitialized, "DebugReset keeps scheduleInitialized true");
+    }
+
+    private static void InvokeInternal(object target, string methodName, params object[] args)
+    {
+        MethodInfo mi = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        if (mi == null) throw new Exception("Missing method: " + methodName);
+        mi.Invoke(target, args);
     }
 }

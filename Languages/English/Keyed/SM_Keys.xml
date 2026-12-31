@@ -443,21 +443,27 @@
   <SM_BlackMarketHeatHigh>High</SM_BlackMarketHeatHigh>
   <SM_BlackMarketHeatCritical>Critical</SM_BlackMarketHeatCritical>
   <SM_BlackMarketGizmoLabel>Black market radio</SM_BlackMarketGizmoLabel>
-  <SM_BlackMarketGizmoDesc>Open the encrypted nighttime black market channel (21:00–05:00) for D0 atomic contraband trades directly with the void pool.</SM_BlackMarketGizmoDesc>
-  <SM_BlackMarketGizmoDescHeat>Open the encrypted nighttime black market channel (21:00–05:00). Current trace heat: {0}% ({1}).</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketGizmoDesc>Open the encrypted black market channel (opens randomly every 3–7 days, then cools down 3–7 days) for D0 atomic contraband trades directly with the void pool.</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>Open the encrypted black market channel (opens randomly every 3–7 days, then cools down 3–7 days). Current trace heat: {0}% ({1}).</SM_BlackMarketGizmoDescHeat>
   <SM_BlackMarketInspectHeat>Black market trace heat: {0}% ({1})</SM_BlackMarketInspectHeat>
-  <SM_BlackMarketTitle>Nighttime Black Market Radio</SM_BlackMarketTitle>
-  <SM_BlackMarketTimeOpen>Local {0}:00  |  Night window OPEN (21:00–05:00)</SM_BlackMarketTimeOpen>
-  <SM_BlackMarketTimeClosed>Local {0}:00  |  Closed (opens in {1}h at 21:00)</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTitle>Encrypted Black Market Radio</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>Local {0}:00  |  Channel OPEN</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>Local {0}:00  |  Closed (opens in {1}h)</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketWindowOpen>Black market channel OPEN  |  {0}h remaining (3–7d cooldown after closing)</SM_BlackMarketWindowOpen>
+  <SM_BlackMarketWindowCooldown>Channel cooling down  |  Next random opening in {0}</SM_BlackMarketWindowCooldown>
+  <SM_BlackMarketAutoOpenedToast>Black market channel is now OPEN! {0} contraband offers available for the next {1}h.</SM_BlackMarketAutoOpenedToast>
+  <SM_BlackMarketDaysUnit>{0}d</SM_BlackMarketDaysUnit>
+  <SM_BlackMarketHoursUnit>{0}h</SM_BlackMarketHoursUnit>
   <SM_BlackMarketTabBuy>Buy Contraband</SM_BlackMarketTabBuy>
   <SM_BlackMarketTabSell>Sell Surplus</SM_BlackMarketTabSell>
   <SM_BlackMarketSilverAndHeat>Pool Silver: {0}  |  Trace Heat: {1}% ({2})  |  Trace Risk: {3}%</SM_BlackMarketSilverAndHeat>
   <SM_BlackMarketHeatHint>Natural decay: -{0}%/day  |  Completed trades: {1}  |  Traces triggered: {2}</SM_BlackMarketHeatHint>
   <SM_BlackMarketCallBtn>Tune Black Market</SM_BlackMarketCallBtn>
-  <SM_BlackMarketSessionOpenedMsg>Encrypted black market broadcast tuned: {0} contraband offers available tonight.</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionOpenedMsg>Encrypted black market broadcast tuned: {0} contraband offers available.</SM_BlackMarketSessionOpenedMsg>
   <SM_BlackMarketSessionRemain>Channel live: {0}h remaining</SM_BlackMarketSessionRemain>
   <SM_BlackMarketCooldownRemain>Radio cooldown: {0}h remaining</SM_BlackMarketCooldownRemain>
-  <SM_BlackMarketNoOffers>No matching offers remain in tonight's broadcast.</SM_BlackMarketNoOffers>
+  <SM_BlackMarketCooldownRemainDays>Radio cooling down: {0} until next opening</SM_BlackMarketCooldownRemainDays>
+  <SM_BlackMarketNoOffers>No matching offers remain in this broadcast.</SM_BlackMarketNoOffers>
   <SM_BlackMarketContrabandTag>Contraband</SM_BlackMarketContrabandTag>
   <SM_BlackMarketPriceCol>{0} Ag</SM_BlackMarketPriceCol>
   <SM_BlackMarketStockCol>Stock: {0}</SM_BlackMarketStockCol>
@@ -469,16 +475,17 @@
   <SM_BlackMarketDenyResearch>Requires Stage II research (Folded Array Mechanism) to unlock encrypted black market radio.</SM_BlackMarketDenyResearch>
   <SM_BlackMarketDenyNoCore>No active powered storage core on this map.</SM_BlackMarketDenyNoCore>
   <SM_BlackMarketDenySilent>Blocked while Emergency Silent readiness mode is active.</SM_BlackMarketDenySilent>
-  <SM_BlackMarketDenyDaytime>Black market channel is only open at night (21:00–05:00). Opens in {0}h.</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyDaytime>Black market channel is not open yet. Opens in {0}h.</SM_BlackMarketDenyDaytime>
   <SM_BlackMarketDenyCooldown>Broadcast transceiver cooling down ({0}h remaining).</SM_BlackMarketDenyCooldown>
-  <SM_BlackMarketDenyNoSession>No live broadcast tonight. Click "Tune Black Market" during night hours.</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenyCooldownDays>Black market radio is cooling down; next random opening in {0}.</SM_BlackMarketDenyCooldownDays>
+  <SM_BlackMarketDenyNoSession>No live broadcast right now. Wait for the next 3–7 day random opening or tune once cooldown ends.</SM_BlackMarketDenyNoSession>
   <SM_BlackMarketDenySilver>Insufficient unreserved silver in the void pool.</SM_BlackMarketDenySilver>
   <SM_BlackMarketDenySpace>Settlement blocked. Check the map intake filter and available slots for incoming goods or silver.</SM_BlackMarketDenySpace>
   <SM_BlackMarketDenyStock>Insufficient unreserved item stock in the void pool.</SM_BlackMarketDenyStock>
   <SM_BlackMarketDenyGeneric>Black market trade could not be completed.</SM_BlackMarketDenyGeneric>
   <SM_BlackMarketTraceTitle>Black Market Signal Traced!</SM_BlackMarketTraceTitle>
   <SM_BlackMarketTraceBodyRaid>Hostile raiders triangulated your encrypted black market transmissions at {0}% trace heat and are moving in! The black market channel has entered emergency lockout and heat has partially dissipated.</SM_BlackMarketTraceBodyRaid>
-  <SM_BlackMarketTraceBodyLockout>Hostile monitors triangulated your encrypted black market transmissions at {0}% trace heat! Your transceiver executed an emergency frequency dump and entered a 24h radio blackout.</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketTraceBodyLockout>Hostile monitors triangulated your encrypted black market transmissions at {0}% trace heat! Your transceiver executed an emergency frequency dump and entered a 3–7 day radio cooldown.</SM_BlackMarketTraceBodyLockout>
   <SM_BlackMarketDebugResetMsg>[DEV] Reset black market trace heat and radio cooldown.</SM_BlackMarketDebugResetMsg>
   <SM_BlackMarketDebugHeatMsg>[DEV] Black market trace heat increased to {0}%.</SM_BlackMarketDebugHeatMsg>
   <SM_S34GizmoLabel>Milestones &amp; skins</SM_S34GizmoLabel>
@@ -548,10 +555,11 @@
   <SM_EndpointInspectLinked>Void storage endpoint linked ({0} / {1} slots)</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>Void storage endpoint offline</SM_EndpointInspectOffline>
   <SM_MapFilter>Map intake filter</SM_MapFilter>
-  <SM_MapFilterHint>Sets which items can enter this map's void pool and sets hauling priority for all map hoppers automatically. Existing stock stays available; disable to remove restrictions.</SM_MapFilterHint>
+  <SM_MapFilterHint>Sets which items can enter this map's void pool and sets hauling priority for all map hoppers immediately as you edit. Existing stock stays available; disable to remove restrictions.</SM_MapFilterHint>
   <SM_MapFilterRejected>Blocked by map intake filter</SM_MapFilterRejected>
   <SM_FilterDisable>Disable map filter</SM_FilterDisable>
   <SM_FilterApply>Apply filter</SM_FilterApply>
+  <SM_FilterAutoApplyHint>Changes apply and sync to all hoppers immediately</SM_FilterAutoApplyHint>
   <SM_SortName>Sort by name</SM_SortName>
   <SM_SortAvailable>Most free first</SM_SortAvailable>
   <SM_NoMatches>No matching items. Clear the search or change the filter.</SM_NoMatches>
@@ -754,8 +762,8 @@
   <SM_WhatsNewTips>Tips &amp; hotkeys</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>Latest Release  v{0}  (Updated: {1})</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>Recent Dated Releases</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.0.5 -->
-  <SM_WhatsNewHighlights>Added full Russian localization covering UI, buildings, research, chips, nutrition synthesis, and all optional DLC/mod definitions\nSpecial thanks: Яндекс.Мразь for requesting Russian localization</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.0 -->
+  <SM_WhatsNewHighlights>Complete RimWorld 1.7 core-layer adaptation (turrets/mortars, medicine, dyeing, interactions, quests, Archites &amp; Xenogerm, prisoner/hemogen, drug &amp; stock quotas, travel food) + Terminal On-Demand &amp; 16 third-party bridges (incl. DMS Synthriada gene farm) + 3–7 day random Black Market with top-left toast + vanilla-like instant auto-apply Storage Filter.</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>Build Your First Core &amp; Hopper | Research Field Electromechanical Storage, build a Prototype Sorting Core and an Intake Hopper, and power both. The core acts as a withdrawal point immediately and upgrades in-place all the way to the infinite Eternal Void Core.\nSet Map-Wide Intake Filter | Open Storage Filter on the Main Core to control what every hopper on the map accepts and at what hauling priority; stored food freezes freshness indefinitely.\nOpen the Unified Control Hub | Press I or U (or click "Storage" on the main bar) to open or close the hub; hold Shift if a selected building shares the key. Use the left sidebar for Inventory, Nutrition, Factory, Wallet &amp; Black Market, Chips, and Cross-Map Logistics.\nExpand Terminals &amp; Automation | At Stage II, place Wall Terminals and 10W Floor Anchors beside workbenches, hospitals, and dining rooms. At Stage III, place Auto-Fabrication Terminals on bench chair spots (including Mines 2.0, Rimefeller, and DMS Sealed-Automatroid Constructors) with a Mainframe Server.\nLock Meals &amp; Enable Life-Support Chips | Build a Nutrient Matter Synthesizer, lock your preferred main meal servings in the Nutrition tab, and customize group permissions plus the 50% nutrition chip threshold in Chip Policy.</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>Quick Inventory Withdrawals | Click any item to inspect stats, Take 1 / Stack / Custom / All, or directly install minified buildings. On the withdraw button: Left-click = 1 stack, Ctrl = 1, Shift = all, Right-click = custom amount.\nLock Valuable Stock | Click Lock in the Inventory inspector to protect rare weapons, armor, or reserved supplies from workbench bills and black-market auto-selling.\nTop-Left Notice &amp; Cryo Balance | Use the highlighted "Top-left Notice: ON/OFF" toggle at the top-right of the Nutrition tab; place a Storage Core and Mainframe Server in the same room so cryo cooling naturally balances server heat.\nCombat Defense &amp; Emergency Recovery | Switch Readiness to Combat Defense during raids to stop hopper sweeping. Destroyed cores or ship bulkheads seal contents into a Cryo-Vault or Blackbox Escape Pod with zero loss.\nReopen Anytime | Even if you disable automatic popups permanently, reopen this guide anytime via "What's new &amp; help" at the bottom-left of the Control Hub or in Mod Settings.</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v1.9.1 (2026-12-28) | Added a three-page guide, meal stock targets and automatic mech repairs. Updated server cooling and DMS support.\nv1.9.0 (2026-12-27) | Added Stage III Auto-Fabrication Terminal, Lv.1–Lv.4 Fabrication Mainframe Server, 1x1 Nutrient Matter Synthesizer, icebox Special Nutrient Paste with 12 buffs, unified map-wide hopper rules, and surgery menu sensing.\nv1.8.1 (2026-12-27) | Added release notice dialog, fixed I/U hotkey toggling, and added cyan Void Area Sweep icon.\nv1.8.0 (2026-12-26) | Introduced the Unified Control Hub, right-side quick inspector drawer, visual telemetry bar, and main-bar button.\nv1.7.0 (2026-12-26) | Added ground caravan trading, warden/animal/drug loops, cryo core cooling, orbital scan evasion, and Combat Extended ammo bridge.</SM_WhatsNewHistory>
@@ -1016,7 +1024,7 @@
   <SM_RfStatusSiphon>Linked to chemfuel siphon: {0} (auto-feeding chemfuel)</SM_RfStatusSiphon>
   <SM_RfStatusIdle>Rimefeller machine idle: {0}</SM_RfStatusIdle>
   <SM_FilterGizmoMapLabel>Storage filter</SM_FilterGizmoMapLabel>
-  <SM_FilterGizmoMapDesc>Open the Main Core's map-wide intake storage filter and hopper hauling priority (automatically synced to all hoppers on this map).</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoMapDesc>Open the Main Core's map-wide intake storage filter and hopper hauling priority (changes apply and sync immediately to all hoppers on this map).</SM_FilterGizmoMapDesc>
   <SM_FilterGizmoHopperDesc>Open the Main Core's map-wide intake storage filter (all hoppers strictly follow the Main Core's storage rules and priority).</SM_FilterGizmoHopperDesc>
   <SM_FilterHopperPriorityBtn>Map hopper priority: {0}</SM_FilterHopperPriorityBtn>
   <SM_FilterQuickAll>Allow all</SM_FilterQuickAll>
@@ -1062,6 +1070,8 @@
   <SM_CaravanRollbackIncomplete>Some supplies could not be returned. Check caravan packs, storage and nearby ground.</SM_CaravanRollbackIncomplete>
   <SM_ShardUnavailable>Could not gather enough shards. Check stock, terminal access and safe reachable drop cells.</SM_ShardUnavailable>
   <SM_SupplyShelf>Void supply shelf</SM_SupplyShelf>
+  <SM_TerminalDemand>On-demand terminal supply</SM_TerminalDemand>
+  <SM_TerminalDemandDesc>Map-wide, off by default. If a vanilla search for a specific stackable material fails and no supply shelf is assigned to it, the system can drop up to one stack at a reachable terminal and retry the search. For a specified quantity, it supplies only the shortfall. Previews can also trigger a withdrawal.</SM_TerminalDemandDesc>
   <SM_SupplyShelfDesc>Supply allowed stackable materials from an active terminal. Regular mode restocks one stack per material when it runs out. Pawns and other mods can use these items. Turning this off leaves them in place.</SM_SupplyShelfDesc>
   <SM_SupplyShelfPriority>Set the storage priority to Critical first.</SM_SupplyShelfPriority>
   <SM_SupplyOnDemand>Restock on demand</SM_SupplyOnDemand>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace StorageMechanism
 {
@@ -267,15 +268,33 @@ namespace StorageMechanism
             {
                 return false;
             }
-            if (pawn != null ? unit.IsForbidden(pawn) : unit.IsForbidden(Faction.OfPlayer))
+            // Storage units live behind the network; pawn Allowed Areas apply to the accessed Terminal/Shelf, not the backend unit.
+            if (unit.IsForbidden(Faction.OfPlayer) || stack.IsForbidden(Faction.OfPlayer))
             {
                 return false;
             }
-            if (pawn != null ? stack.IsForbidden(pawn) : stack.IsForbidden(Faction.OfPlayer))
+            if (pawn != null && IsStackForbiddenForPawnLord(stack, pawn))
             {
                 return false;
             }
             return true;
+        }
+
+        private static bool IsStackForbiddenForPawnLord(Thing stack, Pawn pawn)
+        {
+            if (!ForbidUtility.CaresAboutForbidden(pawn, cellTarget: false)) return false;
+            Lord lord = pawn.GetLord();
+            if (lord != null && lord.extraForbiddenThings.Contains(stack)) return true;
+            var lords = pawn.MapHeld?.lordManager?.lords;
+            if (lords == null) return false;
+            for (int i = 0; i < lords.Count; i++)
+            {
+                Lord other = lords[i];
+                if (other != lord && other.CurLordToil is LordToil_Ritual ritual &&
+                    ritual.ReservedThings.Contains(stack))
+                    return true;
+            }
+            return false;
         }
 
         public int AvailableToWithdraw(Thing stack, object owner = null)

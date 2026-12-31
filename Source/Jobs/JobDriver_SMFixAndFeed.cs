@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 using Verse.AI;
 
@@ -74,6 +75,31 @@ namespace StorageMechanism
 
         protected abstract Job MakeFeedJob(Pawn recipient, Thing food);
 
+        private bool IsValidFeedPatientNow(Pawn recipient, Thing food)
+        {
+            if (recipient == null || recipient.Dead || !recipient.Spawned || recipient.Map != pawn.Map ||
+                food == null || food.Destroyed)
+            {
+                return false;
+            }
+            if (recipient.IsPrisonerOfColony)
+            {
+                if (recipient.guest == null || !recipient.guest.PrisonerIsSecure ||
+                    recipient.InAggroMentalState || recipient.IsFormingCaravan())
+                {
+                    return false;
+                }
+            }
+            if (food.def == ThingDefOf.HemogenPack)
+            {
+                return SMCoreFacilitiesCareHelper.CanAdministerHemogenNow(recipient, job.playerForced);
+            }
+            if (!FeedPatientUtility.IsHungry(recipient)) return false;
+            return recipient.IsPrisonerOfColony
+                ? WardenFeedUtility.ShouldBeFed(recipient)
+                : FeedPatientUtility.ShouldBeFed(recipient);
+        }
+
         private void EnsureFinalizer()
         {
             if (finalizerRegistered) return;
@@ -83,7 +109,8 @@ namespace StorageMechanism
                 Pawn recipient = job.targetB.Thing as Pawn;
                 Thing food = withdrawn ? TargetStack : null;
                 if (condition == JobCondition.Succeeded && food != null && !food.Destroyed
-                    && recipient != null && !recipient.Dead && recipient.Spawned && recipient.Map == pawn.Map)
+                    && recipient != null && !recipient.Dead && recipient.Spawned && recipient.Map == pawn.Map
+                    && (!(this is JobDriver_SMFeedPatientFromPool) || IsValidFeedPatientNow(recipient, food)))
                 {
                     return MakeFeedJob(recipient, food);
                 }
@@ -113,9 +140,11 @@ namespace StorageMechanism
             {
                 Pawn recipient = job.targetB.Pawn;
                 Thing food = TargetStack;
-                if (recipient == null || recipient.Dead || recipient.Map != pawn.Map ||
-                    (this is JobDriver_SMFeedPatientFromPool && (!FeedPatientUtility.IsHungry(recipient) || !FeedPatientUtility.ShouldBeFed(recipient))) ||
-                    food == null || food.Destroyed || !food.IngestibleNow || !FoodUtility.WillEat(recipient, food, pawn) ||
+                bool isHemogen = food?.def != null && food.def == ThingDefOf.HemogenPack;
+                bool recipientOk = recipient != null && !recipient.Dead && recipient.Map == pawn.Map &&
+                    (!(this is JobDriver_SMFeedPatientFromPool) || IsValidFeedPatientNow(recipient, food));
+                if (!recipientOk || food == null || food.Destroyed ||
+                    (!isHemogen && (!food.IngestibleNow || !FoodUtility.WillEat(recipient, food, pawn))) ||
                     !TryWithdrawAtTerminal(pawn.inventory?.innerContainer, job.count, out _))
                 {
                     EndJobWith(JobCondition.Incompletable);

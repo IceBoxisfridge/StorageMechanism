@@ -382,6 +382,20 @@ namespace StorageMechanism
                 return;
             }
 
+            if (bill is Bill_Medical medicalBill && IsVaultStoredThing(medicalBill.xenogerm))
+            {
+                MapComponent_StoragePool xgPool = MapComponent_StoragePool.Get(pawn?.Map);
+                if (xgPool == null || !xgPool.AllowsAutoWithdraw ||
+                    !(medicalBill.xenogerm.holdingOwner?.Owner is Building_SMStorageUnit xgUnit) ||
+                    !xgUnit.IsActive || xgUnit.Map != pawn.Map ||
+                    !xgPool.IsStackUsable(medicalBill.xenogerm, pawn) ||
+                    xgPool.AvailableToWithdraw(medicalBill.xenogerm, null) < 1)
+                {
+                    __result = null;
+                    return;
+                }
+            }
+
             // Default mode: colonist walks to nearest Terminal to pick up ingredients first!
             // Stage IV SM_DirectLinkChip (or directWorkbenchSupply setting) skips terminal walk and
             // atomically locks & withdraws all bill ingredients at DoBill job start.

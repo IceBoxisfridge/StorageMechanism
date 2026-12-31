@@ -443,21 +443,27 @@
   <SM_BlackMarketHeatHigh>Высокий</SM_BlackMarketHeatHigh>
   <SM_BlackMarketHeatCritical>Критический</SM_BlackMarketHeatCritical>
   <SM_BlackMarketGizmoLabel>Рация чёрного рынка</SM_BlackMarketGizmoLabel>
-  <SM_BlackMarketGizmoDesc>Открыть шифрованный ночной канал чёрного рынка (21:00–05:00) для атомарных сделок контрабандой D0 напрямую из пула пустоты.</SM_BlackMarketGizmoDesc>
-  <SM_BlackMarketGizmoDescHeat>Открыть шифрованный ночной канал чёрного рынка (21:00–05:00). Текущий след/нагрев: {0}% ({1}).</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketGizmoDesc>Открыть шифрованный канал чёрного рынка (открывается случайно каждые 3–7 дн., затем перезарядка 3–7 дн.) для атомарных сделок контрабандой D0 напрямую из пула пустоты.</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>Открыть шифрованный канал чёрного рынка (открывается случайно каждые 3–7 дн., затем перезарядка 3–7 дн.). Текущий след/нагрев: {0}% ({1}).</SM_BlackMarketGizmoDescHeat>
   <SM_BlackMarketInspectHeat>Уровень следа чёрного рынка: {0}% ({1})</SM_BlackMarketInspectHeat>
-  <SM_BlackMarketTitle>Ночная рация чёрного рынка</SM_BlackMarketTitle>
-  <SM_BlackMarketTimeOpen>Местное время {0}:00  |  Ночное окно ОТКРЫТО (21:00–05:00)</SM_BlackMarketTimeOpen>
-  <SM_BlackMarketTimeClosed>Местное время {0}:00  |  Закрыто (откроется через {1} ч в 21:00)</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTitle>Шифрованная рация чёрного рынка</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>Местное время {0}:00  |  Канал ОТКРЫТ</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>Местное время {0}:00  |  Закрыто (откроется через {1} ч)</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketWindowOpen>Канал чёрного рынка ОТКРЫТ  |  осталось {0} ч (перезарядка 3–7 дн. после закрытия)</SM_BlackMarketWindowOpen>
+  <SM_BlackMarketWindowCooldown>Канал на перезарядке  |  следующее случайное открытие через {0}</SM_BlackMarketWindowCooldown>
+  <SM_BlackMarketAutoOpenedToast>Канал чёрного рынка ОТКРЫТ! Доступно предложений контрабанды: {0} (открыто на {1} ч).</SM_BlackMarketAutoOpenedToast>
+  <SM_BlackMarketDaysUnit>{0} дн.</SM_BlackMarketDaysUnit>
+  <SM_BlackMarketHoursUnit>{0} ч</SM_BlackMarketHoursUnit>
   <SM_BlackMarketTabBuy>Купить контрабанду</SM_BlackMarketTabBuy>
   <SM_BlackMarketTabSell>Сбыть излишки</SM_BlackMarketTabSell>
   <SM_BlackMarketSilverAndHeat>Серебро в пуле: {0}  |  Нагрев: {1}% ({2})  |  Риск перехвата: {3}%</SM_BlackMarketSilverAndHeat>
   <SM_BlackMarketHeatHint>Естественный спад: -{0}%/день  |  Сделок: {1}  |  Перехватов: {2}</SM_BlackMarketHeatHint>
   <SM_BlackMarketCallBtn>Настроить частоту</SM_BlackMarketCallBtn>
-  <SM_BlackMarketSessionOpenedMsg>Шифрованный эфир чёрного рынка пойман: сегодня доступно предложений контрабанды — {0}.</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionOpenedMsg>Шифрованный эфир чёрного рынка пойман: доступно предложений контрабанды — {0}.</SM_BlackMarketSessionOpenedMsg>
   <SM_BlackMarketSessionRemain>Канал активен: осталось {0} ч</SM_BlackMarketSessionRemain>
   <SM_BlackMarketCooldownRemain>Перезарядка рации: осталось {0} ч</SM_BlackMarketCooldownRemain>
-  <SM_BlackMarketNoOffers>В сегодняшнем эфире больше нет подходящих предложений.</SM_BlackMarketNoOffers>
+  <SM_BlackMarketCooldownRemainDays>Перезарядка рации: {0} до следующего открытия</SM_BlackMarketCooldownRemainDays>
+  <SM_BlackMarketNoOffers>В текущем эфире больше нет подходящих предложений.</SM_BlackMarketNoOffers>
   <SM_BlackMarketContrabandTag>Контрабанда</SM_BlackMarketContrabandTag>
   <SM_BlackMarketPriceCol>{0} Ag</SM_BlackMarketPriceCol>
   <SM_BlackMarketStockCol>Запас: {0}</SM_BlackMarketStockCol>
@@ -469,16 +475,17 @@
   <SM_BlackMarketDenyResearch>Требуется исследование II этапа («Механизм свёрнутого массива») для доступа к шифрованной рации чёрного рынка.</SM_BlackMarketDenyResearch>
   <SM_BlackMarketDenyNoCore>На карте нет активного подключённого ядра хранения.</SM_BlackMarketDenyNoCore>
   <SM_BlackMarketDenySilent>Заблокировано в режиме готовности «Аварийная тишина».</SM_BlackMarketDenySilent>
-  <SM_BlackMarketDenyDaytime>Канал чёрного рынка открыт только ночью (21:00–05:00). Откроется через {0} ч.</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyDaytime>Канал чёрного рынка ещё не открыт. Откроется через {0} ч.</SM_BlackMarketDenyDaytime>
   <SM_BlackMarketDenyCooldown>Приёмопередатчик остывает (осталось {0} ч).</SM_BlackMarketDenyCooldown>
-  <SM_BlackMarketDenyNoSession>Сегодня эфир не пойман. Нажмите «Настроить частоту» в ночные часы.</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenyCooldownDays>Рация чёрного рынка на перезарядке; следующее случайное открытие через {0}.</SM_BlackMarketDenyCooldownDays>
+  <SM_BlackMarketDenyNoSession>Сейчас эфир не активен. Дождитесь случайного открытия каждые 3–7 дн. или настройте частоту после перезарядки.</SM_BlackMarketDenyNoSession>
   <SM_BlackMarketDenySilver>Недостаточно свободного серебра в пуле пустоты.</SM_BlackMarketDenySilver>
   <SM_BlackMarketDenySpace>Расчёт заблокирован. Проверьте фильтр приёма карты и свободные ячейки для товаров или серебра.</SM_BlackMarketDenySpace>
   <SM_BlackMarketDenyStock>Недостаточно свободного запаса предмета в пуле пустоты.</SM_BlackMarketDenyStock>
   <SM_BlackMarketDenyGeneric>Сделку на чёрном рынке не удалось завершить.</SM_BlackMarketDenyGeneric>
   <SM_BlackMarketTraceTitle>Сигнал чёрного рынка перехвачен!</SM_BlackMarketTraceTitle>
   <SM_BlackMarketTraceBodyRaid>Враждебные рейдеры запеленговали ваши шифрованные передачи чёрного рынка при {0}% нагрева и уже идут в атаку! Канал экстренно заблокирован, часть нагрева рассеялась.</SM_BlackMarketTraceBodyRaid>
-  <SM_BlackMarketTraceBodyLockout>Враждебные перехватчики запеленговали ваши передачи чёрного рынка при {0}% нагрева! Рация выполнила аварийный сброс частот и ушла в 24-часовую радиотишину.</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketTraceBodyLockout>Враждебные перехватчики запеленговали ваши передачи чёрного рынка при {0}% нагрева! Рация выполнила аварийный сброс частот и ушла на перезарядку (3–7 дн.).</SM_BlackMarketTraceBodyLockout>
   <SM_BlackMarketDebugResetMsg>[DEV] Нагрев чёрного рынка и перезарядка рации сброшены.</SM_BlackMarketDebugResetMsg>
   <SM_BlackMarketDebugHeatMsg>[DEV] Нагрев чёрного рынка увеличен до {0}%.</SM_BlackMarketDebugHeatMsg>
   <SM_S34GizmoLabel>Вехи и скины</SM_S34GizmoLabel>
@@ -548,10 +555,11 @@
   <SM_EndpointInspectLinked>Узел пустотного хранилища подключён ({0} / {1} яч.)</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>Узел пустотного хранилища отключён</SM_EndpointInspectOffline>
   <SM_MapFilter>Фильтр приёма карты</SM_MapFilter>
-  <SM_MapFilterHint>Задаёт, какие предметы могут поступать в пул пустоты этой карты, и автоматически задаёт приоритет переноски для всех бункеров. Уже хранимые вещи остаются доступны; отключите для снятия ограничений.</SM_MapFilterHint>
+  <SM_MapFilterHint>Задаёт, какие предметы могут поступать в пул пустоты этой карты, и мгновенно применяет изменения и приоритет переноски ко всем бункерам. Уже хранимые вещи остаются доступны; отключите для снятия ограничений.</SM_MapFilterHint>
   <SM_MapFilterRejected>Заблокировано фильтром приёма карты</SM_MapFilterRejected>
   <SM_FilterDisable>Отключить фильтр</SM_FilterDisable>
   <SM_FilterApply>Применить фильтр</SM_FilterApply>
+  <SM_FilterAutoApplyHint>Изменения применяются и синхронизируются мгновенно</SM_FilterAutoApplyHint>
   <SM_SortName>По названию</SM_SortName>
   <SM_SortAvailable>Сначала свободные</SM_SortAvailable>
   <SM_NoMatches>Нет подходящих предметов. Очистите поиск или измените фильтр.</SM_NoMatches>
@@ -754,8 +762,8 @@
   <SM_WhatsNewTips>Советы и клавиши</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>Текущая версия  v{0}  (Обновлено: {1})</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>Последние обновления с датами</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.0.5 -->
-  <SM_WhatsNewHighlights>Добавлена полная русская локализация: интерфейс, постройки, исследования, чипы, синтез питания и все опциональные модули DLC\nОсобая благодарность: Яндекс.Мразь за запрос русской локализации</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.0 -->
+  <SM_WhatsNewHighlights>Полная адаптация ядра RimWorld 1.7 (турели/миномёты, медикаменты, покраска, интеракции, задания, ксеногерм, пленники/гемоген, препараты и паёк) + выдача по запросу с терминалов и 16 мостов модов (вкл. DMS Synthriada) + чёрный рынок каждые 3–7 дн. с уведомлением + мгновенное автоприменение фильтра склада.</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>Постройте первое ядро и бункер | Изучите «Полевое электромеханическое хранение», постройте прототип сортировочного ядра и приёмный бункер, затем подключите питание. Ядро сразу служит точкой выдачи и улучшается на месте вплоть до бесконечного ядра вечной пустоты.\nНастройте фильтр приёма карты | Откройте «Фильтр склада» на главном ядре, чтобы задать допустимые предметы и приоритет переноски сразу для всех бункеров карты; еда в хранилище не портится.\nОткройте единую панель управления | Нажмите I или U (либо кнопку «Склад» на нижней панели) для открытия/закрытия окна; зажмите Shift, если выбранная постройка использует ту же клавишу. Боковое меню ведёт к инвентарю, питанию, производству, казне, чипам и межкартовой логистике.\nРасширьте терминалы и автоматизацию | На II этапе разместите настенные терминалы и 10-ваттные половые якоря у верстаков, госпиталей и столовых. На III этапе ставьте терминалы автопроизводства на стулья верстаков (включая Mines 2.0, Rimefeller и автономные конструкторы DMS) вместе с главным сервером.\nЗафиксируйте блюда и включите чипы | Постройте синтезатор питательных веществ, задайте целевой запас основного блюда во вкладке «Питание» и настройте права групп плюс порог 50% для чипов питания в «Политике чипов».</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>Быстрое извлечение из инвентаря | Нажмите на любой предмет для осмотра, выбора «Взять 1 / стопку / своё / всё» или мгновенной установки упакованных построек. На кнопке выдачи: ЛКМ = 1 стопка, Ctrl = 1 шт., Shift = всё, ПКМ = своё число.\nЗащитите ценные запасы | Нажмите «Блок.» в инспекторе инвентаря, чтобы защитить редкое оружие, броню и резервы от верстаков и автопродажи на чёрном рынке.\nУведомления и криобаланс | Переключатель «Уведомления слева: ВКЛ/ВЫКЛ» находится в правом верхнем углу вкладки «Питание»; ставьте ядро хранения и главный сервер в одной комнате, чтобы криоохлаждение уравновешивало нагрев сервера.\nБоевая оборона и аварийное спасение | Во время рейдов переключите готовность на «Боевую оборону», чтобы остановить сбор бункеров. Уничтоженные ядра и переборки запечатывают всё в криохранилище или чёрный ящик без потерь.\nВсегда можно открыть снова | Даже если отключить автопоказ навсегда, вы всегда откроете эту справку кнопкой «Обновления и справка» внизу слева панели управления или в настройках мода.</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v1.9.1 (2026-12-28) | Добавлено трёхстраничное руководство, фиксация запаса блюд и авторемонт мехов. Обновлено охлаждение серверов и поддержка DMS.\nv1.9.0 (2026-12-27) | Добавлены терминал автопроизводства III этапа, главный сервер ур. 1–4, синтезатор питания 1×1, паста icebox с 12 баффами, единые правила бункеров и видимость для хирургии.\nv1.8.1 (2026-12-27) | Добавлено окно обновлений, исправлены клавиши I/U и добавлена бирюзовая иконка пустотного сбора.\nv1.8.0 (2026-12-26) | Введена единая панель управления, правая панель быстрого осмотра, полоса телеметрии и кнопка на нижней панели.\nv1.7.0 (2026-12-26) | Добавлены наземная торговля караванами, циклы надзирателей/животных/препаратов, криоохлаждение ядер, уклонение от сканирования и мост боепитания Combat Extended.</SM_WhatsNewHistory>
@@ -1016,7 +1024,7 @@
   <SM_RfStatusSiphon>Связан с сифоном химтоплива: {0} (автоподача химтоплива)</SM_RfStatusSiphon>
   <SM_RfStatusIdle>Станок Rimefeller простаивает: {0}</SM_RfStatusIdle>
   <SM_FilterGizmoMapLabel>Фильтр склада</SM_FilterGizmoMapLabel>
-  <SM_FilterGizmoMapDesc>Открыть общекартовый фильтр приёма главного ядра и приоритет бункеров (автоматически синхронизируется со всеми бункерами карты).</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoMapDesc>Открыть общекартовый фильтр приёма главного ядра и приоритет бункеров (изменения применяются и синхронизируются мгновенно со всеми бункерами карты).</SM_FilterGizmoMapDesc>
   <SM_FilterGizmoHopperDesc>Открыть общекартовый фильтр приёма главного ядра (все бункеры строго следуют правилам и приоритету главного ядра).</SM_FilterGizmoHopperDesc>
   <SM_FilterHopperPriorityBtn>Приоритет бункеров карты: {0}</SM_FilterHopperPriorityBtn>
   <SM_FilterQuickAll>Разрешить всё</SM_FilterQuickAll>
@@ -1062,6 +1070,8 @@
   <SM_CaravanRollbackIncomplete>Часть припасов не удалось вернуть. Проверьте рюкзаки каравана, хранилище и землю рядом.</SM_CaravanRollbackIncomplete>
   <SM_ShardUnavailable>Не удалось собрать достаточно осколков. Проверьте запас, доступ к терминалу и свободные безопасные клетки выгрузки.</SM_ShardUnavailable>
   <SM_SupplyShelf>Пустотный стеллаж снабжения</SM_SupplyShelf>
+  <SM_TerminalDemand>Выдача материалов по запросу</SM_TerminalDemand>
+  <SM_TerminalDemandDesc>Действует на всей карте. По умолчанию выключено. Если обычный поиск конкретного материала, который можно складывать в стопки, не дал результата и за этим материалом не закреплён стеллаж снабжения, система может выложить до одной стопки у доступного терминала и повторить поиск. Если задано количество, выдаётся только недостающее. Предпросмотр тоже может вызвать выдачу.</SM_TerminalDemandDesc>
   <SM_SupplyShelfDesc>Поставлять разрешённые складываемые материалы из активного терминала. В обычном режиме держит по одной стопке каждого материала и пополняет после расхода. Этими вещами могут пользоваться поселенцы и другие моды. Отключение оставляет вещи на месте.</SM_SupplyShelfDesc>
   <SM_SupplyShelfPriority>Сначала установите приоритет склада «Критический».</SM_SupplyShelfPriority>
   <SM_SupplyOnDemand>Пополнение по запросу</SM_SupplyOnDemand>

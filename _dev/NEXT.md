@@ -1,5 +1,22 @@
 # 接手清單
 
+v2.1.0 原版 1.7 核心層無痛適配完全體＋全 13 座第三方模組橋接實機驗收（2026-12-31）
+- 已在隔離 1.7.5041 無頭環境完成全套實機驗證：`test82`（v2.1.0 隨身藥物／庫存配額／乾糧／Biotech 異種基因植入 17/17）、`test83`（v2.0.9 炮塔／醫療／染髮染衣／通用互動／超凡基因／照護／化學依賴娛樂 43/43）、`test84`（v2.0.8 地面候選與裝填／塗裝 28/28）、`test85`–`test88`＋`CheckShelfRuns.cjs`（原版供應架 40+12 輪 176 項／長程 1111 刻 89 項／多區多架效能 0.139ms 38 項 `bugsObserved=0`）、`test89`（離線 PUAH＋Common Sense 37/37 `bugsObserved=0`）、`test90`（離線 VEF＋Fortified＋Dubs Paint Shop 6/6 橋接 37/37）、`test91`（離線 VQE Generator 標準＋原子加油、DMSAM、DMS Legion AXF12、Dubs Bad Hygiene、Naname Floors、Alpha Genes 全 11/11 橋接 37/37）。
+- 已補上 `docs/MOD_COMPAT_GUIDE.md` 供第三方模組作者免授權無痛適配；並於 `IsStackUsable` 修正允許區誤綁後端儲能核心座標之缺陷（Codex L2 唯讀複審 `VERDICT: PASS`）。
+- 仍待於玩家實際大型存檔副本中觀察長期 TPS 與完整 305 項模組組合的人工操作體驗；公開推送 GitHub／上傳 Steam 創意工坊前需另行確認。
+
+v2.0.8 擴充直掃清單取料與邊界修正（2026-12-31）
+- 已在隔離 1.7.5041 無頭環境驗證：`test70`/`test79`（被禁用／超半徑地面堆不再阻擋出庫＋防驗證器重複出庫、`ReloadableUtility.FindEnoughAmmo` `minCount` 門檻與實機裝填 `Apparel_SmokepopBelt`、原版 `WorkGiver_PaintBuilding` 補染料並實機塗牆）、`test78`（離線實裝 VEF＋Fortified＋Dubs Paint Shop 全 6 座橋接載入、Fortified `PaintWork.TryFindDye` 單堆足額／不足攔截／他人預留隔離、Dubs Paint Shop `WorkGiver_PaintFloors` 補染料）、`test71`–`test72`（終端 49 項＋異邪 Bioferrite 斷復電 23 項）、`test74`–`test76`（原版供應架 40+12 輪／長程 1117 刻／多架效能 0.102ms）、`test77`（PUAH＋Common Sense 實搬改道 37 項 `bugsObserved=0`）。`test73` 為已查明修正的 VEF `CompRefuelable_DualFuel.Props` 反射同名對照。
+- 仍待於玩家完整 305 項模組組合與實存檔副本驗收：VQE Generator 原子加油、DMSAM 航空彈藥、DMS Legion AXF12、Dubs Bad Hygiene 肥料、Naname Floors 與 Alpha Genes 金屬基因之實機場景，以及大型基地長期 TPS。其餘未列入軟反射橋接、僅直接掃清單的第三方工作仍可搭配常備供應架。
+
+v2.0.7 終端按需取料（2026-12-31）
+- test58、59、60、61 驗證無架舊版、指定搜尋、固定用量、預設關閉、存讀檔、優先搜尋、需求合併、貨架優先及原版取入背包。實測記錄見 Gemini 交接。
+- 待驗證玩家完整模組組合與大地圖長期負載。僅掃描清單、任意群組和自訂集合無法安全推定指定品項。留意預覽和不接受既有材料的驗證器。
+
+v2.0.6 待驗收（2026-12-30）
+- 已在隔離 1.7.5041 無頭環境驗證 Pick Up And Haul（與 Common Sense 共存）單物／多物多目的地全程卸貨、`FindMoreToHaul` 串聯取貨、途中重新選架（改離與改入按需架）、同格先卸他物與同種分堆自留容量、搬運三階段存讀檔、徵召中斷與解除徵召自動續卸，以及無 PUAH 原版回歸。
+- 仍須於玩家實際 305 項模組清單、原存檔副本與大地圖長期負載下人工驗收，並確認其他第三方搬運模組之相容表現。測試紀錄與驗證證據見同批 Gemini 交接。
+
 v2.0.4 待驗收（2026-12-30）
 - 已在隔離 1.7.5041 無頭環境驗證：同圖不可達常備架與可達按需架並存、不同允許區與多名工作者／多個按需架並存（修復請求餓死與同小人一般提示繞過）、雙空儲格去重、哈士奇動物搬運、真實電網（發電機＋開關）斷復電、第三方 `customGlobalSearchSet`／`ThingRequestGroup` 對照，以及 41 種庫存定義＋11 請求多架效能基準。
 - 仍待於玩家實際模組組合與存檔副本驗收：第三方自訂搬運工作（如 Pick Up And Haul）、第三方自動機器、多基地大地圖長期 TPS、以及人工操作 UI 完整流程。正式日誌 8 筆 `RKCS_NanoBlade` 已查明屬第三方模組 *The Dead Man's Switch - Control Spine* 失效定義，非本模組缺陷，勿改玩家存檔。

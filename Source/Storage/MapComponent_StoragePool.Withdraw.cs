@@ -64,6 +64,7 @@ namespace StorageMechanism
                 }
                 reabsorbLeases?.PruneExpired(tick);
                 TickSupplyShelves();
+                if (terminalDemand) TickTerminalDemand();
             }
             if (tick % 30 == 0 && recoveryContainer != null && recoveryContainer.Count > 0)
             {
@@ -94,6 +95,7 @@ namespace StorageMechanism
                     else recoveryContainer.Remove(item);
                     continue;
                 }
+                if (TryProcessPendingBurn(item)) continue;
                 // First try re-absorbing into remaining active units.
                 if (TryStoreFromOwner(recoveryContainer, item, item.stackCount) > 0 && (item.Destroyed || !recoveryContainer.Contains(item)))
                 {

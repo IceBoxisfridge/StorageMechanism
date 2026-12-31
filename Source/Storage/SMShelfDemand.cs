@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
@@ -16,8 +17,13 @@ namespace StorageMechanism
         {
             internal ThingDef def;
             internal int pawnId;
+            internal int targetId = -1;
             internal int count; // Zero indicates a general search.
+            internal int minCount; // Minimum total count required to make a job viable.
+            internal bool singleStack; // Caller requires a single stack >= count.
             internal int tick;
+            internal IntVec3 root;
+            internal float radius;
             internal int? inboundSince;
             internal int lastMovementTick;
             internal Dictionary<int, IntVec3> haulerPositions;
@@ -27,6 +33,9 @@ namespace StorageMechanism
         private readonly HashSet<ShelfRequest> deferredRequests = new HashSet<ShelfRequest>();
         private bool checkingIngredients;
 
+        internal bool HasDemandDeliveryEnabled
+            => terminalDemand || (demandShelves != null && demandShelves.Count > 0);
+
         internal bool DemandOnly(Building_Storage shelf) => demandShelves?.Contains(shelf) == true;
 
         internal void ToggleDemand(Building_Storage shelf)
@@ -34,7 +43,12 @@ namespace StorageMechanism
             if (!Supplies(shelf)) return;
             if (demandShelves == null) demandShelves = new List<Building_Storage>();
             if (!demandShelves.Remove(shelf)) demandShelves.Add(shelf);
-            if (demandShelves.Count == 0)
+            ClearDemandRequestsIfIdle();
+        }
+
+        private void ClearDemandRequestsIfIdle()
+        {
+            if ((demandShelves == null || demandShelves.Count == 0) && !terminalDemand)
             {
                 shelfRequests.Clear();
                 requests.Clear();
@@ -44,50 +58,203 @@ namespace StorageMechanism
 
         private void ExposeDemandShelves()
         {
-            if (Scribe.mode == LoadSaveMode.Saving) demandShelves?.RemoveAll(s => !Supplies(s));
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                demandShelves?.RemoveAll(s => !Supplies(s));
+                ClearDemandRequestsIfIdle();
+            }
             Scribe_Collections.Look(ref demandShelves, "smDemandShelves", LookMode.Reference);
         }
 
         internal void NoteMissing(ThingDef def) => RecordRequest(def, -1, 0);
 
-        internal void NoteClosest(ThingDef def, Pawn pawn)
+        internal void NoteClosest(ThingDef def, Pawn pawn, IntVec3 root, float radius, bool prioritized = false, int targetId = -1)
         {
-            if (checkingIngredients) return;
-            RecordRequest(def, pawn.thingIDNumber, 0);
+            if (checkingIngredients || (prioritized && !terminalDemand) || !root.InBounds(map) || !(radius > 0f)) return;
+            RecordRequest(def, pawn.thingIDNumber, 0, root, radius, 0, false, targetId);
+        }
+
+        private static bool HasRadiusConstraint(ShelfRequest request)
+            => request != null && request.root.IsValid && request.radius > 0f && request.radius < 9999f;
+
+        internal static bool IsSafeInteractionStagingDef(ThingDef def)
+            => def != null && def.category == ThingCategory.Item && def.EverHaulable &&
+               def != ThingDefOf.Silver && !def.IsApparel && !def.IsWeapon && !def.MadeFromStuff;
+
+        internal void NoteFixedDemand(Pawn pawn, ThingDef def, int count, int minCount = 0, bool singleStack = false,
+            int targetId = -1, IntVec3 root = default, float radius = 0f)
+        {
+            if (checkingIngredients || pawn?.Spawned != true || pawn.Map != map ||
+                pawn.Faction != Faction.OfPlayer || def == null || count <= 0) return;
+            if (singleStack && count > def.stackLimit) return;
+            if (radius > 0f && (!root.IsValid || !root.InBounds(map))) return;
+            RecordRequest(def, pawn.thingIDNumber, count, root, radius, minCount, singleStack, targetId);
+        }
+
+        internal int CountGroundIngredientsSafe(Pawn pawn, ThingDef def, int cap)
+        {
+            if (cap <= 0 || pawn?.Spawned != true || pawn.Map != map || def == null) return 0;
+            List<Thing> found;
+            checkingIngredients = true;
+            try { found = HaulAIUtility.FindFixedIngredientCount(pawn, def, cap); }
+            finally { checkingIngredients = false; }
+            return cap - MissingCount(found, cap);
+        }
+
+        internal void ResolveDemand(Pawn pawn, ThingDef def, int count = int.MaxValue, int targetId = -1)
+        {
+            if (checkingIngredients || pawn == null || def == null) return;
+            ResolveRequest(def, pawn.thingIDNumber, count, targetId);
+            if (targetId < 0 && terminalDemand && !AssignedToSupplyShelf(def))
+                ResolveRequest(def, pawn.thingIDNumber, 0, -1);
         }
 
         internal void NoteIngredients(Pawn pawn, ThingDef def, int count, List<Thing> found)
         {
             if (checkingIngredients || def == null) return;
             if (MissingCount(found, count) > 0) RecordRequest(def, pawn.thingIDNumber, count);
-            else ResolveRequest(def, pawn.thingIDNumber, count);
+            else
+            {
+                ResolveRequest(def, pawn.thingIDNumber, count, -1);
+                if (terminalDemand && !AssignedToSupplyShelf(def))
+                    ResolveRequest(def, pawn.thingIDNumber, 0, -1);
+            }
         }
 
-        private void RecordRequest(ThingDef def, int pawnId, int count)
+        internal bool CanAcceptDemandMaterial(ThingDef def)
         {
-            if (demandShelves == null || demandShelves.Count == 0 || def == null ||
-                def == ThingDefOf.Shard || !AllowsAutoWithdraw || !ShelfMaterial(def)) return;
+            if (!HasDemandDeliveryEnabled || def == null || def == ThingDefOf.Shard || !AllowsAutoWithdraw)
+                return false;
+            bool useTerminal = terminalDemand && !AssignedToSupplyShelf(def);
+            return useTerminal ? (TerminalMaterial(def) && GetTotalCount(def) > 0) : ShelfMaterial(def);
+        }
+
+        internal int PoolDeliverableCount(Pawn pawn, ThingDef def, int cap)
+        {
+            if (cap <= 0 || def == null || !AllowsAutoWithdraw) return 0;
+            int surplus = Surplus(def);
+            if (surplus <= 0) return 0;
+            int limit = Math.Min(cap, surplus);
+            var stacks = GetStacksOfDef(def);
+            if (stacks == null) return 0;
+            int total = 0;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                Thing item = stacks[i];
+                if (!IsStackUsable(item, pawn) || SMThingLedgerItemOps.IsUniqueInstance(item) ||
+                    !item.questTags.NullOrEmpty()) continue;
+                int avail = AvailableToWithdraw(item);
+                if (avail <= 0) continue;
+                total += Math.Min(limit - total, avail);
+                if (total >= limit) return limit;
+            }
+            return total;
+        }
+
+        internal ThingDef PickAvailableDemandDef(Pawn pawn, IEnumerable<ThingDef> candidates,
+            Func<ThingDef, bool> extraFilter = null, int minRequired = 1)
+        {
+            if (candidates == null || !HasDemandDeliveryEnabled || !AllowsAutoWithdraw) return null;
+            int need = Math.Max(1, minRequired);
+            foreach (ThingDef def in candidates)
+            {
+                if (def == null || !CanAcceptDemandMaterial(def) || GetTotalCount(def) < need) continue;
+                if (extraFilter != null && !extraFilter(def)) continue;
+                if (PoolDeliverableCount(pawn, def, need) >= need) return def;
+            }
+            return null;
+        }
+
+        private void RecordRequest(ThingDef def, int pawnId, int count, IntVec3 root = default, float radius = 0,
+            int minCount = 0, bool singleStack = false, int targetId = -1)
+        {
+            bool shelf = demandShelves != null && demandShelves.Count > 0;
+            if ((!shelf && !terminalDemand) || def == null || def == ThingDefOf.Shard || !AllowsAutoWithdraw) return;
+            if (terminalDemand && (!BasicMaterial(def) || GetTotalCount(def) <= 0)) return;
+            bool useTerminal = terminalDemand && !AssignedToSupplyShelf(def);
+            if (useTerminal)
+            {
+                if (!TerminalMaterial(def)) return;
+                // Fixed quantities supersede broad hints for the same requester.
+                if (count > 0 && targetId < 0) ResolveRequest(def, pawnId, 0, -1);
+            }
+            else if (!shelf || !ShelfMaterial(def)) return;
             int now = NowTick();
             foreach (var request in requests)
             {
-                if (request.def != def || request.pawnId != pawnId || (request.count == 0) != (count == 0))
+                if (request.def != def || request.pawnId != pawnId) continue;
+                if ((request.count == 0) != (count == 0))
+                {
+                    if (useTerminal && count == 0 && request.targetId < 0) return;
                     continue;
+                }
+                if (request.targetId != targetId) continue;
                 request.count = count;
+                request.minCount = minCount;
+                request.singleStack = singleStack;
+                request.targetId = targetId;
+                request.root = root;
+                request.radius = radius;
                 request.tick = shelfRequests[def] = now;
                 return;
             }
-            if (requests.Count >= 32) return;
-            requests.Add(new ShelfRequest { def = def, pawnId = pawnId, count = count, tick = now });
+            if (requests.Count >= 32)
+            {
+                if (GetTotalCount(def) <= 0 || !EvictUnavailableRequest()) return;
+            }
+            requests.Add(new ShelfRequest
+            {
+                def = def,
+                pawnId = pawnId,
+                targetId = targetId,
+                count = count,
+                minCount = minCount,
+                singleStack = singleStack,
+                tick = now,
+                root = root,
+                radius = radius
+            });
             shelfRequests[def] = now;
         }
 
-        private void ResolveRequest(ThingDef def, int pawnId, int count)
+        private bool EvictUnavailableRequest()
+        {
+            ShelfRequest oldest = null;
+            for (int i = 0; i < requests.Count; i++)
+            {
+                ShelfRequest r = requests[i];
+                if (GetTotalCount(r.def) > 0) continue;
+                if (oldest == null || r.tick < oldest.tick) oldest = r;
+            }
+            if (oldest == null) return false;
+            ForgetRequest(oldest);
+            return true;
+        }
+
+        private bool IsTargetBuildingStillValid(Pawn pawn, int targetId)
+        {
+            if (targetId < 0) return true;
+            var buildings = map.listerBuildings?.allBuildingsColonist;
+            if (buildings == null) return false;
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                Building b = buildings[i];
+                if (b == null || b.thingIDNumber != targetId) continue;
+                return b.Spawned && !b.Destroyed && !b.IsForbidden(pawn) &&
+                    pawn.CanReach(b, PathEndMode.Touch, Danger.Deadly);
+            }
+            return false;
+        }
+
+        private void ResolveRequest(ThingDef def, int pawnId, int count, int targetId = -1)
         {
             if (!shelfRequests.ContainsKey(def)) return;
-            foreach (var request in requests)
+            for (int i = requests.Count - 1; i >= 0; i--)
             {
+                var request = requests[i];
                 if (request.def != def || request.pawnId != pawnId || (request.count == 0) != (count == 0) ||
                     request.count > count) continue;
+                if (targetId >= 0 ? request.targetId != targetId : request.targetId >= 0) continue;
                 ForgetRequest(request);
                 return;
             }
@@ -122,29 +289,44 @@ namespace StorageMechanism
             return requests.Count > 0;
         }
 
+        private bool UsableInboundDestination(Pawn requester, Thing item, IntVec3 target, ShelfRequest request)
+        {
+            if (!target.InBounds(map) || target.Fogged(map) || target.IsForbidden(requester) ||
+                (HasRadiusConstraint(request) && target.DistanceToSquared(request.root) > request.radius * request.radius) ||
+                !(target.GetSlotGroup(map)?.parent is Building_Storage shelf) ||
+                !DemandOnly(shelf) || !Supplies(shelf) || InvalidShelf(shelf) ||
+                shelf.GetStoreSettings().Priority != StoragePriority.Critical ||
+                shelf.IsForbidden(Faction.OfPlayer) || !shelf.Accepts(item)) return false;
+            return requester.CanReach(target, PathEndMode.ClosestTouch, Danger.Deadly);
+        }
+
+        private bool HasVanillaInbound(Pawn requester, Pawn hauler, Job job, ThingDef def, List<Thing> found, ShelfRequest request)
+        {
+            if (!job.targetB.IsValid) return false;
+            Thing item = hauler.carryTracker?.CarriedThing;
+            if (item == null)
+            {
+                item = job.targetA.Thing;
+                if (item?.def != def || !item.Spawned || item.Map != map ||
+                    !map.reservationManager.ReservedBy(item, hauler, job)) return false;
+            }
+            return item.def == def && item.stackCount > 0 && !found.Contains(item) &&
+                   UsableInboundDestination(requester, item, job.targetB.Cell, request);
+        }
+
         private bool WaitForInbound(Pawn requester, ThingDef def, List<Thing> found, ShelfRequest request)
         {
             Dictionary<int, IntVec3> current = null;
             bool advanced = false;
+            bool puah = SMVehicleAndFactoryBridge.Status.PickUpAndHaulDetected;
             foreach (var hauler in map.mapPawns.AllPawnsSpawned)
             {
+                if (hauler == requester) continue;
                 Job job = hauler.CurJob;
-                if (hauler == requester || job?.def != JobDefOf.HaulToCell || !job.targetB.IsValid) continue;
-                Thing item = hauler.carryTracker?.CarriedThing;
-                if (item == null)
-                {
-                    item = job.targetA.Thing;
-                    if (item?.def != def || !item.Spawned || item.Map != map ||
-                        !map.reservationManager.ReservedBy(item, hauler, job)) continue;
-                }
-                if (item.def != def || item.stackCount <= 0 || found.Contains(item)) continue;
-                IntVec3 target = job.targetB.Cell;
-                if (!target.InBounds(map) || target.Fogged(map) || target.IsForbidden(requester) ||
-                    !(target.GetSlotGroup(map)?.parent is Building_Storage shelf) ||
-                    !DemandOnly(shelf) || !Supplies(shelf) || InvalidShelf(shelf) ||
-                    shelf.GetStoreSettings().Priority != StoragePriority.Critical ||
-                    shelf.IsForbidden(Faction.OfPlayer) || !shelf.Accepts(item)) continue;
-                if (!requester.CanReach(target, PathEndMode.ClosestTouch, Danger.Deadly)) continue;
+                bool inbound = job?.def == JobDefOf.HaulToCell
+                    ? HasVanillaInbound(requester, hauler, job, def, found, request)
+                    : puah && HasPuahInbound(requester, hauler, def, found, request);
+                if (!inbound) continue;
                 if (current == null) current = new Dictionary<int, IntVec3>();
                 int id = hauler.thingIDNumber;
                 current[id] = hauler.Position;
@@ -176,10 +358,12 @@ namespace StorageMechanism
             return null;
         }
 
-        private ShelfRequest SelectRequest(ThingDef def, IntVec3 cell, out int missing)
+        private ShelfRequest SelectRequest(ThingDef def, IntVec3 cell, out int missing, out Pawn requester)
         {
             missing = 0;
+            requester = null;
             List<ShelfRequest> generals = null;
+            Dictionary<int, Pawn> generalPawns = null;
             HashSet<int> waitingPawns = null;
             for (int i = requests.Count - 1; i >= 0; i--)
             {
@@ -200,31 +384,64 @@ namespace StorageMechanism
                 Pawn pawn = null;
                 foreach (var candidate in map.mapPawns.AllPawnsSpawned)
                     if (candidate.thingIDNumber == request.pawnId) { pawn = candidate; break; }
-                if (pawn == null || pawn.Faction != Faction.OfPlayer)
+                if (pawn == null || pawn.Faction != Faction.OfPlayer || pawn.Dead || pawn.Downed ||
+                    !IsTargetBuildingStillValid(pawn, request.targetId))
                 {
                     ForgetRequest(request);
                     continue;
                 }
                 if (cell.IsForbidden(pawn) || !pawn.CanReach(cell, PathEndMode.ClosestTouch, Danger.Deadly))
                     continue;
+                if (HasRadiusConstraint(request) &&
+                    cell.DistanceToSquared(request.root) > request.radius * request.radius)
+                    continue;
                 if (request.count == 0)
                 {
                     // A different search can succeed with another validator. Only delivery or expiry clears this hint.
                     if (generals == null) generals = new List<ShelfRequest>();
                     generals.Add(request);
+                    if (generalPawns == null) generalPawns = new Dictionary<int, Pawn>();
+                    generalPawns[request.pawnId] = pawn;
                     continue;
                 }
-                List<Thing> found;
-                checkingIngredients = true;
-                try
+                if (request.singleStack)
                 {
-                    found = HaulAIUtility.FindFixedIngredientCount(pawn, def, request.count);
-                    missing = MissingCount(found, request.count);
+                    if (request.count > def.stackLimit || HasReachableSingleStack(pawn, def, request.count))
+                    {
+                        ForgetRequest(request);
+                        continue;
+                    }
+                    missing = request.count;
+                    requester = pawn;
+                    return request;
                 }
-                finally { checkingIngredients = false; }
+                List<Thing> found;
+                if (HasRadiusConstraint(request))
+                {
+                    found = new List<Thing>(4);
+                    missing = request.count - CountReachableGroundInRadius(pawn, def, request.root, request.radius, request.count, found);
+                }
+                else
+                {
+                    checkingIngredients = true;
+                    try
+                    {
+                        found = HaulAIUtility.FindFixedIngredientCount(pawn, def, request.count);
+                        missing = MissingCount(found, request.count);
+                    }
+                    finally { checkingIngredients = false; }
+                }
                 if (missing > 0)
                 {
-                    if (!WaitForInbound(pawn, def, found, request)) return request;
+                    int onGround = request.count - missing;
+                    if (request.minCount > 0 && onGround < request.minCount &&
+                        onGround + PoolDeliverableCount(pawn, def, request.minCount - onGround) < request.minCount)
+                        continue;
+                    if (!WaitForInbound(pawn, def, found, request))
+                    {
+                        requester = pawn;
+                        return request;
+                    }
                     deferredRequests.Add(request);
                     if (waitingPawns == null) waitingPawns = new HashSet<int>();
                     waitingPawns.Add(request.pawnId);
@@ -233,7 +450,10 @@ namespace StorageMechanism
                 ForgetRequest(request);
             }
             missing = def.stackLimit;
-            return PickGeneralRequest(generals, waitingPawns);
+            ShelfRequest picked = PickGeneralRequest(generals, waitingPawns);
+            if (picked != null && picked.pawnId >= 0 && generalPawns != null)
+                generalPawns.TryGetValue(picked.pawnId, out requester);
+            return picked;
         }
     }
 
@@ -242,12 +462,12 @@ namespace StorageMechanism
     internal static class SMShelfClosestMiss
     {
         private static void Postfix(Thing __result, ThingRequest thingReq, Map map, TraverseParms traverseParams,
-            IEnumerable<Thing> customGlobalSearchSet)
+            IEnumerable<Thing> customGlobalSearchSet, IntVec3 root, float maxDistance)
         {
             if (__result != null || thingReq.singleDef == null || customGlobalSearchSet != null ||
                 map == null || map.Disposed || traverseParams.pawn?.Map != map ||
                 traverseParams.pawn.Faction != Faction.OfPlayer) return;
-            MapComponent_StoragePool.Get(map)?.NoteClosest(thingReq.singleDef, traverseParams.pawn);
+            MapComponent_StoragePool.Get(map)?.NoteClosest(thingReq.singleDef, traverseParams.pawn, root, maxDistance);
         }
     }
 

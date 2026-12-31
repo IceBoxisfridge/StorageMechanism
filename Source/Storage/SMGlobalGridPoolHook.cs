@@ -12,6 +12,51 @@ namespace StorageMechanism
 
         public bool GlobalGridMapEnabled => globalGridMapEnabled;
 
+        internal ThingOwner<Thing> PersistentRecoveryContainer => recoveryContainer;
+
+        private HashSet<int> pendingBurnIds = new HashSet<int>();
+
+        private void ExposePendingBurns()
+        {
+            if (Scribe.mode == LoadSaveMode.Saving && pendingBurnIds != null && pendingBurnIds.Count > 0)
+            {
+                var live = new HashSet<int>();
+                if (recoveryContainer != null)
+                {
+                    var list = recoveryContainer.InnerListForReading;
+                    for (int i = 0; i < list.Count; i++)
+                        if (list[i] != null && !list[i].Destroyed) live.Add(list[i].thingIDNumber);
+                }
+                pendingBurnIds.IntersectWith(live);
+            }
+            Scribe_Collections.Look(ref pendingBurnIds, "smPendingBurnIds", LookMode.Value);
+            if (pendingBurnIds == null) pendingBurnIds = new HashSet<int>();
+        }
+
+        internal void MarkPendingBurn(Thing item)
+        {
+            if (item != null) pendingBurnIds.Add(item.thingIDNumber);
+        }
+
+        internal void ClearPendingBurn(Thing item)
+        {
+            if (item != null) pendingBurnIds.Remove(item.thingIDNumber);
+        }
+
+        internal bool TryProcessPendingBurn(Thing item)
+        {
+            if (item == null || !pendingBurnIds.Contains(item.thingIDNumber)) return false;
+            try { if (!item.Destroyed) item.Destroy(DestroyMode.Vanish); }
+            catch (Exception ex) { Bootstrap.ReportError("FlushRecovery.PendingBurn", ex); }
+            if (item.Destroyed)
+            {
+                pendingBurnIds.Remove(item.thingIDNumber);
+                try { if (recoveryContainer != null && recoveryContainer.Contains(item)) recoveryContainer.Remove(item); }
+                catch (Exception ex) { Bootstrap.ReportError("FlushRecovery.PendingBurnRem", ex); }
+            }
+            return true;
+        }
+
         public void SetGlobalGridMapEnabled(bool enabled)
         {
             if (globalGridMapEnabled == enabled) return;
@@ -80,29 +125,37 @@ namespace StorageMechanism
             if (prevOwner != null && ReferenceEquals(prevOwner, recoveryContainer)) return true;
 
             if (preferredCell.IsValid) lastEvacuateCell = preferredCell;
-            prevOwner?.Remove(item);
-
-            if (recoveryContainer != null && recoveryContainer.TryAdd(item, false) && ReferenceEquals(item.holdingOwner, recoveryContainer))
+            try
             {
-                return true;
-            }
-
-            IntVec3 cell = preferredCell.IsValid && map != null && preferredCell.InBounds(map)
-                ? preferredCell
-                : GetFallbackDropCell();
-            if (map != null && SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _, requireCurrentMap: false) &&
-                GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct, LeasePlacement))
-            {
-                return true;
-            }
-
-            if (prevOwner != null && !ReferenceEquals(item.holdingOwner, prevOwner))
-            {
-                bool reattached = prevOwner.TryAdd(item, false) && ReferenceEquals(item.holdingOwner, prevOwner);
-                if (!reattached)
+                if (recoveryContainer != null)
                 {
-                    Log.Error("[StorageMechanism] TryRescueOrphan could not reattach item to previous owner: " + item);
+                    if (prevOwner != null)
+                        prevOwner.TryTransferToContainer(item, recoveryContainer, item.stackCount, false);
+                    else
+                        recoveryContainer.TryAdd(item, false);
+                    if (ReferenceEquals(item.holdingOwner, recoveryContainer)) return true;
                 }
+
+                IntVec3 cell = preferredCell.IsValid && map != null && preferredCell.InBounds(map)
+                    ? preferredCell
+                    : GetFallbackDropCell();
+                if (map != null && SMSafeDropResolver.TryResolveDropCell(map, cell, item, out IntVec3 safeCell, out _, requireCurrentMap: false))
+                {
+                    if (item.holdingOwner != null) item.holdingOwner.Remove(item);
+                    if (GenPlace.TryPlaceThing(item, safeCell, map, ThingPlaceMode.Direct, LeasePlacement) && item.Spawned)
+                        return true;
+                }
+            }
+            catch (Exception ex) { Bootstrap.ReportError("TryRescueOrphan", ex); }
+
+            if (prevOwner != null && !item.Spawned && !item.Destroyed && !ReferenceEquals(item.holdingOwner, prevOwner))
+            {
+                try
+                {
+                    if (!prevOwner.TryAdd(item, false) || !ReferenceEquals(item.holdingOwner, prevOwner))
+                        Log.Error("[StorageMechanism] TryRescueOrphan could not reattach item to previous owner: " + item);
+                }
+                catch (Exception reEx) { Bootstrap.ReportError("TryRescueOrphan.Reattach", reEx); }
             }
             return false;
         }

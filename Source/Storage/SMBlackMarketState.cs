@@ -36,6 +36,7 @@ namespace StorageMechanism
         private int lastHeatDecayTick = -1;
         private int nextCallAllowedTick;
         private int sessionExpiresTick;
+        private bool scheduleInitialized;
         private int lastTracePenaltyTick = -1;
         private int totalTrades;
         private long totalSilverVolume;
@@ -45,6 +46,7 @@ namespace StorageMechanism
         public float Heat => SMBlackMarketLogic.ClampHeat(heat);
         public int NextCallAllowedTick => nextCallAllowedTick;
         public int SessionExpiresTick => sessionExpiresTick;
+        public bool ScheduleInitialized => scheduleInitialized;
         public int LastTracePenaltyTick => lastTracePenaltyTick;
         public int TotalTrades => totalTrades;
         public long TotalSilverVolume => totalSilverVolume;
@@ -72,10 +74,22 @@ namespace StorageMechanism
             else if (nowTick < lastHeatDecayTick)
             {
                 lastHeatDecayTick = nowTick;
+                if (offers == null || offers.Count == 0)
+                {
+                    sessionExpiresTick = 0;
+                }
+                else
+                {
+                    int maxExpires = nowTick + SMBlackMarketLogic.OpenWindowDurationTicks;
+                    if (sessionExpiresTick > maxExpires) sessionExpiresTick = maxExpires;
+                }
+                int maxNextCall = Math.Max(sessionExpiresTick, nowTick) + SMBlackMarketLogic.MaxCooldownTicks;
+                if (nextCallAllowedTick > maxNextCall) nextCallAllowedTick = maxNextCall;
             }
-            if (sessionExpiresTick > 0 && nowTick >= sessionExpiresTick && offers.Count > 0)
+            if (sessionExpiresTick > 0 && (nowTick >= sessionExpiresTick || offers.Count == 0))
             {
                 offers.Clear();
+                if (nowTick >= sessionExpiresTick) sessionExpiresTick = 0;
             }
         }
 
@@ -93,28 +107,37 @@ namespace StorageMechanism
             return before - heat;
         }
 
-        internal void ApplyPostTracePenalty(int nowTick)
+        internal void ScheduleNextOpen(int nextTick)
+        {
+            scheduleInitialized = true;
+            nextCallAllowedTick = Math.Max(0, nextTick);
+        }
+
+        internal void ApplyPostTracePenalty(int nowTick, int cooldownTicks = SMBlackMarketLogic.MinCooldownTicks)
         {
             SyncDecay(nowTick);
             heat = SMBlackMarketLogic.ComputePostTraceHeat(heat);
             lastTracePenaltyTick = nowTick;
-            int lockoutUntil = nowTick + SMBlackMarketLogic.TraceLockoutTicks;
+            int cd = SMBlackMarketLogic.ClampCooldownTicks(cooldownTicks);
+            int lockoutUntil = nowTick + Math.Max(SMBlackMarketLogic.TraceLockoutTicks, cd);
             if (lockoutUntil > nextCallAllowedTick) nextCallAllowedTick = lockoutUntil;
+            scheduleInitialized = true;
             sessionExpiresTick = 0;
             offers.Clear();
             totalTracesTriggered++;
         }
 
-        internal void SetNewSession(int nowTick, int localHour, List<SMBlackMarketOffer> newOffers)
+        internal void SetNewSession(int nowTick, List<SMBlackMarketOffer> newOffers, int cooldownTicks, bool addCallHeat)
         {
             SyncDecay(nowTick);
             offers.Clear();
             if (newOffers != null) offers.AddRange(newOffers);
-            int duration = SMBlackMarketLogic.ComputeSessionDurationTicks(localHour);
-            if (duration <= 0) duration = SMBlackMarketLogic.TicksPerHour;
-            sessionExpiresTick = nowTick + duration;
-            nextCallAllowedTick = nowTick + SMBlackMarketLogic.CallCooldownTicks;
-            heat = SMBlackMarketLogic.AddHeat(heat, SMBlackMarketLogic.CallBaseHeat);
+            sessionExpiresTick = nowTick + SMBlackMarketLogic.OpenWindowDurationTicks;
+            int cd = SMBlackMarketLogic.ClampCooldownTicks(cooldownTicks);
+            nextCallAllowedTick = sessionExpiresTick + cd;
+            scheduleInitialized = true;
+            if (addCallHeat)
+                heat = SMBlackMarketLogic.AddHeat(heat, SMBlackMarketLogic.CallBaseHeat);
         }
 
         internal void RecordTradeMetrics(long silverVolume)
@@ -127,7 +150,10 @@ namespace StorageMechanism
         {
             heat = 0f;
             lastHeatDecayTick = nowTick;
-            nextCallAllowedTick = 0;
+            nextCallAllowedTick = nowTick;
+            sessionExpiresTick = 0;
+            offers.Clear();
+            scheduleInitialized = true;
             lastTracePenaltyTick = -1;
         }
 
@@ -137,6 +163,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref lastHeatDecayTick, "lastHeatDecayTick", -1);
             Scribe_Values.Look(ref nextCallAllowedTick, "nextCallAllowedTick", 0);
             Scribe_Values.Look(ref sessionExpiresTick, "sessionExpiresTick", 0);
+            Scribe_Values.Look(ref scheduleInitialized, "scheduleInitialized", false);
             Scribe_Values.Look(ref lastTracePenaltyTick, "lastTracePenaltyTick", -1);
             Scribe_Values.Look(ref totalTrades, "totalTrades", 0);
             Scribe_Values.Look(ref totalSilverVolume, "totalSilverVolume", 0L);
@@ -169,6 +196,7 @@ namespace StorageMechanism
         internal void TickBlackMarketHeat(int tick)
         {
             if (blackMarketState != null) blackMarketState.SyncDecay(tick);
+            SMBlackMarketEngine.TickAutoSchedule(map, this, tick);
         }
 
         internal IntVec3 GetBlackMarketFallbackCell()

@@ -86,7 +86,7 @@ namespace StorageMechanism
             origins.Add(cell);
         }
 
-        private static bool IsCellSafe(Map map, IntVec3 c, Thing sampleItem)
+        internal static bool IsCellSafe(Map map, IntVec3 c, Thing sampleItem)
         {
             if (!c.InBounds(map) || !c.Standable(map) || c.Fogged(map) || c.Impassable(map)) return false;
             if (c.GetFirstThing(map, ThingDefOf.Fire) != null) return false;

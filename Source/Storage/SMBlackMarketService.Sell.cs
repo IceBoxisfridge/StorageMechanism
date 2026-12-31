@@ -223,7 +223,7 @@ namespace StorageMechanism
                 raidSpawned = false;
             }
 
-            state.ApplyPostTracePenalty(nowTick);
+            state.ApplyPostTracePenalty(nowTick, SMBlackMarketLogic.RollCooldownTicks(Rand.Value));
             res.TraceTriggered = true;
             res.RaidSpawned = raidSpawned;
             res.NewHeat = state.Heat;

@@ -121,6 +121,7 @@ namespace StorageMechanism
         {
             base.ExposeData();
             ExposeSupplyShelves();
+            Scribe_Values.Look(ref terminalDemand, "smTerminalDemand", false);
             Scribe_Deep.Look(ref intakeFilter, "smIntakeFilter"); Scribe_Values.Look(ref intakeFilterConfigured, "smIntakeFilterConfigured", intakeFilter != null);
             Scribe_Values.Look(ref hopperPriority, "smHopperPriority", StoragePriority.Important);
             Scribe_Values.Look(ref schemaVersion, "schemaVersion", CurrentSchemaVersion);
@@ -132,6 +133,7 @@ namespace StorageMechanism
                 recoveryContainer = new ThingOwner<Thing>(this);
             }
             recoveryContainer.dontTickContents = true;
+            ExposePendingBurns();
             // Deep (not reference) serialization keeps mid-transaction items alive across a
             // save/load, exactly like recoveryContainer.
             Scribe_Deep.Look(ref txStaging, "txStaging", this);

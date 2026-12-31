@@ -2,6 +2,51 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
+## v2.1.0 原版 1.7 核心層無痛適配完全體：補齊隨身藥物攜帶配額、個人庫存配額、出門自帶乾糧與異種基因植入選擇窗，並附第三方模組免授權無痛適配開發指南（2026-12-31）
+
+- **個人背包配額與出門自帶乾糧直連（`SMCoreInventoryAndXenogermPatches`）**：復用既有 `SM_TakeAnimalFoodFromPool`（零新增 `JobDef`、零存檔欄位變動），並在領取當下重驗負重、政策與即時缺口：
+  - `JobGiver_MoveDrugsToInventory`：殖民者在藥物策略中設定「隨身攜帶 N 份」時，直接由最近終端領進背包（涵蓋原版與所有模組藥物）；
+  - `JobGiver_TakeForInventoryStock`：完整支援殖民者隨身庫存配額（醫藥、血袋、模組庫存品項），沿用原版節流並對多品項配額採短冷卻補齊；
+  - `JobGiver_PackFood`：嚴守原版 0.4／0.8 營養門檻、全圖人均 1.5 食物儲備、飲食政策、負面心情過濾與負重上限，自動由終端領取隨身乾糧。
+- **Biotech 異種基因植入全閉環（`Recipe_ImplantXenogerm`／`Dialog_SelectXenogerm`／`SMDoBillPatches`）**：成品 `Xenogerm` 存於虛空核心時，健康「手術」分頁與異種基因選擇窗皆可感應，排單後自動交由既有 `SM_FetchDoBillIngredients`／直連晶片取出並完成植入（開工前重驗鎖定與通電狀態）。
+- **允許區與後端儲能單位解耦（`MapComponent_StoragePool.IsStackUsable`／`SMSupplyShelf.FillShelfSlot`）**：修正 RimWorld 1.7 `ForbidUtility.IsForbidden(Thing, Pawn)` 會檢查未生成堆疊所屬儲能核心座標允許區，導致活動區僅涵蓋供應架或終端的小人無法透過網路領料之深層缺陷；並將 `FillShelfSlot` 的 `SelectRequest` 去重快取於單次 `(def, cell)`。
+- **失能機關－合成三聯體（DMS Synthriada）基因塔與背包適配（`Compat_DMSSynthriada`）**：針對直接掃描 `ListerThings` 並現場銷毀耗材（中性胺／矽基化合物／魔鬼素）的生物計算陣列塔（`DMS_GeneFarm`，涵蓋基因掠奪／剝離／複製／誘變／重構），新增零硬依賴 D0 兩階段原子扣款與 UI 預覽合併顯示；並為 `CompTickBackpack.FindFuel` 補齊矽基化合物按需補貨。
+- **黑市 3–7 天隨機開啟週期與開啟提示（`SMBlackMarketCore`／`SMBlackMarketState`／`SMBlackMarketService`／`Dialog_SMBlackMarket`）**：取消原夜間限定，改為每 3–7 天隨機自動開啟 24 小時，結束後再進入 3–7 天隨機冷卻；每次開啟時於螢幕左上角彈出綠色提示訊息（含本次貨單數與開放時長），並顯示剩餘冷卻天數／小時數。
+- **儲存規則比照原版即時自動套用（`Dialog_SMStorageFilter`）**：移除「套用篩選／取消」按鈕，改為與原版儲存分頁相同——點開儲存規則後，凡勾選物品、調整耐久／品質滑桿、套用一鍵預設或變更漏斗優先度皆即時自動套用並同步全圖所有吞吐漏斗。
+- **第三方模組免授權適配文件與全 16 座第三方橋接實機驗收**：新增 `docs/MOD_COMPAT_GUIDE.md`，並於離線 RimWorld 1.7.5041 實機驗收 VEF、Fortified、Dubs Paint Shop、VQE Generator（含原子加油）、DMS AssemblyMaster、DMS Legion AXF12、DMS Synthriada（基因塔／背包）、Dubs Bad Hygiene、Naname Floors、Alpha Genes 及 Pick Up And Haul＋Common Sense 共存。
+
+## v2.0.9 全面擴充《環世界》1.7 原版核心層無痛適配：覆蓋迫擊炮與人工炮塔、全域醫療找藥、造型站染色、油漆原語、通用互動物件備料、任務可見性、超凡基因膠囊、臥床囚犯／血袋照護與化學依賴／成癮／娛樂飲食（2026-12-31）
+
+- **按需引擎空間半徑與多目標隔離（`SMShelfDemand`／`SMTerminalDemand`）**：`NoteFixedDemand` 支援選填 `(root, radius)` 半徑限制與按 `targetId` 獨立合併／解除，使多座炮塔或具固定搜尋半徑的核心查詢僅於有效半徑內計數、補貨及判定在途搬運（同步覆蓋 Pick Up And Haul）。
+- **原版核心層無痛按需掛鉤（`SMVanillaCoreDemandHooks`）**：凡復用以下原版核心 API 的第三方模組皆可免授權自動適配：
+  - `PaintUtility.FindNearbyDyes`（原版與所有呼叫此原語的塗裝模組）；
+  - `JobDriver_ManTurret.FindAmmoForTurret`／`FindFuelForTurret`（精準遵守 40 格半徑、`allowedShellsSettings` 與 `fuelFilter`，一次涵蓋原版迫擊炮、Fortified 與各類 `Building_TurretGun` 炮塔模組）；
+  - `HealthAIUtility.FindBestMedicine`（涵蓋《異邪》收容平台治療 `WorkGiver_TendEntity`、治療中途續藥 `FindMoreMedicineToil`、徵召醫療與第三方醫療模組，並在標準 `WorkGiver_Tend` 執行期間抑制重複落地）；
+  - `JobGiver_DyeHair` 與 `JobGiver_OptimizeApparel.TryCreateRecolorJob`（《文化》造型站染髮與染衣，略過 `dryRun` 預覽）。
+- **任務可見性與通用互動物件點擊備料（`SMVanillaCoreInteractionAndAccess`）**：補齊 `PlayerItemAccessibilityUtility.PlayerOrQuestRewardHas` 雙重載（不重複計入 `ResourceCounter` 且排除迷霧物資）；新增 `InteractionUtility.OrderInteraction` 雙重載點擊原子備料與完整逆序回存機制，凡使用原版 `OrderInteraction` 的原版與第三方 `CompInteractable` 皆可一點即通。
+- **原版日常與 DLC 核心直連補齊（`SMCoreFacilitiesAndCarePatches`／`SMCoreDrugAndJoyPatches`）**：復用既有 `JobDef`（零存檔欄位變動）補齊 `Dialog_CreateXenogerm.ColonyHasEnoughArchites` 與 `WorkGiver_CreateXenogerm` 超凡膠囊直連、`WorkGiver_Warden_Feed`（含 `JobInfo`）、`WorkGiver_Warden_DeliverHemogen`／`Workgiver_AdministerHemogen`（提領與交接重驗強制旗標與囚犯安全），以及 `JobGiver_SatifyChemicalDependency`、`JobGiver_SatisfyChemicalNeed` 與 `JoyGiver_Ingest`／`JoyGiver_TakeDrug`（嚴守政策、耐受度、禁酒特性與提領重驗）。
+
+## v2.0.8 擴充終端與按需架取料範圍：支援裝填彈藥、原版與模組塗裝、VEF 加工／副燃料、Fortified／DMS 與肥料等直掃清單工作，並修正被禁用或超出半徑的地面材料誤阻擋出庫（2026-12-31）
+
+- **原版共享直掃／掃區入口支援**：新增 `ReloadableUtility.FindEnoughAmmo`（涵蓋原版 `JobGiver_Reload` 煙霧／跳躍／泡沫背包與 Exosuit 維修架裝彈）及原版 `WorkGiver_PaintBuilding`／`WorkGiver_PaintFloor`（僅在因缺 `Dye` 失敗時補貨）的按需提示，支援 `minCount` 門檻避免庫存不足時白白落地。
+- **第三方模組零硬依賴軟反射橋接（`SMDemandCompatHooks`）**：針對實測掃描 305 模組中直接讀取 `ListerThings`、使用多品項 `ThingFilter.BestThingRequest`（`ThingRequestGroup`）或 `ClosestThing_Global_Reachable` 的工作新增只讀需求提示（不改回傳值、不對未生成物品跑第三方驗證器、統一走 D0 帳本與防回吸租約）：
+  - VEF `PipeSystem.WorkGiver_BringToProcessor.FindCategoryIngredient`（尊重 `disallowMixing`、`disallowedThingDefs`、`onlySmeltable`）與 `VEF.Buildings.WorkGiver_RefuelSecondary`；
+  - VQE Generator `WorkGiver_RefuelWithOverdrive`（含 `atomicFueling` 總量門檻）；
+  - Fortified `PaintWork.TryFindDye`（`singleStack` 單堆足額交付）與 `WorkGiver_DeliverPileBeamMaterials`；
+  - DMS AssemblyMaster `AirAmmoPoolUtility`、DMS Legion `WorkGiver_FillAXF12Ammo`、Dubs Bad Hygiene `WorkGiver_PlaceFertilizer`（先檢有可施肥格才補貨）、Dubs Paint Shop／Naname Floors 塗裝，以及 Alpha Genes `JobGiver_GetMetalicResource`。
+- **終端與按需架邊界修正**：修正一般搜尋因地圖上存在被禁用、迷霧、允許區外、超出半徑或他人預留（且非本模組剛出庫租約）的同類材料而誤阻擋終端補貨；修正多小人同品項固定請求阻塞、無庫存請求佔滿 32 槽淘汰、最後一座按需架失效或存檔清除時殘留舊請求，以及目標建築拆除／禁用前重驗。未更動存檔欄位。
+
+## v2.0.7 在虛空核心開啟終端按需取料，小人搜尋指定材料時可由終端補貨，免設供應架（2026-12-31）
+
+- 核心新增全圖「終端按需取料」開關，預設關閉。開啟後，原版指定材料搜尋或區域優先搜尋失敗時，若地圖上沒有該材料，終端可送出最多一堆。固定用量則重查並補足缺額。
+- 已指定供應架的材料由貨架處理。其他材料會在安全可達的終端旁落地，稍後再搜尋即可搬取。預覽也可能觸發出庫。食物、白銀、裝備、異邪碎片和特殊個體沿用既有流程。
+- 支援使用上述搜尋的第三方工作。只列舉地圖物品或使用自訂清單的工作，仍可搭配常備架。僅儲存地圖開關，讀檔後工作會重新提出需求。
+
+## v2.0.6 按需架會等 Pick Up And Haul 搬來材料再補足缺額，減少重複補貨（2026-12-30）
+
+- 原版固定用量搜尋只找到部分材料時，按需架會檢查 Pick Up And Haul 的搬運預留、已登記的背包貨物與卸貨目的地。確認仍在途時，等到下一輪再重查缺口。
+- 個人背包中的一般物品不視為補貨，常備模式維持原行為。不需要安裝 Pick Up And Haul，未變更存檔欄位。
+
 ## v2.0.5 新增完整俄語本地化翻譯，涵蓋主介面、建築、科技、晶片、營養合成與各 DLC 選配定義（2026-12-30）
 
 - 新增完整俄語（`Russian`）本地化檔案共 26 份：含 `Languages/Russian/Keyed/SM_Keys.xml`（全部 1,069 行介面、指令、教學與提示文字）、核心 17 份 `DefInjected`（建築、科技、晶片、食譜、事件、工作、按鍵等），以及 `Optional/` 下 8 份條件翻譯檔（`Anomaly`、`Biotech`、`Mech`、`Odyssey`）。

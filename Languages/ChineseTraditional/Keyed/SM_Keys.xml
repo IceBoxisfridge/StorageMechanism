@@ -442,22 +442,28 @@
   <SM_BlackMarketHeatElevated>警戒</SM_BlackMarketHeatElevated>
   <SM_BlackMarketHeatHigh>高危</SM_BlackMarketHeatHigh>
   <SM_BlackMarketHeatCritical>暴露</SM_BlackMarketHeatCritical>
-  <SM_BlackMarketGizmoLabel>夜間黑市電台</SM_BlackMarketGizmoLabel>
-  <SM_BlackMarketGizmoDesc>開啟加密夜間黑市頻道（21:00–05:00），直接與虛空庫存池進行 D0 原子走私交易。</SM_BlackMarketGizmoDesc>
-  <SM_BlackMarketGizmoDescHeat>開啟加密夜間黑市頻道（21:00–05:00）。目前被追查熱度：{0}%（{1}）。</SM_BlackMarketGizmoDescHeat>
+  <SM_BlackMarketGizmoLabel>黑市電台</SM_BlackMarketGizmoLabel>
+  <SM_BlackMarketGizmoDesc>開啟加密黑市頻道（每 3–7 天隨機開啟一次，結束後冷卻 3–7 天），直接與虛空庫存池進行 D0 原子走私交易。</SM_BlackMarketGizmoDesc>
+  <SM_BlackMarketGizmoDescHeat>開啟加密黑市頻道（每 3–7 天隨機開啟一次，結束後冷卻 3–7 天）。目前被追查熱度：{0}%（{1}）。</SM_BlackMarketGizmoDescHeat>
   <SM_BlackMarketInspectHeat>黑市追查熱度：{0}%（{1}）</SM_BlackMarketInspectHeat>
-  <SM_BlackMarketTitle>夜間黑市電台</SM_BlackMarketTitle>
-  <SM_BlackMarketTimeOpen>本地 {0}:00  |  夜間視窗開放（21:00–05:00）</SM_BlackMarketTimeOpen>
-  <SM_BlackMarketTimeClosed>本地 {0}:00  |  頻道靜默（{1} 小時後於 21:00 開放）</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketTitle>加密黑市電台</SM_BlackMarketTitle>
+  <SM_BlackMarketTimeOpen>本地 {0}:00  |  黑市視窗開放</SM_BlackMarketTimeOpen>
+  <SM_BlackMarketTimeClosed>本地 {0}:00  |  頻道靜默（{1} 小時後開放）</SM_BlackMarketTimeClosed>
+  <SM_BlackMarketWindowOpen>黑市頻道開放中  |  剩餘 {0} 小時（結束後冷卻 3–7 天）</SM_BlackMarketWindowOpen>
+  <SM_BlackMarketWindowCooldown>頻道靜默冷卻中  |  預計 {0} 後隨機開啟</SM_BlackMarketWindowCooldown>
+  <SM_BlackMarketAutoOpenedToast>黑市加密頻道已開啟！本次提供 {0} 項走私貨單，開放 {1} 小時。</SM_BlackMarketAutoOpenedToast>
+  <SM_BlackMarketDaysUnit>{0} 天</SM_BlackMarketDaysUnit>
+  <SM_BlackMarketHoursUnit>{0} 小時</SM_BlackMarketHoursUnit>
   <SM_BlackMarketTabBuy>走私採購</SM_BlackMarketTabBuy>
   <SM_BlackMarketTabSell>黑市銷贓</SM_BlackMarketTabSell>
   <SM_BlackMarketSilverAndHeat>虛空池白銀：{0}  |  追查熱度：{1}%（{2}）  |  被追查機率：{3}%</SM_BlackMarketSilverAndHeat>
   <SM_BlackMarketHeatHint>自然衰減：-{0}%/天  |  累計交易：{1} 筆  |  觸發追查：{2} 次</SM_BlackMarketHeatHint>
   <SM_BlackMarketCallBtn>呼叫黑市頻道</SM_BlackMarketCallBtn>
-  <SM_BlackMarketSessionOpenedMsg>加密黑市頻道已接通：今晚提供 {0} 項稀有／走私貨單。</SM_BlackMarketSessionOpenedMsg>
+  <SM_BlackMarketSessionOpenedMsg>加密黑市頻道已接通：本次提供 {0} 項稀有／走私貨單。</SM_BlackMarketSessionOpenedMsg>
   <SM_BlackMarketSessionRemain>頻道在線：剩餘 {0} 小時</SM_BlackMarketSessionRemain>
   <SM_BlackMarketCooldownRemain>電台冷卻：剩餘 {0} 小時</SM_BlackMarketCooldownRemain>
-  <SM_BlackMarketNoOffers>今晚黑市貨單已售罄或無符合項目。</SM_BlackMarketNoOffers>
+  <SM_BlackMarketCooldownRemainDays>電台冷卻中：距下次開啟剩餘 {0}</SM_BlackMarketCooldownRemainDays>
+  <SM_BlackMarketNoOffers>本次黑市貨單已售罄或無符合項目。</SM_BlackMarketNoOffers>
   <SM_BlackMarketContrabandTag>走私</SM_BlackMarketContrabandTag>
   <SM_BlackMarketPriceCol>{0} 銀</SM_BlackMarketPriceCol>
   <SM_BlackMarketStockCol>餘量：{0}</SM_BlackMarketStockCol>
@@ -466,19 +472,20 @@
   <SM_BlackMarketNoSellable>虛空庫存池內暫無可銷贓的未預留物品。</SM_BlackMarketNoSellable>
   <SM_BlackMarketBuyOkMsg>已採購 {0} ×{1}，支付 {2} 白銀（+{3}% 熱度 → {4}%）。</SM_BlackMarketBuyOkMsg>
   <SM_BlackMarketSellOkMsg>已銷贓 {0} ×{1}，收入 {2} 白銀（+{3}% 熱度 → {4}%）。</SM_BlackMarketSellOkMsg>
-  <SM_BlackMarketDenyResearch>需要完成階段 II 研究（折疊陣列機關）方可解鎖夜間黑市電台。</SM_BlackMarketDenyResearch>
+  <SM_BlackMarketDenyResearch>需要完成階段 II 研究（折疊陣列機關）方可解鎖加密黑市電台。</SM_BlackMarketDenyResearch>
   <SM_BlackMarketDenyNoCore>目前地圖沒有在線通電的儲能核心。</SM_BlackMarketDenyNoCore>
   <SM_BlackMarketDenySilent>緊急靜默模式下已切斷黑市無線電通訊。</SM_BlackMarketDenySilent>
-  <SM_BlackMarketDenyDaytime>黑市頻道僅在夜間（21:00–05:00）開放，距下次開放還有 {0} 小時。</SM_BlackMarketDenyDaytime>
+  <SM_BlackMarketDenyDaytime>黑市頻道目前尚未開放，距下次開放還有 {0} 小時。</SM_BlackMarketDenyDaytime>
   <SM_BlackMarketDenyCooldown>加密收發器冷卻中（剩餘 {0} 小時）。</SM_BlackMarketDenyCooldown>
-  <SM_BlackMarketDenyNoSession>今晚尚未建立黑市鏈路，請在夜間時段點擊「呼叫黑市頻道」。</SM_BlackMarketDenyNoSession>
+  <SM_BlackMarketDenyCooldownDays>黑市電台冷卻中，預計 {0} 後再次隨機開啟。</SM_BlackMarketDenyCooldownDays>
+  <SM_BlackMarketDenyNoSession>目前尚未建立黑市鏈路，請等待每 3–7 天的隨機開啟或於冷卻結束後呼叫頻道。</SM_BlackMarketDenyNoSession>
   <SM_BlackMarketDenySilver>虛空庫存池內可用白銀不足。</SM_BlackMarketDenySilver>
   <SM_BlackMarketDenySpace>無法結算，請檢查全圖入庫篩選和剩餘槽位是否允許接收貨物或白銀。</SM_BlackMarketDenySpace>
   <SM_BlackMarketDenyStock>虛空庫存池內可用物品數量不足。</SM_BlackMarketDenyStock>
   <SM_BlackMarketDenyGeneric>黑市交易未能完成。</SM_BlackMarketDenyGeneric>
   <SM_BlackMarketTraceTitle>黑市訊號遭到追查！</SM_BlackMarketTraceTitle>
-  <SM_BlackMarketTraceBodyRaid>敵對勢力在 {0}% 追查熱度下三角定位了你的夜間黑市訊號並派出了襲擊部隊！黑市頻道已進入緊急靜默冷卻，部分追查熱度已消散。</SM_BlackMarketTraceBodyRaid>
-  <SM_BlackMarketTraceBodyLockout>敵對監聽網在 {0}% 追查熱度下鎖定了你的加密頻段！收發器已自動執行緊急跳頻靜默，電台將鎖定 24 小時。</SM_BlackMarketTraceBodyLockout>
+  <SM_BlackMarketTraceBodyRaid>敵對勢力在 {0}% 追查熱度下三角定位了你的黑市訊號並派出了襲擊部隊！黑市頻道已進入緊急靜默冷卻，部分追查熱度已消散。</SM_BlackMarketTraceBodyRaid>
+  <SM_BlackMarketTraceBodyLockout>敵對監聽網在 {0}% 追查熱度下鎖定了你的加密頻段！收發器已自動執行緊急跳頻靜默，電台將重新冷卻 3–7 天。</SM_BlackMarketTraceBodyLockout>
   <SM_BlackMarketDebugResetMsg>[DEV] 已重置黑市追查熱度與電台冷卻。</SM_BlackMarketDebugResetMsg>
   <SM_BlackMarketDebugHeatMsg>[DEV] 黑市追查熱度已提升至 {0}%。</SM_BlackMarketDebugHeatMsg>
   <SM_S34GizmoLabel>里程碑與換膚</SM_S34GizmoLabel>
@@ -548,10 +555,11 @@
   <SM_EndpointInspectLinked>虛空儲存端點已接入（{0} / {1} 槽）</SM_EndpointInspectLinked>
   <SM_EndpointInspectOffline>虛空儲存端點離線</SM_EndpointInspectOffline>
   <SM_MapFilter>全圖入庫篩選</SM_MapFilter>
-  <SM_MapFilterHint>決定哪些物品可存入本地圖的虛空池與搬運優先度，套用後自動同步至全圖所有吞吐漏斗。現有庫存仍可取用，停用可解除全圖限制。</SM_MapFilterHint>
+  <SM_MapFilterHint>決定哪些物品可存入本地圖的虛空池與搬運優先度，勾選或切換後即時自動套用並同步全圖吞吐漏斗。現有庫存仍可取用，停用可解除全圖限制。</SM_MapFilterHint>
   <SM_MapFilterRejected>全圖入庫篩選拒收</SM_MapFilterRejected>
   <SM_FilterDisable>停用全圖篩選</SM_FilterDisable>
   <SM_FilterApply>套用篩選</SM_FilterApply>
+  <SM_FilterAutoApplyHint>變更將即時自動套用並同步全圖漏斗</SM_FilterAutoApplyHint>
   <SM_SortName>依名稱排序</SM_SortName>
   <SM_SortAvailable>可用量優先</SM_SortAvailable>
   <SM_NoMatches>沒有符合條件的物品，請清除搜尋或更改篩選。</SM_NoMatches>
@@ -754,8 +762,8 @@
   <SM_WhatsNewTips>操作速查</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>最新版本  v{0}  （更新日期：{1}）</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>近期版本更新紀錄（附日期）</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.0.5 -->
-  <SM_WhatsNewHighlights>新增完整俄語本地化翻譯，涵蓋主介面、建築、科技、晶片、營養合成與各 DLC 選配定義\n特別感謝：Яндекс.Мразь 提出俄語本地化建議</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.0 -->
+  <SM_WhatsNewHighlights>原版 1.7 核心層無痛適配完全體（迫擊炮／炮塔供彈、全域醫療、造型站與油漆、互動物件備料、任務可見性、超凡與異種基因植入、囚犯／血袋、隨身藥物與庫存配額、出門乾糧）＋ 終端按需取料與 16 款第三方橋接（含 DMS Synthriada 基因塔）＋ 黑市改為每 3–7 天隨機開啟並附左上角提示 ＋ 儲存規則欄比照原版即時自動套用。</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>開局建核與吞料斗｜完成階段 I 研究「野戰機電集裝」後，建造「初代分揀中樞」與「制式吞吐漏斗」並通電。核心本體即具取物功能，原地不斷電可一路升階至無限容量「永恆虛空核心」。\n設定全圖入庫篩選｜打開主核心的「儲存條件」即可統一控制全圖所有吞吐漏斗的收料清單與搬運優先度；入庫的食材與有機物資永久凍結新鮮度。\n開啟統一控制台｜按 I 或 U（或點底部「儲能機關」按鈕）開啟控制台，再按一次關閉；若與選中建築撞鍵，按住 Shift 強制開啟。左側導覽涵蓋庫存、營養、生產、錢袋黑市、晶片與跨圖遠征。\n佈置終端與智造產線｜階段 II 起可在車間、病房與餐廳佈置嵌牆終端或 10W 地坪錨點；階段 III 在工作台座椅格擺上「自動製作終端」（支援原版工作台、Mines 2.0、邊緣石油與 DMS 自封裝組裝台）並搭配「智造演算主伺服器」全自動加工。\n開啟營養鎖定與晶片維生｜建造「營養物質生產機」後，於「營養合成」頁為主餐設定鎖定份數並開啟左上角提示；植入「自律／營養／工匠直連」晶片後，可在「晶片方針」自訂分群權限與 50% 餵食門檻。</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>庫存取出快捷手勢｜點擊物品右側可選取 1 個／1 組／自訂／全部，或一鍵直接安裝打包建築；直接點取出按鈕時：左鍵 1 組、Ctrl 1 個、Shift 全部、右鍵自訂數量。\n鎖定物品防誤用與防誤賣｜在庫存檢視器點「鎖定」即可保護稀有武器、裝備或預留物資，避免被工作台消耗或列入黑市自動待售。\n營養提示與極寒機房｜「營養合成」頁右上角有顯眼的「左上角產出提示：開／關」切換鈕；將儲能核心與智造主伺服器同房擺放即可由極寒製冷自然打平發熱。\n防禦與緊急救援｜遇襲時於控制台一鍵切換「戰備防禦」可凍結漏斗外出掃地；若核心或船艙壁被毀，物資會封存進安全冷凍層或迫降黑匣子救生艙，零丟失。\n隨時重開本說明｜即使勾選不再自動彈出，隨時都能從控制台左下角「更新與教學」或 Mod 設定頁重新開啟本視窗。</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v1.9.1（2026-12-28）｜新增三頁教學、主餐常備與機兵自動維修，調整智造散熱及 DMS 相容性。\nv1.9.0（2026-12-27）｜新增階段 III 自動製作終端、Lv.1–Lv.4 智造演算主伺服器、1×1 營養物質生產機、icebox 特製營養膏與 12 種盲盒 Buff、吞吐漏斗全圖統一規則與手術頁面醫療感應。\nv1.8.1（2026-12-27）｜新增自動更新提示、修復 I / U 熱鍵雙向開關與青色「虛空框選回收」專屬圖示。\nv1.8.0（2026-12-26）｜推出一鍵統一控制台、右側快捷檢視抽屜、視覺容量儀表列與底部主選單欄入口。\nv1.7.0（2026-12-26）｜打通地面商隊、獄卒送飯、牧場與藥物策略全閉環，新增極寒機房降溫、軌道查緝靜默與 CE 供彈橋接。</SM_WhatsNewHistory>
@@ -1016,7 +1024,7 @@
   <SM_RfStatusSiphon>已聯動化燃虹吸口：{0}（自動從虛空池注入化燃）</SM_RfStatusSiphon>
   <SM_RfStatusIdle>邊緣石油設備待機中：{0}</SM_RfStatusIdle>
   <SM_FilterGizmoMapLabel>儲存條件</SM_FilterGizmoMapLabel>
-  <SM_FilterGizmoMapDesc>開啟本圖主核心「全圖入庫篩選」與全圖漏斗搬運優先度，套用後自動同步所有吞吐漏斗。</SM_FilterGizmoMapDesc>
+  <SM_FilterGizmoMapDesc>開啟本圖主核心「全圖入庫篩選」與全圖漏斗搬運優先度，變更後即時自動套用並同步所有吞吐漏斗。</SM_FilterGizmoMapDesc>
   <SM_FilterGizmoHopperDesc>開啟本圖主核心「全圖入庫篩選」（所有吞吐漏斗的儲存規則與搬運優先度均完全依附主核心）。</SM_FilterGizmoHopperDesc>
   <SM_FilterHopperPriorityBtn>全圖漏斗優先度：{0}</SM_FilterHopperPriorityBtn>
   <SM_FilterQuickAll>全允許</SM_FilterQuickAll>
@@ -1062,6 +1070,8 @@
   <SM_CaravanRollbackIncomplete>旅隊物資未完全退回。請核對成員背包、庫存與附近地面。</SM_CaravanRollbackIncomplete>
   <SM_ShardUnavailable>無法備齊碎片，請檢查庫存、終端和可到達的安全落點。</SM_ShardUnavailable>
   <SM_SupplyShelf>虛空供應架</SM_SupplyShelf>
+  <SM_TerminalDemand>終端按需取料</SM_TerminalDemand>
+  <SM_TerminalDemandDesc>全圖生效，預設關閉。小人透過原版搜尋找不到指定的可堆疊材料，且該材料未指定供應架時，系統可在小人能到達的終端旁放出最多一堆材料，再次搜尋。指定數量時只補足缺額。預覽也會觸發取料。</SM_TerminalDemandDesc>
   <SM_SupplyShelfDesc>從可用終端補出符合本架篩選的可堆疊材料。常備模式每種一堆，用完再補。架上實物可供小人及其他模組取用。停用後保留已出庫的物品。</SM_SupplyShelfDesc>
   <SM_SupplyShelfPriority>請先將貨架的儲存優先級設為最高。</SM_SupplyShelfPriority>
   <SM_SupplyOnDemand>僅按需補貨</SM_SupplyOnDemand>

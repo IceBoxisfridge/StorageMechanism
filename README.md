@@ -10,6 +10,24 @@
 
 ---
 
+## v2.1.0（2026-12-31）原版 1.7 核心層無痛適配完全體、終端按需取料、16 款第三方相容（含 DMS Synthriada 基因塔）、黑市 3–7 天隨機開啟與儲存規則即時自動套用
+
+- **原版 1.7 核心層無痛適配完全體**：直接掛鉤《環世界》核心取料與互動 API，使原版與大量復用核心方法的第三方模組免授權自動適配：
+  - 迫擊炮／人工炮塔 40 格供彈與燃料（`JobDriver_ManTurret`）、全域醫療找藥（`HealthAIUtility.FindBestMedicine`，涵蓋《異邪》收容平台治療與續藥）、《文化》造型站染色與 `PaintUtility` 油漆原語；
+  - 通用互動物件一點備料（`InteractionUtility.OrderInteraction` 雙重載＋完整逆序回存）、任務物資可見性（`PlayerItemAccessibilityUtility.PlayerOrQuestRewardHas`）；
+  - 《生物科技》超凡膠囊造基因與成品 `Xenogerm` 異種基因植入選擇窗、臥床囚犯送飯／血袋照護、化學依賴／成癮／娛樂飲食，以及殖民者隨身藥物攜帶配額、個人庫存配額與出門自帶乾糧直連；
+  - 修正「允許區」與後端儲能核心座標耦合問題，並附 [第三方模組免授權適配開發指南](docs/MOD_COMPAT_GUIDE.md)。
+- **終端按需取料 ＋ 16 款第三方模組零硬依賴相容**：核心新增「終端按需取料」開關（免設供應架即可按需送出材料），按需架完整識別 Pick Up And Haul 背包搬運在途狀態；零硬依賴適配 **失能機關－合成三聯體（DMS Synthriada）** 基因塔（`DMS_GeneFarm` 基因掠奪／剝離／複製／誘變／重構）與背包燃料、VEF 加工／副燃料、Fortified、VQE Generator（含原子加油）、DMS AssemblyMaster／Legion AXF12、Dubs Bad Hygiene／Paint Shop、Naname Floors 與 Alpha Genes，全部通過離線 1.7 實機驗收。
+- **黑市 3–7 天隨機開啟與左上角提示**：取消夜間限定，改為每 3–7 天隨機開啟 24 小時，結束後再冷卻 3–7 天；每次開啟時於螢幕左上角彈出綠色提示訊息（顯示貨單數與開放時長）。
+- **儲存規則比照原版即時自動套用**：移除「套用篩選／取消」按鈕，點開儲存規則後凡勾選物品、調整耐久／品質滑桿、套用快速預設或變更全圖漏斗優先度，皆即時自動套用並同步全圖所有吞吐漏斗。
+
+## v2.1.0 (2026-12-31) Full RimWorld 1.7 Core-Layer Adaptation, Terminal On-Demand, 16 Third-Party Bridges (incl. DMS Synthriada), 3–7d Random Black Market & Instant Auto-Apply Storage Filter
+
+- **Full RimWorld 1.7 Core-Layer Adaptation**: Hooks core vanilla APIs so both vanilla workflows and third-party mods reusing them work seamlessly without per-mod patches: 40-cell mortar/turret ammo & fuel, global `FindBestMedicine`, Styling Station & `PaintUtility` dyeing, atomic `OrderInteraction` staging, quest item accessibility, Biotech Archites & `Xenogerm` implantation, prisoner/hemogen care, chemical/joy ingestibles, plus colonist drug carry quotas, inventory stock, and packed travel food. Fixed Allowed-Area decoupling and added [`docs/MOD_COMPAT_GUIDE.md`](docs/MOD_COMPAT_GUIDE.md).
+- **Terminal On-Demand & 16 Zero-Hard-Dependency Mod Bridges**: Added toggleable map-wide Terminal On-Demand supply, Pick Up And Haul backpack inbound awareness, and soft-reflection bridges for **DMS Synthriada** (`DMS_GeneFarm` gene theft/strip/copy/mutate/rebuild + `CompTickBackpack`), VEF, Fortified, VQE Generator (atomic fueling), DMS AssemblyMaster / Legion AXF12, Dubs Bad Hygiene / Paint Shop, Naname Floors, and Alpha Genes — all verified live in RimWorld 1.7.
+- **3–7 Day Random Black Market + Top-Left Toast**: Removed night-only restriction; channel now opens randomly every 3–7 days for 24 hours, then cools down 3–7 days, firing a top-left positive event toast on every opening.
+- **Vanilla-Like Instant Auto-Apply Storage Filter**: Removed the Apply/Cancel buttons; checkbox edits, HP/quality sliders, quick presets, and map hopper priority now apply and sync map-wide immediately as you edit.
+
 ## v2.0.5（2026-12-30）完整俄語本地化、虛空供應架與《異邪》儀式支援（特別感謝：Яндекс.Мразь）
 
 - **完整俄語本地化（Русский）**：新增全部 26 份俄語翻譯檔（含主介面 1,053 組 Keyed 字串、17 份核心 DefInjected 與 8 份 Anomaly / Biotech / Mech / Odyssey 選配條件翻譯），並通過 RimWorld 1.7 無 DLC 與全 DLC 實機俄語載入零錯誤驗證。
@@ -107,7 +125,7 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 <a id="繁體中文完整指南"></a>
 # 🇹🇼 繁體中文完整指南
 
-**《儲能機關》（The Storage Mechanism）** 是一款為 **RimWorld 1.7** 打造的**失能機關（Dead Man's Switch / DMS）風格**虛空儲存、戰備物流、自律維生晶片與機兵整備模組。底層採用 **D0 兩階段原子帳本**（零丟物、零複製），所有 DLC 與選配模組功能均具備**自動隔離封存機制**（未啟用即完全封存，零紅字零干擾），內建繁體中文、簡體中文與英文三語。
+**《儲能機關》（The Storage Mechanism）** 是一款為 **RimWorld 1.7** 打造的**失能機關（Dead Man's Switch / DMS）風格**虛空儲存、戰備物流、自律維生晶片與機兵整備模組。底層採用 **D0 兩階段原子帳本**（零丟物、零複製），所有 DLC 與選配模組功能均具備**自動隔離封存機制**（未啟用即完全封存，零紅字零干擾），內建繁體中文、簡體中文、英文與俄語四語。
 
 ## 一、六階單核心原地無損升級（`512 → ∞`）
 - 單核心 **六階原地不斷電保物升級** 與 **一鍵從虛空池拉料**（已研究高階核心亦支援分基地直建），運作中自帶極寒機房降溫（`-4°C` 至 `-35°C`，可開關）：
@@ -126,15 +144,15 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 ## 二、完整支援系統清單
 - **D0 兩階段原子帳本與資料安全**：`Prepare → Commit / Rollback`，全程保留原始 `Thing` 引用（皮質棧、基因包、改裝裝備絕不降級）；建築被毀自動轉入**局部安全冷凍層**並支援一鍵解凍；讀檔自動執行四級幽靈自癒；內建 500 筆唯讀稽核日誌與開發者診斷面板。
 - **全自動殖民地取料（10 大場景）**：透過立式／嵌牆／10W 地坪錨點終端，自動支援建造選材、工作台製作、醫療救治、手術、進食、自動換衣、設備補燃料、修理故障機器拿零件、餵病患／嬰兒（需 Biotech）、免信標軌道電台交易（按 `V` 開庫存。若與電源鍵共用，選取開關設備時按 `Shift+V`。右鍵取出可輸入數量，開啟「逐堆顯示」可挑選單件裝備）。
-- **智慧漏斗與全圖自訂收納預設**：支援接觸／1–5 格範圍吸收、品質／耐久／死人衣／生物編碼（含機兵重武白名單）過濾、地面保留 N 個、拒收診斷；全圖入庫篩選支援一鍵「載入預設 / 存為預設」，開新檔預設排除腐爛物、屍體、死人衣與生物編碼武器。
+- **智慧漏斗與即時自動套用儲存規則**：支援接觸／1–5 格範圍吸收、品質／耐久／死人衣／生物編碼（含機兵重武白名單）過濾、地面保留 N 個、拒收診斷；全圖入庫篩選比照原版即時自動套用並同步所有吞吐漏斗（支援一鍵「載入預設 / 存為預設」，開新檔預設排除腐爛物、屍體、死人衣與生物編碼武器）。
 - **反重力船（Odyssey，未啟用自動封存）與戰備防禦**：船體 `Substructure` 專屬氣密儲能艙壁（900HP／384槽）、可旋轉存取一體艦載配給口（專屬防覆蓋站立格，手遞入庫不落地）與迫降黑匣子救生艙（起降全程守恆）；陣地供彈樁（砲塔／迫擊砲秒補彈）；28 格海盜誘餌偽核；戰備三態總閘門、EMP 遮蔽塗層、太陽閃焰 8h 超級電容與零銷毀虛空過載保護。
 - **三大自律晶片與機兵改裝架**：自律維生晶片（成癮／基因依賴／預防／戰鬥急救）、營養晶片（昏迷／臥床／太空直輸）、工匠／醫官直連晶片與分群方針面板；`SM_MechModBay` 單幀原子機兵與外骨骼改裝架（無 Biotech / DMS / Exosuit 時自動封存）。
-- **後期遙測、跨圖物流、黑市與換膚**：每日／每季折線缺料預測、跨地圖並網與免電定時補給箱、100% 真實重量校驗空投艙／穿梭機秒填與旅隊瞬發、夜間黑市電台（追查熱度機制）、8 項里程碑成就、8 套建築換膚、自訂 RGB 呼吸燈、分批安全退庫工具與可選財富隱匿。
-- **開發者 API 與一行 XML 端點**：凍結穩定版 `StorageMechanismAPI` v1.0.0；外部模組僅需一行 `<li Class="StorageMechanism.CompProperties_SMStorageEndpoint" />` 即可接入虛空池（附 [`StorageMechanism_ExampleAddon/`](StorageMechanism_ExampleAddon/)）。
+- **後期遙測、跨圖物流、黑市與換膚**：每日／每季折線缺料預測、跨地圖並網與免電定時補給箱、100% 真實重量校驗空投艙／穿梭機秒填與旅隊瞬發、加密黑市電台（每 3–7 天隨機開啟 24 小時並於左上角提示，結束後冷卻 3–7 天，含追查熱度機制）、8 項里程碑成就、8 套建築換膚、自訂 RGB 呼吸燈、分批安全退庫工具與可選財富隱匿。
+- **開發者 API、一行 XML 端點與免授權適配指南**：凍結穩定版 `StorageMechanismAPI` v1.0.0；外部模組僅需一行 `<li Class="StorageMechanism.CompProperties_SMStorageEndpoint" />` 即可接入虛空池（附 [`StorageMechanism_ExampleAddon/`](StorageMechanism_ExampleAddon/) 與 [`docs/MOD_COMPAT_GUIDE.md`](docs/MOD_COMPAT_GUIDE.md)）。
 
 ## 三、相容模組清單（零硬依賴・未啟用自動封存）
 - **唯一必需前置**：[Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
-- **原生軟相容**：Odyssey、Biotech（含基因組裝台）、Royalty、Ideology、Vanilla Vehicles Expanded / Vehicle Framework、VFE Factories（`ItemProcessor` / `PipeSystem`）、CeleTech 自動化中樞、Pick Up And Haul、Dead Man's Switch / Exosuit Framework、VoidVault（一鍵遷移）、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline、Combat Extended（獨立隔離）。
+- **原生軟相容**：全官方 DLC（Odyssey、Anomaly、Biotech 含基因組裝台與異種基因植入、Royalty、Ideology）、Dead Man's Switch（含 Synthriada 基因塔與背包、AssemblyMaster、Legion AXF12）／Fortified／Exosuit Framework、Vanilla Expanded（VVE / VFE / PipeSystem / VQE Generator）、CeleTech、Pick Up And Haul、Dubs Bad Hygiene / Paint Shop、Naname Floors、Alpha Genes、Mines 2.0、Rimefeller、VoidVault（一鍵遷移）、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline、Combat Extended（獨立隔離）。
 
 ---
 ---
@@ -142,7 +160,7 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 <a id="english-complete-guide"></a>
 # 🇺🇸 English Complete Guide
 
-**The Storage Mechanism** is a **Dead Man's Switch (DMS) styled** void storage, tactical logistics, autonomic chip, and mech modification mod for **RimWorld 1.7**. Built on a **D0 two-phase atomic ledger** (zero-loss, zero-duplication) with **automatic DLC & optional-mod sealing** (inactive DLC/mod features are cleanly sealed with zero errors), localized in English, Traditional Chinese, and Simplified Chinese.
+**The Storage Mechanism** is a **Dead Man's Switch (DMS) styled** void storage, tactical logistics, autonomic chip, and mech modification mod for **RimWorld 1.7**. Built on a **D0 two-phase atomic ledger** (zero-loss, zero-duplication) with **automatic DLC & optional-mod sealing** (inactive DLC/mod features are cleanly sealed with zero errors), localized in English, Traditional Chinese, Simplified Chinese, and Russian.
 
 ## 1. 6-Tier Single-Core In-Place Progression (`512 → ∞`)
 - Single-core **in-place zero-downtime upgrades** with **1-click pool material pull** (researched high-tier cores can also be built directly at outposts), plus toggleable cryogenic room cooling (`-4°C` to `-35°C`):
@@ -161,15 +179,15 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 ## 2. Complete Supported Systems
 - **D0 Two-Phase Atomic Ledger & Safety**: `Prepare → Commit / Rollback` preserving exact Thing identity (genepacks, cortical stacks, upgraded weapons, quest items never degrade). Destroyed units seal contents into a **Localized Cryo Vault** with 1-click thaw; load-time 4-stage Ghost Self-Healing; 500-entry read-only Audit Log & Dev Diagnostics.
 - **Full Colony Auto-Withdrawal (10 Workflows)**: Standing, Wall, and 10W walkable Floor Anchors supply construction & stuff selection, workbench bills, tending, surgery, meals, apparel optimization, refueling, breakdown component repair, patient & baby feeding (Biotech), and zero-beacon orbital trading. Press `V` to open inventory. Use `Shift+V` if a selected building uses the same key for power. Right-click Withdraw to enter an amount. Use Split stacks to inspect individual gear.
-- **Smart Hopper & Default Intake Presets**: Contact or 1–5 tile ranged intake; quality, HP, tainted, biocoded (with mech heavy-weapon whitelist), and Keep-Stock filters; rejection diagnostics; **Map-Wide Intake Filter** with 1-click Save/Load Preset (default preset excludes rotten items, corpses, tainted apparel, and biocoded weapons).
+- **Smart Hopper & Instant Auto-Apply Intake Filter**: Contact or 1–5 tile ranged intake; quality, HP, tainted, biocoded (with mech heavy-weapon whitelist), and Keep-Stock filters; rejection diagnostics; **Map-Wide Intake Filter** applies and syncs to all hoppers immediately like the vanilla Storage tab (with 1-click Save/Load Preset; default preset excludes rotten items, corpses, tainted apparel, and biocoded weapons).
 - **Gravship (Odyssey, auto-sealed if absent) & Defense Resilience**: Substructure-only Airtight Storage Bulkheads (900 HP / 384 slots), rotatable all-in-one Shipboard Supply Ports (protected interior standing cell for both auto-withdrawal and zero-clutter hand-off intake), and crash-proof Blackbox Pods (3,000 HP, launch/landing conservation checks); Auto Ammo Pylons; 28-tile Pirate Decoy Core; 3-State Readiness Gate, EMP Shield Coating, 8h Solar-Flare Supercapacitor, and zero-destruction Void Overload protection.
 - **3 Autonomic Chips & Mech Mod Bay**: Autonomic Life Chip (addictions, Biotech dependencies, preventive care, combat hemostasis & stimulants), Nutrition Chip (unconscious/bedrest/vacuum feeding), Direct-Link Chip (locked crafting/tending supply), and per-group Policy Panel; `SM_MechModBay` for single-frame atomic mech/exosuit refitting (auto-sealed if Biotech/DMS/Exosuit are absent).
-- **Telemetry, Cross-Map Logistics, Black Market & Skins**: Daily/quarterly line charts with depletion forecasting; Stage IV Cross-Map Void Grid & power-free Supply Crates (offline unloaded-map ledger); Tactical Pod Loader (100% real-mass pod/shuttle loading & instant caravan dispatch); Night Black Market Radio (21:00–05:00 with trace heat); 8 milestones, 8 visual skins, custom RGB breathing lights, safe batch-eject tool, and optional wealth concealment.
-- **Developer API & One-Line XML Endpoint**: Frozen `StorageMechanismAPI` v1.0.0 + one-line XML `<li Class="StorageMechanism.CompProperties_SMStorageEndpoint" />` + standalone [`StorageMechanism_ExampleAddon/`](StorageMechanism_ExampleAddon/).
+- **Telemetry, Cross-Map Logistics, Black Market & Skins**: Daily/quarterly line charts with depletion forecasting; Stage IV Cross-Map Void Grid & power-free Supply Crates (offline unloaded-map ledger); Tactical Pod Loader (100% real-mass pod/shuttle loading & instant caravan dispatch); Encrypted Black Market Radio (opens randomly every 3–7 days for 24h with a top-left toast, then cools down 3–7 days, with trace heat); 8 milestones, 8 visual skins, custom RGB breathing lights, safe batch-eject tool, and optional wealth concealment.
+- **Developer API, One-Line XML Endpoint & Compat Guide**: Frozen `StorageMechanismAPI` v1.0.0 + one-line XML `<li Class="StorageMechanism.CompProperties_SMStorageEndpoint" />` + [`StorageMechanism_ExampleAddon/`](StorageMechanism_ExampleAddon/) + [`docs/MOD_COMPAT_GUIDE.md`](docs/MOD_COMPAT_GUIDE.md).
 
 ## 3. Compatibility (Zero Hard Dependencies · Auto-Sealed)
 - **Required**: [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
-- **Native Soft-Compatibility**: Odyssey, Biotech (incl. Gene Assembler), Royalty, Ideology, Vanilla Vehicles Expanded / Vehicle Framework, VFE Factories (`ItemProcessor` / `PipeSystem`), CeleTech Automation Hub, Pick Up And Haul, Dead Man's Switch / Exosuit Framework, VoidVault (1-click migration), Common Sense, Replace Stuff, TradeHelper, Reel's Turret Pipeline, and strictly isolated Combat Extended support.
+- **Native Soft-Compatibility**: All DLCs (Odyssey, Anomaly, Biotech incl. Gene Assembler & Xenogerm implantation, Royalty, Ideology), Dead Man's Switch (incl. Synthriada Gene Farm & Backpack, AssemblyMaster, Legion AXF12) / Fortified / Exosuit Framework, Vanilla Expanded (VVE / VFE / PipeSystem / VQE Generator), CeleTech, Pick Up And Haul, Dubs Bad Hygiene / Paint Shop, Naname Floors, Alpha Genes, Mines 2.0, Rimefeller, VoidVault (1-click migration), Common Sense, Replace Stuff, TradeHelper, Reel's Turret Pipeline, and strictly isolated Combat Extended support.
 
 ## 4. Build & Publish from Source
 

@@ -409,6 +409,7 @@ namespace StorageMechanism
                     yield return Dialog_SMStorageFilter.CreateFilterGizmo(Map);
                     yield return Designator_SMVoidSweep.CreateQuickSweepGizmo(Map);
                     yield return SMReadinessUI.CreateReadinessGizmo(Map);
+                    yield return MapComponent_StoragePool.Get(Map).TerminalDemandGizmo();
                 }
                 if (IsCore && Map != null && SMVoidVaultMigrator.HasMigratableItems(Map))
                     yield return SMVoidVaultMigrator.CreateMigrateGizmo(Map);

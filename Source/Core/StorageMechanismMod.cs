@@ -159,8 +159,8 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "2.0.5";
-        public const string ReleaseDate = "2026-12-30";
+        public const string Version = "2.1.0";
+        public const string ReleaseDate = "2026-12-31";
 
         public static StorageMechanismMod Instance { get; private set; }
         public static string ModRootDir { get; private set; }
@@ -273,6 +273,7 @@ namespace StorageMechanism
                 SMMechModSoftBridge.Initialize();
                 SMVehicleAndFactoryBridge.Initialize();
                 Compat_MinesAndRimefeller.TryApply(harmony);
+                SMDemandCompatHooks.TryApply(harmony);
                 LongEventHandler.ExecuteWhenFinished(SMHotkeyMigration.TryRun);
 
                 int count = 0;

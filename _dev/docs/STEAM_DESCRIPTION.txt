@@ -1,11 +1,18 @@
-[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.0.5）[/h1]
+[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.0）[/h1]
 [quote][b]繁體中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
 
 [h1]【繁體中文指南】[/h1]
 [b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存隔離[/b]，內建[b]繁中／簡中／EN／Русский[/b] 四語。
 
+[h2]v2.1.0 更新重點[/h2]
+[list]
+[*][b]原版 1.7 核心層無痛適配[/b]：全面打通迫擊炮／炮塔供彈、全域醫療、造型站與油漆、互動物件備料、任務可見性、超凡與異種基因植入、囚犯／血袋、隨身藥物與庫存配額、出門乾糧，並修正允許區跨區取料。
+[*][b]終端按需取料 × 16 款模組橋接[/b]：核心可開「終端按需取料」免架補貨；按需架識別 PUAH 背包在途搬運；零硬依賴適配 [b]DMS Synthriada 基因塔／背包[/b]、VEF、Fortified、VQE、DMSAM／Legion、DBH／Paint Shop、Naname Floors、Alpha Genes。
+[*][b]黑市隨機週期＋即時儲存規則[/b]：黑市改每 [b]3–7 天[/b]隨機開啟 24h（結束冷卻 3–7 天）並於左上角提示；儲存規則欄比照原版[b]即時自動套用[/b]同步全圖漏斗，免按套用鈕。
+[/list]
+
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
-單核心原地不斷電升階、一鍵拉料，已研究核心支援分基地直建；運作中自帶[b]極寒機房降溫[/b]（-4°C～-35°C，可開關，同房自然打平主伺服器發熱）：
+單核心原地不斷電升階（已研究核心支援分基地直建）；運作中自帶[b]極寒機房降溫[/b]（-4°C～-35°C，可開關）：
 [table]
 [tr][th]階[/th][th]核心[/th][th]容量[/th][th]電/HP[/th][th]解鎖（*未裝自動封存）[/th][/tr]
 [tr][td][b]I[/b][/td][td]初代分揀中樞[/td][td][b]512[/b][/td][td]150W/600[/td][td]虛空庫（自帶終端）、保鮮、漏斗[/td][/tr]
@@ -16,13 +23,11 @@
 [tr][td][b]VI[/b][/td][td]永恆虛空核心[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]無限容量、10,000HP、伺服器 Lv.4[/td][/tr]
 [/table]
 
-[h2]二、核心系統與物流總覽[/h2]
+[h2]二、核心系統與相容[/h2]
 [list]
-[*][b]自動製作終端 × 智造主伺服器[/b]：1×1 終端置於工作台座椅格自動加工回庫（相容 Mines 2.0、Rimefeller、DMS 組裝台）；2×2 主伺服器 Lv.1→Lv.4（+110% 速、+8 技能、大師／傳說），45°C 降頻／75°C 停機，聯動極寒核心散熱。
-[*][b]1×1 營養生產機 × icebox 營養膏[/b]：直連生食供餐、主餐鎖定與封存軍糧，硬派綁定營養晶片（50% 主動微輸，20%–85% 可調）；icebox 膏享 +6 心情＋12 種盲盒 Buff。
-[*][b]虛空供應架與《異邪》儀式支援[/b]：原版最高優先貨架可開「虛空供應架」（常備／僅按需補貨，支援在途防重補與多允許區並行）；《異邪》祭品、黃金立方體與方尖碑皆可取用核心材料。
-[*][b]統一工作台（I / U 鍵）與 D0 閉環[/b]：整合庫存／營養／生產／黑市／戰備／跨圖／換膚，主核心統一同步漏斗規則；D0 帳本＋安全冷凍層＋幽靈自癒，支援建造、製作直存、醫療、[b]手術頁面感應核心義體／醫藥／血包[/b]、換衣、燃料、維修、囚犯／馴獸／生長槽／塑形艙與軌道地面交易。
-[*][b]反重力船*・防禦・機兵架*・相容[/b]：Odyssey 900HP 艙壁／配給口／黑匣子；供彈樁、誘餌、三態閘門、軌道查緝靜默、三晶片、萬用機兵架*（自動維修）、跨圖並網、空投／旅隊瞬發、8 換膚與三檔預設。唯一前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容全 DLC、Mines 2.0、Rimefeller、CE、VVE/VFE、CeleTech、PUAH、DMS/Exosuit、VoidVault、Common Sense、Replace Stuff、TradeHelper、Reel's Turret Pipeline。
+[*][b]自動智造 × 營養合成[/b]：1×1 自動製作終端（相容 Mines 2.0、Rimefeller、DMS 組裝台）＋主伺服器 Lv.1–4；1×1 營養生產機（+6 心情 icebox 膏與 12 Buff）＋三款自律晶片。
+[*][b]統一工作台（I / U）× 擴充生態[/b]：虛空供應架、《異邪》儀式、Odyssey 反重力船艙壁／配給口／黑匣子、萬用機兵架*（自動維修）、跨圖並網、空投／旅隊瞬發與 8 換膚。
+[*][b]前置與相容[/b]：唯一前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容全 DLC、DMS 全系列（含 Synthriada）、Fortified、VEF/VVE/VQE、PUAH、DBH/Paint Shop、Naname Floors、Alpha Genes、Mines 2.0、Rimefeller、CE、CeleTech、VoidVault。
 [/list]
 
 [hr][/hr]
@@ -30,8 +35,14 @@
 [h1]【ENGLISH GUIDE】[/h1]
 [b]DMS-styled[/b] void storage, auto-fabrication, nutrient synthesis, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN / RU[/b]).
 
+[h2]What's New in v2.1.0[/h2]
+[list]
+[*][b]Full 1.7 Core-Layer Adaptation[/b]: Seamless supply for mortars/turrets (40-tile), global medicine, Styling Station & dyeing, OrderInteraction staging, quests, Archites & Xenogerm implantation, prisoner/hemogen care, drug/stock quotas & travel food, plus Allowed-Area fix.
+[*][b]Terminal On-Demand & 16 Mod Bridges[/b]: Toggleable Terminal On-Demand supply, PUAH backpack inbound awareness, and zero-dep bridges for [b]DMS Synthriada (Gene Farm/Backpack)[/b], VEF, Fortified, VQE, DMSAM/Legion, DBH/Paint Shop, Naname Floors & Alpha Genes.
+[*][b]3–7d Black Market & Instant Storage Filter[/b]: Opens randomly every 3–7d for 24h (3–7d cooldown) with a top-left toast; Storage Filter applies and syncs map-wide immediately like vanilla.
+[/list]
+
 [h2]1. 6-Tier Single-Core Upgrade (512 → ∞)[/h2]
-In-place zero-downtime upgrades (or direct-build researched cores at outposts); toggleable cryo room cooling (-4°C to -35°C):
 [table]
 [tr][th]Tier[/th][th]Core[/th][th]Slots[/th][th]Power/HP[/th][th]Unlocks (*auto-sealed if absent)[/th][/tr]
 [tr][td][b]I[/b][/td][td]Prototype[/td][td][b]512[/b][/td][td]150W/600[/td][td]Void pool (built-in terminal), fresh, Hopper[/td][/tr]
@@ -44,23 +55,20 @@ In-place zero-downtime upgrades (or direct-build researched cores at outposts); 
 
 [h2]2. Key Systems & Compatibility[/h2]
 [list]
-[*][b]Auto-Fab & Server[/b]: 1×1 chair-cell terminals auto-craft from void stock (incl. Mines 2.0, Rimefeller & DMS constructors); 2×2 renameable server Lv.1→Lv.4 (+110% speed, +8 skill, Masterwork/Legendary) balanced with cryo core cooling.
-[*][b]Nutrient Synth & Chips[/b]: 1×1 dispenser & ration packager with main-meal locking, hard-linked to proactive Nutrition Chips (50% default, 20%–85%); +6 mood Icebox Paste with 12 buffs.
-[*][b]Void Supply Shelf & Anomaly[/b]: Top-priority vanilla shelves support Standby or On-Demand restock (inbound-aware, multi-zone safe); Anomaly rituals & shard/cube/obelisk actions draw from the pool.
-[*][b]Unified Workbench (I / U) & Loops[/b]: D0 ledger + Cryo Vault; supplies builds, bills, tending, [b]Health Operations[/b], meals, apparel, fuel, repair, warden/taming/vat/pod/trade loops & unified Main Core hopper filter.
-[*][b]Gravship*, Defense, Mech Bay* & Compat[/b]: Odyssey bulkheads/ports/blackboxes, Ammo Pylons, Decoy, Orbital Scan evasion, 3 Chips, auto-repair Mech Bay*, Cross-Map Grid, Pod/Caravan Loader & 8 skins. Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat with all DLCs, Mines 2.0, Rimefeller, CE, VVE/VFE, CeleTech, PUAH, DMS/Exosuit, VoidVault & more. [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub[/url]
+[*][b]Auto-Fab, Nutrition & Unified UI (I / U)[/b]: 1×1 auto-craft terminals + cryo-cooled Lv.1–4 servers; +6 mood Icebox Paste (12 buffs), 3 Chips, Void Supply Shelves, Anomaly rituals, Odyssey Gravship modules, auto-repair Mech Bay*, Cross-Map Grid, Pod/Caravan Loader & 8 skins.
+[*][b]Compatibility[/b]: Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat with all DLCs, DMS (incl. Synthriada), Fortified, VEF/VVE/VQE, PUAH, DBH/Paint Shop, Naname Floors, Alpha Genes, Mines 2.0, Rimefeller, CE, CeleTech & VoidVault. [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub[/url]
 [/list]
 
 [hr][/hr]
 
-[h1]【РУССКИЙ ОБЗОР】[/h1]
-В [b]v2.0.5[/b] добавлена полная русская локализация (интерфейс, постройки, исследования, чипы, питание и все DLC-модули). 6 уровней ядра (512 → ∞), атомарный учёт D0, автопроизводство, синтезатор питания, пустотные стеллажи снабжения, ритуалы Anomaly, модули гравикорабля Odyssey и док мехов Biotech/DMS. Требуется только [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[h1]【РУССКИЙ ОБЗОР (v2.1.0)】[/h1]
+Полная русская локализация. В [b]v2.1.0[/b]: адаптация ядра RimWorld 1.7 (турели, медикаменты, покраска, ксеногерм, паёк/препараты), выдача по запросу с терминалов, 16 мостов модов (DMS Synthriada, VEF, Fortified, PUAH, VQE, DBH, Alpha Genes), чёрный рынок каждые 3–7 дн. с уведомлением и мгновенное автоприменение фильтра склада. Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
 
 [hr][/hr]
 
 [h2]更新特別感謝 / Special Thanks / Особая благодарность[/h2]
 [list]
-[*][b]Яндекс.Мразь[/b] — 感謝提出俄語本地化建議，促成 v2.0.5 完整俄語翻譯。 / For requesting Russian localization (v2.0.5). / За запрос русской локализации (v2.0.5)!
+[*][b]Яндекс.Мразь[/b] — 感謝提出俄語本地化建議，促成完整俄語翻譯。 / For requesting Russian localization. / За запрос русской локализации!
 [/list]
 
 [quote][b]意見徵集 / Feedback[/b]

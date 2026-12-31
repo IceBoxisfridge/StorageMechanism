@@ -52,18 +52,25 @@ namespace StorageMechanism
         public const int TicksPerHour = 2500;
         public const int TicksPerDay = 60000;
 
-        // Open nightly from 21:00 to 05:00 local map time (8 in-game hours).
+        // Random black market open cycle: 3 to 7 in-game days between sessions.
+        public const int MinCooldownDays = 3;
+        public const int MaxCooldownDays = 7;
+        public const int MinCooldownTicks = MinCooldownDays * TicksPerDay;
+        public const int MaxCooldownTicks = MaxCooldownDays * TicksPerDay;
+
+        // Open nightly legacy constants kept for helper compatibility.
         public const int NightStartHour = 21;
         public const int NightEndHour = 5;
 
-        // Cooldown between fresh black market broadcasts (18 in-game hours = max 1 fresh call/night).
-        public const int CallCooldownTicks = 45000;
-        // Duration a tuned broadcast session remains active within the night window (8 in-game hours).
-        public const int SessionDurationTicks = 20000;
+        // Default minimum cooldown between black market openings (3 in-game days).
+        public const int CallCooldownTicks = MinCooldownTicks;
+        // Duration an opened black market window stays open (24 in-game hours = 1 day).
+        public const int OpenWindowDurationTicks = TicksPerDay;
+        public const int SessionDurationTicks = OpenWindowDurationTicks;
         // Minimum spacing between trace enforcement incidents (1 in-game day).
         public const int TracePenaltyCooldownTicks = 60000;
-        // Radio blackout cooldown imposed immediately after a trace enforcement event.
-        public const int TraceLockoutTicks = 60000;
+        // Minimum radio blackout cooldown imposed after a trace enforcement event.
+        public const int TraceLockoutTicks = MinCooldownTicks;
 
         public const float MinHeat = 0f;
         public const float MaxHeat = 100f;
@@ -97,14 +104,25 @@ namespace StorageMechanism
             return NightStartHour - h;
         }
 
-        // Clamps broadcast session duration so it never extends beyond local 05:00 dawn.
+        public static int RollCooldownTicks(double unitRoll01)
+        {
+            double r = (double.IsNaN(unitRoll01) || double.IsInfinity(unitRoll01)) ? 0.5 : unitRoll01;
+            if (r < 0.0) r = 0.0;
+            if (r > 1.0) r = 1.0;
+            return MinCooldownTicks + (int)Math.Round(r * (MaxCooldownTicks - MinCooldownTicks));
+        }
+
+        public static int ClampCooldownTicks(int ticks)
+        {
+            if (ticks < MinCooldownTicks) return MinCooldownTicks;
+            if (ticks > MaxCooldownTicks) return MaxCooldownTicks;
+            return ticks;
+        }
+
+        // Clamps broadcast session duration (now fixed 24h open window on 3-7 day random schedule).
         public static int ComputeSessionDurationTicks(int localHour)
         {
-            int h = NormalizeHour(localHour);
-            if (!IsNightHour(h)) return 0;
-            int hoursUntilDawn = h >= NightStartHour ? (24 - h) + NightEndHour : (NightEndHour - h);
-            int maxByDawn = Math.Max(TicksPerHour, hoursUntilDawn * TicksPerHour);
-            return Math.Min(SessionDurationTicks, maxByDawn);
+            return OpenWindowDurationTicks;
         }
 
         public static float ClampHeat(float heat)
@@ -257,30 +275,31 @@ namespace StorageMechanism
             {
                 return new SMBlackMarketAccessCheck { Allowed = false, Reason = SMBlackMarketDenyReason.EmergencySilent };
             }
-            if (!IsNightHour(localHour))
-            {
-                return new SMBlackMarketAccessCheck
-                {
-                    Allowed = false,
-                    Reason = SMBlackMarketDenyReason.DaytimeClosed,
-                    HoursUntilOpen = HoursUntilNightOpen(localHour)
-                };
-            }
             if (requireActiveSession)
             {
-                if (sessionExpiresTick <= nowTick)
+                if (sessionExpiresTick > nowTick)
                 {
-                    return new SMBlackMarketAccessCheck { Allowed = false, Reason = SMBlackMarketDenyReason.NoActiveSession };
+                    return new SMBlackMarketAccessCheck { Allowed = true, Reason = SMBlackMarketDenyReason.None };
                 }
-                return new SMBlackMarketAccessCheck { Allowed = true, Reason = SMBlackMarketDenyReason.None };
+                if (nextCallAllowedTick > nowTick)
+                {
+                    return new SMBlackMarketAccessCheck
+                    {
+                        Allowed = false,
+                        Reason = SMBlackMarketDenyReason.OnCooldown,
+                        WaitTicks = nextCallAllowedTick - nowTick
+                    };
+                }
+                return new SMBlackMarketAccessCheck { Allowed = false, Reason = SMBlackMarketDenyReason.NoActiveSession };
             }
-            if (nextCallAllowedTick > nowTick)
+            if (sessionExpiresTick > nowTick || nextCallAllowedTick > nowTick)
             {
+                int wait = nextCallAllowedTick > nowTick ? nextCallAllowedTick - nowTick : Math.Max(0, sessionExpiresTick - nowTick);
                 return new SMBlackMarketAccessCheck
                 {
                     Allowed = false,
                     Reason = SMBlackMarketDenyReason.OnCooldown,
-                    WaitTicks = nextCallAllowedTick - nowTick
+                    WaitTicks = wait
                 };
             }
             return new SMBlackMarketAccessCheck { Allowed = true, Reason = SMBlackMarketDenyReason.None };

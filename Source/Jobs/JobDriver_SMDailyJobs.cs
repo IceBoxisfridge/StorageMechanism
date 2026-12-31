@@ -9,9 +9,11 @@ namespace StorageMechanism
     {
         private Pawn Prisoner => job.GetTarget(TargetIndex.B).Thing as Pawn;
 
+        private bool IsHemogenDelivery => TargetStack?.def != null && TargetStack.def == ThingDefOf.HemogenPack;
+
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (!Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner) ||
+            if (!Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner, IsHemogenDelivery) ||
                 !pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed)) return false;
             return TryReserveVaultStack();
         }
@@ -20,7 +22,7 @@ namespace StorageMechanism
         {
             this.FailOnDestroyedOrNull(TargetIndex.A);
             this.FailOnDestroyedOrNull(TargetIndex.B);
-            this.FailOn(() => !Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner));
+            this.FailOn(() => !Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner, IsHemogenDelivery));
 
             yield return GotoTerminalToil(TargetIndex.A);
 
@@ -43,7 +45,7 @@ namespace StorageMechanism
             drop.initAction = delegate
             {
                 Thing carried = pawn.carryTracker?.CarriedThing;
-                if (carried == null || carried != TargetStack || !Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner))
+                if (carried == null || carried != TargetStack || !Patch_WardenDeliverFoodFromPool.CanDeliverTo(pawn, Prisoner, IsHemogenDelivery))
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
@@ -76,7 +78,10 @@ namespace StorageMechanism
             Toil take = ToilMaker.MakeToil("WithdrawAnimalFoodToInventory");
             take.initAction = delegate
             {
-                if (!TryWithdrawAtTerminal(pawn.inventory.innerContainer, job.count, out _))
+                int withdrawCount = job.targetB.IsValid
+                    ? job.count
+                    : SMInventoryWithdrawValidator.ComputeAllowedWithdrawCount(pawn, TargetStack, job.count);
+                if (withdrawCount <= 0 || !TryWithdrawAtTerminal(pawn.inventory.innerContainer, withdrawCount, out _))
                 {
                     EndJobWith(JobCondition.Incompletable);
                 }
@@ -98,13 +103,14 @@ namespace StorageMechanism
             Toil take = ToilMaker.MakeToil("WithdrawDrugAndIngest");
             take.initAction = delegate
             {
-                if (!TryWithdrawAtTerminal(pawn.inventory.innerContainer, job.count, out Thing received) || received == null)
+                if (!SMDrugAndJoyEligibility.CanWithdrawAndIngestNow(pawn, TargetStack) ||
+                    !TryWithdrawAtTerminal(pawn.inventory.innerContainer, job.count, out Thing received) || received == null)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
                 Job ingest = JobMaker.MakeJob(JobDefOf.Ingest, received);
-                ingest.count = 1;
+                ingest.count = System.Math.Min(received.stackCount, System.Math.Max(1, job.count));
                 pawn.jobs.jobQueue.EnqueueFirst(ingest, JobTag.SatisfyingNeeds);
             };
             take.defaultCompleteMode = ToilCompleteMode.Instant;

@@ -73,6 +73,7 @@ namespace StorageMechanism
             }
             SMBlackMarketState st = pool.BlackMarket;
             st.SyncDecay(now);
+            int effectiveSessionExpires = st.IsSessionActiveAt(now) ? st.SessionExpiresTick : 0;
             return SMBlackMarketLogic.EvaluateAccess(
                 IsUnlocked(),
                 pool.HasActiveCore,
@@ -80,7 +81,7 @@ namespace StorageMechanism
                 GetLocalHour(map),
                 now,
                 st.NextCallAllowedTick,
-                st.SessionExpiresTick,
+                effectiveSessionExpires,
                 requireActiveSession);
         }
 
@@ -101,6 +102,41 @@ namespace StorageMechanism
             return total;
         }
 
+        public static void TickAutoSchedule(Map map, MapComponent_StoragePool pool, int now)
+        {
+            if (map == null || map.Disposed || pool == null) return;
+            if (!IsUnlocked() || !pool.HasActiveCore || pool.ReadinessMode == SMReadinessMode.EmergencySilent) return;
+
+            SMBlackMarketState st = pool.BlackMarket;
+            st.SyncDecay(now);
+
+            if (!st.ScheduleInitialized)
+            {
+                int initialDelay = SMBlackMarketLogic.RollCooldownTicks(Rand.Value);
+                int baseTick = st.IsSessionActiveAt(now) ? st.SessionExpiresTick : now;
+                int targetTick = Math.Max(st.NextCallAllowedTick, baseTick + initialDelay);
+                st.ScheduleNextOpen(targetTick);
+                return;
+            }
+
+            if (st.IsSessionActiveAt(now)) return;
+            if (now < st.NextCallAllowedTick) return;
+
+            List<SMBlackMarketOffer> generated = GenerateOffers();
+            if (generated.Count == 0)
+            {
+                st.ScheduleNextOpen(now + SMBlackMarketLogic.TicksPerHour);
+                return;
+            }
+
+            int nextCooldown = SMBlackMarketLogic.RollCooldownTicks(Rand.Value);
+            st.SetNewSession(now, generated, nextCooldown, addCallHeat: false);
+            pool.RecordAudit(SMAuditKind.BlackMarketTrade, null, generated.Count, "auto_open");
+            int openHours = SMBlackMarketLogic.OpenWindowDurationTicks / SMBlackMarketLogic.TicksPerHour;
+            Messages.Message("SM_BlackMarketAutoOpenedToast".Translate(generated.Count, openHours),
+                MessageTypeDefOf.PositiveEvent, historical: true);
+        }
+
         public static bool TryOpenSession(Map map, out SMBlackMarketAccessCheck check)
         {
             check = CheckAccess(map, requireActiveSession: false);
@@ -114,8 +150,12 @@ namespace StorageMechanism
                 check = new SMBlackMarketAccessCheck { Allowed = false, Reason = SMBlackMarketDenyReason.InvalidOffer };
                 return false;
             }
-            pool.BlackMarket.SetNewSession(now, GetLocalHour(map), generated);
+            int nextCooldown = SMBlackMarketLogic.RollCooldownTicks(Rand.Value);
+            pool.BlackMarket.SetNewSession(now, generated, nextCooldown, addCallHeat: true);
             pool.RecordAudit(SMAuditKind.BlackMarketTrade, null, generated.Count, "session_open");
+            int openHours = SMBlackMarketLogic.OpenWindowDurationTicks / SMBlackMarketLogic.TicksPerHour;
+            Messages.Message("SM_BlackMarketAutoOpenedToast".Translate(generated.Count, openHours),
+                MessageTypeDefOf.PositiveEvent, historical: true);
             return true;
         }
 
