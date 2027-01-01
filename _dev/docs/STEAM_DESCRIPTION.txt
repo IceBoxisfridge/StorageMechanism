@@ -68,7 +68,7 @@
 
 [h2]更新特別感謝 / Special Thanks / Особая благодарность[/h2]
 [list]
-[*][b]Яндекс.Мразь[/b] — 感謝提出俄語本地化建議，促成完整俄語翻譯。 / For requesting Russian localization. / За запрос русской локализации!
+[*][b]Яндекс.Мразь[/b] — 感謝提出俄語本地化建議並回報核心升階遠距取料問題（v2.1.1 修正）。 / For requesting Russian localization & reporting the upgrade distance bug (v2.1.1). / За запрос русской локализации и репорт бага улучшения (v2.1.1)!
 [/list]
 
 [quote][b]意見徵集 / Feedback[/b]
