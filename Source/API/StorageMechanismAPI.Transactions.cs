@@ -130,6 +130,11 @@ namespace StorageMechanism
             {
                 return new SMWithdrawalResult { RequestedCount = count, FailReason = "ReadinessBlocked" };
             }
+            Map destMap = ThingOwnerUtility.GetRootMap(destination.Owner);
+            if (destMap != null && destMap != handle.Map)
+            {
+                return new SMWithdrawalResult { RequestedCount = count, FailReason = "CrossMapDestination" };
+            }
             // Fail-Closed reservation check: reject expired or already-released handles and never exceed active claim.
             int activeReserved = pool.GetReservedCount(handle.Token, handle.Stack);
             if (activeReserved <= 0)
@@ -172,6 +177,11 @@ namespace StorageMechanism
             if (respectReadiness && !pool.AllowsAutoWithdraw)
             {
                 return new SMWithdrawalResult { RequestedCount = requestedCount, FailReason = "ReadinessBlocked" };
+            }
+            Map destMap = ThingOwnerUtility.GetRootMap(destination.Owner);
+            if (destMap != null && destMap != map)
+            {
+                return new SMWithdrawalResult { RequestedCount = requestedCount, FailReason = "CrossMapDestination" };
             }
 
             List<Thing> candidates = new List<Thing>(4);

@@ -450,7 +450,8 @@ namespace StorageMechanism
             if (pool == null || row?.Def == null || count <= 0 || map == null || map.Disposed || map != Find.CurrentMap)
                 return 0;
             HoldForWithdrawal(row);
-            int dumped = pool.TryDumpSnapshot(row.Def, row.Stacks, count, dropCell, out string failKey, 1800, row.Label);
+            bool forbid = StorageMechanismMod.Settings?.vaultForbidOnWithdraw == true;
+            int dumped = pool.TryDumpSnapshotWithOptions(row.Def, row.Stacks, count, dropCell, out string failKey, 1800, row.Label, forbid);
             cachedRevision = -1;
             if (dumped <= 0)
             {

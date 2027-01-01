@@ -130,8 +130,15 @@ namespace StorageMechanism
             {
                 Thing carried = pawn.carryTracker?.CarriedThing;
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
-                if (carried == null || carried.Destroyed || pool == null || Port == null || !Port.IsActive || !Port.IntakeEnabled)
+                if (carried == null || carried.Destroyed || pool == null || Port == null || !Port.IsActive || !Port.IntakeEnabled || !Port.IsAccessUsable)
                 {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                if (!pool.AllowsHopperContactAbsorb)
+                {
+                    pool.GrantReabsorbLease(carried);
+                    pawn.carryTracker.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _, pool.LeasePlacement);
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }

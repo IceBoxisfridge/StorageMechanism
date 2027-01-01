@@ -77,10 +77,12 @@ namespace StorageMechanism
             Pawn billDoer,
             MapComponent_StoragePool pool,
             List<Thing> bucket,
-            Dictionary<Thing, int> usedCounts)
+            Dictionary<Thing, int> usedCounts,
+            ref int remainingNeeded,
+            List<KeyValuePair<Thing, int>> tentative)
         {
-            if (bucket == null || bucket.Count == 0) return false;
-            for (int i = 0; i < bucket.Count; i++)
+            if (bucket == null || bucket.Count == 0 || remainingNeeded <= 0) return remainingNeeded <= 0;
+            for (int i = 0; i < bucket.Count && remainingNeeded > 0; i++)
             {
                 Thing s = bucket[i];
                 if (s == null || s.Destroyed || s.stackCount <= 0 || s is Corpse) continue;
@@ -88,13 +90,15 @@ namespace StorageMechanism
                 if (!pool.IsStackUsable(s, billDoer)) continue;
                 int avail = pool.AvailableToWithdraw(s, null);
                 int alreadyUsed = usedCounts != null && usedCounts.TryGetValue(s, out int u) ? u : 0;
-                if (avail - alreadyUsed <= 0) continue;
+                int free = avail - alreadyUsed;
+                if (free <= 0) continue;
                 if (!ic.filter.Allows(s)) continue;
                 if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(s)) continue;
-                if (usedCounts != null) usedCounts[s] = alreadyUsed + 1;
-                return true;
+                int take = Math.Min(remainingNeeded, free);
+                if (tentative != null) tentative.Add(new KeyValuePair<Thing, int>(s, take));
+                remainingNeeded -= take;
             }
-            return false;
+            return remainingNeeded <= 0;
         }
 
         public static bool HasPoolMatchForSlot(
@@ -107,6 +111,8 @@ namespace StorageMechanism
             if (recipe == null || ic?.filter == null || pool == null) return false;
             IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
             if (indexed == null || indexed.Count == 0) return false;
+            int remaining = Math.Max(1, (int)Math.Ceiling(ic.GetBaseCount()));
+            List<KeyValuePair<Thing, int>> tentative = usedCounts != null ? new List<KeyValuePair<Thing, int>>(2) : null;
 
             // Fast O(allowedDefs) lookup when filter is smaller than the vault (true for all implants, drugs, and medicine).
             if (ic.IsFixedIngredient || ic.filter.AllowedDefCount <= indexed.Count)
@@ -116,8 +122,9 @@ namespace StorageMechanism
                     if (def == null) continue;
                     if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(def)) continue;
                     if (indexed.TryGetValue(def, out List<Thing> bucket) &&
-                        TryReserveFromBucket(recipe, ic, billDoer, pool, bucket, usedCounts))
+                        TryReserveFromBucket(recipe, ic, billDoer, pool, bucket, usedCounts, ref remaining, tentative))
                     {
+                        CommitTentative(usedCounts, tentative);
                         return true;
                     }
                 }
@@ -129,9 +136,24 @@ namespace StorageMechanism
                 ThingDef def = kv.Key;
                 if (def == null || !ic.filter.Allows(def)) continue;
                 if (!ic.IsFixedIngredient && recipe.fixedIngredientFilter != null && !recipe.fixedIngredientFilter.Allows(def)) continue;
-                if (TryReserveFromBucket(recipe, ic, billDoer, pool, kv.Value, usedCounts)) return true;
+                if (TryReserveFromBucket(recipe, ic, billDoer, pool, kv.Value, usedCounts, ref remaining, tentative))
+                {
+                    CommitTentative(usedCounts, tentative);
+                    return true;
+                }
             }
             return false;
+        }
+
+        private static void CommitTentative(Dictionary<Thing, int> usedCounts, List<KeyValuePair<Thing, int>> tentative)
+        {
+            if (usedCounts == null || tentative == null) return;
+            for (int i = 0; i < tentative.Count; i++)
+            {
+                Thing s = tentative[i].Key;
+                usedCounts.TryGetValue(s, out int prev);
+                usedCounts[s] = prev + tentative[i].Value;
+            }
         }
 
         public static bool HasUsableMedicineInPool(MapComponent_StoragePool pool, RecipeDef recipe, MedicalCareCategory medCare)
@@ -265,7 +287,7 @@ namespace StorageMechanism
         {
             Dictionary<ThingDef, List<IngredientCount>> slotsByRep = null;
             Dictionary<Thing, int> usedCounts = null;
-            int consumedSlotCursor = 0;
+            Dictionary<ThingDef, int> slotCursors = null;
 
             foreach (ThingDef missingDef in original)
             {
@@ -290,13 +312,16 @@ namespace StorageMechanism
                                 list.Add(ic);
                             }
                             usedCounts = new Dictionary<Thing, int>(4);
+                            slotCursors = new Dictionary<ThingDef, int>(4);
                         }
                         if (slotsByRep.TryGetValue(missingDef, out List<IngredientCount> matchingSlots) && matchingSlots.Count > 0)
                         {
                             // Vanilla yields one missing def per unsatisfied slot in ingredient order.
+                            slotCursors.TryGetValue(missingDef, out int cursor);
+                            slotCursors[missingDef] = cursor + 1;
                             IngredientCount slot = matchingSlots.Count == 1
                                 ? matchingSlots[0]
-                                : matchingSlots[Math.Min(consumedSlotCursor++, matchingSlots.Count - 1)];
+                                : matchingSlots[Math.Min(cursor, matchingSlots.Count - 1)];
                             satisfied = SMSurgeryMenuHelper.HasPoolMatchForSlot(recipe, slot, billDoer, pool, usedCounts);
                         }
                     }

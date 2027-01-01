@@ -238,6 +238,7 @@ namespace StorageMechanism
                     if (max > 0f) pct = Mathf.Clamp01(cur / max);
                 }
                 if (!(coreModulesField?.GetValue(core) is IEnumerable mods)) return false;
+                bool anyDamaged = false;
                 foreach (object obj in mods)
                 {
                     if (!(obj is ThingWithComps twc) || twc.AllComps == null) continue;
@@ -246,8 +247,13 @@ namespace StorageMechanism
                     if (moduleWreckedProp != null && Convert.ToBoolean(moduleWreckedProp.GetValue(comp, null))) continue;
                     int hp = Convert.ToInt32(moduleHpProp.GetValue(comp, null));
                     int maxHp = Convert.ToInt32(moduleMaxHpProp.GetValue(comp, null));
-                    if (maxHp > 0 && hp < maxHp) return true;
+                    if (maxHp > 0 && hp < maxHp)
+                    {
+                        anyDamaged = true;
+                        pct = Mathf.Min(pct, Mathf.Clamp01((float)hp / maxHp));
+                    }
                 }
+                return anyDamaged;
             }
             catch { }
             return false;

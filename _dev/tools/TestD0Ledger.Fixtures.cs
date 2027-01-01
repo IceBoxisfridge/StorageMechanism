@@ -31,9 +31,32 @@ internal static partial class TestD0Ledger
         public readonly List<MockItem> Items = new List<MockItem>();
     }
 
-    private sealed class MockItemOps : ISMLedgerItemOps<MockItem>, ISMLedgerStackLimits<MockItem>
+    private sealed class MockItemOps : ISMLedgerItemOps<MockItem>, ISMLedgerStackLimits<MockItem>, ISMLedgerDiscard<MockItem>
     {
         private int nextId = 100;
+        public MockItem ThrowOnAbsorbTarget;
+        public bool PhantomIncrementBeforeThrow;
+        public bool ThrowOnCanStackWith;
+        public int DiscardedPhantoms;
+
+        public void ReducePhantomCount(MockItem target, int amount)
+        {
+            if (target != null && amount > 0)
+            {
+                int safe = Math.Min(amount, target.Count - 1);
+                if (safe > 0) { target.Count -= safe; DiscardedPhantoms += safe; }
+            }
+        }
+
+        public bool TryTransferCountBack(MockItem fromTarget, MockItem toSource, int amount)
+        {
+            if (fromTarget == null || toSource == null || amount <= 0 || fromTarget.Count <= amount || toSource.Count <= 0)
+                return false;
+            if (toSource.StackLimit - toSource.Count < amount) return false;
+            fromTarget.Count -= amount;
+            toSource.Count += amount;
+            return true;
+        }
 
         public int NextId()
         {
@@ -49,6 +72,7 @@ internal static partial class TestD0Ledger
 
         public bool CanStackWith(MockItem target, MockItem incoming)
         {
+            if (ThrowOnCanStackWith) throw new InvalidOperationException("injected CanStackWith fault");
             if (target == null || incoming == null) return false;
             if (ReferenceEquals(target, incoming)) return false;
             if (target.Unique || incoming.Unique) return false;
@@ -62,6 +86,11 @@ internal static partial class TestD0Ledger
         {
             absorbed = 0;
             if (!CanStackWith(target, incoming)) return false;
+            if (ThrowOnAbsorbTarget != null && ReferenceEquals(target, ThrowOnAbsorbTarget))
+            {
+                if (PhantomIncrementBeforeThrow) target.Count += 1;
+                throw new InvalidOperationException("injected absorb fault");
+            }
             int space = target.StackLimit - target.Count;
             if (space <= 0) return false;
             absorbed = Math.Min(space, incoming.Count);
@@ -83,6 +112,7 @@ internal static partial class TestD0Ledger
 
     private sealed class MockUnitOps : ISMLedgerUnitOps<MockItem, MockUnit>
     {
+        public MockUnit ThrowOnAddUnit;
         public string GetUnitTag(MockUnit unit) { return unit != null ? unit.Tag : "unit#null"; }
 
         public int GetCapacity(MockUnit unit) { return unit != null ? unit.Capacity : 0; }
@@ -98,6 +128,8 @@ internal static partial class TestD0Ledger
         public bool TryAddItem(MockUnit unit, MockItem item)
         {
             if (unit == null || item == null || item.Count <= 0) return false;
+            if (ThrowOnAddUnit != null && ReferenceEquals(unit, ThrowOnAddUnit))
+                throw new InvalidOperationException("injected add fault");
             if (unit.Items.Count >= unit.Capacity) return false;
             for (int i = 0; i < unit.Items.Count; i++)
             {
@@ -326,5 +358,98 @@ internal static partial class TestD0Ledger
     private static void Require(bool condition, string message)
     {
         if (!condition) throw new AssertFailedException(message);
+    }
+
+    // ==================== Suite 5: P0-1 fault-injection partial deposit rollback ====================
+
+    private static void Test5FaultInjectionRollback()
+    {
+        // Case A: exception on 2nd stack merge must unwind 1st stack merge with exact conservation.
+        World wa = new World(new[] { 2 });
+        MockItem e1 = wa.SpawnStack(6, 10);
+        MockItem e2 = wa.SpawnStack(5, 10);
+        wa.RemoveExternal(e1);
+        wa.RemoveExternal(e2);
+        wa.Units[0].Items.Add(e1);
+        wa.Units[0].Items.Add(e2);
+        MockItem incA = wa.SpawnStack(8, 10);
+        wa.RemoveExternal(incA);
+        wa.ItemOps.ThrowOnAbsorbTarget = e2;
+
+        SMTxHandle ha = wa.Engine.BeginDeposit(incA, wa.Units, out _);
+        Require(ha.IsValid, "fault case A: BeginDeposit invalid");
+        bool threwA = false;
+        try { wa.Engine.CommitDeposit(ha, wa.Units, out _, out _); }
+        catch (InvalidOperationException) { threwA = true; }
+        wa.ItemOps.ThrowOnAbsorbTarget = null;
+        Require(threwA, "fault case A: expected injected absorb exception");
+        Require(e1.Count == 6 && e2.Count == 5, "fault case A: partial merge into e1 was not reverted (e1=" + e1.Count + ")");
+        Require(incA.Count == 8, "fault case A: incoming stack count not restored (count=" + incA.Count + ")");
+        Require(wa.Engine.RollbackDeposit(ha, out MockItem retA) && ReferenceEquals(retA, incA),
+            "fault case A: RollbackDeposit failed");
+        wa.AddExternal(retA);
+        wa.CheckConservation("test5 fault case A", true);
+
+        // Case B: merge + split-slot add + throwing 2nd unit add must revert all prior mutations.
+        World wb = new World(new[] { 1, 1, 1 });
+        MockItem baseStack = wb.SpawnStack(2, 4);
+        wb.RemoveExternal(baseStack);
+        wb.Units[0].Items.Add(baseStack);
+        MockItem incB = new MockItem { Id = wb.ItemOps.NextId(), Count = 10, StackLimit = 4, Unique = false };
+        wb.TrackedTotal += 10;
+        wb.UnitOps.ThrowOnAddUnit = wb.Units[2];
+
+        SMTxHandle hb = wb.Engine.BeginDeposit(incB, wb.Units, out _);
+        Require(hb.IsValid, "fault case B: BeginDeposit invalid");
+        bool threwB = false;
+        try { wb.Engine.CommitDeposit(hb, wb.Units, out _, out _); }
+        catch (InvalidOperationException) { threwB = true; }
+        wb.UnitOps.ThrowOnAddUnit = null;
+        Require(threwB, "fault case B: expected injected add exception");
+        Require(baseStack.Count == 2, "fault case B: baseStack merge not reverted (count=" + baseStack.Count + ")");
+        Require(wb.Units[1].Items.Count == 0, "fault case B: unit1 added piece not removed");
+        Require(wb.Units[2].Items.Count == 0, "fault case B: unit2 should remain empty");
+        int rec = wb.Engine.RecoverAllPending(wb.Units, item => wb.AddExternal(item));
+        Require(rec == 1, "fault case B: RecoverAllPending expected 1, got " + rec);
+        wb.CheckConservation("test5 fault case B", true);
+
+        // Case C (P0-02): exception during BeginDeposit ComputeStorableCount leaves zero orphan staging.
+        World wc = new World(new[] { 1 });
+        MockItem existingC = wc.SpawnStack(3, 10);
+        wc.RemoveExternal(existingC);
+        wc.Units[0].Items.Add(existingC);
+        MockItem incC = wc.SpawnStack(4, 10);
+        wc.ItemOps.ThrowOnCanStackWith = true;
+        bool threwC = false;
+        try { wc.Engine.BeginDeposit(incC, wc.Units, out _); }
+        catch (InvalidOperationException) { threwC = true; }
+        wc.ItemOps.ThrowOnCanStackWith = false;
+        Require(threwC, "fault case C: expected CanStackWith exception");
+        Require(wc.Engine.StagingCount == 0 && wc.Engine.PendingCount == 0,
+            "fault case C: BeginDeposit leaked staging/pending on exception");
+        wc.CheckConservation("test5 fault case C", true);
+
+        // Case D (P0-01 phantom excess): throwing TryAbsorbStack that increments target without decrementing source
+        // must undo the target increment via DiscardPhantom without duplicating items onto incoming.
+        World wd = new World(new[] { 1 });
+        MockItem tgtD = wd.SpawnStack(4, 10);
+        wd.RemoveExternal(tgtD);
+        wd.Units[0].Items.Add(tgtD);
+        MockItem incD = wd.SpawnStack(5, 10);
+        wd.RemoveExternal(incD);
+        wd.ItemOps.ThrowOnAbsorbTarget = tgtD;
+        wd.ItemOps.PhantomIncrementBeforeThrow = true;
+        SMTxHandle hd = wd.Engine.BeginDeposit(incD, wd.Units, out _);
+        bool threwD = false;
+        try { wd.Engine.CommitDeposit(hd, wd.Units, out _, out _); }
+        catch (InvalidOperationException) { threwD = true; }
+        wd.ItemOps.ThrowOnAbsorbTarget = null;
+        wd.ItemOps.PhantomIncrementBeforeThrow = false;
+        Require(threwD, "fault case D: expected phantom absorb exception");
+        Require(tgtD.Count == 4 && incD.Count == 5 && wd.ItemOps.DiscardedPhantoms == 1,
+            "fault case D: phantom excess not undone (tgt=" + tgtD.Count + " inc=" + incD.Count + " disc=" + wd.ItemOps.DiscardedPhantoms + ")");
+        Require(wd.Engine.RollbackDeposit(hd, out MockItem retD) && ReferenceEquals(retD, incD), "fault case D: rollback failed");
+        wd.AddExternal(retD);
+        wd.CheckConservation("test5 fault case D", true);
     }
 }

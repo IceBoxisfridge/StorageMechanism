@@ -70,7 +70,7 @@ namespace StorageMechanism
         protected override void DrawContents(Rect inRect)
         {
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-            if (map == null || map.Disposed || pool == null)
+            if (map == null || map.Disposed || (Find.CurrentMap != null && map != Find.CurrentMap) || pool == null)
             {
                 Close();
                 return;
@@ -85,7 +85,9 @@ namespace StorageMechanism
 
             // Header bar: Title + Random Schedule Window Status
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, y, 360f, 32f), "SM_BlackMarketTitle".Translate());
+            string title = "SM_BlackMarketTitle".Translate();
+            if (Find.Maps != null && Find.Maps.Count > 1 && map.Parent != null) title += " · " + map.Parent.LabelCap;
+            Widgets.Label(new Rect(inRect.x, y, 400f, 32f), title);
             Text.Font = GameFont.Small;
 
             bool isOpen = state.IsSessionActiveAt(now);

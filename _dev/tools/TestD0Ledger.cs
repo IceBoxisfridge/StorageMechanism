@@ -15,6 +15,7 @@ internal static partial class TestD0Ledger
         failed += RunSuite("suite2-forced-rollbacks", Test2ForcedRollbacks);
         failed += RunSuite("suite3-crash-recovery", Test3CrashRecovery);
         failed += RunSuite("suite4-unique-identity", Test4UniqueReferenceIdentity);
+        failed += RunSuite("suite5-fault-injection-rollback", Test5FaultInjectionRollback);
         if (failed > 0)
         {
             Console.WriteLine("TEST_D0_FAIL: " + failed + " suite(s) failed");

@@ -70,7 +70,8 @@ namespace StorageMechanism
             Text.Font = GameFont.Tiny;
             GUI.color = holdRowOrder ? SMInventoryVisuals.AccentCyan : SMInventoryVisuals.MutedText;
             Rect hint = new Rect(rect.x + 2f, rect.y, rect.width - (holdRowOrder ? 112f : 4f), rect.height);
-            SMDialogControls.Label(hint, (holdRowOrder ? "SM_InvOrderHeld" : "SM_InvLegendBar").Translate());
+            string legendKey = holdRowOrder ? "SM_InvOrderHeld" : (IsViewGrid ? "SM_InvGridLegendBar" : "SM_InvLegendBar");
+            SMDialogControls.Label(hint, legendKey.Translate());
             GUI.color = previous;
             if (holdRowOrder)
             {

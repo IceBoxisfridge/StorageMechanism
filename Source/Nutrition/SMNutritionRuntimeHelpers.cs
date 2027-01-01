@@ -244,14 +244,20 @@ namespace StorageMechanism
                 List<FoodPolicy> policies = Current.Game?.foodRestrictionDatabase?.AllFoodRestrictions;
                 if (iceboxDef == null || policies == null) return;
 
+                string lavishLoc = "FoodRestrictionLavish".CanTranslate() ? "FoodRestrictionLavish".Translate().ToString() : "Lavish";
+                string fineLoc = "FoodRestrictionFine".CanTranslate() ? "FoodRestrictionFine".Translate().ToString() : "Fine";
                 for (int i = 0; i < policies.Count; i++)
                 {
                     FoodPolicy policy = policies[i];
                     if (policy?.filter == null) continue;
-                    // Only migrate built-in default policies (Lavish / Fine) so custom player policies are never overridden.
-                    bool isDefaultPolicy = policy.id <= 2 ||
+                    // Only migrate RimWorld's built-in starting policies (id 1=Lavish, id 2=Fine) with matching built-in name
+                    // so custom or renamed player policies (even if set as default) are never altered.
+                    bool matchesBuiltinName =
+                        string.Equals(policy.label, lavishLoc, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(policy.label, fineLoc, StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(policy.label, "Lavish", StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(policy.label, "Fine", StringComparison.OrdinalIgnoreCase);
+                    bool isDefaultPolicy = policy.id >= 1 && policy.id <= 2 && matchesBuiltinName;
                     if (isDefaultPolicy && policy.filter.Allows(ThingDefOf.MealFine) && !policy.filter.Allows(iceboxDef))
                     {
                         policy.filter.SetAllow(iceboxDef, true);

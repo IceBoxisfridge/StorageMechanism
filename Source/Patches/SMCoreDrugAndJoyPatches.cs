@@ -61,7 +61,8 @@ namespace StorageMechanism
                 bool teetotalerBlocked = def.IsNonMedicalDrug && (DrugDesireDegree(pawn) < 0 || !pawn.CanTakeDrug(def));
                 DrugPolicy policy = pawn.drugs?.CurrentPolicy;
                 // Vanilla Scheduled policy already enforces pawn.CanTakeDrug (blocking teetotalers for non-medical drugs).
-                if (!teetotalerBlocked && pawn.drugs != null && pawn.drugs.ShouldTryToTakeScheduledNow(def)) return true;
+                if (!teetotalerBlocked && pawn.drugs != null && pawn.drugs.ShouldTryToTakeScheduledNow(def))
+                    return SMChipWorkCoordinator.IsDrugWithdrawalSafeForChip(pawn, def);
 
                 // Vanilla JobGiver_SatifyChemicalDependency & JobGiver_SatisfyChemicalNeed intentionally check
                 // allowedForAddiction rather than Teetotaler so dependent/addicted pawns do not starve/die when permitted.
@@ -87,15 +88,20 @@ namespace StorageMechanism
                         {
                             if (allNeeds[i] is Need_Chemical nc && nc.CurCategory <= DrugDesireCategory.Desire &&
                                 nc.AddictionHediff != null && chem.addictionHediff == nc.AddictionHediff.def &&
-                                (policy == null || ignorePolicyByTrait || policy[def].allowedForAddiction))
-                                return true;
+                                (ignorePolicyByTrait || (policy != null && policy[def].allowedForAddiction)))
+                                return SMChipWorkCoordinator.IsDrugWithdrawalSafeForChip(pawn, def);
                         }
                     }
                 }
                 if (teetotalerBlocked) return false;
-                return IsAllowedForJoyDef(pawn, def, requireDrugCategory: true) && IsValidJoyStack(pawn, stack);
+                return pawn.needs?.joy != null &&
+                    SMChipWorkCoordinator.IsJoyDrugStillNeeded(pawn.needs.joy.CurLevelPercentage) &&
+                    SMChipWorkCoordinator.IsDrugWithdrawalSafeForChip(pawn, def) &&
+                    IsAllowedForJoyDef(pawn, def, requireDrugCategory: true) && IsValidJoyStack(pawn, stack);
             }
-            return IsAllowedForJoyDef(pawn, def, requireDrugCategory: false) && IsValidJoyStack(pawn, stack);
+            return pawn.needs?.joy != null &&
+                SMChipWorkCoordinator.IsJoyDrugStillNeeded(pawn.needs.joy.CurLevelPercentage) &&
+                IsAllowedForJoyDef(pawn, def, requireDrugCategory: false) && IsValidJoyStack(pawn, stack);
         }
     }
 
@@ -184,7 +190,7 @@ namespace StorageMechanism
                     HediffDef addictionDef = needs[n].AddictionHediff.def;
                     if (pool.TryFindBestStack(
                         pawn,
-                        def => def.IsDrug && (policy == null || ignorePolicyByTrait || policy[def].allowedForAddiction),
+                        def => def.IsDrug && (ignorePolicyByTrait || (policy != null && policy[def].allowedForAddiction)),
                         stack =>
                         {
                             if (!stack.IngestibleNow) return float.NegativeInfinity;

@@ -101,6 +101,8 @@ namespace StorageMechanism
 
             SMNutritionTriggerMode mode = SMNutritionChipLogic.EvaluateTrigger(inp);
             if (mode == SMNutritionTriggerMode.None) return;
+            if (SMChipWorkCoordinator.ShouldSkipChipRoutineFeed(mode,
+                SMChipWorkCoordinator.HasActiveFoodDeliveryOrEating(pawn))) return;
 
             // Option B hard binding: Nutrition Chip strictly requires an active powered SM_NutrientSynthesizer on the map.
             Building_SMNutrientSynthesizer synth = Building_SMNutrientSynthesizer.FindActiveSynthesizer(pawn.Map);

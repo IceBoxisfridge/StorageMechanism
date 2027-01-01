@@ -27,6 +27,13 @@ namespace StorageMechanism
         bool IsUniqueInstance(TItem item);
     }
 
+    // Optional capability: lets the ledger undo phantom excess or restore merged count without SplitOff.
+    public interface ISMLedgerDiscard<TItem> where TItem : class
+    {
+        void ReducePhantomCount(TItem target, int amount);
+        bool TryTransferCountBack(TItem fromTarget, TItem toSource, int amount);
+    }
+
     public interface ISMLedgerUnitOps<TItem, TUnit> where TItem : class where TUnit : class
     {
         string GetUnitTag(TUnit unit);
@@ -42,6 +49,13 @@ namespace StorageMechanism
     // Invariants and internal room/restore helpers live in SMLedgerEngine.Internal.cs.
     public sealed partial class SMLedgerEngine<TItem, TUnit> where TItem : class where TUnit : class
     {
+        private struct MergedRecord
+        {
+            public TItem Target;
+            public int RevertToSource;
+            public int DiscardPhantom;
+        }
+
         private sealed class PendingTx
         {
             public long txId;
@@ -49,6 +63,7 @@ namespace StorageMechanism
             public SMTxState state;
             public TItem stagedItem;
             public TUnit sourceUnit;
+            public List<MergedRecord> unrevertedMerges;
         }
 
         private sealed class RefComparer : IEqualityComparer<TItem>
@@ -77,6 +92,7 @@ namespace StorageMechanism
         public int PendingCount { get { return pendingTxs.Count; } }
         public int StagingCount { get { return stagingItems.Count; } }
         public IReadOnlyList<TItem> StagingItems { get { return stagingItems; } }
+        public bool IsItemStagedByPending(TItem item) { return IsStagedByPending(item); }
 
         // ==================== Deposit ====================
 
@@ -85,8 +101,10 @@ namespace StorageMechanism
             plannedCount = 0;
             if (incoming == null) return default(SMTxHandle);
             if (itemOps.GetCount(incoming) <= 0 || IsHeldAnywhere(incoming, units)) return default(SMTxHandle);
+            // Compute planned count BEFORE mutating stagingItems so any exception leaves zero orphan staging.
+            int planned = ComputeStorableCount(incoming, units);
             stagingItems.Add(incoming);
-            plannedCount = ComputeStorableCount(incoming, units);
+            plannedCount = planned;
             long id = AllocateTxId();
             pendingTxs[id] = new PendingTx { txId = id, kind = SMTxKind.Deposit, state = SMTxState.Prepared, stagedItem = incoming };
             return new SMTxHandle(id, SMTxKind.Deposit);
@@ -102,8 +120,19 @@ namespace StorageMechanism
             int stored = 0;
             if (item != null && itemOps.GetCount(item) > 0 && units != null)
             {
-                stored += MergeIntoUnits(item, units);
-                stored += AddToFreeSlots(item, units);
+                List<MergedRecord> mergedRecords = null;
+                List<TUnit> addedUnits = null;
+                List<TItem> addedPieces = null;
+                try
+                {
+                    stored += MergeIntoUnitsTracked(item, units, ref mergedRecords);
+                    stored += AddToFreeSlotsTracked(item, units, ref addedUnits, ref addedPieces);
+                }
+                catch
+                {
+                    RevertPartialDeposit(tx, item, mergedRecords, addedUnits, addedPieces);
+                    throw;
+                }
             }
             RemoveStaged(item);
             Finish(tx, SMTxState.Committed);
@@ -119,6 +148,8 @@ namespace StorageMechanism
             PendingTx tx;
             if (!TryGetPending(handle, true, out tx)) return false;
             TItem item = tx.stagedItem;
+            if (tx.unrevertedMerges != null && tx.unrevertedMerges.Count > 0 && !RetryUnrevertedMerges(tx, item))
+                return false;
             RemoveStaged(item);
             Finish(tx, SMTxState.RolledBack);
             returnedItem = item != null && itemOps.GetCount(item) > 0 ? item : null;
@@ -140,23 +171,48 @@ namespace StorageMechanism
             if (itemOps.GetCount(stack) < count) return default(SMTxHandle);
             if (((itemOps is ISMLedgerUniqueCheck<TItem> uniq && uniq.IsUniqueInstance(stack)) || LimitOf(stack) <= 1) && count != itemOps.GetCount(stack)) return default(SMTxHandle);
             if (!unitOps.ContainsItem(sourceUnit, stack) || FindStaged(stack) >= 0) return default(SMTxHandle);
-            TItem piece = itemOps.SplitOff(stack, count);
-            if (piece == null) return default(SMTxHandle);
-            if (ReferenceEquals(piece, stack))
+            TItem piece = null;
+            try
             {
-                if (!unitOps.RemoveItem(sourceUnit, stack)) return default(SMTxHandle);
+                piece = itemOps.SplitOff(stack, count);
+                if (piece == null) return default(SMTxHandle);
+                if (ReferenceEquals(piece, stack))
+                {
+                    if (!unitOps.RemoveItem(sourceUnit, stack)) return default(SMTxHandle);
+                }
+                else if (!unitOps.ContainsItem(sourceUnit, stack) && !unitOps.TryAddItem(sourceUnit, stack))
+                {
+                    int undone;
+                    itemOps.TryAbsorbStack(stack, piece, out undone);
+                    if (itemOps.GetCount(piece) > 0 && FindStaged(piece) < 0) stagingItems.Add(piece);
+                    return default(SMTxHandle);
+                }
+                stagingItems.Add(piece);
+                long id = AllocateTxId();
+                pendingTxs[id] = new PendingTx { txId = id, kind = kind, state = SMTxState.Prepared, stagedItem = piece, sourceUnit = sourceUnit };
+                stagedPiece = piece;
+                return new SMTxHandle(id, kind);
             }
-            else if (!unitOps.ContainsItem(sourceUnit, stack) && !unitOps.TryAddItem(sourceUnit, stack))
+            catch
             {
-                int undone;
-                itemOps.TryAbsorbStack(stack, piece, out undone);
-                return default(SMTxHandle);
+                // Always inspect actual unit containment so an exception thrown after removal still secures the piece.
+                if (piece != null)
+                {
+                    if (ReferenceEquals(piece, stack))
+                    {
+                        bool inUnit = false;
+                        try { inUnit = unitOps.ContainsItem(sourceUnit, piece) || unitOps.TryAddItem(sourceUnit, piece); }
+                        catch { inUnit = false; }
+                        if (!inUnit) StageWithRecoveryTx(piece, kind, sourceUnit);
+                    }
+                    else
+                    {
+                        try { int undone; itemOps.TryAbsorbStack(stack, piece, out undone); } catch { }
+                        if (itemOps.GetCount(piece) > 0) StageWithRecoveryTx(piece, kind, sourceUnit);
+                    }
+                }
+                throw;
             }
-            stagingItems.Add(piece);
-            long id = AllocateTxId();
-            pendingTxs[id] = new PendingTx { txId = id, kind = kind, state = SMTxState.Prepared, stagedItem = piece, sourceUnit = sourceUnit };
-            stagedPiece = piece;
-            return new SMTxHandle(id, kind);
         }
 
         public bool CommitWithdraw(SMTxHandle handle, out TItem delivered)
@@ -210,7 +266,10 @@ namespace StorageMechanism
                 int remaining = item != null ? itemOps.GetCount(item) : 0;
                 if (IsDepositKind(tx.kind))
                 {
+                    if (tx.unrevertedMerges != null && tx.unrevertedMerges.Count > 0 && !RetryUnrevertedMerges(tx, item))
+                        continue;
                     RemoveStaged(item);
+                    remaining = item != null ? itemOps.GetCount(item) : 0;
                     if (remaining > 0 && onOverflow != null) onOverflow(item);
                 }
                 else
@@ -232,12 +291,14 @@ namespace StorageMechanism
             }
             if (stagingItems.Count > 0)
             {
-                // Stranded staging entries must never be dropped silently.
-                for (int i = 0; i < stagingItems.Count; i++)
+                // Only rescue stranded entries not owned by an active still-pending transaction.
+                for (int i = stagingItems.Count - 1; i >= 0; i--)
                 {
-                    if (stagingItems[i] != null && onOverflow != null) onOverflow(stagingItems[i]);
+                    TItem stranded = stagingItems[i];
+                    if (stranded != null && IsStagedByPending(stranded)) continue;
+                    stagingItems.RemoveAt(i);
+                    if (stranded != null && onOverflow != null) onOverflow(stranded);
                 }
-                stagingItems.Clear();
             }
             return recovered;
         }

@@ -33,13 +33,14 @@
 ## 三、私有物流主動接入方案（零硬依賴）
 
 ### 方案 A：一行 XML 掛載端點元件（免寫 C#）
-任何建築加上 `CompProperties_SMStorageEndpoint` 即可自動與同圖虛空池雙向抽料／存料（細節見 `StorageMechanism_ExampleAddon/`）：
+任何建築加上 `CompProperties_SMStorageEndpoint` 即可自動接入同圖虛空池，支援終端存取、可選 D0 自動補燃料與地面吸收（細節見 `StorageMechanism_ExampleAddon/`）：
 
 ```xml
 <li Class="StorageMechanism.CompProperties_SMStorageEndpoint">
-  <autoWithdrawDef>Steel</autoWithdrawDef>
-  <targetStock>75</targetStock>
-  <tickInterval>250</tickInterval>
+  <enableTerminal>true</enableTerminal>
+  <enableAutoRefuel>true</enableAutoRefuel>
+  <refuelThreshold>0.5</refuelThreshold>
+  <workIntervalTicks>120</workIntervalTicks>
 </li>
 ```
 

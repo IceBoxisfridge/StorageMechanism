@@ -104,7 +104,7 @@ namespace StorageMechanism
                         if (comp == null) continue;
                         int want = axf12AutofillProp.GetValue(comp, null) is int w ? w : 0;
                         ThingDef ammoDef = axf12ReserveDefProp.GetValue(comp, null) as ThingDef;
-                        if (want <= 0 || ammoDef == null || lister.ThingsOfDef(ammoDef).Count != 0) continue;
+                        if (want <= 0 || ammoDef == null || pool.HasReachableGroundCandidate(pawn, ammoDef)) continue;
                         if (!pawn.CanReserveAndReach(b, PathEndMode.Touch, Danger.Deadly, 1, -1, null, forced)) continue;
                         if (pool.CanAcceptDemandMaterial(ammoDef) && pool.PoolDeliverableCount(pawn, ammoDef, 1) > 0)
                         {

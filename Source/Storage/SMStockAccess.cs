@@ -84,7 +84,7 @@ namespace StorageMechanism
             dropped = null;
             if (!pool.HasActiveReservation(owner, stack, count) || pool.AvailableToWithdraw(stack, owner) < count ||
                 !pool.TryWithdrawToGround(stack, count, cell, out dropped, owner, ThingPlaceMode.Direct)) return false;
-            pool.GrantReabsorbLease(dropped, 15000);
+            if (dropped != null) pool.GrantReabsorbLease(dropped, 15000);
             return true;
         }
 

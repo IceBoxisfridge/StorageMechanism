@@ -190,7 +190,8 @@ namespace StorageMechanism
                 {
                     return;
                 }
-                bool directSkipWalk = SMDirectLinkLogic.ShouldSkipTerminalWalkForBill(hasDirectChip, directSetting);
+                bool directSkipWalk = !IsFortifiedAutonomousTable(billGiver)
+                    && SMDirectLinkLogic.ShouldSkipTerminalWalkForBill(hasDirectChip, directSetting);
                 Danger maxDanger = FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : Danger.Some;
                 if (directSkipWalk)
                 {
@@ -287,12 +288,16 @@ namespace StorageMechanism
                 if (__result && partialCaps != null && !CheckPartialCaps(chosen, partialCaps, out HashSet<Thing> exceeded))
                 {
                     // Vanilla requested more than AvailableToWithdraw from a capped stack (e.g. Silver reserve);
-                    // retry once without exceeded stacks so reserved amounts are never violated.
-                    combined.RemoveAll(t => exceeded.Contains(t));
-                    chosen.Clear();
-                    __result = combined.Count > 0 && selectIngredientsDel(combined, bill, chosen, root, billGiver is Pawn, missingIngredients)
-                        && CheckPartialCaps(chosen, partialCaps, out _);
-                    if (!__result) chosen.Clear();
+                    // first redistribute shortfall across other matching stacks respecting partial caps,
+                    // then fall back to retrying without exceeded stacks if mixed defs are needed.
+                    if (!TryRedistributeCappedChosen(chosen, combined, partialCaps, bill))
+                    {
+                        combined.RemoveAll(t => exceeded.Contains(t));
+                        chosen.Clear();
+                        __result = combined.Count > 0 && selectIngredientsDel(combined, bill, chosen, root, billGiver is Pawn, missingIngredients)
+                            && (CheckPartialCaps(chosen, partialCaps, out _) || TryRedistributeCappedChosen(chosen, combined, partialCaps, bill));
+                        if (!__result) chosen.Clear();
+                    }
                 }
                 if (__result)
                 {
@@ -302,6 +307,8 @@ namespace StorageMechanism
             }
             catch (Exception ex)
             {
+                chosen?.Clear();
+                __result = false;
                 Bootstrap.ReportError("DoBillFallback", ex);
             }
         }
@@ -329,6 +336,65 @@ namespace StorageMechanism
                 }
             }
             return exceeded == null;
+        }
+
+        internal static bool TryRedistributeCappedChosen(
+            List<ThingCount> chosen, List<Thing> combined, Dictionary<Thing, int> caps, Bill bill)
+        {
+            if (chosen == null || combined == null || caps == null || caps.Count == 0) return false;
+            var used = new Dictionary<Thing, int>(chosen.Count + 4);
+            var rebuilt = new List<ThingCount>(chosen.Count + 4);
+            for (int i = 0; i < chosen.Count; i++)
+            {
+                Thing t = chosen[i].Thing;
+                int want = chosen[i].Count;
+                if (t == null || want <= 0) continue;
+                int cap = caps.TryGetValue(t, out int c) ? c : t.stackCount;
+                used.TryGetValue(t, out int prev);
+                int keep = Math.Min(want, Math.Max(0, cap - prev));
+                if (keep > 0)
+                {
+                    rebuilt.Add(new ThingCount(t, keep));
+                    used[t] = prev + keep;
+                }
+                int shortfall = want - keep;
+                if (shortfall <= 0) continue;
+                for (int j = 0; j < combined.Count && shortfall > 0; j++)
+                {
+                    Thing alt = combined[j];
+                    if (alt == null || alt.Destroyed || alt.def != t.def || alt.Stuff != t.Stuff) continue;
+                    if (bill != null && !AllowsBillIngredient(bill, alt)) continue;
+                    int altCap = caps.TryGetValue(alt, out int ac) ? ac : alt.stackCount;
+                    used.TryGetValue(alt, out int altPrev);
+                    int altFree = Math.Max(0, altCap - altPrev);
+                    if (altFree <= 0) continue;
+                    int take = Math.Min(shortfall, altFree);
+                    rebuilt.Add(new ThingCount(alt, take));
+                    used[alt] = altPrev + take;
+                    shortfall -= take;
+                }
+                if (shortfall > 0) return false;
+            }
+            // Coalesce duplicate Thing references before committing so ReserveOutgoing never overwrites an earlier slice.
+            var merged = new List<ThingCount>(rebuilt.Count);
+            var indexByThing = new Dictionary<Thing, int>(rebuilt.Count);
+            for (int i = 0; i < rebuilt.Count; i++)
+            {
+                Thing t = rebuilt[i].Thing;
+                int cnt = rebuilt[i].Count;
+                if (t == null || cnt <= 0) continue;
+                if (indexByThing.TryGetValue(t, out int idx))
+                    merged[idx] = new ThingCount(t, merged[idx].Count + cnt);
+                else
+                {
+                    indexByThing[t] = merged.Count;
+                    merged.Add(new ThingCount(t, cnt));
+                }
+            }
+            if (!CheckPartialCaps(merged, caps, out _)) return false;
+            chosen.Clear();
+            chosen.AddRange(merged);
+            return true;
         }
 
         public static bool IsVaultStoredThing(Thing t)

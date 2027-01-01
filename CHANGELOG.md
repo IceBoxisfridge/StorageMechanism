@@ -2,6 +2,24 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
+## v2.1.1 全新交易式行內微調與購物車批次取物、來源 Mod 與品質快篩、清單/網格檢視切換、預設入庫改為全允許減 10 項排除，並修復多模型體檢之 2 項 D0 例外安全與 13 項邊界缺陷（2026-12-31）
+
+- **庫存取物介面大升級（`Dialog_SMInventory`／`.Cart.cs`／`.Grid.cs`）**：
+  - **行內數量步進器取代原單一取出鍵**：清單每列改採原版交易／遠征風格 **`<<` / `-` / `[數字框]` / `+` / `>>`**（`±1`／`Shift ±10`／`Ctrl ±100`、`<<`／`>>` 按組步進或 `Shift` 歸零／全選，數字框支援直接鍵盤輸入），不再保留舊的單一「取出」按鈕以免混淆。
+  - **跨分類批量購物車底欄**：支援邊切換分類與搜尋邊累計待取品項，一鍵「全部取出」原子出庫，附「全選目前清單」（`Shift` 每種 1 組）、「清空」與自動記憶的「取出時禁止 (Forbid)」核取方塊（防止搬運小人立刻搬回漏斗）。
+  - **快篩膠囊列（不佔空間、重開記憶上次狀態）**：新增「來源 Mod」動態篩選下拉（原版／DLC／DMS／Alpha Genes 等）、「品質門檻」五段膠囊（全部／良+／優+／極+／傳奇），以及一鍵「清單 ⇄ 圖示網格」切換。
+  - **圖示網格模式（一屏瀏覽 40+ 種物品）**：品質色框＋數量角標＋購物車青色角標＋耐久條；左鍵快取 1 組、右鍵快取 1 件、Shift+左/右鍵增減購物車、Ctrl+左鍵僅檢視、Alt+右鍵開選單。
+- **預設入庫篩選改為「全允許，僅排除 10 項特殊篩選」（`SMDefaultIntakePreset`）**：新檔預設入庫規則優先載入玩家自訂預設，否則預設全允許並僅排除 10 項特殊篩選（腐爛、各類屍體、死人衣、生物編碼武器），根治原版生肉與第三方模組物品預設被吞吐漏斗拒收之問題。
+- **多模型全面體檢 P0／P1／P2 缺陷修復**：
+  - **P0-1／P0-2（D0 原子帳本例外安全）**：`SMLedgerEngine.CommitDeposit` 追蹤每次局部合併與落槽，任一步驟拋出例外時自動逆序回滾；`SMThingLedgerItemOps.SplitOff` 若 `PostSplitOff` 拋出例外則還原原堆 `stackCount`，杜絕異常下複製或憑空增減。
+  - **P1 系統與邊界修復（13 項）**：降級／禁用／迷霧之供應架不再阻塞終端按需取料（`SMSupplyShelf`／`SMTerminalDemand`）；軌道交易部分失敗改按實際交付量扣減 `remaining`（`SMOrbitalTradePatch`）；幽靈自癒僅在外部容器確實以引用持有該物件時才去重，否則修復 `holdingOwner`（`SMGhostSelfHealer`）；地面交易找零落地的每個實際堆疊皆獲防回吸租約與商隊禁用標記（`SMGroundTradePatch`）；反重力艦載口卸貨前重驗緊急靜默（`JobDriver_SMGravPortDeposit`）；DMS AXF12 改用可達地面候選檢查（`SMDemandCompatHooks`）；餵血袋非強制遵守 `NormalMaxDanger`（`SMCoreFacilitiesAndCarePatches`）；外骨骼自動維修掃描全部模組取最低耐久比（`SMMechBayAutoRepair`）；`TryWithdrawToContainer` 拒收儲能單元真實 `InnerContainer` 與內部暫存容器（`MapComponent_StoragePool`）；工作台保留額上限改採跨堆重新分配避免誤判無料（`SMDoBillPatches`）；`TryDumpSnapshot` 與庫存顯示補齊 `IsStackUsable` 檢查；跨圖補給箱有缺口卻 0 交付時改為 6 小時重試而非燒掉整段冷卻（`Building_SMSupplyCrate`）。
+  - **P2 與文件勘誤**：多圖任務可見性提早結束、反重力船快照納入 `CraftTerminalIds`、手術菜單分品項游標與實際需求數量預留、黑市視窗切圖自動關閉並標示地圖名稱、營養膏政策遷移改以內建政策 ID＋名稱雙重驗證、修正 `docs/MOD_COMPAT_GUIDE.md` 方案 A XML 欄位與四語系營養晶片「單槽隨機 1/12 盲盒 Buff」描述。
+- **核心升階材料就近取料修正（`SMUpgradeCore`／`SMUpgradeJobs`）**：感謝俄語玩家 **Яндекс.Мразь** 回報；預檢與派工共用規劃，逐項比較小人到虛空終端與地面材料堆的距離（同距優先地面），避免終端就在旁邊時仍長途橫越地圖撿地面鋼材，且池可用時限距查詢不誤觸額外按需補貨；同步補齊同圖／迷霧檢查、強制右鍵 `playerForced` 一致性與升階回滾失敗上報。
+- **晶片雙向協調、過量防護、DMS 付款回歸與終端站位允許區修復（`SMChipWorkCoordinator`／`MapComponent_StoragePool.Terminals`／`Compat_DMSSynthriada`）**：
+  - 新增晶片與日常工作協調層：自律晶片例行選藥避開進行中／排隊中同藥攝取，`SM_TakeDrugFromPool` 領藥同步冷卻與 Joy 需求／過量重驗（保留致命基因依賴優先放行），並修正過量預測誤讀 `"ChemicalOverdose"` → `HediffDefOf.DrugOverdose`。
+  - 營養晶片例行微輸避開進行中進食／餵食工作，終端取餐、營養生產機出餐與獄卒送一般餐前重驗飢餓值（保留緊急救援與血包獨立判定）；一般成癮於無藥物政策時改為 fail-closed。
+  - `Compat_DMSSynthriada` 基因付款改用獨立暫存 `IThingHolder` 搭配失敗回滾與持久化救援，解決遭新版 D0 容器驗證拒絕之相容回歸；`MapComponent_StoragePool.Terminals` 補齊固定站位終端（`SM_Terminal`／`SM_GravPort`／`SM_FloorAnchor`）的 `AccessCell` 允許區檢查；`SMDoBillPatches` 對齊 Fortified 自動工作台直連判定。
+
 ## v2.1.0 原版 1.7 核心層無痛適配完全體：補齊隨身藥物攜帶配額、個人庫存配額、出門自帶乾糧與異種基因植入選擇窗，並附第三方模組免授權無痛適配開發指南（2026-12-31）
 
 - **個人背包配額與出門自帶乾糧直連（`SMCoreInventoryAndXenogermPatches`）**：復用既有 `SM_TakeAnimalFoodFromPool`（零新增 `JobDef`、零存檔欄位變動），並在領取當下重驗負重、政策與即時缺口：

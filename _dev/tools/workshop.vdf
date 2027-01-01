@@ -6,5 +6,5 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v2.1.0 原版 1.7 核心層無痛適配完全體＋終端按需取料＋16 款第三方相容（含 DMS Synthriada 基因塔）＋黑市 3-7 天隨機開啟與左上角提示＋儲存規則比照原版即時自動套用"
+	"changenote"		"v2.1.1 全新交易式行內微調與購物車批次取物、來源 Mod 與品質快篩、清單/網格檢視切換、預設入庫改為全允許減 10 項排除，並修復多模型體檢之 2 項 D0 例外安全與 13 項邊界缺陷"
 }

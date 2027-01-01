@@ -17,6 +17,22 @@ namespace StorageMechanism
         }
     }
 
+    public enum SMUpgradeMaterialSource
+    {
+        None = 0,
+        Ground = 1,
+        Pool = 2
+    }
+
+    public struct SMUpgradeDeliverySelection<TGround, TTerminal, TStack>
+    {
+        public SMUpgradeMaterialSource Source;
+        public TGround Ground;
+        public TTerminal Terminal;
+        public TStack Stack;
+        public int Count;
+    }
+
     public static class SMUpgradeMath
     {
         public const float MinUpgradeWork = 600f;
@@ -88,6 +104,68 @@ namespace StorageMechanism
             if (required <= 0) return 0;
             if (delivered <= 0) return required;
             return delivered >= required ? 0 : (required - delivered);
+        }
+
+        public static int ComputeDeliveryCount(int missing, int available, int carrySpace)
+        {
+            if (missing <= 0 || available <= 0 || carrySpace <= 0) return 0;
+            return Math.Min(missing, Math.Min(available, carrySpace));
+        }
+
+        public static SMUpgradeMaterialSource ChooseMaterialSource(
+            bool hasGround, int groundDistSq, bool hasPool, int terminalDistSq)
+        {
+            hasGround = hasGround && groundDistSq >= 0;
+            hasPool = hasPool && terminalDistSq >= 0;
+            if (!hasGround) return hasPool ? SMUpgradeMaterialSource.Pool : SMUpgradeMaterialSource.None;
+            if (!hasPool) return SMUpgradeMaterialSource.Ground;
+            return terminalDistSq < groundDistSq ? SMUpgradeMaterialSource.Pool : SMUpgradeMaterialSource.Ground;
+        }
+
+        // Compare sources within the first deliverable cost. Both lookups are queries only.
+        public static bool TrySelectDeliveryCandidate<TReq, TGround, TTerminal, TStack>(
+            IReadOnlyList<TReq> costs, Func<TReq, int> getMissing, Func<TReq, int> getCarrySpace,
+            Func<TReq, (TTerminal Terminal, TStack Stack, int Available, int DistSq)> findPool,
+            Func<TReq, bool, int, (TGround Ground, int Available, int DistSq)> findGround,
+            out SMUpgradeDeliverySelection<TGround, TTerminal, TStack> plan)
+            where TGround : class where TTerminal : class where TStack : class
+        {
+            plan = default;
+            if (costs == null || getMissing == null || getCarrySpace == null ||
+                findPool == null || findGround == null) return false;
+
+            for (int i = 0; i < costs.Count; i++)
+            {
+                TReq req = costs[i];
+                if (req is null) continue;
+                int missing = getMissing(req);
+                if (missing <= 0) continue;
+                int space = getCarrySpace(req);
+                if (space <= 0) continue;
+
+                var pool = findPool(req);
+                int poolCount = ComputeDeliveryCount(missing, pool.Available, space);
+                bool hasPool = pool.Terminal != null && pool.Stack != null && poolCount > 0 && pool.DistSq >= 0;
+                var ground = findGround(req, hasPool, hasPool ? pool.DistSq : 0);
+                int groundCount = ComputeDeliveryCount(missing, ground.Available, space);
+                bool hasGround = ground.Ground != null && groundCount > 0;
+
+                plan.Source = ChooseMaterialSource(hasGround, ground.DistSq, hasPool, pool.DistSq);
+                if (plan.Source == SMUpgradeMaterialSource.None) continue;
+                if (plan.Source == SMUpgradeMaterialSource.Ground)
+                {
+                    plan.Ground = ground.Ground;
+                    plan.Count = groundCount;
+                }
+                else
+                {
+                    plan.Terminal = pool.Terminal;
+                    plan.Stack = pool.Stack;
+                    plan.Count = poolCount;
+                }
+                return true;
+            }
+            return false;
         }
 
         public static float SanitizeWorkDone(float workDone)
@@ -192,7 +270,10 @@ namespace StorageMechanism
             if (action == null) return;
             try
             {
-                action(item);
+                if (!action(item))
+                {
+                    onRollbackError?.Invoke(new InvalidOperationException("Upgrade transfer rollback step returned false."));
+                }
             }
             catch (Exception ex)
             {

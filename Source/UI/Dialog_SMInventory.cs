@@ -92,6 +92,7 @@ namespace StorageMechanism
                 cachedReservations = pool.ReservationRevision;
                 foreach (DisplayRow row in rows) UpdateRowAvailability(pool, row);
                 if (!holdRowOrder && sortMode == SMInventorySortMode.Available) SortRows();
+                ReconcileCartWithLiveRows(pool);
                 return;
             }
             cachedReservations = pool.ReservationRevision;
@@ -102,11 +103,18 @@ namespace StorageMechanism
 
             string needle = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim();
             IReadOnlyDictionary<ThingDef, List<Thing>> indexed = pool.GetIndexedStacks();
+            RebuildModSourceIndex(indexed);
+            string modFilter = ActiveModFilter;
+            int minQuality = ActiveQualityMin;
+
             var byLabel = new Dictionary<string, DisplayRow>(StringComparer.Ordinal);
             foreach (KeyValuePair<ThingDef, List<Thing>> kv in indexed)
             {
                 ThingDef def = kv.Key;
                 if (def == null) continue;
+                if (!string.IsNullOrEmpty(modFilter) &&
+                    !string.Equals(GetModSourceId(def), modFilter, StringComparison.OrdinalIgnoreCase))
+                    continue;
                 byLabel.Clear();
                 List<Thing> bucket = kv.Value;
                 for (int i = 0; i < bucket.Count; i++)
@@ -116,6 +124,10 @@ namespace StorageMechanism
                     if (category != SMBatchEjectCategory.All && SMBatchEjectEngine.ClassifyItem(item) != category)
                         continue;
                     if (quickFilter == SMInventoryQuickFilter.MinifiedOnly && !(item is MinifiedThing))
+                        continue;
+                    float qScore = (minQuality >= 0 || sortMode == SMInventorySortMode.Quality || sortMode == SMInventorySortMode.MarketValue)
+                        ? ComputeQualityScore(item) : -1f;
+                    if (minQuality >= 0 && !SMInventoryCartLogic.MatchesQualityThreshold((int)qScore, minQuality))
                         continue;
                     string label = item.LabelCapNoCount;
                     bool itemLocked = pool.Ops != null && (pool.Ops.Get(def.defName)?.locked == true || pool.Ops.pins.Contains(item.thingIDNumber));
@@ -129,10 +141,9 @@ namespace StorageMechanism
                     }
                     match.Stacks.Add(item);
                     match.TotalCount += item.stackCount;
+                    if (qScore > match.BestQuality) match.BestQuality = qScore;
                     if (sortMode == SMInventorySortMode.Quality || sortMode == SMInventorySortMode.MarketValue)
                     {
-                        float q = ComputeQualityScore(item);
-                        if (q > match.BestQuality) match.BestQuality = q;
                         float mv = SafeMarketValue(item);
                         if (mv > match.MaxMarketValue) match.MaxMarketValue = mv;
                     }
@@ -154,6 +165,7 @@ namespace StorageMechanism
 
             if (holdRowOrder) MergeRowsInPlace();
             else SortRows();
+            ReconcileCartWithLiveRows(pool);
         }
 
         private void SortRows()
@@ -253,6 +265,7 @@ namespace StorageMechanism
             {
                 UI.UnfocusCurrentControl();
                 separateStacks = !separateStacks;
+                ClearCart();
                 ResetRowOrder();
             }
             right -= 124f;
@@ -317,11 +330,15 @@ namespace StorageMechanism
                 UI.UnfocusCurrentControl();
                 OpenSortMenu();
             }
-            y += 34f;
+            y += 32f;
 
-            float footerH = EmbeddedMode ? 24f : 56f;
+            // Compact Quick-Filter Capsule Bar (Source Mod + Quality Threshold + List/Grid Toggle)
+            DrawQuickFilterCapsuleBar(new Rect(inRect.x, y, w, 24f));
+            y += 28f;
+
+            float footerH = EmbeddedMode ? 62f : 96f;
             float bodyH = Mathf.Max(120f, inRect.yMax - y - footerH - 4f);
-            bool drawInspector = showInspector && w >= 660f;
+            bool drawInspector = showInspector && w >= (IsViewGrid ? 660f : 820f);
             float listW = drawInspector ? (w - InspectorWidth - 8f) : w;
             Rect listOutRect = new Rect(inRect.x, y, listW, bodyH);
 
@@ -334,6 +351,10 @@ namespace StorageMechanism
                 Widgets.Label(new Rect(listOutRect.x + 12f, listOutRect.y + 14f, listOutRect.width - 24f, 48f),
                     (pool.GetIndexedStacks().Count == 0 ? "SM_EmptyVault" : "SM_NoMatches").Translate());
             }
+            else if (IsViewGrid)
+            {
+                DrawGridView(listOutRect, pool, ref selectedRow, ref refreshNeeded);
+            }
             else
             {
                 DrawRowsList(listOutRect, pool, ref selectedRow, ref refreshNeeded);
@@ -345,7 +366,8 @@ namespace StorageMechanism
                 DrawInspectorPane(inspectorRect, pool, selectedRow, ref refreshNeeded);
             }
 
-            DrawOrderFooter(new Rect(inRect.x, listOutRect.yMax + 4f, w, 23f));
+            DrawCartFooter(new Rect(inRect.x, listOutRect.yMax + 4f, w, 34f), pool, ref refreshNeeded);
+            DrawOrderFooter(new Rect(inRect.x, listOutRect.yMax + 40f, w, 22f));
 
             if (refreshNeeded)
             {
@@ -372,10 +394,16 @@ namespace StorageMechanism
                     Thing rep = EnsureLiveRepresentative(row);
                     if (rep == null) { DrawEmptySlot(rowRect, row.Label); continue; }
                     bool isSelected = selectedRow != null && selectedRow.RowKey == row.RowKey;
+                    bool inCart = GetCartCount(row.RowKey) > 0;
                     if (isSelected)
                     {
                         Widgets.DrawBoxSolid(rowRect, new Color(0.14f, 0.30f, 0.34f, 0.55f));
                         Widgets.DrawBoxSolid(new Rect(rowRect.x, rowRect.y, 3f, rowRect.height), SMInventoryVisuals.AccentCyan);
+                    }
+                    else if (inCart)
+                    {
+                        Widgets.DrawBoxSolid(rowRect, new Color(0.08f, 0.22f, 0.26f, 0.42f));
+                        Widgets.DrawBoxSolid(new Rect(rowRect.x, rowRect.y, 2f, rowRect.height), SMInventoryVisuals.AccentCyan);
                     }
                     else if (i % 2 == 1)
                     {
@@ -386,17 +414,17 @@ namespace StorageMechanism
                     Widgets.ThingIcon(new Rect(rowRect.x + 6f, rowRect.y + 4f, 26f, 26f), rep);
                     Widgets.InfoCardButton(rowRect.x + 35f, rowRect.y + 5f, rep);
 
-                    // Action buttons on far right: [Withdraw] (62px), plus compact badges & count
-                    float dumpX = rowRect.xMax - 64f;
-                    float badgesRight = dumpX - 6f;
+                    // Inline quantity stepper (<< / - / [num] / + / >>) on far right replaces single withdraw button
+                    float stepperX = rowRect.xMax - StepperTotalWidth - 2f;
+                    float countW = 88f;
+                    float countX = Mathf.Max(rowRect.x + 64f, stepperX - countW - 6f);
+                    float badgesRight = countX - 4f;
                     float badgesWidth = DrawRowStatusBadges(pool, row, rowRect, badgesRight);
-                    float countW = 104f;
-                    float countX = Mathf.Max(rowRect.x + 64f, badgesRight - badgesWidth - countW - 4f);
                     float labelX = rowRect.x + 62f;
-                    float labelW = Mathf.Max(0f, countX - labelX - 4f);
+                    float labelW = Mathf.Max(0f, badgesRight - badgesWidth - labelX - 4f);
 
                     Rect iconHit = new Rect(rowRect.x, rowRect.y, 34f, rowRect.height);
-                    Rect rowHit = new Rect(labelX, rowRect.y, Mathf.Max(0f, dumpX - 4f - labelX), rowRect.height);
+                    Rect rowHit = new Rect(labelX, rowRect.y, Mathf.Max(0f, stepperX - 4f - labelX), rowRect.height);
                     if (Event.current.type == EventType.MouseDown && (Mouse.IsOver(rowHit) || Mouse.IsOver(iconHit)))
                     {
                         if (Event.current.button == 1)
@@ -449,33 +477,8 @@ namespace StorageMechanism
                     GUI.color = prevColor;
                     Text.Anchor = TextAnchor.UpperLeft;
 
-                    // Quick Withdraw button
-                    Rect dumpRect = new Rect(dumpX, rowRect.y + 4f, 62f, 26f);
-                    TooltipHandler.TipRegion(dumpRect, "SM_DumpButtonTooltip".Translate());
-                    bool canDump = row.AvailableTotal > 0;
-                    if (canDump && Event.current.type == EventType.MouseDown && Mouse.IsOver(dumpRect)
-                        && (Event.current.button == 0 || Event.current.button == 1))
-                        HoldForWithdrawal(row);
-                    bool rightClick = canDump && Time.frameCount != lastDumpFrame
-                        && Event.current.type == EventType.MouseDown
-                        && Event.current.button == 1
-                        && Mouse.IsOver(dumpRect);
-                    if (rightClick)
-                    {
-                        Event.current.Use();
-                        lastDumpFrame = Time.frameCount;
-                        OpenDumpSlider(pool, row);
-                    }
-                    else if (Widgets.ButtonText(dumpRect, "SM_DumpButton".Translate(), active: canDump))
-                    {
-                        if (canDump && Time.frameCount != lastDumpFrame)
-                        {
-                            UI.UnfocusCurrentControl();
-                            lastDumpFrame = Time.frameCount;
-                            HandleDumpClick(pool, row);
-                            refreshNeeded = true;
-                        }
-                    }
+                    // Inline quantity stepper (<< / - / [num] / + / >>)
+                    DrawInlineQuantityStepper(new Rect(stepperX, rowRect.y + 4f, StepperTotalWidth, 26f), row, ref selectedRow);
                 }
             }
             finally

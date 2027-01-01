@@ -87,7 +87,7 @@ namespace StorageMechanism
                     if (staging.Remove(rem) && !rem.Destroyed && rem.stackCount > 0) PlaceRemainder(rem, dropPos, map, ___pawn);
                 }
             }
-            else if (staging == null && !bought.Destroyed && !bought.Spawned && bought.holdingOwner == null)
+            if (!bought.Destroyed && bought.stackCount > 0 && !bought.Spawned && bought.holdingOwner == null)
             {
                 PlaceRemainder(bought, dropPos, map, ___pawn);
             }
@@ -96,12 +96,117 @@ namespace StorageMechanism
 
         private static void PlaceRemainder(Thing item, IntVec3 pos, Map map, Pawn trader)
         {
-            if (GenPlace.TryPlaceThing(item, pos, map, ThingPlaceMode.Near))
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            if (GenPlace.TryPlaceThing(item, pos, map, ThingPlaceMode.Near, (placed, _) =>
             {
-                trader?.GetLord()?.extraForbiddenThings.Add(item);
+                if (placed == null || placed.Destroyed) return;
+                pool?.GrantReabsorbLease(placed, 2400);
+                trader?.GetLord()?.extraForbiddenThings.Add(placed);
+            }))
+            {
                 return;
             }
-            MapComponent_StoragePool.Get(map)?.RescueOrphan(item, pos);
+            pool?.RescueOrphan(item, pos);
+        }
+    }
+
+    // Coordinates deal-wide vault reservations and shortfall reporting across TradeDeal.TryExecute.
+    internal static class SMTradeDealCoordinator
+    {
+        [ThreadStatic] internal static object ActiveDealToken;
+        [ThreadStatic] private static List<MapComponent_StoragePool> reservedPools;
+        [ThreadStatic] private static bool dealHadShortfall;
+
+        internal static bool BeginDeal(TradeDeal deal, ref bool actuallyTraded, ref bool __result, out bool entered)
+        {
+            entered = false;
+            if (deal == null || !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader)) return true;
+            List<Tradeable> list = deal.AllTradeables;
+            if (list == null) return true;
+
+            var plannedByStack = new Dictionary<Thing, int>(16);
+            var plan = new List<KeyValuePair<Thing, int>>(8);
+            bool anyPool = false;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                Tradeable tr = list[i];
+                if (tr == null || tr.ActionToDo != TradeAction.PlayerSells) continue;
+                int needed = tr.CountToTransferToDestination;
+                if (needed <= 0 || tr.thingsColony == null) continue;
+                plan.Clear();
+                bool feasible = SMOrbitalTradeLogic.TryBuildSalePlan(tr.thingsColony, needed, plan, out bool touchesPool, out _);
+                if (touchesPool && !feasible)
+                {
+                    actuallyTraded = false;
+                    __result = false;
+                    return false;
+                }
+                if (!touchesPool) continue;
+                anyPool = true;
+                for (int p = 0; p < plan.Count; p++)
+                {
+                    Thing t = plan[p].Key;
+                    if (t == null || t.Spawned || !(t.holdingOwner?.Owner is Building_SMStorageUnit)) continue;
+                    plannedByStack.TryGetValue(t, out int prev);
+                    plannedByStack[t] = prev + plan[p].Value;
+                }
+            }
+
+            if (!anyPool) return true;
+            object token = new object();
+            var pools = new List<MapComponent_StoragePool>(2);
+            foreach (KeyValuePair<Thing, int> kv in plannedByStack)
+            {
+                Building_SMStorageUnit unit = kv.Key.holdingOwner?.Owner as Building_SMStorageUnit;
+                MapComponent_StoragePool pool = unit != null ? MapComponent_StoragePool.Get(unit.Map) : null;
+                if (pool == null || pool.ReserveOutgoing(token, kv.Key, kv.Value) < kv.Value)
+                {
+                    for (int k = 0; k < pools.Count; k++) pools[k].ReleaseOutgoing(token);
+                    actuallyTraded = false;
+                    __result = false;
+                    return false;
+                }
+                if (!pools.Contains(pool)) pools.Add(pool);
+            }
+
+            ActiveDealToken = token;
+            reservedPools = pools;
+            dealHadShortfall = false;
+            entered = true;
+            return true;
+        }
+
+        internal static void ReportShortfall(Tradeable tr, int actualDelivered, int initialNeeded)
+        {
+            dealHadShortfall = true;
+            if (tr != null)
+            {
+                try { tr.ForceTo(-Math.Max(0, actualDelivered)); } catch { }
+            }
+            Log.Error("[StorageMechanism] Trade sell shortfall: delivered=" + actualDelivered + "/" + initialNeeded + " for " + tr?.ThingDef?.defName);
+        }
+
+        internal static void EndDealPostfix(bool entered, ref bool __result)
+        {
+            if (entered && dealHadShortfall) __result = false;
+        }
+
+        internal static Exception EndDealFinalizer(bool entered, Exception ex)
+        {
+            if (entered)
+            {
+                object token = ActiveDealToken;
+                List<MapComponent_StoragePool> pools = reservedPools;
+                ActiveDealToken = null;
+                reservedPools = null;
+                dealHadShortfall = false;
+                if (token != null && pools != null)
+                {
+                    for (int i = 0; i < pools.Count; i++) pools[i]?.ReleaseOutgoing(token);
+                }
+            }
+            return ex;
         }
     }
 }

@@ -70,6 +70,10 @@ namespace StorageMechanism
         public bool vaultAutoFocusSearch = false;
         public bool vaultShowInspector = true;
         public bool vaultSidebarCollapsed = false;
+        public bool vaultViewGrid = false;
+        public int vaultQualityMin = -1;
+        public string vaultModFilter = string.Empty;
+        public bool vaultForbidOnWithdraw = false;
         public float vaultWindowWidth = 0f;
         public float vaultWindowHeight = 0f;
         public bool hotkeyMigrated180 = false;
@@ -142,6 +146,10 @@ namespace StorageMechanism
             Scribe_Values.Look(ref vaultAutoFocusSearch, "smVaultAutoFocusSearch", false);
             Scribe_Values.Look(ref vaultShowInspector, "smVaultShowInspector", true);
             Scribe_Values.Look(ref vaultSidebarCollapsed, "smVaultSidebarCollapsed", false);
+            Scribe_Values.Look(ref vaultViewGrid, "smVaultViewGrid", false);
+            Scribe_Values.Look(ref vaultQualityMin, "smVaultQualityMin", -1);
+            Scribe_Values.Look(ref vaultModFilter, "smVaultModFilter", string.Empty);
+            Scribe_Values.Look(ref vaultForbidOnWithdraw, "smVaultForbidOnWithdraw", false);
             Scribe_Values.Look(ref vaultWindowWidth, "smVaultWindowWidth", 0f);
             Scribe_Values.Look(ref vaultWindowHeight, "smVaultWindowHeight", 0f);
             Scribe_Values.Look(ref hotkeyMigrated180, "smHotkeyMigrated180", false);
@@ -149,6 +157,8 @@ namespace StorageMechanism
             Scribe_Values.Look(ref customDefaultIntakePresetXml, "customDefaultIntakePresetXml", string.Empty);
             Scribe_Collections.Look(ref favoriteDefs, "smFavoriteDefs", LookMode.Value);
             favoriteDefs ??= new List<string>();
+            if (vaultQualityMin < -1 || vaultQualityMin > (int)QualityCategory.Legendary) vaultQualityMin = -1;
+            vaultModFilter ??= string.Empty;
             slotMultiplier = SMCapacityMath.ClampMultiplier(slotMultiplier);
             hopperIntervalTicks = SMCapacityMath.ClampHopperTicks(hopperIntervalTicks);
         }
@@ -159,7 +169,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "2.1.0";
+        public const string Version = "2.1.1";
         public const string ReleaseDate = "2026-12-31";
 
         public static StorageMechanismMod Instance { get; private set; }

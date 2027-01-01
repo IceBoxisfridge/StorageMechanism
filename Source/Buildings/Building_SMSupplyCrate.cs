@@ -202,11 +202,34 @@ namespace StorageMechanism
                 return;
             }
 
-            SMSupplyCrateScheduleLogic.MarkDelivered(entry, ref lastDeliveredTick, ref nextDueTick, intervalDays, now);
-            if (delivered > 0)
+            if (delivered > 0 || !HasUnmetQuota())
             {
-                Messages.Message("SM_SupplyCrateAutoDeliveredMsg".Translate(LabelCap, SMFormat.Exact(delivered)), this, MessageTypeDefOf.PositiveEvent, false);
+                SMSupplyCrateScheduleLogic.MarkDelivered(entry, ref lastDeliveredTick, ref nextDueTick, intervalDays, now);
+                if (delivered > 0)
+                {
+                    Messages.Message("SM_SupplyCrateAutoDeliveredMsg".Translate(LabelCap, SMFormat.Exact(delivered)), this, MessageTypeDefOf.PositiveEvent, false);
+                }
             }
+            else
+            {
+                // Online but source hubs had zero deliverable stock for unmet quotas: retry in 6h instead of burning full intervalDays.
+                const int RetryDelayTicks = 15000;
+                int retryTick = (int)Math.Min(int.MaxValue, (long)now + RetryDelayTicks);
+                nextDueTick = retryTick;
+                if (entry != null) entry.NextDueTick = retryTick;
+            }
+        }
+
+        private bool HasUnmetQuota()
+        {
+            for (int i = 0; i < quotas.Count; i++)
+            {
+                SMSupplyQuota q = quotas[i];
+                if (q == null || q.TargetCount <= 0) continue;
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(q.DefName);
+                if (def != null && CountStoredOfDef(def) < q.TargetCount) return true;
+            }
+            return false;
         }
 
         public int TryManualResupply(out SMGridOfflineReason offlineReason)

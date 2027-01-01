@@ -762,11 +762,11 @@
   <SM_WhatsNewTips>Tips &amp; hotkeys</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>Latest Release  v{0}  (Updated: {1})</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>Recent Dated Releases</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.1.0 -->
-  <SM_WhatsNewHighlights>Complete RimWorld 1.7 core-layer adaptation (turrets/mortars, medicine, dyeing, interactions, quests, Archites &amp; Xenogerm, prisoner/hemogen, drug &amp; stock quotas, travel food) + Terminal On-Demand &amp; 16 third-party bridges (incl. DMS Synthriada gene farm) + 3–7 day random Black Market with top-left toast + vanilla-like instant auto-apply Storage Filter.</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.1 -->
+  <SM_WhatsNewHighlights>Trade-style inline quantity stepper &amp; batch withdraw cart, Mod/Quality quick filters, List/Grid view toggle, Allow-All-minus-10 default intake filter, plus 2 D0 exception-safety P0 fixes and 13 P1 boundary fixes</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>Build Your First Core &amp; Hopper | Research Field Electromechanical Storage, build a Prototype Sorting Core and an Intake Hopper, and power both. The core acts as a withdrawal point immediately and upgrades in-place all the way to the infinite Eternal Void Core.\nSet Map-Wide Intake Filter | Open Storage Filter on the Main Core to control what every hopper on the map accepts and at what hauling priority; stored food freezes freshness indefinitely.\nOpen the Unified Control Hub | Press I or U (or click "Storage" on the main bar) to open or close the hub; hold Shift if a selected building shares the key. Use the left sidebar for Inventory, Nutrition, Factory, Wallet &amp; Black Market, Chips, and Cross-Map Logistics.\nExpand Terminals &amp; Automation | At Stage II, place Wall Terminals and 10W Floor Anchors beside workbenches, hospitals, and dining rooms. At Stage III, place Auto-Fabrication Terminals on bench chair spots (including Mines 2.0, Rimefeller, and DMS Sealed-Automatroid Constructors) with a Mainframe Server.\nLock Meals &amp; Enable Life-Support Chips | Build a Nutrient Matter Synthesizer, lock your preferred main meal servings in the Nutrition tab, and customize group permissions plus the 50% nutrition chip threshold in Chip Policy.</SM_WhatsNewSteps>
-  <SM_WhatsNewTipsBody>Quick Inventory Withdrawals | Click any item to inspect stats, Take 1 / Stack / Custom / All, or directly install minified buildings. On the withdraw button: Left-click = 1 stack, Ctrl = 1, Shift = all, Right-click = custom amount.\nLock Valuable Stock | Click Lock in the Inventory inspector to protect rare weapons, armor, or reserved supplies from workbench bills and black-market auto-selling.\nTop-Left Notice &amp; Cryo Balance | Use the highlighted "Top-left Notice: ON/OFF" toggle at the top-right of the Nutrition tab; place a Storage Core and Mainframe Server in the same room so cryo cooling naturally balances server heat.\nCombat Defense &amp; Emergency Recovery | Switch Readiness to Combat Defense during raids to stop hopper sweeping. Destroyed cores or ship bulkheads seal contents into a Cryo-Vault or Blackbox Escape Pod with zero loss.\nReopen Anytime | Even if you disable automatic popups permanently, reopen this guide anytime via "What's new &amp; help" at the bottom-left of the Control Hub or in Mod Settings.</SM_WhatsNewTipsBody>
-  <SM_WhatsNewHistory>v1.9.1 (2026-12-28) | Added a three-page guide, meal stock targets and automatic mech repairs. Updated server cooling and DMS support.\nv1.9.0 (2026-12-27) | Added Stage III Auto-Fabrication Terminal, Lv.1–Lv.4 Fabrication Mainframe Server, 1x1 Nutrient Matter Synthesizer, icebox Special Nutrient Paste with 12 buffs, unified map-wide hopper rules, and surgery menu sensing.\nv1.8.1 (2026-12-27) | Added release notice dialog, fixed I/U hotkey toggling, and added cyan Void Area Sweep icon.\nv1.8.0 (2026-12-26) | Introduced the Unified Control Hub, right-side quick inspector drawer, visual telemetry bar, and main-bar button.\nv1.7.0 (2026-12-26) | Added ground caravan trading, warden/animal/drug loops, cryo core cooling, orbital scan evasion, and Combat Extended ammo bridge.</SM_WhatsNewHistory>
+  <SM_WhatsNewTipsBody>Trade-Style Stepper &amp; Batch Cart | Use each row's &lt;&lt; / - / [num] / + / &gt;&gt; controls (Shift ±10 / Ctrl ±100) to queue multiple items across categories, then click Withdraw Selected with optional Forbid-on-Withdraw.\nIcon Grid &amp; Persisted Filters | Switch to Grid View to browse 40+ items per screen (Left-click = 1 stack, Right-click = 1 item, Shift+click = add to cart). Source Mod and Quality filters remember your last choice.\nLock Valuable Stock | Click Lock in the Inventory inspector to protect rare weapons, armor, or reserved supplies from workbench bills and black-market auto-selling.\nTop-Left Notice &amp; Cryo Balance | Use the highlighted "Top-left Notice: ON/OFF" toggle at the top-right of the Nutrition tab; place a Storage Core and Mainframe Server in the same room so cryo cooling naturally balances server heat.\nCombat Defense &amp; Emergency Recovery | Switch Readiness to Combat Defense during raids to stop hopper sweeping. Destroyed cores or ship bulkheads seal contents into a Cryo-Vault or Blackbox Escape Pod with zero loss.</SM_WhatsNewTipsBody>
+  <SM_WhatsNewHistory>v2.1.0 (2026-12-31) | Full vanilla 1.7 core-layer adaptation (personal drug &amp; inventory stock quotas, packed meals, Biotech xenogerm implantation, DMS Synthriada Gene Farm &amp; Backpack), 3–7d random Black Market cycles with top-left toast, and vanilla-like instant auto-apply Storage Filter.\nv2.0.5 (2026-12-30) | Added complete Russian localization (26 XML files covering all UI, buildings, chips, and DLC defs).\nv1.9.1 (2026-12-28) | Added a three-page guide, meal stock targets and automatic mech repairs. Updated server cooling and DMS support.\nv1.9.0 (2026-12-27) | Added Stage III Auto-Fabrication Terminal, Lv.1–Lv.4 Fabrication Mainframe Server, 1x1 Nutrient Matter Synthesizer, icebox Special Nutrient Paste with 12 buffs, unified map-wide hopper rules, and surgery menu sensing.</SM_WhatsNewHistory>
   <SM_HopperEffectiveRuleHint>Item, quality, HP, tainted, biocoded, and hauling priority rules strictly follow the Main Core's Map Intake Filter; configure only this hopper's spatial range and Keep Stock below.</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>Copy hopper config</SM_HopperCopyLabel>
   <SM_HopperCopyDesc>Copy this hopper's absorb radius and Keep-Stock count.</SM_HopperCopyDesc>
@@ -904,10 +904,10 @@
   <SM_InspectorToggleBtn>Detail</SM_InspectorToggleBtn>
   <SM_InspectorToggleHint>Toggle the right-side quick inspector and action drawer.</SM_InspectorToggleHint>
   <SM_InvRowEmpty>Empty</SM_InvRowEmpty>
-  <SM_InvOrderHeld>Rows fixed · Live counts · Click for a stack · Ctrl for one · Shift for all · Right-click for amount</SM_InvOrderHeld>
+  <SM_InvOrderHeld>Rows fixed · Live counts · Adjust steppers and click Withdraw Selected</SM_InvOrderHeld>
   <SM_InvResort>Sort again</SM_InvResort>
   <SM_InvResortHint>Remove empty rows, apply the current sort and return to the top of the list.</SM_InvResortHint>
-  <SM_InvLegendBar>Tips: Click row to inspect · Right-click row for menu · Dump: Click=1 stack / Ctrl=1 / Shift=All / Right-click=Slider · Ctrl+F search</SM_InvLegendBar>
+  <SM_InvLegendBar>Tips: Click to inspect · Right-click for menu · Use &lt;&lt;/-/num/+/&gt;&gt; steppers then Withdraw Selected · Shift ±10 / Ctrl ±100 · Ctrl+F</SM_InvLegendBar>
   <SM_BadgeSell>S</SM_BadgeSell>
   <SM_BadgeSellTip>Auto-sell policy enabled</SM_BadgeSellTip>
   <SM_BadgeKeep>K</SM_BadgeKeep>
@@ -1076,4 +1076,35 @@
   <SM_SupplyShelfPriority>Set the storage priority to Critical first.</SM_SupplyShelfPriority>
   <SM_SupplyOnDemand>Restock on demand</SM_SupplyOnDemand>
   <SM_SupplyOnDemandDesc>Request stock when a standard exact-item search fails or a fixed-count search finds too few items. Previews can also request stock. Filters and free slots still apply. Search again after delivery. For Anomaly shards, use regular stocking or order the ritual or deactivation directly.</SM_SupplyOnDemandDesc>
+  <SM_StepperBigDownTip>Decrease by 1 stack (-{0}); hold Shift to clear to 0 (non-stackable clears immediately).</SM_StepperBigDownTip>
+  <SM_StepperStepTip>Click ±1 · Shift ±10 · Ctrl ±100</SM_StepperStepTip>
+  <SM_StepperInputTip>Type exact withdraw quantity (max: {0}) to queue into the batch cart below.</SM_StepperInputTip>
+  <SM_StepperBigUpTip>Increase by 1 stack (+{0}); hold Shift to select all available (non-stackable selects all).</SM_StepperBigUpTip>
+  <SM_CartWithdrawBtn>Withdraw Selected</SM_CartWithdrawBtn>
+  <SM_CartForbidLabel>Forbid dropped</SM_CartForbidLabel>
+  <SM_CartForbidTip>Mark withdrawn stacks as Forbidden so haulers do not immediately carry them back to hoppers or stockpiles.</SM_CartForbidTip>
+  <SM_CartClearBtn>Clear</SM_CartClearBtn>
+  <SM_CartSelectAllBtn>Select visible</SM_CartSelectAllBtn>
+  <SM_CartSelectAllTip>Queue all available items in the current filtered view into the cart (hold Shift for 1 stack each).</SM_CartSelectAllTip>
+  <SM_CartSummaryActive>Selected {0} kinds · {1} items queued</SM_CartSummaryActive>
+  <SM_CartSummaryEmpty>No items queued (use row steppers or Shift+click tiles in Grid View)</SM_CartSummaryEmpty>
+  <SM_CartWithdrawDone>Batch withdrew {0} item kinds ({1} total).</SM_CartWithdrawDone>
+  <SM_CartWithdrawPartial>Partial batch withdraw: completed {0} kinds ({1} total); {2} kinds kept in cart due to safe-drop or reserve limits.</SM_CartWithdrawPartial>
+  <SM_ModFilterAll>All sources</SM_ModFilterAll>
+  <SM_ModFilterPrefix>Mod: {0}</SM_ModFilterPrefix>
+  <SM_ModFilterTip>Filter items by source mod (Core, Biotech, DMS, Alpha Genes, etc.). Remembers your last selection.</SM_ModFilterTip>
+  <SM_QualFilterAll>All</SM_QualFilterAll>
+  <SM_QualFilterGood>Gd+</SM_QualFilterGood>
+  <SM_QualFilterExcellent>Ex+</SM_QualFilterExcellent>
+  <SM_QualFilterMasterwork>Mw+</SM_QualFilterMasterwork>
+  <SM_QualFilterLegendary>Leg</SM_QualFilterLegendary>
+  <SM_QualFilterTip>Quick quality threshold filter (remembered across re-opens; select All to include non-quality items).</SM_QualFilterTip>
+  <SM_ViewModeList>List</SM_ViewModeList>
+  <SM_ViewModeListTip>Switch to List View with inline &lt;&lt; / - / [num] / + / &gt;&gt; steppers.</SM_ViewModeListTip>
+  <SM_ViewModeGrid>Grid</SM_ViewModeGrid>
+  <SM_ViewModeGridTip>Switch to Icon Grid View (40+ items per screen: Left=1 stack, Right=1 item, Shift=cart).</SM_ViewModeGridTip>
+  <SM_FilterResetShort>Reset</SM_FilterResetShort>
+  <SM_GridTileCartTip>Queued in cart: {0}</SM_GridTileCartTip>
+  <SM_GridTileControlsTip>Left: 1 stack · Right: 1 item · Shift+click: +/- cart · Ctrl+Left: inspect only · Alt+Right: menu</SM_GridTileControlsTip>
+  <SM_InvGridLegendBar>Grid: Left=1 stack · Right=1 item · Shift+Left/Right=+/- cart · Ctrl+Left=inspect · Alt+Right=menu</SM_InvGridLegendBar>
 </LanguageData>

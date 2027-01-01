@@ -38,15 +38,18 @@ namespace StorageMechanism
         {
             if (supplyShelves == null || !ShelfMaterial(def)) return false;
             foreach (var shelf in supplyShelves)
-                if (!InvalidShelf(shelf) && shelf.GetStoreSettings().filter.Allows(def)) return true;
+                if (IsActiveSupplyShelf(shelf) && shelf.GetStoreSettings().filter.Allows(def)) return true;
             return false;
         }
+
+        internal bool HasReachableGroundCandidate(Pawn pawn, ThingDef def)
+            => HasReachableGroundCandidate(pawn, def, null);
 
         private bool HasReachableGroundCandidate(Pawn pawn, ThingDef def, ShelfRequest request)
         {
             List<Thing> things = map.listerThings.ThingsOfDef(def);
             if (things == null || things.Count == 0) return false;
-            bool checkRadius = request.root.IsValid && request.radius > 0f && request.radius < 9999f;
+            bool checkRadius = request != null && request.root.IsValid && request.radius > 0f && request.radius < 9999f;
             float radiusSq = checkRadius ? request.radius * request.radius : float.PositiveInfinity;
             for (int i = 0; i < things.Count; i++)
             {

@@ -36,6 +36,7 @@ namespace StorageMechanism
         public readonly bool Conserved;
         public readonly int MissingUnits;
         public readonly int MissingPods;
+        public readonly int MissingCraftTerminals;
         public readonly int MissingPawns;
         public readonly long ItemDelta;
         public readonly int DefMismatches;
@@ -49,10 +50,24 @@ namespace StorageMechanism
             long itemDelta,
             int defMismatches,
             int missingUniqueThings)
+            : this(conserved, missingUnits, missingPods, 0, missingPawns, itemDelta, defMismatches, missingUniqueThings)
+        {
+        }
+
+        public SMGravshipConservationResult(
+            bool conserved,
+            int missingUnits,
+            int missingPods,
+            int missingCraftTerminals,
+            int missingPawns,
+            long itemDelta,
+            int defMismatches,
+            int missingUniqueThings)
         {
             Conserved = conserved;
             MissingUnits = missingUnits;
             MissingPods = missingPods;
+            MissingCraftTerminals = missingCraftTerminals;
             MissingPawns = missingPawns;
             ItemDelta = itemDelta;
             DefMismatches = defMismatches;
@@ -78,6 +93,11 @@ namespace StorageMechanism
             {
                 if (!landed.PodIds.Contains(id)) missingPods++;
             }
+            int missingCraftTerminals = 0;
+            foreach (int id in launched.CraftTerminalIds)
+            {
+                if (!landed.CraftTerminalIds.Contains(id)) missingCraftTerminals++;
+            }
             int missingPawns = 0;
             foreach (int id in launched.PawnIds)
             {
@@ -99,9 +119,9 @@ namespace StorageMechanism
                 if (!launched.CountsByDef.ContainsKey(kv.Key) && kv.Value != 0L) defMismatches++;
             }
             long itemDelta = landed.ItemCount - launched.ItemCount;
-            bool ok = missingUnits == 0 && missingPods == 0 && missingPawns == 0
+            bool ok = missingUnits == 0 && missingPods == 0 && missingCraftTerminals == 0 && missingPawns == 0
                 && missingUnique == 0 && defMismatches == 0 && itemDelta == 0L;
-            return new SMGravshipConservationResult(ok, missingUnits, missingPods, missingPawns, itemDelta, defMismatches, missingUnique);
+            return new SMGravshipConservationResult(ok, missingUnits, missingPods, missingCraftTerminals, missingPawns, itemDelta, defMismatches, missingUnique);
         }
     }
 
@@ -227,7 +247,7 @@ namespace StorageMechanism
             try
             {
                 SMGravshipSnapshot snap = CaptureFromGravship(__result, __state);
-                if (snap.UnitCount > 0 || snap.PodCount > 0 || snap.PawnCount > 0)
+                if (snap.UnitCount > 0 || snap.PodCount > 0 || snap.CraftTerminalIds.Count > 0 || snap.PawnCount > 0)
                 {
                     InFlightSnapshots.Remove(__result);
                     InFlightSnapshots.Add(__result, snap);
@@ -262,8 +282,8 @@ namespace StorageMechanism
                 if (pool != null)
                 {
                     string detail = result.Conserved
-                        ? "conserved units=" + launched.UnitCount + " pods=" + launched.PodCount + " items=" + launched.ItemCount + " pawns=" + launched.PawnCount
-                        : "delta units=-" + result.MissingUnits + " pods=-" + result.MissingPods + " pawns=-" + result.MissingPawns + " defs=" + result.DefMismatches + " items=" + result.ItemDelta;
+                        ? "conserved units=" + launched.UnitCount + " pods=" + launched.PodCount + " craft=" + launched.CraftTerminalIds.Count + " items=" + launched.ItemCount + " pawns=" + launched.PawnCount
+                        : "delta units=-" + result.MissingUnits + " pods=-" + result.MissingPods + " craft=-" + result.MissingCraftTerminals + " pawns=-" + result.MissingPawns + " defs=" + result.DefMismatches + " items=" + result.ItemDelta;
                     pool.RecordAudit(SMAuditKind.GravshipTransit, null, (int)Math.Min(int.MaxValue, landed.ItemCount), detail);
                 }
 
@@ -271,6 +291,7 @@ namespace StorageMechanism
                 {
                     Log.Warning("[StorageMechanism] Gravship landing conservation warning: missingUnits="
                         + result.MissingUnits + " missingPods=" + result.MissingPods
+                        + " missingCraftTerminals=" + result.MissingCraftTerminals
                         + " missingPawns=" + result.MissingPawns + " defMismatches=" + result.DefMismatches
                         + " missingUnique=" + result.MissingUniqueThings + " itemDelta=" + result.ItemDelta);
                 }

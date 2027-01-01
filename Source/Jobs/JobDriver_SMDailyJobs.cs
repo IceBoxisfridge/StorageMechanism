@@ -29,6 +29,14 @@ namespace StorageMechanism
             Toil take = ToilMaker.MakeToil("WithdrawPrisonerFoodFromPool");
             take.initAction = delegate
             {
+                Pawn prisoner = Prisoner;
+                Need_Food foodNeed = prisoner?.needs?.food;
+                if (TargetStack?.def != ThingDefOf.HemogenPack &&
+                    (foodNeed == null || !SMChipWorkCoordinator.IsFoodStillNeeded(foodNeed.CurLevelPercentage)))
+                {
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
                 if (pawn.carryTracker == null || pawn.carryTracker.CarriedThing != null ||
                     !TryWithdrawAtTerminal(pawn.carryTracker.innerContainer, job.count, out Thing received) ||
                     pawn.carryTracker.CarriedThing != received)
@@ -109,6 +117,7 @@ namespace StorageMechanism
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
+                SMChipWorkCoordinator.NotifyDrugWithdrawalOrIngestion(pawn, received.def);
                 Job ingest = JobMaker.MakeJob(JobDefOf.Ingest, received);
                 ingest.count = System.Math.Min(received.stackCount, System.Math.Max(1, job.count));
                 pawn.jobs.jobQueue.EnqueueFirst(ingest, JobTag.SatisfyingNeeds);

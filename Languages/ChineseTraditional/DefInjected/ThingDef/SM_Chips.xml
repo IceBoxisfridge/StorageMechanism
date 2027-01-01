@@ -3,7 +3,7 @@
   <SM_AutonomicLifeChip_Item.label>自律維生晶片</SM_AutonomicLifeChip_Item.label>
   <SM_AutonomicLifeChip_Item.description>因為癮君子老是忘記按時吃魔鬼素、基因依賴者打完架又愛原地斷藥躺平，icebox 乾脆把微型自動輸液泵焊成晶片，直接塞進軀幹並無線掛上本圖虛空庫存池。\n\n植入後自動監測成癮需求、基因依賴、魔鬼素週期與日常維持品（仙修果、精神茶、酒類、蟲膠與各類興奮劑），並嚴格遵守每日劑量上限、戒斷政策與防過量熔斷。溫馨提示：icebox 掛保證它比小人自己的腦子更記得準時吃藥。</SM_AutonomicLifeChip_Item.description>
   <SM_NutritionChip_Item.label>營養維生晶片</SM_NutritionChip_Item.label>
-  <SM_NutritionChip_Item.description>重症病患昏迷不醒、太空作業員穿著宇航服沒法摘頭盔、工作狂打死不肯離開工作台吃飯——icebox 忍無可忍，造出了這枚直接往循環系統微輸「icebox特製營養膏」的虛空營養晶片。\n\n須搭配本圖通電的「營養物質生產機」運作：平時飽食度跌破門檻（預設 ≤ 50%，晶片方針可調 20%～85%）就會自動補一管，昏迷、臥床或身處太空真空時同樣照常運作且完整觸發心情與 12 種盲盒 Buff。溫馨提示：別問營養膏怎麼透過無線網路流進胃裡的，問就是 icebox 量子冷鏈。</SM_NutritionChip_Item.description>
+  <SM_NutritionChip_Item.description>重症病患昏迷不醒、太空作業員穿著宇航服沒法摘頭盔、工作狂打死不肯離開工作台吃飯——icebox 忍無可忍，造出了這枚直接往循環系統微輸「icebox特製營養膏」的虛空營養晶片。\n\n須搭配本圖通電的「營養物質生產機」運作：平時飽食度跌破門檻（預設 ≤ 50%，晶片方針可調 20%～85%）就會自動補一管，昏迷、臥床或身處太空真空時同樣照常運作，完整觸發心情並從 12 種盲盒 Buff 池中隨機抽取 1 項生效（單槽覆蓋）。溫馨提示：別問營養膏怎麼透過無線網路流進胃裡的，問就是 icebox 量子冷鏈。</SM_NutritionChip_Item.description>
   <SM_DirectLinkChip_Item.label>工匠／醫官直連晶片</SM_DirectLinkChip_Item.label>
   <SM_DirectLinkChip_Item.description>看著神級工匠與首席主刀醫官每天把一半人生花在「走去終端拿料 → 走回工作台」的折返跑上，icebox 直接拿出階段 IV 奇點級神經直連技術，把他們的雙手和整座虛空倉庫無縫焊在一起。\n\n植入後，凡啟動工作台製作、手術或戰地救治的瞬間，所需原料與醫藥會立刻鎖定並直接傳進工位或背包，全程零跑腿，遇停電或中斷也不會吞料。溫馨提示：icebox 提醒你，這枚晶片只省腳程，不會幫 0 級醫生把手術成功率變高。</SM_DirectLinkChip_Item.description>
 </LanguageData>

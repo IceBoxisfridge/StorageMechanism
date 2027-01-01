@@ -72,6 +72,11 @@ namespace StorageMechanism
                             {
                                 Thing item = ground[g];
                                 if (item != null && !item.Destroyed && !item.Position.Fogged(map)) total += item.stackCount;
+                                if (total >= count)
+                                {
+                                    __result = true;
+                                    return;
+                                }
                             }
                         }
                     }

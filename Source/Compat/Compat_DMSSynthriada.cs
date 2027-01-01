@@ -12,12 +12,28 @@ namespace StorageMechanism
     // 1. DMS_GeneFarm (Biological Computing Array Tower) gene theft/strip/copy/mutate/rebuild operations
     //    bypass vanilla search/haul APIs and directly scan map.listerThings + destroy stacks in
     //    DMSSR.Gene.GeneOperationCost.Draw / TryPay. This bridge integrates StorageMechanism's D0 ledger
-    //    atomically using MapComponent_StoragePool's persistent recoveryContainer as the staging owner
+    //    using a temporary external owner for payment and persistent recovery for failed refunds
     //    so failed refunds always remain persisted and auto-retried by FlushRecoveryBatch.
     // 2. DMSSR.Content.CompTickBackpack.FindFuel scans map.listerThings directly for SiliCompound;
     //    hooked into the demand delivery queue on miss.
     internal static class Compat_DMSSynthriada
     {
+        private sealed class TempGenePayHolder : IThingHolder
+        {
+            private readonly ThingOwner<Thing> innerContainer;
+
+            public TempGenePayHolder()
+            {
+                innerContainer = new ThingOwner<Thing>(this, false, LookMode.Deep) { dontTickContents = true };
+            }
+
+            public IThingHolder ParentHolder => null;
+            public ThingOwner<Thing> InnerContainer => innerContainer;
+            public ThingOwner GetDirectlyHeldThings() => innerContainer;
+            public void GetChildHolders(List<IThingHolder> outChildren)
+                => ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, innerContainer);
+        }
+
         private struct GroundTake { public Thing Stack; public IntVec3 OriginCell; public int Count; }
         private struct VaultTake { public Thing Stack; public int Count; }
         private struct StagedEntry { public Thing Item; public Thing SourceGroundStack; public bool FromVault; public IntVec3 OriginCell; }
@@ -164,7 +180,7 @@ namespace StorageMechanism
             if (map == null || ingredients == null || ingredients.Count == 0) return true;
             if (!CanUsePoolForGeneCost(map, out MapComponent_StoragePool pool)) return true;
 
-            ThingOwner<Thing> staging = pool.PersistentRecoveryContainer;
+            ThingOwner<Thing> tempStaging = new TempGenePayHolder().InnerContainer;
             bool mutated = false;
             bool committed = false;
             try
@@ -233,8 +249,7 @@ namespace StorageMechanism
 
                 if (!needsVault) return true;
 
-                // Two-phase atomic staging into pool's persistent recoveryContainer:
-                // reserve vault claims -> stage vault & ground items -> commit -> destroy only our staged entries.
+                // Stage the entire payment before consuming any ingredients.
                 object token = new object();
                 var staged = new List<StagedEntry>(vaultPlan.Count + groundPlan.Count);
                 try
@@ -254,14 +269,16 @@ namespace StorageMechanism
                     for (int i = 0; i < vaultPlan.Count; i++)
                     {
                         VaultTake vt = vaultPlan[i];
-                        if (pool.TryWithdrawToContainer(token, vt.Stack, vt.Count, staging, out Thing received) != vt.Count ||
-                            received == null)
+                        int taken = pool.TryWithdrawToContainer(token, vt.Stack, vt.Count, tempStaging, out Thing received);
+                        if (received != null)
+                            staged.Add(new StagedEntry { Item = received, FromVault = true, OriginCell = IntVec3.Invalid });
+                        if (taken != vt.Count ||
+                            received == null || !tempStaging.Contains(received))
                         {
                             reason = "DMS.GeneFarm.Cost.Missing".Translate(vt.Stack.def.LabelCap, (int)merged[vt.Stack.def], 0);
                             __result = false;
                             return false;
                         }
-                        staged.Add(new StagedEntry { Item = received, FromVault = true, OriginCell = IntVec3.Invalid });
                     }
 
                     for (int i = 0; i < groundPlan.Count; i++)
@@ -277,7 +294,7 @@ namespace StorageMechanism
                         if (split != null)
                             staged.Add(new StagedEntry { Item = split, SourceGroundStack = gt.Stack, FromVault = false, OriginCell = gt.OriginCell });
                         if (split == null || split.Destroyed || split.stackCount != gt.Count ||
-                            !staging.TryAdd(split, canMergeWithExistingStacks: false))
+                            !tempStaging.TryAdd(split, canMergeWithExistingStacks: false))
                         {
                             reason = "DMS.GeneFarm.Cost.Missing".Translate(gt.Stack.def.LabelCap, (int)merged[gt.Stack.def], 0);
                             __result = false;
@@ -288,15 +305,21 @@ namespace StorageMechanism
                     committed = true;
                     reason = null;
                     __result = true;
-                    DestroyCommittedEntries(pool, staging, staged);
+                    DestroyCommittedEntries(pool, map, tempStaging, staged);
                     return false;
                 }
                 finally
                 {
-                    if (!committed && staged.Count > 0)
-                        RefundStagedEntries(pool, map, staging, staged);
                     try { pool.ReleaseOutgoing(token); }
                     catch (Exception relEx) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRelease", relEx); }
+                    try
+                    {
+                        if (!committed) RefundStagedEntries(pool, map, tempStaging, staged);
+                    }
+                    finally
+                    {
+                        pool.RescueAllFromTempOwner(tempStaging, map.Center);
+                    }
                 }
             }
             catch (Exception ex)
@@ -308,7 +331,7 @@ namespace StorageMechanism
             }
         }
 
-        private static void DestroyCommittedEntries(MapComponent_StoragePool pool, ThingOwner<Thing> staging, List<StagedEntry> staged)
+        private static void DestroyCommittedEntries(MapComponent_StoragePool pool, Map map, ThingOwner<Thing> staging, List<StagedEntry> staged)
         {
             for (int i = staged.Count - 1; i >= 0; i--)
             {
@@ -317,7 +340,12 @@ namespace StorageMechanism
                 pool.MarkPendingBurn(item);
                 try { if (!item.Destroyed) item.Destroy(DestroyMode.Vanish); }
                 catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneDestroy", ex); }
-                if (item.Destroyed)
+                if (!item.Destroyed)
+                {
+                    // Preserve pending burns for FlushRecoveryBatch, including when Destroy detached the item.
+                    pool.RescueOrphan(item, map.Center);
+                }
+                else
                 {
                     pool.ClearPendingBurn(item);
                     try { if (staging.Contains(item)) staging.Remove(item); }
@@ -329,95 +357,36 @@ namespace StorageMechanism
         private static void RefundStagedEntries(
             MapComponent_StoragePool pool, Map map, ThingOwner<Thing> staging, List<StagedEntry> staged)
         {
-            IntVec3 defaultFallback = map != null ? map.Center : IntVec3.Invalid;
-            try
-            {
-                IntVec3 drop = SMStockAccess.Access(pool, map, null)?.DropCell ?? IntVec3.Invalid;
-                if (drop.IsValid && map != null && drop.InBounds(map)) defaultFallback = drop;
-            }
-            catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneFallback", ex); }
-
             for (int i = staged.Count - 1; i >= 0; i--)
             {
                 StagedEntry entry = staged[i];
-                IntVec3 cell = entry.OriginCell.IsValid && map != null && entry.OriginCell.InBounds(map)
-                    ? entry.OriginCell : defaultFallback;
-                RefundSingleItem(pool, map, staging, entry, cell);
-            }
-        }
-
-        private static void RefundSingleItem(
-            MapComponent_StoragePool pool, Map map, ThingOwner<Thing> staging, StagedEntry entry, IntVec3 fallback)
-        {
-            Thing item = entry.Item;
-            bool fromVault = entry.FromVault;
-            if (item == null || item.Destroyed || item.stackCount <= 0) return;
-
-            if (fromVault && staging.Contains(item))
-            {
-                try { pool.TryStoreFromOwner(staging, item, item.stackCount); }
-                catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundStore", ex); }
-                if (!staging.Contains(item) || item.Destroyed || item.stackCount <= 0) return;
-            }
-
-            if (staging.Contains(item))
-            {
+                Thing item = entry.Item;
                 try
                 {
-                    if (map != null && fallback.IsValid &&
-                        staging.TryDrop(item, fallback, map, ThingPlaceMode.Near, out Thing dropped, pool.LeasePlacement) &&
-                        dropped != null && dropped.Spawned)
+                    if (item.Destroyed || item.Spawned || item.stackCount <= 0) continue;
+                    if (entry.FromVault && staging.Contains(item))
+                        pool.TryStoreFromOwner(staging, item, item.stackCount);
+
+                    if (item.Destroyed || item.Spawned || item.stackCount <= 0 ||
+                        (item.holdingOwner != null && item.holdingOwner != staging)) continue;
+
+                    if (staging.Contains(item)) staging.Remove(item);
+                    Thing orig = entry.SourceGroundStack;
+                    if (!entry.FromVault && orig != null && orig != item && orig.Spawned && orig.Map == map &&
+                        orig.CanStackWith(item) && orig.TryAbsorbStack(item, respectStackLimit: true)) continue;
+
+                    if (!item.Destroyed && item.stackCount > 0 && item.holdingOwner == null)
                     {
-                        if (fromVault)
-                        {
-                            try { pool.GrantReabsorbLease(dropped, 15000); }
-                            catch (Exception leaseEx) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundLease", leaseEx); }
-                        }
-                        return;
+                        IntVec3 cell = entry.OriginCell.IsValid && entry.OriginCell.InBounds(map)
+                            ? entry.OriginCell : map.Center;
+                        GenPlace.TryPlaceThing(item, cell, map, ThingPlaceMode.Near, pool.LeasePlacement);
                     }
                 }
-                catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundDrop", ex); }
-                // Item stays safely inside pool.PersistentRecoveryContainer (saved & auto-flushed every 30 ticks).
-                return;
-            }
-
-            if (!item.Destroyed && item.stackCount > 0 && !item.Spawned && item.holdingOwner == null)
-            {
-                // Re-absorb back into original ground stack first when available (no free cell needed).
-                Thing orig = entry.SourceGroundStack;
-                if (!fromVault && orig != null && !orig.Destroyed && orig.Spawned && orig.Map == map &&
-                    orig.CanStackWith(item))
+                catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefund", ex); }
+                finally
                 {
-                    try { if (orig.TryAbsorbStack(item, respectStackLimit: false)) return; }
-                    catch (Exception absEx) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundAbsorb", absEx); }
-                }
-
-                if (!item.Destroyed && item.stackCount > 0 && !item.Spawned && item.holdingOwner == null)
-                {
-                    try
-                    {
-                        if (map != null && fallback.IsValid &&
-                            GenPlace.TryPlaceThing(item, fallback, map, ThingPlaceMode.Near, pool.LeasePlacement) && item.Spawned)
-                        {
-                            if (fromVault)
-                            {
-                                try { pool.GrantReabsorbLease(item, 15000); }
-                                catch (Exception leaseEx) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundLease2", leaseEx); }
-                            }
-                            return;
-                        }
-                    }
-                    catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundPlace", ex); }
-                }
-
-                if (!item.Destroyed && item.stackCount > 0 && !item.Spawned && item.holdingOwner == null)
-                {
-                    try
-                    {
-                        if (!pool.TryRescueOrphan(item, fallback))
-                            Log.Error("[StorageMechanism] DMSSRGeneRefund could not rescue unowned split: " + item);
-                    }
-                    catch (Exception ex) { Bootstrap.ReportError("CompatDemand.DMSSRGeneRefundRescue", ex); }
+                    if (item.holdingOwner == null && !item.Spawned && !item.Destroyed && item.stackCount > 0)
+                        pool.RescueOrphan(item, map.Center);
                 }
             }
         }

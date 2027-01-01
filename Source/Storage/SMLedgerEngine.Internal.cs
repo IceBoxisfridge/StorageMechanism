@@ -86,7 +86,26 @@ namespace StorageMechanism
             return room > budget ? budget : room;
         }
 
-        private int MergeIntoUnits(TItem incoming, IReadOnlyList<TUnit> units)
+        private void StageWithRecoveryTx(TItem piece, SMTxKind kind, TUnit sourceUnit)
+        {
+            if (piece == null) return;
+            if (FindStaged(piece) < 0) stagingItems.Add(piece);
+            if (!IsStagedByPending(piece))
+            {
+                long recoveryId = AllocateTxId();
+                pendingTxs[recoveryId] = new PendingTx
+                {
+                    txId = recoveryId,
+                    kind = kind,
+                    state = SMTxState.Prepared,
+                    stagedItem = piece,
+                    sourceUnit = sourceUnit
+                };
+            }
+        }
+
+        private int MergeIntoUnitsTracked(TItem incoming, IReadOnlyList<TUnit> units,
+            ref List<MergedRecord> mergedRecords)
         {
             int stored = 0;
             for (int u = 0; u < units.Count && itemOps.GetCount(incoming) > 0; u++)
@@ -100,15 +119,48 @@ namespace StorageMechanism
                     TItem existing = items[i];
                     if (existing == null || ReferenceEquals(existing, incoming) || !itemOps.CanStackWith(existing, incoming)) continue;
                     int before = itemOps.GetCount(incoming);
+                    int beforeExisting = itemOps.GetCount(existing);
                     int absorbed;
-                    if (!itemOps.TryAbsorbStack(existing, incoming, out absorbed) || absorbed <= 0) continue;
-                    stored += DeltaOf(before, itemOps.GetCount(incoming), absorbed);
+                    bool ok;
+                    try
+                    {
+                        ok = itemOps.TryAbsorbStack(existing, incoming, out absorbed);
+                    }
+                    catch
+                    {
+                        // Track source decrement and target increment separately so rollback undoes target excess
+                        // without duplicating un-decremented items back onto incoming.
+                        int incDelta = Math.Max(0, before - itemOps.GetCount(incoming));
+                        int tgtDelta = Math.Max(0, itemOps.GetCount(existing) - beforeExisting);
+                        int revertToSource = Math.Min(incDelta, tgtDelta);
+                        int phantomExcess = Math.Max(0, tgtDelta - incDelta);
+                        if (revertToSource > 0 || phantomExcess > 0)
+                        {
+                            if (mergedRecords == null) mergedRecords = new List<MergedRecord>(4);
+                            mergedRecords.Add(new MergedRecord
+                            {
+                                Target = existing,
+                                RevertToSource = revertToSource,
+                                DiscardPhantom = phantomExcess
+                            });
+                        }
+                        throw;
+                    }
+                    if (!ok || absorbed <= 0) continue;
+                    int delta = DeltaOf(before, itemOps.GetCount(incoming), absorbed);
+                    if (delta > 0)
+                    {
+                        if (mergedRecords == null) mergedRecords = new List<MergedRecord>(4);
+                        mergedRecords.Add(new MergedRecord { Target = existing, RevertToSource = delta, DiscardPhantom = 0 });
+                        stored += delta;
+                    }
                 }
             }
             return stored;
         }
 
-        private int AddToFreeSlots(TItem incoming, IReadOnlyList<TUnit> units)
+        private int AddToFreeSlotsTracked(TItem incoming, IReadOnlyList<TUnit> units,
+            ref List<TUnit> addedUnits, ref List<TItem> addedPieces)
         {
             int stored = 0;
             for (int u = 0; u < units.Count; u++)
@@ -142,12 +194,88 @@ namespace StorageMechanism
                         return stored;
                     }
                     if (isSplit) RemoveStaged(piece);
+                    if (addedUnits == null) { addedUnits = new List<TUnit>(4); addedPieces = new List<TItem>(4); }
+                    addedUnits.Add(unit);
+                    addedPieces.Add(piece);
                     stored += take;
                     // Whole-stack placement keeps the original reference: the item is stored.
                     if (ReferenceEquals(piece, incoming)) return stored;
                 }
             }
             return stored;
+        }
+
+        // Unwinds every partial merge and slot addition from a throwing CommitDeposit.
+        // Any record that cannot be undone immediately is persisted on PendingTx.unrevertedMerges
+        // so RollbackDeposit / RecoverAllPending can verify and finish reconciliation.
+        private void RevertPartialDeposit(PendingTx tx, TItem incoming, List<MergedRecord> mergedRecords,
+            List<TUnit> addedUnits, List<TItem> addedPieces)
+        {
+            if (addedPieces != null && addedUnits != null)
+            {
+                for (int i = addedPieces.Count - 1; i >= 0; i--)
+                {
+                    TUnit u = addedUnits[i];
+                    TItem piece = addedPieces[i];
+                    if (u == null || piece == null) continue;
+                    bool removed = false;
+                    try { removed = unitOps.RemoveItem(u, piece); } catch { removed = false; }
+                    if (!removed) continue;
+                    if (itemOps.GetCount(piece) > 0 && FindStaged(piece) < 0) stagingItems.Add(piece);
+                    try { ParkPiece(piece, incoming); } catch { }
+                }
+            }
+            if (mergedRecords != null && mergedRecords.Count > 0)
+            {
+                if (tx != null) tx.unrevertedMerges = new List<MergedRecord>(mergedRecords);
+                RetryUnrevertedMerges(tx, incoming);
+            }
+        }
+
+        private bool RetryUnrevertedMerges(PendingTx tx, TItem incoming)
+        {
+            List<MergedRecord> pending = tx?.unrevertedMerges;
+            if (pending == null || pending.Count == 0) return true;
+            ISMLedgerDiscard<TItem> discardOps = itemOps as ISMLedgerDiscard<TItem>;
+            for (int i = pending.Count - 1; i >= 0; i--)
+            {
+                MergedRecord rec = pending[i];
+                if (rec.Target == null) { pending.RemoveAt(i); continue; }
+                if (rec.DiscardPhantom > 0)
+                {
+                    int excess = Math.Min(rec.DiscardPhantom, itemOps.GetCount(rec.Target) - 1);
+                    if (excess > 0)
+                    {
+                        if (discardOps != null) { discardOps.ReducePhantomCount(rec.Target, excess); rec.DiscardPhantom = 0; }
+                        else { try { itemOps.SplitOff(rec.Target, excess); rec.DiscardPhantom = 0; } catch { } }
+                    }
+                    else rec.DiscardPhantom = 0;
+                }
+                if (rec.RevertToSource > 0)
+                {
+                    int take = Math.Min(rec.RevertToSource, itemOps.GetCount(rec.Target) - 1);
+                    if (take <= 0) { rec.RevertToSource = 0; }
+                    else if (discardOps != null && incoming != null && discardOps.TryTransferCountBack(rec.Target, incoming, take))
+                    {
+                        rec.RevertToSource = 0;
+                    }
+                    else
+                    {
+                        TItem back = null;
+                        try { back = itemOps.SplitOff(rec.Target, take); } catch { back = null; }
+                        if (back != null && !ReferenceEquals(back, rec.Target))
+                        {
+                            rec.RevertToSource = 0;
+                            if (itemOps.GetCount(back) > 0 && FindStaged(back) < 0) stagingItems.Add(back);
+                            try { ParkPiece(back, incoming); } catch { }
+                        }
+                    }
+                }
+                if (rec.DiscardPhantom <= 0 && rec.RevertToSource <= 0) pending.RemoveAt(i);
+                else pending[i] = rec;
+            }
+            if (pending.Count == 0) tx.unrevertedMerges = null;
+            return pending.Count == 0;
         }
 
         private void RestoreIntoUnit(TUnit unit, TItem item, ref int remaining)
@@ -210,7 +338,7 @@ namespace StorageMechanism
         private void ParkPiece(TItem piece, TItem primary)
         {
             if (piece == null) return;
-            if (!ReferenceEquals(piece, primary))
+            if (!ReferenceEquals(piece, primary) && primary != null && itemOps.GetCount(primary) > 0)
             {
                 int absorbed;
                 if (itemOps.CanStackWith(primary, piece) && itemOps.TryAbsorbStack(primary, piece, out absorbed)

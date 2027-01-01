@@ -24,10 +24,10 @@
   <SM_DumpErrNoSafeCell>無法傾倒：找不到安全的加壓落點，物資保留在庫內。</SM_DumpErrNoSafeCell>
   <SM_DumpErrReserved>無法傾倒：所選物資已被預留或不可提取。</SM_DumpErrReserved>
   <SM_DumpSuccess>已將 {0} × {1} 傾倒到地面。</SM_DumpSuccess>
-  <SM_EmptyVault>當前虛空庫存為空（將物資搬入通電的「虛空進料斗」即可自動入庫）。</SM_EmptyVault>
+  <SM_EmptyVault>當前虛空庫存為空（將物資搬入通電的「制式吞吐漏斗」即可自動入庫）。</SM_EmptyVault>
   <SM_SettingSlotMultiplier>存儲單元容量倍率：{0}x</SM_SettingSlotMultiplier>
   <SM_SettingSlotPreview>目前倍率下各階核心容量預覽：I {0} / II {1} / III {2} / IV {3} / V {4} / VI {5} 槽</SM_SettingSlotPreview>
-  <SM_SettingHopperTicks>進料斗吞料間隔：{0} ticks</SM_SettingHopperTicks>
+  <SM_SettingHopperTicks>吞吐漏斗吞料間隔：{0} ticks</SM_SettingHopperTicks>
   <SM_SettingDirectWorkbench>普通工作台無線直供（關閉時：小人走到最近的核心或終端取料；開啟後會部分替代階段 IV 直連晶片效果）</SM_SettingDirectWorkbench>
   <SM_MigrateVVLabel>一鍵遷移 VoidVault 物資</SM_MigrateVVLabel>
   <SM_MigrateVVDesc>將本地圖 VoidVault 舊庫中的全部物資逐件原子遷入儲能機關庫存池。若剩餘槽位不足會安全停止，未遷移物資原樣保留在舊庫中，絕不丟失或複製。</SM_MigrateVVDesc>
@@ -762,11 +762,11 @@
   <SM_WhatsNewTips>操作速查</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>最新版本  v{0}  （更新日期：{1}）</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>近期版本更新紀錄（附日期）</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.1.0 -->
-  <SM_WhatsNewHighlights>原版 1.7 核心層無痛適配完全體（迫擊炮／炮塔供彈、全域醫療、造型站與油漆、互動物件備料、任務可見性、超凡與異種基因植入、囚犯／血袋、隨身藥物與庫存配額、出門乾糧）＋ 終端按需取料與 16 款第三方橋接（含 DMS Synthriada 基因塔）＋ 黑市改為每 3–7 天隨機開啟並附左上角提示 ＋ 儲存規則欄比照原版即時自動套用。</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.1 -->
+  <SM_WhatsNewHighlights>全新交易式行內微調與購物車批次取物、來源 Mod 與品質快篩、清單/網格檢視切換、預設入庫改為全允許減 10 項排除，並修復多模型體檢之 2 項 D0 例外安全與 13 項邊界缺陷</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>開局建核與吞料斗｜完成階段 I 研究「野戰機電集裝」後，建造「初代分揀中樞」與「制式吞吐漏斗」並通電。核心本體即具取物功能，原地不斷電可一路升階至無限容量「永恆虛空核心」。\n設定全圖入庫篩選｜打開主核心的「儲存條件」即可統一控制全圖所有吞吐漏斗的收料清單與搬運優先度；入庫的食材與有機物資永久凍結新鮮度。\n開啟統一控制台｜按 I 或 U（或點底部「儲能機關」按鈕）開啟控制台，再按一次關閉；若與選中建築撞鍵，按住 Shift 強制開啟。左側導覽涵蓋庫存、營養、生產、錢袋黑市、晶片與跨圖遠征。\n佈置終端與智造產線｜階段 II 起可在車間、病房與餐廳佈置嵌牆終端或 10W 地坪錨點；階段 III 在工作台座椅格擺上「自動製作終端」（支援原版工作台、Mines 2.0、邊緣石油與 DMS 自封裝組裝台）並搭配「智造演算主伺服器」全自動加工。\n開啟營養鎖定與晶片維生｜建造「營養物質生產機」後，於「營養合成」頁為主餐設定鎖定份數並開啟左上角提示；植入「自律／營養／工匠直連」晶片後，可在「晶片方針」自訂分群權限與 50% 餵食門檻。</SM_WhatsNewSteps>
-  <SM_WhatsNewTipsBody>庫存取出快捷手勢｜點擊物品右側可選取 1 個／1 組／自訂／全部，或一鍵直接安裝打包建築；直接點取出按鈕時：左鍵 1 組、Ctrl 1 個、Shift 全部、右鍵自訂數量。\n鎖定物品防誤用與防誤賣｜在庫存檢視器點「鎖定」即可保護稀有武器、裝備或預留物資，避免被工作台消耗或列入黑市自動待售。\n營養提示與極寒機房｜「營養合成」頁右上角有顯眼的「左上角產出提示：開／關」切換鈕；將儲能核心與智造主伺服器同房擺放即可由極寒製冷自然打平發熱。\n防禦與緊急救援｜遇襲時於控制台一鍵切換「戰備防禦」可凍結漏斗外出掃地；若核心或船艙壁被毀，物資會封存進安全冷凍層或迫降黑匣子救生艙，零丟失。\n隨時重開本說明｜即使勾選不再自動彈出，隨時都能從控制台左下角「更新與教學」或 Mod 設定頁重新開啟本視窗。</SM_WhatsNewTipsBody>
-  <SM_WhatsNewHistory>v1.9.1（2026-12-28）｜新增三頁教學、主餐常備與機兵自動維修，調整智造散熱及 DMS 相容性。\nv1.9.0（2026-12-27）｜新增階段 III 自動製作終端、Lv.1–Lv.4 智造演算主伺服器、1×1 營養物質生產機、icebox 特製營養膏與 12 種盲盒 Buff、吞吐漏斗全圖統一規則與手術頁面醫療感應。\nv1.8.1（2026-12-27）｜新增自動更新提示、修復 I / U 熱鍵雙向開關與青色「虛空框選回收」專屬圖示。\nv1.8.0（2026-12-26）｜推出一鍵統一控制台、右側快捷檢視抽屜、視覺容量儀表列與底部主選單欄入口。\nv1.7.0（2026-12-26）｜打通地面商隊、獄卒送飯、牧場與藥物策略全閉環，新增極寒機房降溫、軌道查緝靜默與 CE 供彈橋接。</SM_WhatsNewHistory>
+  <SM_WhatsNewTipsBody>交易式行內取物與購物車｜清單每列右側直接用 &lt;&lt; / - / 數字框 / + / &gt;&gt; 增減數量（Shift ±10 / Ctrl ±100），切分類可累計多項，再點底部「一鍵取出」並可勾選「取出時禁止」避免被立刻搬回。\n圖示網格與快篩膠囊｜點右上切換「圖示網格」一屏瀏覽 40+ 種物品：左鍵快取 1 組、右鍵取 1 件、Shift 點擊加入購物車；來源 Mod 與品質門檻快篩會自動記憶上次狀態。\n鎖定物品防誤用與防誤賣｜在庫存檢視器點「鎖定」即可保護稀有武器、裝備或預留物資，避免被工作台消耗或列入黑市自動待售。\n營養提示與極寒機房｜「營養合成」頁右上角有顯眼的「左上角產出提示：開／關」切換鈕；將儲能核心與智造主伺服器同房擺放即可由極寒製冷自然打平發熱。\n防禦與緊急救援｜遇襲時於控制台一鍵切換「戰備防禦」可凍結漏斗外出掃地；若核心或船艙壁被毀，物資會封存進安全冷凍層或迫降黑匣子救生艙，零丟失。</SM_WhatsNewTipsBody>
+  <SM_WhatsNewHistory>v2.1.0（2026-12-31）｜原版 1.7 核心層無痛適配完全體（隨身藥物與庫存配額、乾糧、異種基因植入、DMS 合成三聯體基因塔與背包）、黑市改 3–7 天隨機開啟並於左上角提示、儲存規則改為即時自動套用。\nv2.0.5（2026-12-30）｜新增完整俄語本地化翻譯（26 份 XML，涵蓋所有介面、建築與 DLC 定義）。\nv1.9.1（2026-12-28）｜新增三頁教學、主餐常備與機兵自動維修，調整智造散熱及 DMS 相容性。\nv1.9.0（2026-12-27）｜新增階段 III 自動製作終端、Lv.1–Lv.4 智造演算主伺服器、1×1 營養物質生產機、icebox 特製營養膏與 12 種盲盒 Buff、吞吐漏斗全圖統一規則與手術頁面醫療感應。</SM_WhatsNewHistory>
   <SM_HopperEffectiveRuleHint>本漏斗的物品／品質／耐久／污衣／生物編碼篩選與搬運優先度均完全依附主核心「全圖入庫篩選」；下方僅設定此漏斗的空間吸收範圍與地面保留量。</SM_HopperEffectiveRuleHint>
   <SM_HopperCopyLabel>複製漏斗配置</SM_HopperCopyLabel>
   <SM_HopperCopyDesc>複製此漏斗的吸收半徑與地面保留數（Keep Stock）。</SM_HopperCopyDesc>
@@ -904,10 +904,10 @@
   <SM_InspectorToggleBtn>詳情</SM_InspectorToggleBtn>
   <SM_InspectorToggleHint>展開或摺疊右側快捷檢視與操作面板。</SM_InspectorToggleHint>
   <SM_InvRowEmpty>已取空</SM_InvRowEmpty>
-  <SM_InvOrderHeld>列位置已固定，數量即時更新　·　左鍵取一堆　Ctrl 取一個　Shift 全取　右鍵指定數量</SM_InvOrderHeld>
+  <SM_InvOrderHeld>列位置已固定，數量即時更新 · 可繼續批次調整並一鍵取出</SM_InvOrderHeld>
   <SM_InvResort>重新排序</SM_InvResort>
   <SM_InvResortHint>移除空列，按目前的排序方式重新排列物品，並回到清單頂端。</SM_InvResortHint>
-  <SM_InvLegendBar>提示：單擊列選中檢視 · 右鍵列開啟選單 · 取出鍵左鍵=1組 / Ctrl=1個 / Shift=全取 / 右鍵=滑條 · Ctrl+F 搜尋</SM_InvLegendBar>
+  <SM_InvLegendBar>提示：單擊選中檢視 · 右鍵開選單 · 右側步進器 &lt;&lt;/-/數字/+/&gt;&gt; 選量後點下方一鍵取出 · Shift ±10 / Ctrl ±100 · Ctrl+F 搜尋</SM_InvLegendBar>
   <SM_BadgeSell>售</SM_BadgeSell>
   <SM_BadgeSellTip>已開啟自動售賣配額</SM_BadgeSellTip>
   <SM_BadgeKeep>留</SM_BadgeKeep>
@@ -1076,4 +1076,35 @@
   <SM_SupplyShelfPriority>請先將貨架的儲存優先級設為最高。</SM_SupplyShelfPriority>
   <SM_SupplyOnDemand>僅按需補貨</SM_SupplyOnDemand>
   <SM_SupplyOnDemandDesc>小人用原版尋物找不到指定材料，或固定用量搜尋找到的數量不足時，貨架會嘗試補貨。預覽也可能提出需求。補貨仍需符合篩選並有空位，稍後重新搜尋才能取用。異邪碎片請用常備模式，或直接下達儀式或停用指令。</SM_SupplyOnDemandDesc>
+  <SM_StepperBigDownTip>減少 1 組（-{0}）；按住 Shift 歸零（不可堆疊物品直接歸零）。</SM_StepperBigDownTip>
+  <SM_StepperStepTip>單擊 ±1 · Shift ±10 · Ctrl ±100</SM_StepperStepTip>
+  <SM_StepperInputTip>直接輸入待取數量（上限：{0}），加入下方批量購物車。</SM_StepperInputTip>
+  <SM_StepperBigUpTip>增加 1 組（+{0}）；按住 Shift 全選可用數量（不可堆疊物品直接全選）。</SM_StepperBigUpTip>
+  <SM_CartWithdrawBtn>一鍵全部取出</SM_CartWithdrawBtn>
+  <SM_CartForbidLabel>取出時禁止</SM_CartForbidLabel>
+  <SM_CartForbidTip>勾選後，取出的物品會自動標記為「禁止互動 (Forbid)」，防止搬運小人立刻又搬回吞吐漏斗或倉庫。</SM_CartForbidTip>
+  <SM_CartClearBtn>清空</SM_CartClearBtn>
+  <SM_CartSelectAllBtn>全選目前清單</SM_CartSelectAllBtn>
+  <SM_CartSelectAllTip>將目前篩選清單中的所有可用物品加入購物車（按住 Shift 則每種各加 1 組）。</SM_CartSelectAllTip>
+  <SM_CartSummaryActive>已選 {0} 種 · 共 {1} 件待取出</SM_CartSummaryActive>
+  <SM_CartSummaryEmpty>尚未選擇待取物資（用右側步進器或網格 Shift+點擊加入清單）</SM_CartSummaryEmpty>
+  <SM_CartWithdrawDone>已批次取出 {0} 種物資（共 {1} 件）。</SM_CartWithdrawDone>
+  <SM_CartWithdrawPartial>批次取出部分完成：已取完 {0} 種（共 {1} 件），另有 {2} 種因落點或預留不足保留於購物車。</SM_CartWithdrawPartial>
+  <SM_ModFilterAll>全部來源</SM_ModFilterAll>
+  <SM_ModFilterPrefix>來源：{0}</SM_ModFilterPrefix>
+  <SM_ModFilterTip>依物品所屬模組篩選（例如只看原版、Biotech、DMS 或 Alpha Genes），自動記憶上次選擇。</SM_ModFilterTip>
+  <SM_QualFilterAll>全部</SM_QualFilterAll>
+  <SM_QualFilterGood>良+</SM_QualFilterGood>
+  <SM_QualFilterExcellent>優+</SM_QualFilterExcellent>
+  <SM_QualFilterMasterwork>極+</SM_QualFilterMasterwork>
+  <SM_QualFilterLegendary>傳奇</SM_QualFilterLegendary>
+  <SM_QualFilterTip>品質門檻快篩（自動記憶上次狀態；選「全部」可顯示無品質物資）。</SM_QualFilterTip>
+  <SM_ViewModeList>清單</SM_ViewModeList>
+  <SM_ViewModeListTip>切換為清單模式（每列附 &lt;&lt; / - / 數字框 / + / &gt;&gt; 步進器）。</SM_ViewModeListTip>
+  <SM_ViewModeGrid>網格</SM_ViewModeGrid>
+  <SM_ViewModeGridTip>切換為圖示網格模式（一屏可瀏覽 40+ 種物品，左鍵 1 組 / 右鍵 1 件 / Shift 加購物車）。</SM_ViewModeGridTip>
+  <SM_FilterResetShort>重設</SM_FilterResetShort>
+  <SM_GridTileCartTip>購物車待取：{0}</SM_GridTileCartTip>
+  <SM_GridTileControlsTip>左鍵：快取 1 組 · 右鍵：取 1 件 · Shift+點擊：增減購物車 · Ctrl+左鍵：僅檢視 · Alt+右鍵：選單</SM_GridTileControlsTip>
+  <SM_InvGridLegendBar>網格提示：左鍵=快取 1 組 · 右鍵=取 1 件 · Shift+左/右鍵=增減購物車 · Ctrl+左鍵=僅檢視 · Alt+右鍵=選單</SM_InvGridLegendBar>
 </LanguageData>

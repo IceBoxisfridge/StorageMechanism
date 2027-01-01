@@ -16,7 +16,8 @@ namespace StorageMechanism
         public QualityRange QualityRange = QualityRange.All;
         public FloatRange MentalBreakRange = FloatRange.ZeroToOne;
         internal bool HasAllowedDefsSection;
-        public bool HasAnyRule => HasAllowedDefsSection || AllowedDefs.Count > 0 || DisallowedSpecialFilters.Count > 0;
+        internal bool IsMalformed;
+        public bool HasAnyRule => !IsMalformed && (HasAllowedDefsSection || AllowedDefs.Count > 0 || DisallowedSpecialFilters.Count > 0);
     }
 
     /// <summary>
@@ -55,13 +56,102 @@ namespace StorageMechanism
             }
         }
 
+        private static bool HasSelfClosingTag(string xml, string tagName)
+        {
+            string prefix = "<" + tagName;
+            int idx = xml.IndexOf(prefix, StringComparison.Ordinal);
+            while (idx >= 0)
+            {
+                int after = idx + prefix.Length;
+                int close = xml.IndexOf('>', after);
+                if (close > after && xml[close - 1] == '/')
+                {
+                    char next = xml[after];
+                    if (next == '/' || char.IsWhiteSpace(next)) return true;
+                }
+                idx = xml.IndexOf(prefix, after, StringComparison.Ordinal);
+            }
+            return false;
+        }
+
+        // Lightweight zero-dependency single-root XML validator: rejects DTDs, truncated/unclosed tags,
+        // mismatched tags, multiple sibling root elements, and unexpected root names.
+        private static bool IsWellFormedXml(string xml)
+        {
+            if (string.IsNullOrWhiteSpace(xml)) return false;
+            var stack = new Stack<string>(8);
+            int i = 0, len = xml.Length, rootCount = 0;
+            string rootName = null;
+            while (i < len)
+            {
+                int lt = xml.IndexOf('<', i);
+                if (lt < 0)
+                {
+                    if (xml.IndexOf('>', i) >= 0) return false;
+                    if (stack.Count == 0 && !string.IsNullOrWhiteSpace(xml.Substring(i))) return false;
+                    break;
+                }
+                if (xml.IndexOf('>', i, lt - i) >= 0) return false;
+                if (stack.Count == 0 && !string.IsNullOrWhiteSpace(xml.Substring(i, lt - i))) return false;
+                if (lt + 1 >= len) return false;
+                if (xml[lt + 1] == '?')
+                {
+                    int endPi = xml.IndexOf("?>", lt + 2, StringComparison.Ordinal);
+                    if (endPi < 0) return false;
+                    i = endPi + 2;
+                    continue;
+                }
+                if (lt + 3 < len && xml[lt + 1] == '!' && xml[lt + 2] == '-' && xml[lt + 3] == '-')
+                {
+                    int endCmt = xml.IndexOf("-->", lt + 4, StringComparison.Ordinal);
+                    if (endCmt < 0) return false;
+                    i = endCmt + 3;
+                    continue;
+                }
+                int gt = xml.IndexOf('>', lt + 1);
+                if (gt < 0) return false;
+                if (xml.IndexOf('<', lt + 1, gt - lt - 1) >= 0) return false;
+                string raw = xml.Substring(lt + 1, gt - lt - 1).Trim();
+                if (raw.Length == 0 || raw[0] == '!') return false;
+                if (raw[0] == '/')
+                {
+                    string closeName = raw.Substring(1).Trim();
+                    if (stack.Count == 0 || !string.Equals(stack.Pop(), closeName, StringComparison.Ordinal)) return false;
+                }
+                else
+                {
+                    bool selfClose = raw[raw.Length - 1] == '/';
+                    string body = selfClose ? raw.Substring(0, raw.Length - 1).TrimEnd() : raw;
+                    int sp = body.IndexOfAny(new[] { ' ', '\t', '\r', '\n' });
+                    string name = sp >= 0 ? body.Substring(0, sp) : body;
+                    if (string.IsNullOrEmpty(name)) return false;
+                    if (stack.Count == 0)
+                    {
+                        rootCount++;
+                        if (rootCount > 1) return false;
+                        rootName = name;
+                    }
+                    if (!selfClose) stack.Push(name);
+                }
+                i = gt + 1;
+            }
+            return rootCount == 1 && stack.Count == 0 &&
+                (string.Equals(rootName, "smIntakeFilter", StringComparison.Ordinal) ||
+                 string.Equals(rootName, "allowedDefs", StringComparison.Ordinal));
+        }
+
         public static SMIntakePresetData ParsePresetXml(string xml)
         {
             SMIntakePresetData data = new SMIntakePresetData();
             if (string.IsNullOrWhiteSpace(xml)) return data;
+            if (!IsWellFormedXml(xml))
+            {
+                data.IsMalformed = true;
+                return data;
+            }
 
             string allowed = ExtractInner(xml, "allowedDefs");
-            data.HasAllowedDefsSection = allowed != null;
+            data.HasAllowedDefsSection = allowed != null || HasSelfClosingTag(xml, "allowedDefs");
             ExtractListItems(allowed, data.AllowedDefs);
             ExtractListItems(ExtractInner(xml, "disallowedSpecialFilters"), data.DisallowedSpecialFilters);
             data.HitPointsRange = ParseRange(ExtractInner(xml, "allowedHitPointsPercents"));
@@ -115,26 +205,36 @@ namespace StorageMechanism
             catch (Exception ex) { Bootstrap.ReportError("SMDefaultIntakePreset.Read", ex); return null; }
         }
 
+        public static ThingFilter BuildAllowAllCleanFilter()
+        {
+            ThingFilter filter = new ThingFilter();
+            filter.SetAllowAll(null);
+            for (int i = 0; i < FallbackDisallowedSpecials.Length; i++)
+            {
+                SpecialThingFilterDef sf = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail(FallbackDisallowedSpecials[i]);
+                if (sf != null) filter.SetAllow(sf, false);
+            }
+            return filter;
+        }
+
         public static ThingFilter BuildDefaultFilter()
         {
+            string customXml = StorageMechanismMod.Settings?.customDefaultIntakePresetXml;
+            bool hasCustom = !string.IsNullOrWhiteSpace(customXml);
             try
             {
-                SMIntakePresetData data = ParsePresetXml(StorageMechanismMod.Settings?.customDefaultIntakePresetXml);
-                if (!data.HasAnyRule) data = ParsePresetXml(ReadBundledPresetXml());
-
-                ThingFilter filter = new ThingFilter();
+                // Honor user-saved custom preset first; only when truly unconfigured use Allow-All minus 10 exclusions.
+                if (!hasCustom) return BuildAllowAllCleanFilter();
+                SMIntakePresetData data = ParsePresetXml(customXml);
                 if (!data.HasAnyRule)
                 {
-                    // Fail-Closed fallback: never silently allow rotten/corpses/biocoded/tainted if preset XML is unavailable.
-                    filter.SetAllowAll(null);
-                    for (int i = 0; i < FallbackDisallowedSpecials.Length; i++)
-                    {
-                        SpecialThingFilterDef sf = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail(FallbackDisallowedSpecials[i]);
-                        if (sf != null) filter.SetAllow(sf, false);
-                    }
-                    return filter;
+                    Log.Warning("[StorageMechanism] Custom intake preset XML could not be parsed; failing closed with restrictive filter.");
+                    ThingFilter restricted = new ThingFilter();
+                    restricted.SetDisallowAll();
+                    return restricted;
                 }
 
+                ThingFilter filter = new ThingFilter();
                 filter.SetDisallowAll();
                 for (int i = 0; i < data.AllowedDefs.Count; i++)
                 {
@@ -158,7 +258,9 @@ namespace StorageMechanism
             catch (Exception ex)
             {
                 Bootstrap.ReportError("SMDefaultIntakePreset.Build", ex);
-                return null;
+                ThingFilter fallback = new ThingFilter();
+                fallback.SetDisallowAll();
+                return fallback;
             }
         }
 

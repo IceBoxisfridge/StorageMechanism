@@ -7,9 +7,25 @@ namespace StorageMechanism
     // Binds the engine-agnostic ledger to real RimWorld Thing instances. Every item
     // stays the original Thing object (cortical-stack pawns, modified gear, gene packs
     // and custom comps are never rebuilt from a DTO).
-    public sealed class SMThingLedgerItemOps : ISMLedgerItemOps<Thing>, ISMLedgerStackLimits<Thing>, ISMLedgerUniqueCheck<Thing>
+    public sealed class SMThingLedgerItemOps : ISMLedgerItemOps<Thing>, ISMLedgerStackLimits<Thing>, ISMLedgerUniqueCheck<Thing>, ISMLedgerDiscard<Thing>
     {
         bool ISMLedgerUniqueCheck<Thing>.IsUniqueInstance(Thing item) => IsUniqueInstance(item);
+        public void ReducePhantomCount(Thing target, int amount)
+        {
+            if (target == null || target.Destroyed || amount <= 0) return;
+            int safe = Math.Min(amount, target.stackCount - 1);
+            if (safe > 0) target.stackCount -= safe;
+        }
+
+        public bool TryTransferCountBack(Thing fromTarget, Thing toSource, int amount)
+        {
+            if (fromTarget == null || toSource == null || fromTarget.Destroyed || toSource.Destroyed || amount <= 0) return false;
+            if (fromTarget.stackCount <= amount || toSource.stackCount <= 0) return false;
+            if (GetStackLimit(toSource) - toSource.stackCount < amount) return false;
+            fromTarget.stackCount -= amount;
+            toSource.stackCount += amount;
+            return true;
+        }
         public int GetId(Thing item)
         {
             return item != null ? item.thingIDNumber : 0;
@@ -110,18 +126,22 @@ namespace StorageMechanism
             {
                 owner.Remove(incoming);
             }
-            target.TryAbsorbStack(incoming, true);
-            int after = incoming.Destroyed ? 0 : incoming.stackCount;
-            absorbed = before - after;
-            if (absorbed < 0)
+            try
             {
-                absorbed = 0;
+                target.TryAbsorbStack(incoming, true);
+                int after = incoming.Destroyed ? 0 : incoming.stackCount;
+                absorbed = before - after;
+                if (absorbed < 0) absorbed = 0;
+                return absorbed > 0;
             }
-            if (!incoming.Destroyed && incoming.stackCount > 0 && owner != null && !owner.Contains(incoming))
+            finally
             {
-                owner.TryAdd(incoming, false);
+                if (!incoming.Destroyed && incoming.stackCount > 0 && owner != null &&
+                    !owner.Contains(incoming) && incoming.holdingOwner == null)
+                {
+                    owner.TryAdd(incoming, false);
+                }
             }
-            return absorbed > 0;
         }
 
         public Thing SplitOff(Thing item, int count)
@@ -138,7 +158,19 @@ namespace StorageMechanism
             {
                 return null; // unique instances must never be partially split
             }
-            return item.SplitOff(count);
+            int before = item.stackCount;
+            try
+            {
+                return item.SplitOff(count);
+            }
+            catch
+            {
+                // Vanilla Thing.SplitOff decrements stackCount before ThingWithComps.PostSplitOff runs.
+                // Restore lost count if a modded comp throws in PostSplitOff so D0 never loses items.
+                if (!item.Destroyed && item.stackCount < before)
+                    item.stackCount = before;
+                throw;
+            }
         }
     }
 

@@ -92,7 +92,7 @@ namespace StorageMechanism
 
             if (!CanAdministerHemogenNow(patient, forced)) return false;
 
-            Danger maxDanger = Danger.Deadly;
+            Danger maxDanger = forced ? Danger.Deadly : pawn.NormalMaxDanger();
             if (!pawn.CanReserveAndReach(patient, PathEndMode.ClosestTouch, maxDanger, 1, -1, null, forced))
                 return false;
 

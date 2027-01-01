@@ -90,7 +90,7 @@ namespace StorageMechanism
                 DayWindowStartTick = dayWindowStartTick,
                 DailyDosesUsed = dailyDosesUsed,
                 DailyDoseCap = DailyDoseCap,
-                OverdoseSeverity = GetOverdoseSeverity(pawn),
+                OverdoseSeverity = GetOverdoseSeverity(),
                 IsTeetotaler = IsTeetotaler(pawn),
                 IsDrafted = pawn.Drafted,
                 ReadinessMode = pool.ReadinessMode
@@ -265,6 +265,8 @@ namespace StorageMechanism
             bool policyAllowsScheduled)
         {
             if (stack?.def == null) return;
+            if (SMChipWorkCoordinator.ShouldSkipChipRoutineDrug(isLifeCritical,
+                SMChipWorkCoordinator.HasPendingDrugIngestion(pawn, stack.def))) return;
             int lastTick = lastDoseTickByDef.TryGetValue(stack.def.defName, out int t) ? t : -1;
             outCandidates.Add(new SMChipDrugCandidate
             {
@@ -299,9 +301,7 @@ namespace StorageMechanism
             CompProperties_Drug dp = def.GetCompProperties<CompProperties_Drug>();
             if (dp == null) return 0f;
             float bodySize = pawn != null ? pawn.BodySize : 0f;
-            HediffDef odDef = DefDatabase<HediffDef>.GetNamedSilentFail("ChemicalOverdose");
-            Hediff od = odDef != null ? pawn?.health?.hediffSet?.GetFirstHediffOfDef(odDef) : null;
-            float curOd = od != null ? od.Severity : 0f;
+            float curOd = GetOverdoseSeverity();
             return SMAutonomicChipLogic.ComputeProjectedOverdoseDelta(
                 dp.overdoseSeverityOffset.max,
                 dp.largeOverdoseChance,
@@ -440,10 +440,24 @@ namespace StorageMechanism
             return pawn.drugs.CurrentPolicy[drug];
         }
 
-        private static float GetOverdoseSeverity(Pawn p)
+        private float GetOverdoseSeverity()
         {
-            Hediff od = p?.health?.hediffSet?.GetFirstHediffOfDef(HediffDefOf.DrugOverdose);
+            Hediff od = pawn?.health?.hediffSet?.GetFirstHediffOfDef(HediffDefOf.DrugOverdose);
             return od != null ? od.Severity : 0f;
+        }
+
+        internal void RecordExternalDrugAdministered(ThingDef drugDef, int tick)
+        { if (!string.IsNullOrEmpty(drugDef?.defName)) lastDoseTickByDef[drugDef.defName] = tick; }
+
+        internal bool WasRecentlyAdministered(ThingDef drugDef, int tick, int windowTicks) =>
+            !string.IsNullOrEmpty(drugDef?.defName) && windowTicks >= 0 &&
+            lastDoseTickByDef.TryGetValue(drugDef.defName, out int lastTick) &&
+            tick >= lastTick && tick - lastTick <= windowTicks;
+
+        internal bool IsDrugOverdoseSafeNow(ThingDef drugDef)
+        {
+            float curOd = GetOverdoseSeverity(); float delta = ComputeProjectedOverdoseDelta(drugDef);
+            return SMAutonomicChipLogic.IsOverdoseSafe(curOd, delta, false);
         }
 
         private static bool IsTeetotaler(Pawn p)

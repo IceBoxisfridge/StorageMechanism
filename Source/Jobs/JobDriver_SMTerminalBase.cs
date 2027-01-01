@@ -86,7 +86,7 @@ namespace StorageMechanism
             ISMTerminal term = Terminal;
             Thing stack = TargetStack;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
-            if (pool == null || !pool.AllowsAutoWithdraw || term == null || term.AsBuilding == null || !term.IsActive || !term.IsAccessUsable || term.AsBuilding.IsForbidden(pawn) || stack == null || stack.Destroyed || dest == null)
+            if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsTerminalAccessAllowed(pawn, term) || stack == null || stack.Destroyed || dest == null)
             {
                 return false;
             }
@@ -129,7 +129,7 @@ namespace StorageMechanism
                 {
                     ISMTerminal cur = SMTerminalResolver.Resolve(job.GetTarget(terminalInd).Thing);
                     MapComponent_StoragePool p = MapComponent_StoragePool.Get(pawn?.Map);
-                    return p == null || !p.AllowsAutoWithdraw || cur == null || cur.AsBuilding == null || !cur.IsActive || !cur.IsAccessUsable || cur.AsBuilding.IsForbidden(pawn);
+                    return p == null || !p.AllowsAutoWithdraw || !p.IsTerminalAccessAllowed(pawn, cur);
                 });
         }
     }
@@ -393,6 +393,11 @@ namespace StorageMechanism
             Toil withdraw = ToilMaker.MakeToil("WithdrawFoodAtTerminal");
             withdraw.initAction = delegate
             {
+                if (pawn.needs?.food == null || !SMChipWorkCoordinator.IsFoodStillNeeded(pawn.needs.food.CurLevelPercentage))
+                {
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
                 if (TargetStack == null || TargetStack.Destroyed || !TargetStack.IngestibleNow ||
                     !FoodUtility.WillEat(pawn, TargetStack, pawn) ||
                     !TryWithdrawAtTerminal(pawn.inventory?.innerContainer, job.count, out _))

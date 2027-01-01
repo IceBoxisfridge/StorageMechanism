@@ -68,15 +68,21 @@ namespace StorageMechanism
             if (ledger != null && (ledger.PendingCount > 0 || ledger.StagingCount > 0))
             {
                 IntVec3 fallback = GetFallbackDropCell();
-                ledger.RecoverAllPending(CollectActiveUnits(), orphan => RescueOrphan(orphan, fallback));
-                changed = true;
+                if (ledger.RecoverAllPending(CollectActiveUnits(), orphan => RescueOrphan(orphan, fallback)) > 0)
+                    changed = true;
             }
             if (txStaging != null && txStaging.Count > 0)
             {
-                RescueAllFromTempOwner(txStaging, GetFallbackDropCell());
-                changed = true;
+                IntVec3 fallback = GetFallbackDropCell();
+                for (int i = txStaging.Count - 1; i >= 0; i--)
+                {
+                    Thing t = txStaging[i];
+                    if (ledger != null && ledger.IsItemStagedByPending(t)) continue;
+                    RescueOrphan(t, fallback);
+                    changed = true;
+                }
             }
-            if (txJournal != null && txJournal.PendingCount > 0)
+            if (txJournal != null && txJournal.PendingCount > 0 && (ledger == null || ledger.PendingCount == 0))
             {
                 txJournal.ClearPending();
                 changed = true;
@@ -178,23 +184,31 @@ namespace StorageMechanism
             {
                 return;
             }
-            if (returnOwner != null && !ReferenceEquals(returnOwner, txStaging))
+            bool returned = false;
+            try
             {
-                if (holder != null)
+                if (returnOwner != null && !ReferenceEquals(returnOwner, txStaging))
                 {
-                    holder.Remove(item);
+                    if (holder != null) holder.Remove(item);
+                    if (returnOwner.TryAdd(item, true)) { returned = true; return; }
                 }
-                if (returnOwner.TryAdd(item, true))
+                if (fallbackRescue != null) { fallbackRescue(item); returned = true; return; }
+                ReturnStagedToWorld(item, fallbackCell);
+                returned = true;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[StorageMechanism] ReturnStagedToOwnerOrWorld failed: " + ex);
+            }
+            finally
+            {
+                if (!returned && !item.Destroyed && item.stackCount > 0 && !item.Spawned &&
+                    (item.holdingOwner == null || ReferenceEquals(item.holdingOwner, txStaging)))
                 {
-                    return;
+                    try { RescueOrphan(item, fallbackCell); }
+                    catch (Exception rescueEx) { Log.Error("[StorageMechanism] Final orphan rescue failed: " + rescueEx); }
                 }
             }
-            if (fallbackRescue != null)
-            {
-                fallbackRescue(item);
-                return;
-            }
-            ReturnStagedToWorld(item, fallbackCell);
         }
 
         // ==================== Deposit pipeline ====================
@@ -261,16 +275,24 @@ namespace StorageMechanism
 
         private void SafeAbortDeposit(SMTxHandle engineHandle, SMTxHandle journalHandle, Thing staged, IntVec3 fallbackCell, ThingOwner returnRemainderOwner = null, Action<Thing> fallbackRescue = null)
         {
+            bool ledgerRolledBack = true;
             try
             {
                 if (engineHandle.IsValid && ledger.PendingCount > 0)
                 {
-                    ledger.RollbackDeposit(engineHandle, out _);
+                    ledgerRolledBack = ledger.RollbackDeposit(engineHandle, out _);
                 }
             }
             catch (Exception inner)
             {
+                ledgerRolledBack = false;
                 Log.Error("[StorageMechanism] Deposit rollback failed: " + inner);
+            }
+            if (!ledgerRolledBack)
+            {
+                // Keep transaction pending and item staged until FlushStagingIfIdle completes merge reconciliation.
+                MarkDirty();
+                return;
             }
             try
             {
@@ -305,6 +327,59 @@ namespace StorageMechanism
             {
                 Log.Error("[StorageMechanism] Staging rescue failed: " + inner);
             }
+            MarkDirty();
+        }
+
+        // Rejects withdrawing directly into any storage unit's backing InnerContainer or
+        // internal staging/recovery containers, which would bypass D0 ledger accounting.
+        private bool IsValidExternalWithdrawDestination(ThingOwner destination)
+        {
+            if (destination == null || ReferenceEquals(destination, txStaging) || ReferenceEquals(destination, recoveryContainer))
+                return false;
+            IThingHolder owner = destination.Owner;
+            if (owner is Building_SMStorageUnit destUnit && ReferenceEquals(destination, destUnit.InnerContainer))
+                return false;
+            if (owner is MapComponent_StoragePool destPool &&
+                (ReferenceEquals(destination, destPool.txStaging) || ReferenceEquals(destination, destPool.recoveryContainer)))
+                return false;
+            return true;
+        }
+
+        private static bool IsForbidSafeDropCell(Map map, IntVec3 c, Thing sample)
+        {
+            if (sample == null || map == null) return true;
+            List<Thing> things = c.GetThingList(map);
+            if (things == null) return true;
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing t = things[i];
+                if (t != null && t.def != null && t.def.category == ThingCategory.Item &&
+                    t.CanStackWith(sample) && !t.IsForbidden(Faction.OfPlayer))
+                    return false;
+            }
+            return true;
+        }
+
+        internal int TryDumpToSafeGroundWithOptions(Thing stack, int requestedCount, IntVec3 preferredOrigin,
+            out string failReasonKey, int leaseTicks, bool requireCurrentMap, bool forbidDropped)
+        {
+            failReasonKey = null;
+            if (stack == null || stack.Destroyed || requestedCount <= 0) return 0;
+            int avail = AvailableToWithdraw(stack, null);
+            if (avail <= 0) { failReasonKey = "SM_DumpErrReserved"; return 0; }
+            Predicate<IntVec3> cellRule = forbidDropped ? c => IsForbidSafeDropCell(map, c, stack) : (Predicate<IntVec3>)null;
+            if (!SMSafeDropResolver.TryResolveDropCell(map, preferredOrigin, stack, out IntVec3 safeCell, out failReasonKey, requireCurrentMap, cellRule))
+                return 0;
+            int want = Math.Min(requestedCount, avail);
+            if (DropFromPool(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct, leaseTicks, forbidDropped, out int actualDropped)
+                && actualDropped > 0)
+            {
+                RecordAudit(SMAuditKind.Dump, dropped?.def?.defName ?? stack.def?.defName, actualDropped, "safe ground");
+                failReasonKey = null;
+                return actualDropped;
+            }
+            failReasonKey = "SM_DumpErrNoSafeCell";
+            return 0;
         }
 
         // ==================== Withdraw pipeline ====================
@@ -346,6 +421,15 @@ namespace StorageMechanism
         // active unit), the journal row is marked rolled back, and any overflow is rescued.
         private void SettleWithdrawFailure(SMTxHandle engineHandle, SMTxHandle journalHandle, Building_SMStorageUnit unit, Thing staged)
         {
+            // Never push an already-delivered, spawned, destroyed, or externally owned item back into a unit.
+            if (staged != null && (staged.Spawned || staged.Destroyed || staged.stackCount <= 0 ||
+                (staged.holdingOwner != null && !ReferenceEquals(staged.holdingOwner, txStaging))))
+            {
+                try { if (engineHandle.IsValid && ledger.PendingCount > 0) ledger.CommitWithdraw(engineHandle, out _); } catch { }
+                try { if (journalHandle.IsValid) txJournal.Commit(journalHandle); } catch { }
+                MarkDirty();
+                return;
+            }
             IntVec3 cell = unit != null && unit.Spawned ? unit.Position : GetFallbackDropCell();
             bool stagedHandled = false;
             try

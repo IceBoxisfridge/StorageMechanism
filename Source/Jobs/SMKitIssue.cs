@@ -133,17 +133,17 @@ namespace StorageMechanism
                     if (ask <= 0 || !SMSafeDropResolver.TryResolveDropCell(pool.map, origin, selected,
                         out IntVec3 cell, out _, true, c => c.DistanceToSquared(origin) <= 36 &&
                             c.GetFirstItem(pool.map) == null && !c.IsForbidden(pawn) && pawn.CanReach(c, PathEndMode.OnCell, Danger.Some))) break;
-                    if (!pool.TryWithdrawToGround(selected, ask, cell, out Thing placed, pawn, ThingPlaceMode.Direct)) break;
+                    if (!pool.TryWithdrawToGroundCounted(selected, ask, cell, out Thing placed, out int droppedCount, pawn, ThingPlaceMode.Direct) || placed == null) break;
                     pool.GrantReabsorbLease(placed, 15000);
-                    if (!Order(pawn, placed, ask, ordered == 0, tracked != null))
+                    if (!Order(pawn, placed, droppedCount, ordered == 0, tracked != null))
                     {
-                        if (placed.Spawned && placed.Map == pool.map) pool.TryStoreSpawnedCount(placed, ask);
+                        if (placed.Spawned && placed.Map == pool.map) pool.TryStoreSpawnedCount(placed, droppedCount);
                         break;
                     }
                     if (def.IsApparel) layers.Add(def);
                     if (tracked != null && !def.IsMedicine) tracked.issued.Add(placed.thingIDNumber);
-                    massFree = Math.Max(0f, massFree - mass * ask);
-                    remaining -= ask;
+                    massFree = Math.Max(0f, massFree - mass * droppedCount);
+                    remaining -= droppedCount;
                     ordered++;
                 }
                 if (remaining > 0) skipped.Add(def.LabelCap + " ×" + remaining);

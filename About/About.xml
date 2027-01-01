@@ -3,12 +3,12 @@
   <name>儲能機關 The Storage Mechanism</name>
   <author>IceBoxisfridge</author>
   <packageId>local.storagemechanism</packageId>
-  <modVersion>2.1.0</modVersion>
+  <modVersion>2.1.1</modVersion>
   <url>https://github.com/IceBoxisfridge/StorageMechanism</url>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、智造產線、營養合成、維生晶片與機兵整備機關（v2.1.0）[2026-12-31]。
+  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、智造產線、營養合成、維生晶片與機兵整備機關（v2.1.1）[2026-12-31]。
 內建繁體中文／简体中文／English／Русский 四語完整本地化（特別感謝 Яндекс.Мразь 提出俄語翻譯建議）。
 
 • v2.1.0 全核心層無痛適配：全面打通原版 1.7 迫擊炮／炮塔供彈、全域醫療、造型站與油漆、互動物件備料、任務可見性、超凡膠囊與異種基因植入、囚犯／血袋、隨身藥物與庫存配額、出門乾糧，並提供「終端按需取料」與 16 款熱門模組零硬依賴相容（含 DMS Synthriada 基因塔、VEF、Fortified、PUAH、VQE、DMSAM、DBH、Alpha Genes 等）。
@@ -17,7 +17,7 @@
 • 完整物流與擴充：自動製作終端 × 智造主伺服器、1×1 營養生產機、虛空供應架（常備／按需補貨）、《異邪》儀式祭品供料、反重力船氣密艙壁／配給口／黑匣子、三款自律晶片、萬用機兵改裝架、跨圖並網、空投／旅隊瞬發與 8 套建築換膚。
 • 開發者生態：穩定版 StorageMechanismAPI v1.0.0 ＋ 一行 XML 端點 ＋ 免授權無痛適配指南（docs/MOD_COMPAT_GUIDE.md）。
 
-The Storage Mechanism (v2.1.0) [2026-12-31] — Dead Man's Switch styled void storage, automated fabrication, nutrient synthesis, void supply shelves, terminal on-demand supply, full RimWorld 1.7 core-layer adaptation (16 third-party soft bridges incl. DMS Synthriada), 3–7 day random Black Market with opening toast, and vanilla-like instant auto-apply storage filters, built on a D0 two-phase atomic ledger (512 to ∞ slots). Localized in EN / zh-TW / zh-CN / RU (special thanks to Яндекс.Мразь).</description>
+The Storage Mechanism (v2.1.1) [2026-12-31] — Dead Man's Switch styled void storage, automated fabrication, nutrient synthesis, void supply shelves, terminal on-demand supply, full RimWorld 1.7 core-layer adaptation (16 third-party soft bridges incl. DMS Synthriada), 3–7 day random Black Market with opening toast, and vanilla-like instant auto-apply storage filters, built on a D0 two-phase atomic ledger (512 to ∞ slots). Localized in EN / zh-TW / zh-CN / RU (special thanks to Яндекс.Мразь).</description>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>

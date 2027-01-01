@@ -126,6 +126,16 @@ namespace StorageMechanism
             return removed;
         }
 
+        private static bool ActuallyContainsByRef(ThingOwner owner, Thing target)
+        {
+            if (owner == null || target == null) return false;
+            for (int j = 0; j < owner.Count; j++)
+            {
+                if (ReferenceEquals(owner[j], target)) return true;
+            }
+            return false;
+        }
+
         private static int DeduplicateReferences(ThingOwner<Thing> owner, HashSet<Thing> seenRefs)
         {
             if (owner == null || seenRefs == null) return 0;
@@ -135,14 +145,18 @@ namespace StorageMechanism
                 Thing t = owner[i];
                 if (t == null) continue;
                 ThingOwner realOwner = t.holdingOwner;
-                // Check authoritative owner FIRST without polluting seenRefs, so removing a stale
-                // reference never causes the true owner to drop the item later in the pass.
+                // Check authoritative owner FIRST without polluting seenRefs, verifying it actually
+                // contains the reference so a stale holdingOwner pointer never drops the sole copy.
                 if (realOwner != null && !ReferenceEquals(realOwner, owner))
                 {
-                    // ThingOwner.Remove checks holdingOwner and ignores stale entries.
-                    owner.InnerListForReading.RemoveAt(i);
-                    removed++;
-                    continue;
+                    if (ActuallyContainsByRef(realOwner, t))
+                    {
+                        owner.InnerListForReading.RemoveAt(i);
+                        removed++;
+                        continue;
+                    }
+                    t.holdingOwner = owner;
+                    realOwner = owner;
                 }
                 if (!seenRefs.Add(t))
                 {

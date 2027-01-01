@@ -166,8 +166,8 @@ namespace StorageMechanism
                 ? entry.NextDueTick
                 : localNextDueTick;
 
-            if (effectiveLast < 0 || effectiveNextDue < 0) return true;
-            return safeNow >= effectiveNextDue;
+            if (effectiveNextDue >= 0) return safeNow >= effectiveNextDue;
+            return effectiveLast < 0;
         }
 
         public static void MarkDelivered(

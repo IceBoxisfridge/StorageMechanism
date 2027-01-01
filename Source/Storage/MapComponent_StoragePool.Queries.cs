@@ -304,7 +304,8 @@ namespace StorageMechanism
                 return 0;
             }
             Building_SMStorageUnit unit = stack.holdingOwner?.Owner as Building_SMStorageUnit;
-            if (unit == null || !unit.IsActive || unit.Map != map)
+            if (unit == null || !unit.IsActive || unit.Map != map || unit.Position.Fogged(map) ||
+                unit.IsForbidden(Faction.OfPlayer) || stack.IsForbidden(Faction.OfPlayer))
             {
                 return 0;
             }
@@ -323,56 +324,6 @@ namespace StorageMechanism
             }
             int otherRes = Math.Max(0, totalRes - ownRes);
             return Spendable(stack, Math.Max(0, stack.stackCount - otherRes));
-        }
-
-        internal static bool CanReachTerminal(Pawn pawn, ISMTerminal terminal, Danger maxDanger)
-        {
-            // InteractionCell needs a Thing target. Only bulkhead ports use an explicit cell.
-            return terminal.TerminalKind == SMTerminalKind.BulkheadPort
-                ? terminal.AccessCell.IsValid && pawn.CanReach(terminal.AccessCell, PathEndMode.OnCell, maxDanger)
-                : pawn.CanReach(terminal.AsBuilding, terminal.AccessPathMode, maxDanger);
-        }
-
-        public ISMTerminal FindNearestTerminal(Pawn pawn, IntVec3? fromCell = null, Danger maxDanger = Danger.Some)
-            => FindTerminal(pawn, fromCell, float.PositiveInfinity, maxDanger);
-
-        internal ISMTerminal FindBillTerminal(Pawn pawn, IntVec3 giver, float radius, Danger maxDanger = Danger.Some)
-            => FindTerminal(pawn, giver, radius, maxDanger);
-
-        private ISMTerminal FindTerminal(Pawn pawn, IntVec3? fromCell, float radius, Danger maxDanger = Danger.Some)
-        {
-            if (pawn == null || !pawn.Spawned || pawn.Map != map || terminals.Count == 0)
-            {
-                return null;
-            }
-            IntVec3 origin = fromCell ?? pawn.Position;
-            ISMTerminal best = null;
-            int bestDist = int.MaxValue;
-
-            for (int i = 0; i < terminals.Count; i++)
-            {
-                ISMTerminal t = terminals[i];
-                if (t == null || t.AsBuilding == null || !t.IsActive || !t.IsAccessUsable || t.AsBuilding.IsForbidden(pawn))
-                {
-                    continue;
-                }
-                if (!t.AccessCell.IsValid)
-                {
-                    continue;
-                }
-                int dist = t.AccessCell.DistanceToSquared(origin);
-                if (dist >= bestDist || !(dist <= radius * radius))
-                {
-                    continue;
-                }
-                if (!CanReachTerminal(pawn, t, maxDanger))
-                {
-                    continue;
-                }
-                bestDist = dist;
-                best = t;
-            }
-            return best;
         }
 
         public bool TryFindStackOfDef(

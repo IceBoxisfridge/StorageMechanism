@@ -50,34 +50,88 @@ namespace StorageMechanism
             dropPodRemainder = countToGive - directCount;
         }
 
+        [ThreadStatic] internal static bool LastSaleAborted;
+        [ThreadStatic] internal static int LastSaleDelivered;
+        [ThreadStatic] internal static Thing LastSaleWithdrawn;
+
         internal static bool PrepareSale(ref Thing toGive, ref int countToGive)
         {
+            LastSaleAborted = false;
+            LastSaleDelivered = 0;
+            LastSaleWithdrawn = null;
             if (toGive == null || toGive.Destroyed || toGive.Spawned || countToGive <= 0 ||
                 !(toGive.holdingOwner?.Owner is Building_SMStorageUnit unit))
             {
+                LastSaleDelivered = countToGive;
                 return true;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
             if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(toGive, null))
             {
+                LastSaleAborted = true;
                 return false;
             }
+            object dealOwner = SMTradeDealCoordinator.ActiveDealToken;
             int want = SMOrbitalTradeLogic.ComputeSellWithdrawCount(
-                countToGive, toGive.stackCount, pool.AvailableToWithdraw(toGive, null));
+                countToGive, toGive.stackCount, pool.AvailableToWithdraw(toGive, dealOwner));
             if (want <= 0)
             {
+                LastSaleAborted = true;
                 return false;
             }
             ThingOwner<Thing> temp = new ThingOwner<Thing>(pool);
-            int got = pool.TryWithdrawToContainer(null, toGive, want, temp, out Thing withdrawn);
+            int got = pool.TryWithdrawToContainer(dealOwner, toGive, want, temp, out Thing withdrawn);
             if (got <= 0 || withdrawn == null || withdrawn.Destroyed)
             {
+                LastSaleAborted = true;
                 return false;
             }
             temp.Remove(withdrawn);
             toGive = withdrawn;
             countToGive = withdrawn.stackCount;
+            LastSaleWithdrawn = withdrawn;
+            LastSaleDelivered = withdrawn.stackCount;
             return true;
+        }
+
+        // Single shared feasibility planner used by BOTH TradeDeal.TryExecute pre-validation and
+        // Tradeable.ResolveTrade so unique non-splittable stacks and partial reserves always match 1:1.
+        internal static bool TryBuildSalePlan(
+            List<Thing> colonyThings, int needed, List<KeyValuePair<Thing, int>> plan, out bool touchesPool, out bool requiresCustomResolve, object owner = null)
+        {
+            touchesPool = false;
+            requiresCustomResolve = false;
+            if (colonyThings == null || needed <= 0) return needed <= 0;
+            int remaining = needed;
+            for (int i = 0; i < colonyThings.Count; i++)
+            {
+                Thing t = colonyThings[i];
+                if (t == null || t.Destroyed || t.stackCount <= 0) continue;
+                bool isVault = !t.Spawned && t.holdingOwner?.Owner is Building_SMStorageUnit;
+                int cap = t.stackCount;
+                if (isVault)
+                {
+                    touchesPool = true;
+                    Building_SMStorageUnit unit = (Building_SMStorageUnit)t.holdingOwner.Owner;
+                    MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
+                    if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(t, null))
+                    {
+                        requiresCustomResolve = true;
+                        continue;
+                    }
+                    int avail = Math.Min(t.stackCount, pool.AvailableToWithdraw(t, owner));
+                    bool unique = SMThingLedgerItemOps.IsUniqueInstance(t) || (t.def != null && t.def.stackLimit <= 1);
+                    if (avail < t.stackCount || (unique && t.stackCount > 1)) requiresCustomResolve = true;
+                    if (unique && (avail < t.stackCount || remaining < t.stackCount)) continue;
+                    cap = avail;
+                }
+                if (remaining <= 0) continue;
+                int take = Math.Min(remaining, cap);
+                if (take <= 0) continue;
+                plan?.Add(new KeyValuePair<Thing, int>(t, take));
+                remaining -= take;
+            }
+            return remaining <= 0;
         }
 
         public static int ComputeSellWithdrawCount(int countToGive, int stackCount, int availToWithdraw)
@@ -178,68 +232,19 @@ namespace StorageMechanism
         }
     }
 
-    // Pre-commit validation: abort the entire TradeDeal BEFORE any item or silver moves
-    // if any pool-backed sell cannot be fully fulfilled (e.g. EmergencySilent toggled mid-dialog).
+    // Pre-commit validation & deal-wide reservation: reserves every planned vault stack
+    // BEFORE TradeDeal.TryExecute moves silver or items, and propagates any shortfall back to TryExecute.
     [HarmonyPatch(typeof(TradeDeal), "TryExecute")]
     internal static class SMOrbitalDealPreValidatePatch
     {
-        private static bool Prefix(TradeDeal __instance, ref bool actuallyTraded, ref bool __result)
-        {
-            if (__instance == null || !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader))
-            {
-                return true;
-            }
-            List<Tradeable> list = __instance.AllTradeables;
-            if (list == null)
-            {
-                return true;
-            }
-            for (int i = 0; i < list.Count; i++)
-            {
-                Tradeable tr = list[i];
-                if (tr == null || tr.ActionToDo != TradeAction.PlayerSells)
-                {
-                    continue;
-                }
-                int needed = tr.CountToTransferToDestination;
-                if (needed <= 0)
-                {
-                    continue;
-                }
-                List<Thing> colonyThings = tr.thingsColony;
-                if (colonyThings == null)
-                {
-                    continue;
-                }
-                bool touchesPool = false;
-                long deliverable = 0L;
-                for (int j = 0; j < colonyThings.Count; j++)
-                {
-                    Thing t = colonyThings[j];
-                    if (t == null || t.Destroyed || t.stackCount <= 0) continue;
-                    if (!t.Spawned && t.holdingOwner?.Owner is Building_SMStorageUnit unit)
-                    {
-                        touchesPool = true;
-                        MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
-                        if (pool != null && pool.AllowsAutoWithdraw && pool.IsStackUsable(t, null))
-                        {
-                            deliverable += Math.Min(t.stackCount, pool.AvailableToWithdraw(t, null));
-                        }
-                    }
-                    else
-                    {
-                        deliverable += t.stackCount;
-                    }
-                }
-                if (touchesPool && deliverable < needed)
-                {
-                    actuallyTraded = false;
-                    __result = false;
-                    return false;
-                }
-            }
-            return true;
-        }
+        private static bool Prefix(TradeDeal __instance, ref bool actuallyTraded, ref bool __result, out bool __state)
+            => SMTradeDealCoordinator.BeginDeal(__instance, ref actuallyTraded, ref __result, out __state);
+
+        private static void Postfix(bool __state, ref bool __result)
+            => SMTradeDealCoordinator.EndDealPostfix(__state, ref __result);
+
+        private static Exception Finalizer(bool __state, Exception __exception)
+            => SMTradeDealCoordinator.EndDealFinalizer(__state, __exception);
     }
 
     // Cap Tradeable colony-held counts for vault stacks by AvailableToWithdraw so
@@ -277,40 +282,43 @@ namespace StorageMechanism
         {
             if (__instance == null || __instance.ActionToDo != TradeAction.PlayerSells ||
                 !SMOrbitalTradeLogic.IsSupportedTrader(TradeSession.trader) || __instance.thingsColony == null) return true;
-            int remaining = __instance.CountToTransferToDestination;
-            if (remaining <= 0) return true;
-            bool hasPartialVault = false;
+            int initialNeeded = __instance.CountToTransferToDestination;
+            if (initialNeeded <= 0) return true;
+            int remaining = initialNeeded;
             List<Thing> snap = new List<Thing>(__instance.thingsColony);
-            for (int i = 0; i < snap.Count; i++)
+            var plan = new List<KeyValuePair<Thing, int>>(snap.Count);
+            bool feasible = SMOrbitalTradeLogic.TryBuildSalePlan(snap, remaining, plan, out bool touchesPool, out bool requiresCustom, SMTradeDealCoordinator.ActiveDealToken);
+            if (!touchesPool || !requiresCustom) return true;
+            if (!feasible)
             {
-                Thing t = snap[i];
-                if (t == null || t.Destroyed || t.Spawned ||
-                    !(t.holdingOwner?.Owner is Building_SMStorageUnit unit)) continue;
-                MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
-                if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(t, null) ||
-                    pool.AvailableToWithdraw(t, null) < t.stackCount)
-                {
-                    hasPartialVault = true;
-                    break;
-                }
+                SMTradeDealCoordinator.ReportShortfall(__instance, 0, initialNeeded);
+                return false;
             }
-            if (!hasPartialVault) return true;
-            for (int i = 0; i < snap.Count && remaining > 0; i++)
+            int actualDelivered = 0;
+            for (int i = 0; i < plan.Count && remaining > 0; i++)
             {
-                Thing t = snap[i];
-                if (t == null || t.Destroyed || t.stackCount <= 0) continue;
-                int cap = t.stackCount;
-                if (!t.Spawned && t.holdingOwner?.Owner is Building_SMStorageUnit unit)
-                {
-                    MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
-                    if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(t, null)) continue;
-                    cap = Math.Min(cap, pool.AvailableToWithdraw(t, null));
-                }
-                int take = Math.Min(remaining, cap);
-                if (take <= 0) continue;
+                Thing t = plan[i].Key;
+                int take = Math.Min(remaining, plan[i].Value);
+                if (t == null || t.Destroyed || take <= 0) continue;
+                bool isVault = !t.Spawned && t.holdingOwner?.Owner is Building_SMStorageUnit;
+                Map vaultMap = isVault ? ((Building_SMStorageUnit)t.holdingOwner.Owner).Map : null;
+                SMOrbitalTradeLogic.LastSaleAborted = false;
+                SMOrbitalTradeLogic.LastSaleDelivered = take;
+                SMOrbitalTradeLogic.LastSaleWithdrawn = null;
                 TradeSession.trader.GiveSoldThingToTrader(t, take, TradeSession.playerNegotiator);
-                remaining -= take;
+                if (isVault && SMOrbitalTradeLogic.LastSaleAborted) continue;
+                int withdrawnQty = isVault ? Math.Min(take, Math.Max(0, SMOrbitalTradeLogic.LastSaleDelivered)) : take;
+                Thing moved = SMOrbitalTradeLogic.LastSaleWithdrawn;
+                int delivered = withdrawnQty;
+                if (isVault && moved != null && !moved.Destroyed && !moved.Spawned && moved.holdingOwner == null)
+                {
+                    delivered = Math.Max(0, withdrawnQty - moved.stackCount);
+                    MapComponent_StoragePool.Get(vaultMap)?.RescueOrphan(moved, IntVec3.Invalid);
+                }
+                actualDelivered += delivered;
+                remaining -= delivered;
             }
+            if (remaining > 0) SMTradeDealCoordinator.ReportShortfall(__instance, actualDelivered, initialNeeded);
             return false;
         }
     }

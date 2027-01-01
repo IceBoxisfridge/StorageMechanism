@@ -17,6 +17,12 @@ namespace StorageMechanism
             => shelf == null || !shelf.Spawned || shelf.Map != map ||
                shelf.Faction != Faction.OfPlayer || shelf.GetType() != typeof(Building_Storage);
 
+        private bool IsActiveSupplyShelf(Building_Storage shelf)
+            => !InvalidShelf(shelf) &&
+               shelf.GetStoreSettings().Priority == StoragePriority.Critical &&
+               !shelf.IsForbidden(Faction.OfPlayer) &&
+               !shelf.Position.Fogged(map);
+
         private void ExposeSupplyShelves()
         {
             if (Scribe.mode == LoadSaveMode.Saving) supplyShelves?.RemoveAll(InvalidShelf);
@@ -57,9 +63,7 @@ namespace StorageMechanism
                     return;
                 }
                 shelfCursor++;
-                if (shelf.GetStoreSettings().Priority != StoragePriority.Critical ||
-                    shelf.IsForbidden(Faction.OfPlayer) || shelf.Position.Fogged(map) ||
-                    SMStockAccess.Access(this, map, null) == null) return;
+                if (!IsActiveSupplyShelf(shelf) || SMStockAccess.Access(this, map, null) == null) return;
                 bool demand = DemandOnly(shelf);
                 bool hasRequests = HasShelfRequests();
                 if (demand && !hasRequests) return;

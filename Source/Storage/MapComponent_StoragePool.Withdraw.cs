@@ -250,7 +250,7 @@ namespace StorageMechanism
         public int TryWithdrawToContainer(object owner, Thing stack, int count, ThingOwner destination, out Thing received)
         {
             received = null;
-            if (stack == null || stack.Destroyed || count <= 0 || destination == null)
+            if (stack == null || stack.Destroyed || count <= 0 || !IsValidExternalWithdrawDestination(destination))
             {
                 return 0;
             }
@@ -334,75 +334,59 @@ namespace StorageMechanism
 
         public bool TryWithdrawToGround(Thing stack, int count, IntVec3 dropCell, out Thing dropped,
             object owner = null, ThingPlaceMode placeMode = ThingPlaceMode.Near)
-            => DropFromPool(stack, count, dropCell, out dropped, owner, placeMode, 1800);
+            => DropFromPool(stack, count, dropCell, out dropped, owner, placeMode, 1800, false, out int actual) && actual > 0;
+
+        public bool TryWithdrawToGroundCounted(Thing stack, int count, IntVec3 dropCell, out Thing dropped, out int droppedCount,
+            object owner = null, ThingPlaceMode placeMode = ThingPlaceMode.Near)
+            => DropFromPool(stack, count, dropCell, out dropped, owner, placeMode, 1800, false, out droppedCount) && droppedCount > 0;
 
         private bool DropFromPool(Thing stack, int count, IntVec3 dropCell, out Thing dropped,
-            object owner, ThingPlaceMode placeMode, int leaseTicks)
+            object owner, ThingPlaceMode placeMode, int leaseTicks, bool forbidDropped, out int actualDroppedCount)
         {
             dropped = null;
+            actualDroppedCount = 0;
             if (stack == null || stack.Destroyed || count <= 0 || !dropCell.IsValid || !dropCell.InBounds(map))
-            {
                 return false;
-            }
             Building_SMStorageUnit unit = stack.holdingOwner?.Owner as Building_SMStorageUnit;
-            if (unit == null || !unit.IsActive || unit.Map != map)
-            {
-                return false;
-            }
+            if (unit == null || !unit.IsActive || unit.Map != map) return false;
             int take = Math.Min(count, AvailableToWithdraw(stack, owner));
-            if (take <= 0)
-            {
-                return false;
-            }
+            if (take <= 0) return false;
             BeginTxScope();
             Thing staged = null;
             SMTxHandle engineHandle = default(SMTxHandle);
             SMTxHandle journalHandle = default(SMTxHandle);
             bool committed = false;
+            int deliveredCount = 0;
+            List<Thing> placedStacks = null;
             try
             {
                 if (!TryStageWithdraw(unit, stack, take, SMTxKind.WithdrawToGround, "ground",
                         out staged, out engineHandle, out journalHandle))
-                {
                     return false;
-                }
-                // Physically drop BEFORE committing engine+journal so failure rolls back atomically.
-                if (txStaging.TryDrop(staged, dropCell, map, placeMode, out dropped,
-                    (placed, amount) => GrantReabsorbLease(placed, leaseTicks)) && dropped != null)
+                // Physically drop BEFORE settling engine+journal; keep placement callback side-effect minimal.
+                txStaging.TryDrop(staged, dropCell, map, placeMode, out dropped, (placed, amount) =>
                 {
-                    ledger.CommitWithdraw(engineHandle, out _);
-                    txJournal.Commit(journalHandle);
-                    committed = true;
-                    try
+                    if (amount > 0) deliveredCount += amount;
+                    if (placed != null && !placed.Destroyed)
                     {
-                        ReleaseOwnedClaim(owner, stack);
-                        RecordAudit(SMAuditKind.Withdraw, dropped.def?.defName, take, Actor(owner, "ground"));
-                        if (SMTelemetryClassifier.TryClassifyResource(dropped.def, out var metric)) logistics.history.Add(NowTick(), metric, take);
-                        MarkDirty();
-                        map?.resourceCounter?.UpdateResourceCounts();
+                        if (placedStacks == null) placedStacks = new List<Thing>(2);
+                        placedStacks.Add(placed);
+                        try { GrantReabsorbLease(placed, leaseTicks); } catch { }
                     }
-                    catch (Exception postEx)
-                    {
-                        Log.Error("[StorageMechanism] Post-commit bookkeeping failed after ground withdraw: " + postEx);
-                    }
-                    return true;
-                }
-                dropped = null;
-                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
-                MarkDirty();
-                return false;
+                });
+                return FinalizeGroundDrop(unit, stack, staged, take, owner, forbidDropped, deliveredCount,
+                    placedStacks, engineHandle, journalHandle, ref committed, ref dropped, out actualDroppedCount);
             }
             catch (Exception ex)
             {
                 if (committed)
                 {
                     Log.Error("[StorageMechanism] Post-commit exception in ground withdraw: " + ex);
-                    return dropped != null;
+                    return actualDroppedCount > 0;
                 }
                 Log.Error("[StorageMechanism] Withdraw-to-ground transaction failed: " + ex);
-                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
-                dropped = null;
-                return false;
+                return FinalizeGroundDrop(unit, stack, staged, take, owner, forbidDropped, deliveredCount,
+                    placedStacks, engineHandle, journalHandle, ref committed, ref dropped, out actualDroppedCount);
             }
             finally
             {
@@ -410,45 +394,68 @@ namespace StorageMechanism
             }
         }
 
+        // Unified settlement for full, partial, and zero ground drops across both normal and exception paths.
+        private bool FinalizeGroundDrop(Building_SMStorageUnit unit, Thing stack, Thing staged, int take, object owner,
+            bool forbidDropped, int deliveredCount, List<Thing> placedStacks, SMTxHandle engineHandle, SMTxHandle journalHandle,
+            ref bool committed, ref Thing dropped, out int actualDroppedCount)
+        {
+            int stillStaged = (staged != null && !staged.Destroyed && !staged.Spawned && staged.stackCount > 0 &&
+                (staged.holdingOwner == null || ReferenceEquals(staged.holdingOwner, txStaging))) ? staged.stackCount : 0;
+            actualDroppedCount = Math.Min(take, Math.Max(deliveredCount, Math.Max(0, take - stillStaged)));
+            if (actualDroppedCount <= 0)
+            {
+                dropped = null;
+                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+                MarkDirty();
+                return false;
+            }
+            if (dropped == null)
+                dropped = placedStacks != null && placedStacks.Count > 0 ? placedStacks[0] : (staged != null && staged.Spawned ? staged : null);
+            if (stillStaged == 0)
+            {
+                try { if (engineHandle.IsValid && ledger.PendingCount > 0) ledger.CommitWithdraw(engineHandle, out _); } catch { }
+                try { if (journalHandle.IsValid) txJournal.Commit(journalHandle); } catch { }
+            }
+            else
+            {
+                SettleWithdrawFailure(engineHandle, journalHandle, unit, staged);
+            }
+            committed = true;
+            try
+            {
+                if (forbidDropped)
+                {
+                    if (placedStacks != null)
+                        for (int p = 0; p < placedStacks.Count; p++)
+                            if (placedStacks[p] != null && !placedStacks[p].Destroyed && placedStacks[p].Spawned)
+                                placedStacks[p].SetForbidden(true, false);
+                    else if (dropped != null && dropped.Spawned && !dropped.Destroyed)
+                        dropped.SetForbidden(true, false);
+                }
+                ReleaseOwnedClaim(owner, stack);
+                RecordAudit(SMAuditKind.Withdraw, dropped?.def?.defName ?? stack.def?.defName, actualDroppedCount, Actor(owner, "ground"));
+                if (SMTelemetryClassifier.TryClassifyResource(dropped?.def ?? stack.def, out var metric))
+                    logistics.history.Add(NowTick(), metric, actualDroppedCount);
+                MarkDirty();
+                map?.resourceCounter?.UpdateResourceCounts();
+            }
+            catch (Exception postEx)
+            {
+                Log.Error("[StorageMechanism] Post-commit bookkeeping failed after ground withdraw: " + postEx);
+            }
+            return true;
+        }
+
+        // Preserve exact v2.1.0 public 6-argument CLR signature for external mod binary compatibility.
         public int TryDumpToSafeGround(Thing stack, int requestedCount, IntVec3 preferredOrigin,
             out string failReasonKey, int leaseTicks = 1800, bool requireCurrentMap = true)
-        {
-            failReasonKey = null;
-            if (stack == null || stack.Destroyed || requestedCount <= 0)
-            {
-                return 0;
-            }
-            int avail = AvailableToWithdraw(stack, null);
-            if (avail <= 0)
-            {
-                failReasonKey = "SM_DumpErrReserved";
-                return 0;
-            }
-            if (!SMSafeDropResolver.TryResolveDropCell(map, preferredOrigin, stack, out IntVec3 safeCell, out failReasonKey, requireCurrentMap))
-            {
-                return 0;
-            }
-            int want = Math.Min(requestedCount, avail);
-            // Use ThingPlaceMode.Direct on the verified safeCell so items never spill into adjacent vacuum/hopper cells.
-            if (DropFromPool(stack, want, safeCell, out Thing dropped, null, ThingPlaceMode.Direct, leaseTicks) && dropped != null)
-            {
-                int actual = want;
-                RecordAudit(SMAuditKind.Dump, dropped.def?.defName, actual, "safe ground");
-                failReasonKey = null;
-                return actual;
-            }
-            failReasonKey = "SM_DumpErrNoSafeCell";
-            return 0;
-        }
+            => TryDumpToSafeGroundWithOptions(stack, requestedCount, preferredOrigin, out failReasonKey, leaseTicks, requireCurrentMap, false);
 
         public int TryBatchDumpDef(ThingDef def, int maxTotalCount, IntVec3 preferredOrigin,
             out string failReasonKey, int leaseTicks = 1800)
         {
             failReasonKey = null;
-            if (def == null)
-            {
-                return 0;
-            }
+            if (def == null) return 0;
             List<Thing> indexed = GetStacksOfDef(def);
             List<Thing> snapshot = indexed != null ? new List<Thing>(indexed) : new List<Thing>();
             return TryDumpSnapshot(def, snapshot, maxTotalCount, preferredOrigin, out failReasonKey, leaseTicks, null);
@@ -456,32 +463,27 @@ namespace StorageMechanism
 
         internal int TryDumpSnapshot(ThingDef def, IReadOnlyList<Thing> snapshot, int maxTotalCount, IntVec3 preferredOrigin,
             out string failReasonKey, int leaseTicks, string expectedLabel)
+            => TryDumpSnapshotWithOptions(def, snapshot, maxTotalCount, preferredOrigin, out failReasonKey, leaseTicks, expectedLabel, false);
+
+        internal int TryDumpSnapshotWithOptions(ThingDef def, IReadOnlyList<Thing> snapshot, int maxTotalCount, IntVec3 preferredOrigin,
+            out string failReasonKey, int leaseTicks, string expectedLabel, bool forbidDropped)
         {
             failReasonKey = null;
             int dumpedTotal = 0;
             for (int i = 0; i < snapshot.Count; i++)
             {
-                if (maxTotalCount > 0 && dumpedTotal >= maxTotalCount)
-                {
-                    break;
-                }
+                if (maxTotalCount > 0 && dumpedTotal >= maxTotalCount) break;
                 Thing s = snapshot[i];
                 if (s == null || s.Destroyed || s.def != def || s.stackCount <= 0 ||
                     (expectedLabel != null && !string.Equals(s.LabelCapNoCount, expectedLabel, StringComparison.Ordinal)))
-                {
                     continue;
-                }
                 int avail = AvailableToWithdraw(s, null);
-                if (avail <= 0)
-                {
-                    continue;
-                }
+                if (avail <= 0) continue;
                 int want = maxTotalCount > 0 ? Math.Min(avail, maxTotalCount - dumpedTotal) : avail;
-                if (want <= 0)
-                {
-                    break;
-                }
-                int got = TryDumpToSafeGround(s, want, preferredOrigin, out string stepFail, leaseTicks);
+                if (want <= 0) break;
+                int got = forbidDropped
+                    ? TryDumpToSafeGroundWithOptions(s, want, preferredOrigin, out string stepFail, leaseTicks, true, true)
+                    : TryDumpToSafeGround(s, want, preferredOrigin, out stepFail, leaseTicks);
                 if (got > 0)
                 {
                     dumpedTotal = SMCapacityMath.ClampToInt((long)dumpedTotal + got);

@@ -17,6 +17,10 @@
     <defName>SM_AutonomicLifeChip_Item</defName>
     <label>自律维生芯片</label>
     <description>Because addicts keep forgetting their Luciferium and gene-dependent fighters love collapsing mid-battle from withdrawal, icebox shrank an automated infusion pump into a torso chip wired straight into the map&apos;s void pool.\n\nMonitors addictions, genetic dependencies, Luciferium schedules, and daily consumables (ambrosia, psychite tea, beer, jelly, stimulants) while strictly enforcing daily caps, rehab policies, and overdose cutoffs. Friendly reminder: icebox guarantees this chip remembers pill schedules better than your colonists ever will.</description>
+    <graphicData>
+      <texPath>StorageMechanism/Items/SM_AutonomicLifeChip</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
     <techLevel>Spacer</techLevel>
     <costList>
       <Plasteel>15</Plasteel>
@@ -101,7 +105,11 @@
   <ThingDef ParentName="BodyPartBionicBase">
     <defName>SM_NutritionChip_Item</defName>
     <label>营养维生芯片</label>
-    <description>Comatose patients, EVA crews stuck inside space helmets, and workaholics who refuse to leave their benches for dinner—icebox had enough and built a void micro-infusion chip that pipes &quot;icebox Special Nutrient Paste&quot; straight into the bloodstream.\n\nRequires a powered Nutrient Matter Synthesizer on the map: proactively feeds whenever food drops below threshold (default 50%, adjustable 20%–85% in Chip Policy) as well as during coma, bed rest, or vacuum EVA, granting full mood and all 12 blind-box buffs. Friendly reminder: don&apos;t ask how paste travels wirelessly into a stomach—icebox calls it quantum cold-chain delivery.</description>
+    <description>Comatose patients, EVA crews stuck inside space helmets, and workaholics who refuse to leave their benches for dinner—icebox had enough and built a void micro-infusion chip that pipes &quot;icebox Special Nutrient Paste&quot; straight into the bloodstream.\n\nRequires a powered Nutrient Matter Synthesizer on the map: proactively feeds whenever food drops below threshold (default 50%, adjustable 20%–85% in Chip Policy) as well as during coma, bed rest, or vacuum EVA, granting full mood and a random blind-box buff from the 12-buff pool (single active slot). Friendly reminder: don&apos;t ask how paste travels wirelessly into a stomach—icebox calls it quantum cold-chain delivery.</description>
+    <graphicData>
+      <texPath>StorageMechanism/Items/SM_NutritionChip</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
     <techLevel>Spacer</techLevel>
     <costList>
       <Plasteel>12</Plasteel>
@@ -187,6 +195,10 @@
     <defName>SM_DirectLinkChip_Item</defName>
     <label>工匠／医官直连芯片</label>
     <description>Watching master crafters and chief surgeons burn half their lives jogging back and forth to terminals pushed icebox to bolt Stage IV singularity direct-link tech straight onto their nervous systems.\n\nThe instant a crafting bill, surgery, or tending job starts, needed ingredients and medicine lock in and materialize straight at the bench or inventory—zero terminal hikes, zero mid-job material loss. Friendly reminder: icebox notes this chip only saves footsteps; it won&apos;t turn a level-0 doctor into a miracle worker.</description>
+    <graphicData>
+      <texPath>StorageMechanism/Items/SM_DirectLinkChip</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
     <techLevel>Spacer</techLevel>
     <costList>
       <Plasteel>25</Plasteel>

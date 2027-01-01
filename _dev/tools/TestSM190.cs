@@ -338,6 +338,68 @@ internal static class TestSM190
         CheckStockAccess();
         CheckAnomalyHooks();
         CheckShelfDemand();
+        CheckV211CartAndBugfixes();
+    }
+
+    static void CheckV211CartAndBugfixes()
+    {
+        // Cart & Stepper pure logic
+        Check(SMInventoryCartLogic.ComputeStepDelta(1, 1) == 1, "stepper base delta 1");
+        Check(SMInventoryCartLogic.ComputeStepDelta(1, 10) == 10, "stepper shift delta 10");
+        Check(SMInventoryCartLogic.ComputeStepDelta(1, 100) == 100, "stepper ctrl delta 100");
+        Check(SMInventoryCartLogic.ClampCartQuantity(5, 100, 30) == 30, "cart clamps to maxAvailable");
+        Check(SMInventoryCartLogic.ClampCartQuantity(5, -20, 30) == 0, "cart clamps floor to 0");
+        Check(SMInventoryCartLogic.ComputeBigStepUp(0, 75, 200, false) == 75, ">> adds 1 stack");
+        Check(SMInventoryCartLogic.ComputeBigStepUp(75, 75, 200, false) == 150, ">> adds 2nd stack");
+        Check(SMInventoryCartLogic.ComputeBigStepUp(75, 75, 200, true) == 200, "Shift+>> jumps to max");
+        Check(SMInventoryCartLogic.ComputeBigStepUp(0, 1, 4, false) == 4, ">> on stackLimit=1 selects all");
+        Check(SMInventoryCartLogic.ComputeBigStepDown(150, 75, false) == 75, "<< subtracts 1 stack");
+        Check(SMInventoryCartLogic.ComputeBigStepDown(150, 75, true) == 0, "Shift+<< clears to 0");
+        Check(SMInventoryCartLogic.ComputeBigStepDown(4, 1, false) == 0, "<< on stackLimit=1 clears to 0");
+        Check(SMInventoryCartLogic.MatchesQualityThreshold(-1, -1), "All quality includes non-quality items");
+        Check(!SMInventoryCartLogic.MatchesQualityThreshold(-1, (int)QualityCategory.Good), "Good+ excludes non-quality items");
+        Check(!SMInventoryCartLogic.MatchesQualityThreshold((int)QualityCategory.Normal, (int)QualityCategory.Good), "Good+ excludes Normal");
+        Check(SMInventoryCartLogic.MatchesQualityThreshold((int)QualityCategory.Good, (int)QualityCategory.Good), "Good+ includes Good");
+        Check(SMInventoryCartLogic.MatchesQualityThreshold((int)QualityCategory.Legendary, (int)QualityCategory.Masterwork), "Masterwork+ includes Legendary");
+
+        // P2-04 Gravship conservation verifies CraftTerminalIds separately from MissingPods
+        var gLaunch = new SMGravshipSnapshot { ItemCount = 0 };
+        gLaunch.CraftTerminalIds.Add(9001);
+        var gLandMissing = new SMGravshipSnapshot { ItemCount = 0 };
+        var gLandOk = new SMGravshipSnapshot { ItemCount = 0 };
+        gLandOk.CraftTerminalIds.Add(9001);
+        var gMissRes = SMGravshipConservationLogic.Verify(gLaunch, gLandMissing);
+        Check(!gMissRes.Conserved && gMissRes.MissingPods == 0 && gMissRes.MissingCraftTerminals == 1, "missing CraftTerminal reported separately from MissingPods");
+        Check(SMGravshipConservationLogic.Verify(gLaunch, gLandOk).Conserved, "matching CraftTerminal preserves conservation");
+
+        // P1-08 Self-closing <allowedDefs /> recognized and truncated/malformed XML rejected
+        Check(SMDefaultIntakePreset.ParsePresetXml("<smIntakeFilter><allowedDefs /></smIntakeFilter>").HasAnyRule, "self-closing <allowedDefs /> parsed as explicit rule");
+        Check(SMDefaultIntakePreset.ParsePresetXml("<smIntakeFilter><allowedDefs/></smIntakeFilter>").HasAnyRule, "compact <allowedDefs/> parsed as explicit rule");
+        Check(!SMDefaultIntakePreset.ParsePresetXml("<smIntakeFilter><disallowedSpecialFilters><li>AllowRotten</li></disallowedSpecialFilters><allowedDefs><li>Steel</li></smIntakeFilter>").HasAnyRule, "truncated <allowedDefs> rejected as malformed");
+        Check(!SMDefaultIntakePreset.ParsePresetXml("<smIntakeFilter><allowedDefs/></smIntakeFilter><extra/>").HasAnyRule, "multiple root elements rejected as malformed");
+
+        // P1-09 SupplyCrate first-run retry delay honors NextDueTick even when LastDeliveredTick == -1
+        Check(!SMSupplyCrateScheduleLogic.ShouldDeliverNow(null, -1, 20000, true, 1, 10000), "first-run retry delay blocks before NextDueTick");
+        Check(SMSupplyCrateScheduleLogic.ShouldDeliverNow(null, -1, 20000, true, 1, 20000), "first-run retry delay delivers at NextDueTick");
+        Check(SMSupplyCrateScheduleLogic.ShouldDeliverNow(null, -1, -1, true, 1, 500), "brand-new crate delivers immediately");
+
+        // P1-11 & P1-05 DoBill partial-cap redistribution coalesces duplicate Thing references
+        var doBillType = typeof(Building_SMCraftTerminal).Assembly.GetType("StorageMechanism.SMDoBillPatches", true);
+        var redist = AccessTools.Method(doBillType, "TryRedistributeCappedChosen");
+        var checkCaps = AccessTools.Method(doBillType, "CheckPartialCaps");
+        Check(redist != null && checkCaps != null, "SMDoBillPatches cap redistribution methods exist");
+        var silverDef = new ThingDef { defName = "Silver", stackLimit = 500 };
+        var s1 = (Thing)RuntimeHelpers.GetUninitializedObject(typeof(Thing));
+        var s2 = (Thing)RuntimeHelpers.GetUninitializedObject(typeof(Thing));
+        s1.def = silverDef; s1.stackCount = 10; s1.thingIDNumber = 1001;
+        s2.def = silverDef; s2.stackCount = 10; s2.thingIDNumber = 1002;
+        var chosen = new List<ThingCount> { new ThingCount(s1, 5), new ThingCount(s2, 1) };
+        var combined = new List<Thing> { s1, s2 };
+        var caps = new Dictionary<Thing, int> { { s1, 3 }, { s2, 3 } };
+        Check((bool)redist.Invoke(null, new object[] { chosen, combined, caps, null }), "partial caps redistribute 5+1 across 3+3");
+        Check(chosen.Count == 2 && chosen[0].Count == 3 && chosen[1].Count == 3, "redistributed counts coalesced to 3 + 3 with zero duplicate stack refs");
+        object[] capArgs = { chosen, caps, null };
+        Check((bool)checkCaps.Invoke(null, capArgs), "redistributed selection passes CheckPartialCaps");
     }
 
     static void CheckStockAccess()

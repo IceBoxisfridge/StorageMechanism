@@ -31,6 +31,12 @@ namespace StorageMechanism
             {
                 Building_SMNutrientSynthesizer synth = Synth;
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
+                if (pawn.needs?.food == null ||
+                    !SMChipWorkCoordinator.IsFoodStillNeeded(pawn.needs.food.CurLevelPercentage))
+                {
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
                 if (synth == null || !synth.IsOperational || pawn.carryTracker == null || pool == null)
                 {
                     EndJobWith(JobCondition.Incompletable);

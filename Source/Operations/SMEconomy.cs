@@ -115,9 +115,9 @@ namespace StorageMechanism
             if (count < 1 || !SMSafeDropResolver.TryResolveDropCell(map, origin, s, out var c, out _, false,
                 pos => pos.DistanceToSquared(origin) <= radius * radius && pos.GetFirstItem(map) == null &&
                        !pos.Fogged(map) && pos != origin && pos.GetEdifice(map) == null)) return false;
-            if (!TryWithdrawToGround(s, count, c, out var dropped, label, ThingPlaceMode.Direct)) return false;
-            GrantReabsorbLease(dropped, 15000);
-            moved = count;
+            if (!TryWithdrawToGroundCounted(s, count, c, out var dropped, out int droppedCount, label, ThingPlaceMode.Direct)) return false;
+            if (dropped != null) GrantReabsorbLease(dropped, 15000);
+            moved = droppedCount;
             return true;
         }
 
