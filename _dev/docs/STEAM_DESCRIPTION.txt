@@ -1,14 +1,14 @@
-[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.0）[/h1]
+[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.1）[/h1]
 [quote][b]繁體中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
 
 [h1]【繁體中文指南】[/h1]
 [b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存隔離[/b]，內建[b]繁中／簡中／EN／Русский[/b] 四語。
 
-[h2]v2.1.0 更新重點[/h2]
+[h2]v2.1.1 更新重點[/h2]
 [list]
-[*][b]原版 1.7 核心層無痛適配[/b]：全面打通迫擊炮／炮塔供彈、全域醫療、造型站與油漆、互動物件備料、任務可見性、超凡與異種基因植入、囚犯／血袋、隨身藥物與庫存配額、出門乾糧，並修正允許區跨區取料。
-[*][b]終端按需取料 × 16 款模組橋接[/b]：核心可開「終端按需取料」免架補貨；按需架識別 PUAH 背包在途搬運；零硬依賴適配 [b]DMS Synthriada 基因塔／背包[/b]、VEF、Fortified、VQE、DMSAM／Legion、DBH／Paint Shop、Naname Floors、Alpha Genes。
-[*][b]黑市隨機週期＋即時儲存規則[/b]：黑市改每 [b]3–7 天[/b]隨機開啟 24h（結束冷卻 3–7 天）並於左上角提示；儲存規則欄比照原版[b]即時自動套用[/b]同步全圖漏斗，免按套用鈕。
+[*][b]庫存介面大升級＋預設全允許入庫[/b]：清單改採交易式行內步進器、跨分類購物車批次取出（含「取出時禁止」）、來源 Mod／品質快篩與「清單 ⇄ 圖示網格」切換；新檔預設入庫改為全允許僅排除 10 項特殊篩選。
+[*][b]升階就近取料＋晶片協調與 D0 體檢[/b]：修正核心升階優先撿遠處地面材料；自律／營養晶片與服藥／取餐雙向協調防重與過量修復；15 項 D0 與邊界體檢修正。
+[*][b]v2.1.0 核心層無痛適配 × 16 模組橋接[/b]：打通迫擊炮／炮塔、全域醫療、造型與油漆、互動物件、基因植入、隨身配額／乾糧、終端按需取料與 DMS Synthriada 等 16 模組；黑市 3–7 天隨機開啟、儲存規則即時套用。
 [/list]
 
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
@@ -35,11 +35,11 @@
 [h1]【ENGLISH GUIDE】[/h1]
 [b]DMS-styled[/b] void storage, auto-fabrication, nutrient synthesis, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN / RU[/b]).
 
-[h2]What's New in v2.1.0[/h2]
+[h2]What's New in v2.1.1[/h2]
 [list]
-[*][b]Full 1.7 Core-Layer Adaptation[/b]: Seamless supply for mortars/turrets (40-tile), global medicine, Styling Station & dyeing, OrderInteraction staging, quests, Archites & Xenogerm implantation, prisoner/hemogen care, drug/stock quotas & travel food, plus Allowed-Area fix.
-[*][b]Terminal On-Demand & 16 Mod Bridges[/b]: Toggleable Terminal On-Demand supply, PUAH backpack inbound awareness, and zero-dep bridges for [b]DMS Synthriada (Gene Farm/Backpack)[/b], VEF, Fortified, VQE, DMSAM/Legion, DBH/Paint Shop, Naname Floors & Alpha Genes.
-[*][b]3–7d Black Market & Instant Storage Filter[/b]: Opens randomly every 3–7d for 24h (3–7d cooldown) with a top-left toast; Storage Filter applies and syncs map-wide immediately like vanilla.
+[*][b]Inventory UI Overhaul & Smart Default Intake[/b]: Inline trade-style steppers, cross-category batch cart (with Forbid-on-withdraw), Source Mod/Quality filters, and List ⇄ Icon Grid toggle; new saves default to allow-all minus 10 special exclusions.
+[*][b]Nearest-Source Upgrade, Chip Coordination & D0 Audit[/b]: Fixed upgrade hauling preferring distant ground items over nearby ports; added chip/job drug & food coordination + overdose fix; 15 D0 & edge-case fixes.
+[*][b]v2.1.0 Core Adaptation & 16 Mod Bridges[/b]: Seamless 1.7 core supply (turrets, medicine, dyeing, interactions, Xenogerm, quotas/travel food), Terminal On-Demand, DMS Synthriada & 15 more mod bridges, 3–7d Black Market & instant Storage Filter.
 [/list]
 
 [h2]1. 6-Tier Single-Core Upgrade (512 → ∞)[/h2]
@@ -61,8 +61,8 @@
 
 [hr][/hr]
 
-[h1]【РУССКИЙ ОБЗОР (v2.1.0)】[/h1]
-Полная русская локализация. В [b]v2.1.0[/b]: адаптация ядра RimWorld 1.7 (турели, медикаменты, покраска, ксеногерм, паёк/препараты), выдача по запросу с терминалов, 16 мостов модов (DMS Synthriada, VEF, Fortified, PUAH, VQE, DBH, Alpha Genes), чёрный рынок каждые 3–7 дн. с уведомлением и мгновенное автоприменение фильтра склада. Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[h1]【РУССКИЙ ОБЗОР (v2.1.1)】[/h1]
+Полная русская локализация. В [b]v2.1.1[/b]: корзина и сетка иконок склада, фильтры по моду/качеству, выбор ближайшего порта при улучшении ядра, координация чипов и аудит D0; плюс адаптация ядра 1.7 и 16 мостов модов (DMS Synthriada, VEF, Fortified, PUAH, VQE, DBH, Alpha Genes). Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
 
 [hr][/hr]
 
