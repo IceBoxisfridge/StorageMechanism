@@ -2,7 +2,7 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
-## v2.1.4 統合發布（併入 v2.1.2–v2.1.3）：建造選材與 Replace Stuff、通訊台白銀與 GTG／CeleTech、真空核心與多趟原子加油／Vehicle Framework、裝備管理軟橋接、購物車加速與晶片修正（2027-01-02）
+## v2.1.4 統合 v2.1.2 至 v2.1.4 發布：建造選材與 Replace Stuff、通訊台白銀與 GTG／CeleTech、真空核心與多趟原子加油／Vehicle Framework、裝備管理軟橋接、購物車加速與晶片修正（2027-01-02）
 
 - **建造選材識別全倉庫存（原版＋Mod 建築＋Replace Stuff）**：修復所有材料都在倉庫時，原版建造選單與 Replace Stuff 替換材質選單找不到倉內材質的問題（SMBuildMaterialMenu，不污染全域 ListerThings、不預留、去重且維持原版排序）；修正 ResourceCounter 缺鍵漏計與強制建造需求在途扣除。
 - **通訊台白銀交易與第三方商船完整打通**：修正軌道／地面交易重複扣除本次預留白銀、部分核發預留未清與 GiveSoldThingToTrader 拋例外孤兒救援（SMOrbitalTradePatch／SMGroundTradePatch），新增 ResolveTrade Priority.Last 避免跳過 VGE1 統計；新增 **GTG Trader Core** 回收商船在 HomeArea／FullMap 掃描模式下的倉內白銀與貨物曝光，以及 **CeleTech 貿易穿梭機** 空投直存（Compat_GtgAndCeleTechTrade）。
