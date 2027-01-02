@@ -157,10 +157,10 @@ function Invoke-SMCheck {
         $output | Where-Object {$_ -match '^BUILD OK|^CHECK SUMMARY|^HARMONY_PATCHES='}
     }
     $result=[IO.File]::ReadAllText($log)
-    foreach($marker in 'TEST_D0_PASS','TEST_S33_PASS','TEST_S34_PASS','S35_TESTS: \d+ passed, 0 failed','TEST_SM105_PASS','S36_TESTS: \d+ passed, 0 failed','TEST_SM110_PASS','TEST_SM150_PASS','TEST_SM151_PASS','TEST_SM160_PASS','TEST_SM170_PASS','TEST_SM180_PASS','TEST_SM190_PASS','TEST_SM211_PASS'){
+    foreach($marker in 'TEST_D0_PASS','TEST_S33_PASS','TEST_S34_PASS','S35_TESTS: \d+ passed, 0 failed','TEST_SM105_PASS','S36_TESTS: \d+ passed, 0 failed','TEST_SM110_PASS','TEST_SM150_PASS','TEST_SM151_PASS','TEST_SM160_PASS','TEST_SM170_PASS','TEST_SM180_PASS','TEST_SM190_PASS','TEST_SM211_PASS','TEST_SM212_GROUND_PASS','TEST_SM212_TRADE_PASS','TEST_SM212_CART_PASS','TEST_SM212_CHIP_PASS','TEST_SM213_MENU_PASS'){
         if($result -notmatch $marker){throw "缺少測試結果 $marker，詳見 $log"}
     }
-    "PASS v$version 14 組無頭測試。詳細紀錄 $log"
+    "PASS v$version 19 組無頭測試。詳細紀錄 $log"
 }
 Push-Location -LiteralPath $root
 try {

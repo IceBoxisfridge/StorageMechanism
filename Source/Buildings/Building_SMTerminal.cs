@@ -290,7 +290,30 @@ namespace StorageMechanism
 
         public virtual IntVec3 AccessCell => DropCell.IsValid ? DropCell : Position;
 
-        public virtual bool IsAccessUsable => Spawned && Map != null && DropCell.IsValid;
+        public virtual bool IsAccessUsable
+        {
+            get
+            {
+                if (!Spawned || Map == null) return false;
+                bool hasInter = def != null && def.hasInteractionCell;
+                bool interOk = hasInter && InteractionCell.InBounds(Map) && InteractionCell.Standable(Map);
+                bool posOk = Position.InBounds(Map) && Position.Standable(Map);
+                bool hasAdj = false;
+                foreach (IntVec3 c in GenAdj.CellsAdjacent8Way(this))
+                {
+                    if (c.InBounds(Map) && c.Standable(Map))
+                    {
+                        hasAdj = true;
+                        break;
+                    }
+                }
+                if (TerminalKind == SMTerminalKind.Standing && !hasInter)
+                {
+                    return hasAdj;
+                }
+                return SMTerminalRoutingLogic.IsAccessUsable(TerminalKind, hasInter, interOk, posOk, hasAdj);
+            }
+        }
 
         public virtual IntVec3 DropCell
         {

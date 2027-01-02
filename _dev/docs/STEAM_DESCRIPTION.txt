@@ -1,23 +1,23 @@
-[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.1）[/h1]
-[quote][b]繁體中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
+[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.4）[/h1]
+[quote][b]繁體中文 ｜ 简体中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
 
 [h1]【繁體中文指南】[/h1]
-[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備模組。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存隔離[/b]，內建[b]繁中／簡中／EN／Русский[/b] 四語。
+[b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存[/b]，內建[b]繁中／簡中／EN／Русский[/b]。
 
-[h2]v2.1.1 更新重點[/h2]
+[h2]v2.1.4 統合更新（含 v2.1.2–v2.1.4）[/h2]
 [list]
-[*][b]庫存介面大升級＋預設全允許入庫[/b]：清單改採交易式行內步進器、跨分類購物車批次取出（含「取出時禁止」）、來源 Mod／品質快篩與「清單 ⇄ 圖示網格」切換；新檔預設入庫改為全允許僅排除 10 項特殊篩選。
-[*][b]升階就近取料＋晶片協調與 D0 體檢[/b]：修正核心升階優先撿遠處地面材料；自律／營養晶片與服藥／取餐雙向協調防重與過量修復；15 項 D0 與邊界體檢修正。
-[*][b]v2.1.0 核心層無痛適配 × 16 模組橋接[/b]：打通迫擊炮／炮塔、全域醫療、造型與油漆、互動物件、基因植入、隨身配額／乾糧、終端按需取料與 DMS Synthriada 等 16 模組；黑市 3–7 天隨機開啟、儲存規則即時套用。
+[*][b]建造選材識別全倉[/b]：原版選單、相容模組建築與 [b]Replace Stuff[/b] 皆可直接選用全數在倉內的建材。
+[*][b]通訊台白銀與商船[/b]：修復交易白銀重複扣預留與例外救援；新增 [b]GTG Trader Core[/b]（居住區／全圖掃描）與 CeleTech 穿梭機直存。
+[*][b]真空核心、多趟原子加油與相容[/b]：修復 Odyssey 真空核心擋取料；支援跨堆／多趟原子加油、[b]Vehicle Framework[/b] 手動加油與 [b][DR] Dream's Equip Manager[/b] 裝備管理；加速購物車並修晶片服藥冷卻。
 [/list]
 
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
-單核心原地不斷電升階（已研究核心支援分基地直建）；運作中自帶[b]極寒機房降溫[/b]（-4°C～-35°C，可開關）：
+單核心原地不斷電升階（已研究可分基地直建），運作中自帶[b]極寒機房降溫[/b]（-4°C～-35°C，可關）：
 [table]
 [tr][th]階[/th][th]核心[/th][th]容量[/th][th]電/HP[/th][th]解鎖（*未裝自動封存）[/th][/tr]
 [tr][td][b]I[/b][/td][td]初代分揀中樞[/td][td][b]512[/b][/td][td]150W/600[/td][td]虛空庫（自帶終端）、保鮮、漏斗[/td][/tr]
 [tr][td][b]II[/b][/td][td]陣列主控機關[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]三終端、範圍漏斗、營養機、EMP塗層、機兵架*、誘餌、黑市[/td][/tr]
-[tr][td][b]III[/b][/td][td]高密相位矩陣[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]自動製作終端、主伺服器、EMP免疫、8h超容、供彈樁、反重力船*、晶片、空投[/td][/tr]
+[tr][td][b]III[/b][/td][td]高密相位矩陣[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]製作終端、主伺服器、EMP免疫、8h超容、供彈樁、反重力船*、晶片、空投[/td][/tr]
 [tr][td][b]IV[/b][/td][td]奇點折疊核心[/td][td][b]60,000[/b][/td][td]1,400W/3,600[/td][td]跨圖並網、補給箱、直連晶片、伺服器 Lv.2[/td][/tr]
 [tr][td][b]V[/b][/td][td]視界坍縮核心[/td][td][b]250,000[/b][/td][td]2,500W/6,000[/td][td]免疫過載與 EMP、伺服器 Lv.3[/td][/tr]
 [tr][td][b]VI[/b][/td][td]永恆虛空核心[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]無限容量、10,000HP、伺服器 Lv.4[/td][/tr]
@@ -25,52 +25,55 @@
 
 [h2]二、核心系統與相容[/h2]
 [list]
-[*][b]自動智造 × 營養合成[/b]：1×1 自動製作終端（相容 Mines 2.0、Rimefeller、DMS 組裝台）＋主伺服器 Lv.1–4；1×1 營養生產機（+6 心情 icebox 膏與 12 Buff）＋三款自律晶片。
-[*][b]統一工作台（I / U）× 擴充生態[/b]：虛空供應架、《異邪》儀式、Odyssey 反重力船艙壁／配給口／黑匣子、萬用機兵架*（自動維修）、跨圖並網、空投／旅隊瞬發與 8 換膚。
-[*][b]前置與相容[/b]：唯一前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容全 DLC、DMS 全系列（含 Synthriada）、Fortified、VEF/VVE/VQE、PUAH、DBH/Paint Shop、Naname Floors、Alpha Genes、Mines 2.0、Rimefeller、CE、CeleTech、VoidVault。
+[*][b]智造 × 營養 × 統一控制台（I / U）[/b]：製作終端＋主伺服器 Lv.1–4、營養機（+6 心情 icebox 膏與 12 Buff）、購物車／圖示網格、供應架、《異邪》儀式、Odyssey 船艙、萬用機兵架*、跨圖並網、空投／旅隊與 8 換膚。
+[*][b]相容[/b]：唯一前置 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]；軟相容全 DLC、DMS（含 Synthriada）、Fortified、VEF/VVE/VQE、PUAH、DBH/Paint Shop、Naname Floors、Alpha Genes、Replace Stuff、GTG、Vehicle Framework、Equip Manager、Mines 2.0、Rimefeller、CE、CeleTech。
 [/list]
 
 [hr][/hr]
 
-[h1]【ENGLISH GUIDE】[/h1]
-[b]DMS-styled[/b] void storage, auto-fabrication, nutrient synthesis, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN / RU[/b]).
+[h1]【简体中文】[/h1]
+v2.1.4 统合更新：修复全仓建造选材（含 Replace Stuff）、通讯台白银重复扣预留、Odyssey 真空核心挡取料与多趟原子加油；新增 GTG 回收商船、Vehicle Framework 手动加油与 [DR] Dream's Equip Manager 装备管理；加速购物车并修芯片服药冷却。
 
-[h2]What's New in v2.1.1[/h2]
+[hr][/hr]
+
+[h1]【ENGLISH GUIDE】[/h1]
+[b]DMS-styled[/b] void storage, auto-fab, nutrient synth, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN / RU[/b]).
+
+[h2]What's New in v2.1.4 (v2.1.2–v2.1.4)[/h2]
 [list]
-[*][b]Inventory UI Overhaul & Smart Default Intake[/b]: Inline trade-style steppers, cross-category batch cart (with Forbid-on-withdraw), Source Mod/Quality filters, and List ⇄ Icon Grid toggle; new saves default to allow-all minus 10 special exclusions.
-[*][b]Nearest-Source Upgrade, Chip Coordination & D0 Audit[/b]: Fixed upgrade hauling preferring distant ground items over nearby ports; added chip/job drug & food coordination + overdose fix; 15 D0 & edge-case fixes.
-[*][b]v2.1.0 Core Adaptation & 16 Mod Bridges[/b]: Seamless 1.7 core supply (turrets, medicine, dyeing, interactions, Xenogerm, quotas/travel food), Terminal On-Demand, DMS Synthriada & 15 more mod bridges, 3–7d Black Market & instant Storage Filter.
+[*][b]Stored Build Materials & Replace Stuff[/b]: Vanilla build menus, compatible modded buildings & Replace Stuff now list vault-only materials.
+[*][b]Orbital Trade Silver, GTG & CeleTech[/b]: Fixed double-counted silver reservations & exception orphan rescue; added GTG Trader Core (HomeArea/FullMap) & CeleTech deposit.
+[*][b]Vacuum Core, Multi-Trip Refuel & Bridges[/b]: Fixed Odyssey vacuum core access, multi-stack/multi-trip atomic refuel, VGE guard, Vehicle Framework refuel, [DR] Dream's Equip Manager bridge, faster cart & post-ingestion chip cooldowns.
 [/list]
 
 [h2]1. 6-Tier Single-Core Upgrade (512 → ∞)[/h2]
 [table]
-[tr][th]Tier[/th][th]Core[/th][th]Slots[/th][th]Power/HP[/th][th]Unlocks (*auto-sealed if absent)[/th][/tr]
-[tr][td][b]I[/b][/td][td]Prototype[/td][td][b]512[/b][/td][td]150W/600[/td][td]Void pool (built-in terminal), fresh, Hopper[/td][/tr]
-[tr][td][b]II[/b][/td][td]Array[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]3 terminals, ranged hopper, Nutrient Synth, EM coat, Mech Bay*, Decoy, Market[/td][/tr]
-[tr][td][b]III[/b][/td][td]Phase[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]Auto-Craft Terminal, Server, EMP immune, 8h cap, Ammo Pylon, Gravship*, Chips, Pods[/td][/tr]
+[tr][th]Tier[/th][th]Core[/th][th]Slots[/th][th]Power/HP[/th][th]Unlocks (*auto-sealed)[/th][/tr]
+[tr][td][b]I[/b][/td][td]Prototype[/td][td][b]512[/b][/td][td]150W/600[/td][td]Void pool (terminal), fresh, Hopper[/td][/tr]
+[tr][td][b]II[/b][/td][td]Array[/td][td][b]2,500[/b][/td][td]350W/1,200[/td][td]3 terminals, hopper, Nutrient Synth, EM coat, Mech Bay*, Decoy, Market[/td][/tr]
+[tr][td][b]III[/b][/td][td]Phase[/td][td][b]12,000[/b][/td][td]750W/2,200[/td][td]Auto-Craft, Server, EMP immune, 8h cap, Ammo Pylon, Gravship*, Chips, Pods[/td][/tr]
 [tr][td][b]IV[/b][/td][td]Singularity[/td][td][b]60,000[/b][/td][td]1,400W/3,600[/td][td]Cross-Map Grid, Supply Crates, Direct-Link chip, Server Lv.2[/td][/tr]
 [tr][td][b]V[/b][/td][td]Horizon[/td][td][b]250,000[/b][/td][td]2,500W/6,000[/td][td]Overload & EMP immunity, Server Lv.3[/td][/tr]
 [tr][td][b]VI[/b][/td][td]Eternal[/td][td][b]∞[/b][/td][td]4,000W/10,000[/td][td]Infinite slots, 10,000 HP, Server Lv.4[/td][/tr]
 [/table]
 
-[h2]2. Key Systems & Compatibility[/h2]
+[h2]2. Systems & Compatibility[/h2]
 [list]
-[*][b]Auto-Fab, Nutrition & Unified UI (I / U)[/b]: 1×1 auto-craft terminals + cryo-cooled Lv.1–4 servers; +6 mood Icebox Paste (12 buffs), 3 Chips, Void Supply Shelves, Anomaly rituals, Odyssey Gravship modules, auto-repair Mech Bay*, Cross-Map Grid, Pod/Caravan Loader & 8 skins.
-[*][b]Compatibility[/b]: Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat with all DLCs, DMS (incl. Synthriada), Fortified, VEF/VVE/VQE, PUAH, DBH/Paint Shop, Naname Floors, Alpha Genes, Mines 2.0, Rimefeller, CE, CeleTech & VoidVault. [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub[/url]
+[*][b]Auto-Fab, Nutrition & UI (I / U)[/b]: Auto-craft + Lv.1–4 servers, Icebox Paste (+6 mood, 12 buffs), 3 Chips, Supply Shelves, Anomaly rituals, Odyssey Gravship, Mech Bay*, Cross-Map Grid, Pod/Caravan Loader & 8 skins.
+[*][b]Compatibility[/b]: Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat: all DLCs, DMS (incl. Synthriada), Fortified, VEF/VVE/VQE, PUAH, DBH/Paint Shop, Naname Floors, Alpha Genes, Replace Stuff, GTG, Vehicle Framework, Equip Manager, Mines 2.0, Rimefeller, CE, CeleTech. [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub[/url]
 [/list]
 
 [hr][/hr]
 
-[h1]【РУССКИЙ ОБЗОР (v2.1.1)】[/h1]
-Полная русская локализация. В [b]v2.1.1[/b]: корзина и сетка иконок склада, фильтры по моду/качеству, выбор ближайшего порта при улучшении ядра, координация чипов и аудит D0; плюс адаптация ядра 1.7 и 16 мостов модов (DMS Synthriada, VEF, Fortified, PUAH, VQE, DBH, Alpha Genes). Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[h1]【РУССКИЙ ОБЗОР (v2.1.4)】[/h1]
+Полная русская локализация. В v2.1.4 (2.1.2–2.1.4): меню строительства и Replace Stuff видят материалы на складе; исправлены резерв серебра, ядро в вакууме Odyssey, многорейсовая атомарная заправка, корзина и чипы; добавлены мосты GTG Trader Core, Vehicle Framework, CeleTech и [DR] Dream's Equip Manager. Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
 
 [hr][/hr]
 
-[h2]更新特別感謝 / Special Thanks / Особая благодарность[/h2]
+[h2]特別感謝 / Special Thanks / Благодарность[/h2]
 [list]
-[*][b]Яндекс.Мразь[/b] — 感謝提出俄語本地化建議並回報核心升階遠距取料問題（v2.1.1 修正）。 / For requesting Russian localization & reporting the upgrade distance bug (v2.1.1). / За запрос русской локализации и репорт бага улучшения (v2.1.1)!
+[*][b]Яндекс.Мразь[/b] — 俄語本地化建議與核心升階距離回報（v2.1.1）。 / Russian localization & upgrade report (v2.1.1).
+[*][b]晕3D的屑喵喵[/b] — 213 模組合集回報建造、白銀交易、加油與裝備管理（v2.1.4）。 / 213-mod report for build menu, trade silver, refuel & Equip Manager (v2.1.4).
 [/list]
 
-[quote][b]意見徵集 / Feedback[/b]
-• 繁／簡：歡迎留言提建議，好點子會採納！
-• EN / JP / KR / RU: Ideas welcome! アイデア歓迎！아이디어 환영! Идеи приветствуются![/quote]
+[quote][b]意見徵集 / Feedback[/b]：歡迎留言提建議！ / Ideas welcome! / Идеи приветствуются![/quote]

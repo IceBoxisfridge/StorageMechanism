@@ -107,47 +107,50 @@ namespace StorageMechanism
             List<Thing> snapshot = new List<Thing>(32);
             CollectPreviewCandidates(map, filter, snapshot, out _);
 
-            for (int i = 0; i < snapshot.Count && report.StacksEjected < maxStacks; i++)
+            using (pool.BeginGroundDropBatch())
             {
-                Thing stack = snapshot[i];
-                if (stack == null || stack.Destroyed || !pool.IsStackUsable(stack, null)) continue;
+                for (int i = 0; i < snapshot.Count && report.StacksEjected < maxStacks; i++)
+                {
+                    Thing stack = snapshot[i];
+                    if (stack == null || stack.Destroyed || !pool.IsStackUsable(stack, null)) continue;
 
-                int avail = pool.AvailableToWithdraw(stack, null);
-                if (avail <= 0)
-                {
-                    report.SkippedReserved++;
-                    continue;
-                }
-                if (IsBlockedByFilter(stack, avail, filter.IncludeUniqueItems))
-                {
-                    report.SkippedProtected++;
-                    continue;
-                }
-
-                int want = SMMilestoneLogic.ComputeEjectCount(avail, remainingItemBudget);
-                if (want <= 0) break;
-
-                int dumped = pool.TryDumpToSafeGround(stack, want, preferredOrigin, out string failKey, leaseTicks, requireCurrentMap: true);
-                if (dumped > 0)
-                {
-                    report.StacksEjected++;
-                    report.ItemsEjected = SMMilestoneLogic.SaturatingAdd(report.ItemsEjected, dumped);
-                    if (remainingItemBudget > 0)
-                    {
-                        remainingItemBudget -= dumped;
-                        if (remainingItemBudget <= 0) break;
-                    }
-                }
-                else
-                {
-                    if (string.Equals(failKey, "SM_DumpErrReserved", StringComparison.Ordinal))
+                    int avail = pool.AvailableToWithdraw(stack, null);
+                    if (avail <= 0)
                     {
                         report.SkippedReserved++;
                         continue;
                     }
-                    report.StoppedByNoSafeCell = true;
-                    report.FailReasonKey = failKey ?? "SM_DumpErrNoSafeCell";
-                    break;
+                    if (IsBlockedByFilter(stack, avail, filter.IncludeUniqueItems))
+                    {
+                        report.SkippedProtected++;
+                        continue;
+                    }
+
+                    int want = SMMilestoneLogic.ComputeEjectCount(avail, remainingItemBudget);
+                    if (want <= 0) break;
+
+                    int dumped = pool.TryDumpToSafeGround(stack, want, preferredOrigin, out string failKey, leaseTicks, requireCurrentMap: true);
+                    if (dumped > 0)
+                    {
+                        report.StacksEjected++;
+                        report.ItemsEjected = SMMilestoneLogic.SaturatingAdd(report.ItemsEjected, dumped);
+                        if (remainingItemBudget > 0)
+                        {
+                            remainingItemBudget -= dumped;
+                            if (remainingItemBudget <= 0) break;
+                        }
+                    }
+                    else
+                    {
+                        if (string.Equals(failKey, "SM_DumpErrReserved", StringComparison.Ordinal))
+                        {
+                            report.SkippedReserved++;
+                            continue;
+                        }
+                        report.StoppedByNoSafeCell = true;
+                        report.FailReasonKey = failKey ?? "SM_DumpErrNoSafeCell";
+                        break;
+                    }
                 }
             }
 

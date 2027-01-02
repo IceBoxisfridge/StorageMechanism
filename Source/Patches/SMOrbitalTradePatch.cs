@@ -15,13 +15,7 @@ namespace StorageMechanism
         public static bool CanExposePoolItemForTrade(
             bool allowsAutoWithdraw, bool unitActive, bool unitFogged,
             bool isPawnOrCorpse, bool isForbidden, int stackCount, int availToWithdraw)
-        {
-            if (!allowsAutoWithdraw || !unitActive || unitFogged || isPawnOrCorpse || isForbidden)
-            {
-                return false;
-            }
-            return stackCount > 0 && availToWithdraw > 0;
-        }
+            => allowsAutoWithdraw && unitActive && !unitFogged && !isPawnOrCorpse && !isForbidden && stackCount > 0 && availToWithdraw > 0;
 
         public static int ComputeColonyHeldAdjustment(int rawStackCount, int availToWithdraw)
         {
@@ -53,12 +47,26 @@ namespace StorageMechanism
         [ThreadStatic] internal static bool LastSaleAborted;
         [ThreadStatic] internal static int LastSaleDelivered;
         [ThreadStatic] internal static Thing LastSaleWithdrawn;
+        [ThreadStatic] internal static Map LastSaleVaultMap;
+
+        internal static Exception FinalizeSaleException(Exception ex)
+        {
+            if (ex != null && LastSaleWithdrawn != null && !LastSaleWithdrawn.Destroyed &&
+                !LastSaleWithdrawn.Spawned && LastSaleWithdrawn.holdingOwner == null)
+            {
+                MapComponent_StoragePool.Get(LastSaleVaultMap)?.RescueOrphan(LastSaleWithdrawn, IntVec3.Invalid);
+                LastSaleWithdrawn = null;
+                LastSaleVaultMap = null;
+            }
+            return ex;
+        }
 
         internal static bool PrepareSale(ref Thing toGive, ref int countToGive)
         {
             LastSaleAborted = false;
             LastSaleDelivered = 0;
             LastSaleWithdrawn = null;
+            LastSaleVaultMap = null;
             if (toGive == null || toGive.Destroyed || toGive.Spawned || countToGive <= 0 ||
                 !(toGive.holdingOwner?.Owner is Building_SMStorageUnit unit))
             {
@@ -90,6 +98,7 @@ namespace StorageMechanism
             toGive = withdrawn;
             countToGive = withdrawn.stackCount;
             LastSaleWithdrawn = withdrawn;
+            LastSaleVaultMap = unit.Map;
             LastSaleDelivered = withdrawn.stackCount;
             return true;
         }
@@ -135,13 +144,7 @@ namespace StorageMechanism
         }
 
         public static int ComputeSellWithdrawCount(int countToGive, int stackCount, int availToWithdraw)
-        {
-            if (countToGive <= 0 || stackCount <= 0 || availToWithdraw <= 0)
-            {
-                return 0;
-            }
-            return Math.Min(Math.Min(countToGive, stackCount), availToWithdraw);
-        }
+            => (countToGive <= 0 || stackCount <= 0 || availToWithdraw <= 0) ? 0 : Math.Min(Math.Min(countToGive, stackCount), availToWithdraw);
 
         internal static bool IsSupportedTrader(ITrader trader)
         {
@@ -265,7 +268,7 @@ namespace StorageMechanism
                     !(t.holdingOwner?.Owner is Building_SMStorageUnit unit)) continue;
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(unit.Map);
                 int avail = pool != null && pool.AllowsAutoWithdraw && pool.IsStackUsable(t, null)
-                    ? pool.AvailableToWithdraw(t, null) : 0;
+                    ? pool.AvailableToWithdraw(t, SMTradeDealCoordinator.ActiveDealToken) : 0;
                 deduction = SMCapacityMath.ClampToInt((long)deduction +
                     SMOrbitalTradeLogic.ComputeColonyHeldAdjustment(t.stackCount, avail));
             }
@@ -278,6 +281,7 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(Tradeable), "ResolveTrade")]
     internal static class SMOrbitalResolveTradePatch
     {
+        [HarmonyPriority(Priority.Last)]
         private static bool Prefix(Tradeable __instance)
         {
             if (__instance == null || __instance.ActionToDo != TradeAction.PlayerSells ||
@@ -328,6 +332,8 @@ namespace StorageMechanism
     {
         private static bool Prefix(ref Thing toGive, ref int countToGive)
             => SMOrbitalTradeLogic.PrepareSale(ref toGive, ref countToGive);
+        private static Exception Finalizer(Exception __exception)
+            => SMOrbitalTradeLogic.FinalizeSaleException(__exception);
     }
 
     [HarmonyPatch(typeof(TradeShip), "GiveSoldThingToPlayer")]
@@ -355,7 +361,7 @@ namespace StorageMechanism
                 Log.WarningOnce("[StorageMechanism] Trade delivery hook unavailable, using normal drop pods.", 8821072);
         }
 
-        private static void DeliverPurchased(IntVec3 dropSpot, Map map, Thing item)
+        internal static void DeliverPurchased(IntVec3 dropSpot, Map map, Thing item)
             => DeliverToPool(dropSpot, map, item, MapComponent_StoragePool.Get(map));
 
         private static void DeliverToPool(IntVec3 dropSpot, Map map, Thing item, MapComponent_StoragePool pool)

@@ -13,6 +13,10 @@ namespace StorageMechanism
     /// </summary>
     public sealed class JobDriver_SMTakeSynthesizedMeal : JobDriver
     {
+        internal static bool ShouldDispense(bool playerForced, float foodLevel)
+            => playerForced ? !float.IsNaN(foodLevel) && !float.IsInfinity(foodLevel)
+                : SMChipWorkCoordinator.IsFoodStillNeeded(foodLevel);
+
         private Building_SMNutrientSynthesizer Synth => job.GetTarget(TargetIndex.A).Thing as Building_SMNutrientSynthesizer;
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
@@ -32,7 +36,7 @@ namespace StorageMechanism
                 Building_SMNutrientSynthesizer synth = Synth;
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
                 if (pawn.needs?.food == null ||
-                    !SMChipWorkCoordinator.IsFoodStillNeeded(pawn.needs.food.CurLevelPercentage))
+                    !ShouldDispense(job.playerForced, pawn.needs.food.CurLevelPercentage))
                 {
                     EndJobWith(JobCondition.Succeeded);
                     return;
@@ -129,6 +133,7 @@ namespace StorageMechanism
 
                 Job eatJob = JobMaker.MakeJob(JobDefOf.Ingest, targetFood);
                 eatJob.count = Math.Max(1, eatCount);
+                eatJob.playerForced = job.playerForced;
                 pawn.jobs.StartJob(eatJob, JobCondition.Succeeded, null, resumeCurJobAfterwards: false, cancelBusyStances: false);
             };
             dispense.defaultCompleteMode = ToilCompleteMode.Instant;

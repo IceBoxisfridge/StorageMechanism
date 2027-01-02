@@ -127,58 +127,6 @@ namespace StorageMechanism
             }
         }
 
-        private void ReconcileCartWithLiveRows(MapComponent_StoragePool pool)
-        {
-            if (cartByRowKey == null || cartByRowKey.Count == 0 || pool == null) return;
-            for (int i = cartOrder.Count - 1; i >= 0; i--)
-            {
-                string key = cartOrder[i];
-                if (!cartByRowKey.TryGetValue(key, out CartEntry entry) || entry == null || entry.Def == null)
-                {
-                    cartByRowKey.Remove(key);
-                    cartOrder.RemoveAt(i);
-                    qtyBuffers?.Remove(key);
-                    continue;
-                }
-                long liveAvail = 0L;
-                List<Thing> liveStacks = pool.GetStacksOfDef(entry.Def);
-                if (liveStacks != null)
-                {
-                    for (int s = 0; s < liveStacks.Count; s++)
-                    {
-                        Thing t = liveStacks[s];
-                        if (t == null || t.Destroyed || t.stackCount <= 0) continue;
-                        if (entry.SingleThingId > 0)
-                        {
-                            if (t.thingIDNumber != entry.SingleThingId) continue;
-                        }
-                        else if (entry.AllowedThingIds != null && entry.AllowedThingIds.Count > 0)
-                        {
-                            if (!entry.AllowedThingIds.Contains(t.thingIDNumber)) continue;
-                        }
-                        else if (!string.Equals(t.LabelCapNoCount, entry.Label, StringComparison.Ordinal))
-                        {
-                            continue;
-                        }
-                        int av = pool.AvailableToWithdraw(t, null);
-                        if (av > 0) liveAvail += av;
-                    }
-                }
-                int cap = (int)Math.Min(int.MaxValue, liveAvail);
-                if (cap <= 0)
-                {
-                    cartByRowKey.Remove(key);
-                    cartOrder.RemoveAt(i);
-                    qtyBuffers?.Remove(key);
-                }
-                else if (entry.Count > cap)
-                {
-                    entry.Count = cap;
-                    if (qtyBuffers != null) qtyBuffers[key] = cap.ToString(CultureInfo.InvariantCulture);
-                }
-            }
-        }
-
         private void DrawInlineQuantityStepper(Rect rect, DisplayRow row, ref DisplayRow selectedRow)
         {
             int cur = GetCartCount(row.RowKey);
@@ -380,87 +328,8 @@ namespace StorageMechanism
             bool forbid = StorageMechanismMod.Settings?.vaultForbidOnWithdraw == true;
             holdRowOrder = true;
 
-            int totalDumped = 0;
-            int kindsDone = 0;
-            int kindsPartial = 0;
-            string lastFailKey = null;
-
-            List<string> keysSnapshot = new List<string>(cartOrder);
-            for (int i = 0; i < keysSnapshot.Count; i++)
-            {
-                string key = keysSnapshot[i];
-                if (!cartByRowKey.TryGetValue(key, out CartEntry entry) || entry == null || entry.Def == null || entry.Count <= 0)
-                {
-                    cartByRowKey.Remove(key);
-                    cartOrder.Remove(key);
-                    qtyBuffers.Remove(key);
-                    continue;
-                }
-
-                int dumped = 0;
-                string failKey = null;
-                List<Thing> liveStacks = pool.GetStacksOfDef(entry.Def);
-                if (liveStacks != null && liveStacks.Count > 0)
-                {
-                    if (entry.SingleThingId > 0)
-                    {
-                        Thing exact = null;
-                        for (int s = 0; s < liveStacks.Count; s++)
-                        {
-                            if (liveStacks[s] != null && liveStacks[s].thingIDNumber == entry.SingleThingId)
-                            {
-                                exact = liveStacks[s];
-                                break;
-                            }
-                        }
-                        if (exact != null && !exact.Destroyed && pool.IsStackUsable(exact, null))
-                        {
-                            dumped = forbid
-                                ? pool.TryDumpToSafeGroundWithOptions(exact, entry.Count, dropCell, out failKey, 1800, true, true)
-                                : pool.TryDumpToSafeGround(exact, entry.Count, dropCell, out failKey, 1800, true);
-                        }
-                    }
-                    else
-                    {
-                        List<Thing> snap = new List<Thing>(liveStacks.Count);
-                        for (int s = 0; s < liveStacks.Count; s++)
-                        {
-                            Thing t = liveStacks[s];
-                            if (t == null || t.Destroyed) continue;
-                            if (entry.AllowedThingIds != null && entry.AllowedThingIds.Count > 0 && !entry.AllowedThingIds.Contains(t.thingIDNumber))
-                                continue;
-                            snap.Add(t);
-                        }
-                        dumped = pool.TryDumpSnapshotWithOptions(entry.Def, snap, entry.Count, dropCell, out failKey, 1800, entry.Label, forbid);
-                    }
-                }
-
-                if (dumped > 0)
-                {
-                    totalDumped = SMCapacityMath.ClampToInt((long)totalDumped + dumped);
-                    if (dumped >= entry.Count)
-                    {
-                        kindsDone++;
-                        cartByRowKey.Remove(key);
-                        cartOrder.Remove(key);
-                        qtyBuffers[key] = "0";
-                    }
-                    else
-                    {
-                        kindsPartial++;
-                        entry.Count -= dumped;
-                        qtyBuffers[key] = entry.Count.ToString(CultureInfo.InvariantCulture);
-                        if (!string.IsNullOrEmpty(failKey)) lastFailKey = failKey;
-                    }
-                }
-                else
-                {
-                    kindsPartial++;
-                    if (!string.IsNullOrEmpty(failKey)) lastFailKey = failKey;
-                }
-            }
-
-            cachedRevision = -1;
+            int totalDumped = ExecuteCartEntries(pool, forbid, out int kindsDone,
+                out int kindsPartial, out string lastFailKey);
             if (totalDumped <= 0)
             {
                 string key = !string.IsNullOrEmpty(lastFailKey) ? lastFailKey : "SM_DumpErrReserved";

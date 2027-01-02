@@ -128,7 +128,7 @@ namespace StorageMechanism
             {
                 ISMTerminal t = terms[i];
                 Building b = t?.AsBuilding;
-                if (b == null || !t.IsActive || !t.IsAccessUsable || b.IsForbidden(pawn)) continue;
+                if (!pool.IsTerminalAccessAllowed(pawn, t)) continue;
                 if (!IsInDiningRoom(pawn.Map, b.Position)) continue;
                 if (!MapComponent_StoragePool.CanReachTerminal(pawn, t, maxDanger))
                     continue;

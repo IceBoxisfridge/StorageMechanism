@@ -6,5 +6,5 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v2.1.1 全新交易式行內微調與購物車批次取物、來源 Mod 與品質快篩、清單/網格檢視切換、預設入庫改為全允許減 10 項排除，並修復多模型體檢之 2 項 D0 例外安全與 13 項邊界缺陷"
+	"changenote"		"v2.1.4 (統合 v2.1.2-2.1.4) 建造選材與 Replace Stuff 識別全倉建材、修復通訊台白銀預留與 GTG/CeleTech 交易、修復 Odyssey 真空核心與多趟原子加油、新增 Vehicle Framework 與 Equip Manager 軟橋接、加速購物車與修正晶片冷卻"
 }

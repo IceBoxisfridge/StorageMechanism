@@ -46,6 +46,8 @@ namespace StorageMechanism
     {
         private static bool Prefix(ref Thing toGive, ref int countToGive)
             => SMOrbitalTradeLogic.PrepareSale(ref toGive, ref countToGive);
+        private static Exception Finalizer(Exception __exception)
+            => SMOrbitalTradeLogic.FinalizeSaleException(__exception);
     }
 
     [HarmonyPatch(typeof(Pawn_TraderTracker), "GiveSoldThingToPlayer")]
@@ -156,25 +158,35 @@ namespace StorageMechanism
             if (!anyPool) return true;
             object token = new object();
             var pools = new List<MapComponent_StoragePool>(2);
-            foreach (KeyValuePair<Thing, int> kv in plannedByStack)
+            try
             {
-                Building_SMStorageUnit unit = kv.Key.holdingOwner?.Owner as Building_SMStorageUnit;
-                MapComponent_StoragePool pool = unit != null ? MapComponent_StoragePool.Get(unit.Map) : null;
-                if (pool == null || pool.ReserveOutgoing(token, kv.Key, kv.Value) < kv.Value)
+                foreach (KeyValuePair<Thing, int> kv in plannedByStack)
                 {
-                    for (int k = 0; k < pools.Count; k++) pools[k].ReleaseOutgoing(token);
-                    actuallyTraded = false;
-                    __result = false;
-                    return false;
+                    Building_SMStorageUnit unit = kv.Key.holdingOwner?.Owner as Building_SMStorageUnit;
+                    MapComponent_StoragePool pool = unit != null ? MapComponent_StoragePool.Get(unit.Map) : null;
+                    // ReserveOutgoing can record a partial claim or throw after recording it.
+                    if (pool != null && !pools.Contains(pool)) pools.Add(pool);
+                    if (pool == null || pool.ReserveOutgoing(token, kv.Key, kv.Value) < kv.Value)
+                    {
+                        actuallyTraded = false;
+                        __result = false;
+                        return false;
+                    }
                 }
-                if (!pools.Contains(pool)) pools.Add(pool);
-            }
 
-            ActiveDealToken = token;
-            reservedPools = pools;
-            dealHadShortfall = false;
-            entered = true;
-            return true;
+                ActiveDealToken = token;
+                reservedPools = pools;
+                dealHadShortfall = false;
+                entered = true;
+                return true;
+            }
+            finally
+            {
+                if (!entered)
+                {
+                    for (int i = 0; i < pools.Count; i++) pools[i].ReleaseOutgoing(token);
+                }
+            }
         }
 
         internal static void ReportShortfall(Tradeable tr, int actualDelivered, int initialNeeded)

@@ -2,6 +2,15 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
+## v2.1.4 統合發布（併入 v2.1.2–v2.1.3）：建造選材與 Replace Stuff、通訊台白銀與 GTG／CeleTech、真空核心與多趟原子加油／Vehicle Framework、裝備管理軟橋接、購物車加速與晶片修正（2027-01-02）
+
+- **建造選材識別全倉庫存（原版＋Mod 建築＋Replace Stuff）**：修復所有材料都在倉庫時，原版建造選單與 Replace Stuff 替換材質選單找不到倉內材質的問題（SMBuildMaterialMenu，不污染全域 ListerThings、不預留、去重且維持原版排序）；修正 ResourceCounter 缺鍵漏計與強制建造需求在途扣除。
+- **通訊台白銀交易與第三方商船完整打通**：修正軌道／地面交易重複扣除本次預留白銀、部分核發預留未清與 GiveSoldThingToTrader 拋例外孤兒救援（SMOrbitalTradePatch／SMGroundTradePatch），新增 ResolveTrade Priority.Last 避免跳過 VGE1 統計；新增 **GTG Trader Core** 回收商船在 HomeArea／FullMap 掃描模式下的倉內白銀與貨物曝光，以及 **CeleTech 貿易穿梭機** 空投直存（Compat_GtgAndCeleTechTrade）。
+- **真空核心取料、跨堆／多趟原子加油與載具加油**：修正核心在 Odyssey 太空／真空或無非真空鄰格時誤阻擋全部終端取料（Building_SMTerminal）；重構 SMRefuelPatches 與 JobDriver_SMDeliverRefuel，支援跨堆彙總與超過單次負重的多趟原子加油、統一強制加油禁用判斷、加入 __runOriginal 守衛尊重 VGE CompBoxRefuel 限制；新增 **Vehicle Framework** 手動／自動加油軟橋接（Compat_VehicleRefuel，沿用 SM_DeliverRefuel）。
+- **[DR] Dream's Equip Manager 軟橋接（Compat_EquipManager）**：讓裝備管理視窗完整顯示倉內裝備與服裝，提領全程走 D0 原子預留＋防回吸租約＋失敗全額回滾，與 Magic Storage 互不干擾。
+- **批次取物購物車與晶片用藥修正（併自本機 v2.1.2）**：出庫拆堆失敗回滾、大批量取物單次索引與合併刷新資源統計；晶片改於實際服藥後冷卻並避開已排隊藥物；手動領取合成餐不受 85% 自動飽食門檻限制、餐廳終端檢查站位允許區。
+- **特別感謝**：感謝玩家 **晕3D的屑喵喵** 提供 213 模組合集與詳細截圖回報建造選材、手動加油、通訊台白銀與裝備管理問題。
+- 存檔欄位與既有定義不變。無頭回歸擴充至 20 組（含 TestSM212*、TestSM213Menu 與 TestSM214Compat）全數通過；實機存檔驗證清單見 _dev/NEXT.md。
 ## v2.1.1 全新交易式行內微調與購物車批次取物、來源 Mod 與品質快篩、清單/網格檢視切換、預設入庫改為全允許減 10 項排除，並修復多模型體檢之 2 項 D0 例外安全與 13 項邊界缺陷（2026-12-31）
 
 - **庫存取物介面大升級（`Dialog_SMInventory`／`.Cart.cs`／`.Grid.cs`）**：

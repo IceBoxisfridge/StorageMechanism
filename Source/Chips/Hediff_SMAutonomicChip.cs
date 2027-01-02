@@ -207,7 +207,8 @@ namespace StorageMechanism
                 {
                     DrugPolicyEntry entry = policy[i];
                     if (entry?.drug == null || !entry.allowScheduled) continue;
-                    if (!ShouldTakeScheduledEntry(entry) || !IsIdeoWillingToTakeDrug(entry.drug)) continue;
+                    if (!SMDrugAndJoyEligibility.CanTakeScheduledDrugNow(pawn, entry.drug) ||
+                        !IsIdeoWillingToTakeDrug(entry.drug)) continue;
                     Thing stack = FindUsablePoolStack(pool, entry.drug);
                     if (stack == null) continue;
                     AddCandidate(outCandidates, outStacks, stack, SMChipDoseReason.ScheduledMaintenance, false, entry.allowedForAddiction, true);
@@ -308,24 +309,6 @@ namespace StorageMechanism
                 bodySize,
                 curOd,
                 HasChemicalDependencyFor(dp.chemical));
-        }
-
-        private bool ShouldTakeScheduledEntry(DrugPolicyEntry entry)
-        {
-            if (entry == null || entry.drug == null) return false;
-            if (entry.onlyIfMoodBelow < 1f && pawn.needs?.mood != null && pawn.needs.mood.CurLevelPercentage >= entry.onlyIfMoodBelow)
-            {
-                return false;
-            }
-            if (entry.onlyIfJoyBelow < 1f && pawn.needs?.joy != null && pawn.needs.joy.CurLevelPercentage >= entry.onlyIfJoyBelow)
-            {
-                return false;
-            }
-            if (pawn.drugs != null && !pawn.drugs.AllowedToTakeScheduledNow(entry.drug))
-            {
-                return false;
-            }
-            return true;
         }
 
         private Thing FindUsablePoolStack(MapComponent_StoragePool pool, ThingDef def)

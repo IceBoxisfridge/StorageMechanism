@@ -48,11 +48,11 @@ namespace StorageMechanism
                 (job.targetC.Thing?.def == drugDef || job.targetA.Thing?.def == drugDef);
         }
 
-        internal static void NotifyDrugWithdrawalOrIngestion(Pawn pawn, ThingDef drugDef)
+        internal static void NotifyDrugIngested(Pawn pawn, ThingDef drugDef)
         {
             List<Hediff> hediffs = pawn?.health?.hediffSet?.hediffs;
             if (drugDef == null || hediffs == null) return;
-            int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            int tick = Current.Game?.tickManager?.TicksGame ?? 0;
             for (int i = 0; i < hediffs.Count; i++)
             {
                 if (hediffs[i] is Hediff_SMAutonomicChip chip)

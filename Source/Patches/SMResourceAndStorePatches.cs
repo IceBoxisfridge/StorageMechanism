@@ -52,7 +52,7 @@ namespace StorageMechanism
                     }
                     if (!counts.TryGetValue(item.def, out int cur))
                     {
-                        continue;
+                        cur = 0;
                     }
                     if (shouldCountDel != null && !shouldCountDel(__instance, item))
                     {

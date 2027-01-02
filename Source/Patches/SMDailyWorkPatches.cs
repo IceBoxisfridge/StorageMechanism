@@ -156,8 +156,10 @@ namespace StorageMechanism
                 for (int i = 0; i < policy.Count; i++)
                 {
                     DrugPolicyEntry entry = policy[i];
-                    if (entry?.drug == null || !pawn.drugs.ShouldTryToTakeScheduledNow(entry.drug)) continue;
-                    if (pool.TryFindStackOfDef(pawn, entry.drug, out ISMTerminal term, out Thing stack, out int avail) && avail >= 1)
+                    if (entry?.drug == null || !SMDrugAndJoyEligibility.CanTakeScheduledDrugNow(pawn, entry.drug) ||
+                        SMChipWorkCoordinator.HasPendingDrugIngestion(pawn, entry.drug)) continue;
+                    if (pool.TryFindStackOfDef(pawn, entry.drug, out ISMTerminal term, out Thing stack, out int avail) &&
+                        avail >= 1 && stack != null && !stack.Destroyed && stack.IngestibleNow)
                     {
                         Job job = JobMaker.MakeJob(SMJobDefOf.SM_TakeDrugFromPool, term.AsBuilding, LocalTargetInfo.Invalid, stack);
                         job.count = 1;

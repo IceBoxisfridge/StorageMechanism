@@ -2,6 +2,8 @@
 /r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Runtime.dll"
 /r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Console.dll"
 /r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Reflection.dll"
+/r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Reflection.Primitives.dll"
+/r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Reflection.Emit.ILGeneration.dll"
 /r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Runtime.Extensions.dll"
 /r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Collections.dll"
 /r:"C:\Program Files\dotnet\shared\Microsoft.NETCore.App\10.0.12\System.Linq.dll"

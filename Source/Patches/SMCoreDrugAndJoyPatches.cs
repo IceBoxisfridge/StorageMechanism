@@ -45,6 +45,12 @@ namespace StorageMechanism
             return pawn.WillEat(stack);
         }
 
+        internal static bool CanTakeScheduledDrugNow(Pawn pawn, ThingDef def)
+            => def != null && def.IsDrug && pawn?.drugs?.CurrentPolicy != null &&
+               (!def.IsNonMedicalDrug || (DrugDesireDegree(pawn) >= 0 && pawn.CanTakeDrug(def))) &&
+               pawn.drugs.ShouldTryToTakeScheduledNow(def) &&
+               SMChipWorkCoordinator.IsDrugWithdrawalSafeForChip(pawn, def);
+
         internal static bool CanWithdrawAndIngestNow(Pawn pawn, Thing stack)
         {
             if (!IsEligibleSelfCarePawn(pawn) || stack == null || stack.Destroyed || stack is Corpse || !stack.IngestibleNow)
@@ -60,9 +66,7 @@ namespace StorageMechanism
             {
                 bool teetotalerBlocked = def.IsNonMedicalDrug && (DrugDesireDegree(pawn) < 0 || !pawn.CanTakeDrug(def));
                 DrugPolicy policy = pawn.drugs?.CurrentPolicy;
-                // Vanilla Scheduled policy already enforces pawn.CanTakeDrug (blocking teetotalers for non-medical drugs).
-                if (!teetotalerBlocked && pawn.drugs != null && pawn.drugs.ShouldTryToTakeScheduledNow(def))
-                    return SMChipWorkCoordinator.IsDrugWithdrawalSafeForChip(pawn, def);
+                if (CanTakeScheduledDrugNow(pawn, def)) return true;
 
                 // Vanilla JobGiver_SatifyChemicalDependency & JobGiver_SatisfyChemicalNeed intentionally check
                 // allowedForAddiction rather than Teetotaler so dependent/addicted pawns do not starve/die when permitted.

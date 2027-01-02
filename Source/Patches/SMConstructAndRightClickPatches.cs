@@ -47,7 +47,7 @@ namespace StorageMechanism
                 {
                     ThingDefCountClass entry = cost[i];
                     if (entry?.thingDef == null) continue;
-                    int needed = GetDeliverableNeed(c, entry.thingDef, pawn);
+                    int needed = GetDeliverableNeed(c, entry.thingDef, pawn, forced);
                     if (needed <= 0) continue;
                     anyNeeded = true;
 
@@ -85,11 +85,11 @@ namespace StorageMechanism
             }
         }
 
-        internal static int GetDeliverableNeed(IConstructible c, ThingDef def, Pawn pawn)
+        internal static int GetDeliverableNeed(IConstructible c, ThingDef def, Pawn pawn, bool forced = false)
         {
             if (c == null || def == null) return 0;
             int needed = c.ThingCountNeeded(def);
-            if (needed > 0 && pawn != null && c is IHaulEnroute enroute)
+            if (!forced && needed > 0 && pawn != null && c is IHaulEnroute enroute)
             {
                 needed = Math.Min(needed, enroute.GetSpaceRemainingWithEnroute(def, pawn));
             }
@@ -134,6 +134,26 @@ namespace StorageMechanism
 
     public static class SMBuildStuffLogic
     {
+        // Visibility is a map-level query. A particular builder's access and reservations
+        // are checked separately when dispatching a delivery job.
+        internal static long VisibleCount(Map map, MapComponent_StoragePool pool, ThingDef def, long limit)
+        {
+            List<Thing> stacks = pool?.GetStacksOfDef(def);
+            if (stacks == null) return 0L;
+            long total = 0L;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                Thing s = stacks[i];
+                if (s == null || s.Destroyed || s.stackCount <= 0) continue;
+                Building_SMStorageUnit unit = s.holdingOwner?.Owner as Building_SMStorageUnit;
+                if (unit == null || unit.Map != map || !unit.IsActive || unit.Position.Fogged(map)) continue;
+                if (RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
+                total += s.stackCount;
+                if (total >= limit) break;
+            }
+            return total;
+        }
+
         public static int ComputeEffectiveStuffCount(bool isStuff, int vanillaCount, long poolCount)
         {
             if (!isStuff || vanillaCount > 0 || poolCount <= 0L) return vanillaCount;
@@ -148,19 +168,7 @@ namespace StorageMechanism
         {
             if (___map == null || rDef == null || !rDef.IsStuff || __result > 0) return;
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(___map);
-            if (pool == null || pool.ActiveUnitCount <= 0) return;
-            List<Thing> stacks = pool.GetStacksOfDef(rDef);
-            if (stacks == null || stacks.Count == 0) return;
-            long visibleCount = 0L;
-            for (int i = 0; i < stacks.Count; i++)
-            {
-                Thing s = stacks[i];
-                if (s == null || s.Destroyed || s.stackCount <= 0) continue;
-                Building_SMStorageUnit u = s.holdingOwner?.Owner as Building_SMStorageUnit;
-                if (u == null || !u.IsActive || u.Position.Fogged(___map)) continue;
-                if (RottableUtility.GetRotStage(s) != RotStage.Fresh) continue;
-                visibleCount += s.stackCount;
-            }
+            long visibleCount = SMBuildStuffLogic.VisibleCount(___map, pool, rDef, int.MaxValue);
             __result = SMBuildStuffLogic.ComputeEffectiveStuffCount(rDef.IsStuff, __result, visibleCount);
         }
     }

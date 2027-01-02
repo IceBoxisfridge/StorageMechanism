@@ -117,7 +117,6 @@ namespace StorageMechanism
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                SMChipWorkCoordinator.NotifyDrugWithdrawalOrIngestion(pawn, received.def);
                 Job ingest = JobMaker.MakeJob(JobDefOf.Ingest, received);
                 ingest.count = System.Math.Min(received.stackCount, System.Math.Max(1, job.count));
                 pawn.jobs.jobQueue.EnqueueFirst(ingest, JobTag.SatisfyingNeeds);
