@@ -129,19 +129,19 @@ Open the vault with V and select Logistics, or use a storage core. Keep a pre-up
 - Create a loadout with a primary weapon, apparel and medicine. Select a colonist and issue orders via a reachable terminal. Existing gear can be replaced.
 - Enable transfers and configure the same resource on both linked maps. Set Out on the source and In on the destination. Targets protect the sender's reserve and cap incoming shipments for automatic transfers.
 
-## 示意圖與全套貼圖預覽 / Schematics & Texture Showcase
+## 示意圖與全套裝備型錄 / Schematics & Equipment Showcase (v2.1.5)
 
-### 六階單核心原地無損升級路線 / 6-Tier Single-Core Upgrade Progression
-![6-Tier Core Progression](docs/images/01_CoreProgression.png)
+### 01 / Storage Cores, D0 Atomic Ledger & O(1) Engine
+![Storage Cores & Atomic Ledger](docs/images/promo/01_Cores_And_Storage.png)
 
-### D0 兩階段原子帳本與全物流架構 / D0 Atomic Ledger & Full Logistics Architecture
-![System Architecture](docs/images/02_SystemArchitecture.png)
+### 02 / Auto-Crafting, 1x1 Nutrient Synthesizer & Relic Biochips
+![Auto-Crafting, Nutrition & Biochips](docs/images/promo/02_Automation_And_Implants.png)
 
-### 全套現役失能機關風格貼圖與 v1.9 新系統示意圖 / Active DMS Asset Catalogue & v1.9 Showcases
-![All Active DMS-Styled Textures](docs/images/03_TextureGallery.png)
-![Auto-Fabrication Pipeline](docs/images/04_AutoCrafting_Pipeline.png)
-![Cryo Thermal & Icebox Paste](docs/images/05_Thermal_And_IceboxPaste.png)
-![v1.8-v1.9 New Assets & QoL](docs/images/06_v190_NewAssets_Gallery.png)
+### 03 / Trade-Table Interface & 20+ Zero-Dependency Soft Bridges
+![Interface & Mod Compatibility](docs/images/promo/03_Interface_And_Compatibility.png)
+
+### 04 / Complete In-Game Equipment & Asset Catalogue
+![Equipment & Asset Catalogue](docs/images/promo/04_Equipment_Catalogue.png)
 
 ---
 
