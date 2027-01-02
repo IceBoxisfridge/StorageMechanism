@@ -15,7 +15,7 @@ namespace StorageMechanism
     {
         private static void Postfix(Thing thing, Pawn pawn, bool forced, ref bool __result)
         {
-            if (__result || thing == null || pawn == null || thing is Blueprint_Install || !(thing is IConstructible c))
+            if (__result || thing == null || pawn == null || !(thing is IConstructible c))
             {
                 return;
             }
@@ -30,14 +30,42 @@ namespace StorageMechanism
                 {
                     return;
                 }
+                if (pool.TryGetCachedConstructResult(pawn, thing, forced, out bool cached))
+                {
+                    if (cached)
+                    {
+                        __result = true;
+                        JobFailReason.Clear();
+                    }
+                    return;
+                }
+
                 Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();
                 if (pool.FindNearestTerminal(pawn, thing.Position, maxDanger) == null)
                 {
+                    pool.StoreCachedConstructResult(pawn, thing, forced, false);
                     return;
                 }
+
+                if (thing is Blueprint_Install install)
+                {
+                    Thing mini = install.MiniToInstallOrBuildingToReinstall;
+                    bool ok = mini is MinifiedThing && !mini.Destroyed && !mini.Spawned &&
+                        mini.holdingOwner?.Owner is Building_SMStorageUnit &&
+                        pool.IsStackUsable(mini, pawn) && pool.AvailableToWithdraw(mini, null) >= 1;
+                    pool.StoreCachedConstructResult(pawn, thing, forced, ok);
+                    if (ok)
+                    {
+                        __result = true;
+                        JobFailReason.Clear();
+                    }
+                    return;
+                }
+
                 List<ThingDefCountClass> cost = c.TotalMaterialCost();
                 if (cost == null || cost.Count == 0)
                 {
+                    pool.StoreCachedConstructResult(pawn, thing, forced, false);
                     return;
                 }
 
@@ -51,10 +79,12 @@ namespace StorageMechanism
                     if (needed <= 0) continue;
                     anyNeeded = true;
 
+                    long poolAvail = pool.GetUsableDefSummary(entry.thingDef, pawn).TotalAvail;
                     if (forced)
                     {
-                        if (GetUsablePoolCount(pool, pawn, entry.thingDef, 1L) > 0L)
+                        if (poolAvail > 0L)
                         {
+                            pool.StoreCachedConstructResult(pawn, thing, forced, true);
                             __result = true;
                             JobFailReason.Clear();
                             return;
@@ -62,7 +92,6 @@ namespace StorageMechanism
                         continue;
                     }
 
-                    long poolAvail = GetUsablePoolCount(pool, pawn, entry.thingDef, needed);
                     if (poolAvail >= needed) continue;
 
                     long groundAvail = CountGroundNonForbidden(pawn.Map, pawn, entry.thingDef, needed - poolAvail);
@@ -73,7 +102,9 @@ namespace StorageMechanism
                     }
                 }
 
-                if (anyNeeded && !forced && allSatisfied)
+                bool satisfied = anyNeeded && !forced && allSatisfied;
+                pool.StoreCachedConstructResult(pawn, thing, forced, satisfied);
+                if (satisfied)
                 {
                     __result = true;
                     JobFailReason.Clear();
@@ -94,26 +125,6 @@ namespace StorageMechanism
                 needed = Math.Min(needed, enroute.GetSpaceRemainingWithEnroute(def, pawn));
             }
             return needed > 0 ? needed : 0;
-        }
-
-        private static long GetUsablePoolCount(MapComponent_StoragePool pool, Pawn pawn, ThingDef def, long stopAt)
-        {
-            if (stopAt <= 0L || pool.GetTotalCount(def) <= 0L) return 0L;
-            List<Thing> stacks = pool.GetStacksOfDef(def);
-            if (stacks == null || stacks.Count == 0) return 0L;
-            long total = 0L;
-            for (int i = 0; i < stacks.Count; i++)
-            {
-                Thing s = stacks[i];
-                if (s == null || s.Destroyed || !pool.IsStackUsable(s, pawn)) continue;
-                int avail = pool.AvailableToWithdraw(s, null);
-                if (avail > 0)
-                {
-                    total += avail;
-                    if (total >= stopAt) return total;
-                }
-            }
-            return total;
         }
 
         private static long CountGroundNonForbidden(Map map, Pawn pawn, ThingDef def, long stopAt)

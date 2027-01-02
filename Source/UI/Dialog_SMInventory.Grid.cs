@@ -42,9 +42,13 @@ namespace StorageMechanism
         }
 
         public static bool MatchesQualityThreshold(int itemQualityOrMinusOne, int minQualityThreshold)
+            => MatchesQualityFilter(itemQualityOrMinusOne, minQualityThreshold, exactMatch: false);
+
+        public static bool MatchesQualityFilter(int itemQualityOrMinusOne, int qualityFilter, bool exactMatch)
         {
-            if (minQualityThreshold < 0) return true;
-            return itemQualityOrMinusOne >= minQualityThreshold;
+            if (qualityFilter < 0) return true;
+            if (itemQualityOrMinusOne < 0) return false;
+            return exactMatch ? itemQualityOrMinusOne == qualityFilter : itemQualityOrMinusOne >= qualityFilter;
         }
     }
 
@@ -62,6 +66,7 @@ namespace StorageMechanism
 
         private static bool IsViewGrid => StorageMechanismMod.Settings?.vaultViewGrid == true;
         private static int ActiveQualityMin => StorageMechanismMod.Settings != null ? StorageMechanismMod.Settings.vaultQualityMin : -1;
+        private static bool ActiveQualityExact => StorageMechanismMod.Settings?.vaultQualityExact == true;
         private static string ActiveModFilter => StorageMechanismMod.Settings?.vaultModFilter ?? string.Empty;
 
         internal static string GetModSourceId(ThingDef def)
@@ -174,6 +179,16 @@ namespace StorageMechanism
             ResetRowOrder();
         }
 
+        internal void ToggleQualityExactMode()
+        {
+            if (StorageMechanismMod.Settings != null)
+            {
+                StorageMechanismMod.Settings.vaultQualityExact = !StorageMechanismMod.Settings.vaultQualityExact;
+                StorageMechanismMod.Settings.Write();
+            }
+            ResetRowOrder();
+        }
+
         internal void SetViewGridMode(bool grid)
         {
             if (StorageMechanismMod.Settings != null)
@@ -182,109 +197,6 @@ namespace StorageMechanism
                 StorageMechanismMod.Settings.Write();
             }
             scrollPos = Vector2.zero;
-        }
-
-        private bool HasAnyActiveFilter()
-            => category != SMBatchEjectCategory.All ||
-               quickFilter != SMInventoryQuickFilter.None ||
-               !string.IsNullOrEmpty(ActiveModFilter) ||
-               ActiveQualityMin >= 0 ||
-               !string.IsNullOrEmpty(searchText);
-
-        private void DrawQuickFilterCapsuleBar(Rect rect)
-        {
-            float x = rect.x;
-            float y = rect.y;
-            float h = rect.height;
-            float right = rect.xMax;
-
-            // Right-aligned: View mode toggle [List | Grid] + optional [Reset]
-            bool gridMode = IsViewGrid;
-            float modeBtnW = 54f;
-            right -= modeBtnW;
-            if (SMDialogControls.Choice(new Rect(right, y, modeBtnW, h),
-                "SM_ViewModeGrid".Translate(), gridMode, "SM_ViewModeGridTip".Translate()))
-            {
-                UI.UnfocusCurrentControl();
-                if (!gridMode) SetViewGridMode(true);
-            }
-            right -= (modeBtnW + 2f);
-            if (SMDialogControls.Choice(new Rect(right, y, modeBtnW, h),
-                "SM_ViewModeList".Translate(), !gridMode, "SM_ViewModeListTip".Translate()))
-            {
-                UI.UnfocusCurrentControl();
-                if (gridMode) SetViewGridMode(false);
-            }
-
-            if (HasAnyActiveFilter())
-            {
-                right -= 54f;
-                if (Widgets.ButtonText(new Rect(right, y, 48f, h), "SM_FilterResetShort".Translate()))
-                {
-                    UI.UnfocusCurrentControl();
-                    category = SMBatchEjectCategory.All;
-                    quickFilter = SMInventoryQuickFilter.None;
-                    searchText = string.Empty;
-                    if (StorageMechanismMod.Settings != null)
-                    {
-                        StorageMechanismMod.Settings.vaultModFilter = string.Empty;
-                        StorageMechanismMod.Settings.vaultQualityMin = -1;
-                        StorageMechanismMod.Settings.Write();
-                    }
-                    ResetRowOrder();
-                }
-            }
-
-            // Left-aligned: Source Mod dropdown capsule
-            float modBtnW = Mathf.Min(196f, Mathf.Max(120f, right - x - 246f));
-            bool modActive = !string.IsNullOrEmpty(ActiveModFilter);
-            string modLabel = "SM_ModFilterPrefix".Translate(ResolveActiveModDisplayName().Truncate(modBtnW - 44f)).ToString();
-            if (SMDialogControls.Choice(new Rect(x, y, modBtnW, h), modLabel, modActive, "SM_ModFilterTip".Translate()))
-            {
-                UI.UnfocusCurrentControl();
-                OpenModFilterMenu();
-            }
-            x += modBtnW + 8f;
-
-            // Middle: Quality threshold capsule strip (All / Good+ / Excellent+ / Masterwork+ / Legendary)
-            int curQ = ActiveQualityMin;
-            float availQWidth = right - x - 6f;
-            float pillW = Mathf.Min(54f, Mathf.Max(34f, (availQWidth - 12f) / 5f));
-            DrawQualityPill(new Rect(x, y, pillW, h), -1, curQ, "SM_QualFilterAll", Color.white); x += pillW + 3f;
-            DrawQualityPill(new Rect(x, y, pillW, h), (int)QualityCategory.Good, curQ, "SM_QualFilterGood", SMInventoryVisuals.GetQualityColor(QualityCategory.Good)); x += pillW + 3f;
-            DrawQualityPill(new Rect(x, y, pillW, h), (int)QualityCategory.Excellent, curQ, "SM_QualFilterExcellent", SMInventoryVisuals.GetQualityColor(QualityCategory.Excellent)); x += pillW + 3f;
-            DrawQualityPill(new Rect(x, y, pillW, h), (int)QualityCategory.Masterwork, curQ, "SM_QualFilterMasterwork", SMInventoryVisuals.GetQualityColor(QualityCategory.Masterwork)); x += pillW + 3f;
-            DrawQualityPill(new Rect(x, y, pillW, h), (int)QualityCategory.Legendary, curQ, "SM_QualFilterLegendary", SMInventoryVisuals.GetQualityColor(QualityCategory.Legendary));
-        }
-
-        private void DrawQualityPill(Rect rect, int threshold, int current, string labelKey, Color tint)
-        {
-            bool active = current == threshold;
-            Color prev = GUI.color;
-            if (active && threshold >= 0) GUI.color = tint;
-            if (SMDialogControls.Choice(rect, labelKey.Translate(), active, "SM_QualFilterTip".Translate()))
-            {
-                UI.UnfocusCurrentControl();
-                SetQualityMinFilter(threshold);
-            }
-            GUI.color = prev;
-        }
-
-        private void OpenModFilterMenu()
-        {
-            string cur = ActiveModFilter;
-            List<FloatMenuOption> opts = new List<FloatMenuOption>(cachedModSources.Count + 1);
-            opts.Add(new FloatMenuOption((string.IsNullOrEmpty(cur) ? "* " : "") + "SM_ModFilterAll".Translate(),
-                () => SetModFilter(string.Empty)));
-            for (int i = 0; i < cachedModSources.Count; i++)
-            {
-                ModSourceOption opt = cachedModSources[i];
-                string mark = string.Equals(cur, opt.PackageId, StringComparison.OrdinalIgnoreCase) ? "* " : "";
-                string capturedId = opt.PackageId;
-                opts.Add(new FloatMenuOption(mark + opt.DisplayName + " (" + opt.KindCount + ")",
-                    () => SetModFilter(capturedId)));
-            }
-            Find.WindowStack.Add(new FloatMenu(opts));
         }
 
         private void DrawGridView(Rect listOutRect, MapComponent_StoragePool pool, ref DisplayRow selectedRow, ref bool refreshNeeded)

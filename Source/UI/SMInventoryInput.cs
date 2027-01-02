@@ -293,10 +293,11 @@ namespace StorageMechanism
         public static readonly Color KeepGold = new Color(0.95f, 0.80f, 0.35f);
         public static readonly Color SellLime = new Color(0.55f, 0.88f, 0.48f);
 
-        private static readonly Color QualityPoor = new Color(0.68f, 0.70f, 0.72f);
-        private static readonly Color QualityGood = new Color(0.84f, 0.96f, 0.86f);
+        private static readonly Color QualityAwful = new Color(0.84f, 0.54f, 0.50f);
+        private static readonly Color QualityPoor = new Color(0.78f, 0.68f, 0.56f);
+        private static readonly Color QualityGood = new Color(0.74f, 0.96f, 0.78f);
         private static readonly Color QualityExcellent = new Color(0.46f, 0.86f, 1.00f);
-        private static readonly Color QualityMasterwork = new Color(0.76f, 0.62f, 1.00f);
+        private static readonly Color QualityMasterwork = new Color(0.80f, 0.64f, 1.00f);
         private static readonly Color QualityLegendary = new Color(1.00f, 0.80f, 0.30f);
 
         private static readonly Color BarBg = new Color(0.08f, 0.11f, 0.14f, 0.92f);
@@ -306,7 +307,7 @@ namespace StorageMechanism
         {
             switch (quality)
             {
-                case QualityCategory.Awful:
+                case QualityCategory.Awful: return QualityAwful;
                 case QualityCategory.Poor: return QualityPoor;
                 case QualityCategory.Good: return QualityGood;
                 case QualityCategory.Excellent: return QualityExcellent;

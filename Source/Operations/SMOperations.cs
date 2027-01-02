@@ -73,7 +73,16 @@ namespace StorageMechanism
         public List<int> remaining = new List<int>();
         public List<string> escape = new List<string>();
 
-        public SMDirective Get(string key) => rules.Find(x => x.item == key);
+        public SMDirective Get(string key)
+        {
+            if (key == null || rules == null) return null;
+            for (int i = 0; i < rules.Count; i++)
+            {
+                SMDirective d = rules[i];
+                if (d != null && d.item == key) return d;
+            }
+            return null;
+        }
         public SMDirective Ensure(string key)
         {
             var r = Get(key);
@@ -82,9 +91,16 @@ namespace StorageMechanism
         }
         public SMOfficer Member(int id, bool add = false)
         {
-            var r = officers.Find(x => x.pawnId == id);
-            if (r == null && add) { r = new SMOfficer { pawnId = id }; officers.Add(r); }
-            return r;
+            if (officers != null)
+            {
+                for (int i = 0; i < officers.Count; i++)
+                {
+                    SMOfficer o = officers[i];
+                    if (o != null && o.pawnId == id) return o;
+                }
+            }
+            if (add) { var r = new SMOfficer { pawnId = id }; officers.Add(r); return r; }
+            return null;
         }
         public void RemoveKit(int index)
         {
@@ -150,7 +166,7 @@ namespace StorageMechanism
         private SMOperations ops = new SMOperations();
         public SMOperations Ops => ops;
         internal int Clock => Find.TickManager?.TicksGame ?? 0;
-        internal int Tech => units.Where(x => x != null && x.IsActive && x.IsCore).Select(x => x.Tier).DefaultIfEmpty(0).Max();
+        internal int Tech => MaxActiveCoreTier;
         internal bool Operational => map != null && !map.Disposed && AllowsAutoWithdraw && ActiveUnitCount > 0;
         internal void ExposeOps()
         {
@@ -158,9 +174,7 @@ namespace StorageMechanism
             ops ??= new SMOperations();
         }
 
-        internal bool Pinned(Thing t) => ops != null && t != null &&
-            ((ops.pins.Count != 0 && ops.pins.Contains(t.thingIDNumber)) ||
-             (ops.rules.Count != 0 && ops.Get(t.def?.defName)?.locked == true));
+        internal bool Pinned(Thing t) => IsPinnedFast(t);
 
         // Allocate the reserve exactly once across usable stacks. Ignore any
         // already claimed quantities and invalidate on both kinds of revision.
@@ -186,7 +200,7 @@ namespace StorageMechanism
             if (ops == null || item == null) return available;
             if (Pinned(item)) return 0;
             if (item.def?.defName != "Silver" || ops.rules.Count == 0) return available;
-            int keep = ops.Get("Silver")?.keep ?? 0;
+            int keep = GetSilverKeepFast();
             if (keep < 1) return available;
             if (Revision != cashRevision || ReservationRevision != claimRevision || keep != cashFloor)
             {

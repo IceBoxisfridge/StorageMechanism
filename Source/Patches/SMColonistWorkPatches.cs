@@ -41,6 +41,26 @@ namespace StorageMechanism
                 {
                     return;
                 }
+                if (c is Blueprint_Install install)
+                {
+                    Thing mini = install.MiniToInstallOrBuildingToReinstall;
+                    if (mini is MinifiedThing && !mini.Destroyed && !mini.Spawned &&
+                        mini.holdingOwner?.Owner is Building_SMStorageUnit &&
+                        pool.IsStackUsable(mini, pawn) && pool.AvailableToWithdraw(mini, null) >= 1 &&
+                        pawn.carryTracker.AvailableStackSpace(mini.def) >= 1)
+                    {
+                        ISMTerminal installTerm = pool.FindNearestTerminal(pawn, target.Position, maxDanger);
+                        if (installTerm != null)
+                        {
+                            Job installJob = JobMaker.MakeJob(SMJobDefOf.SM_DeliverConstruction, installTerm.AsBuilding, target, mini);
+                            installJob.count = 1;
+                            installJob.haulMode = HaulMode.ToContainer;
+                            JobFailReason.Clear();
+                            __result = installJob;
+                        }
+                    }
+                    return;
+                }
                 List<ThingDefCountClass> cost = c.TotalMaterialCost();
                 if (cost == null || cost.Count == 0)
                 {

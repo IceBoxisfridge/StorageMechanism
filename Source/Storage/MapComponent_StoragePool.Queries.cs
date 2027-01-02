@@ -11,14 +11,33 @@ namespace StorageMechanism
     // stack usability & availability, and terminal/stack lookups for job givers.
     public sealed partial class MapComponent_StoragePool
     {
+        private readonly Stack<List<Thing>> reusableBuckets = new Stack<List<Thing>>(32);
+        private int cachedActiveUnitCount;
+        private int cachedActiveCoreCount;
+        private bool cachedHasInfiniteCapacity;
+        private int cachedMaxCoreTier;
+
         public void EnsureIndex()
         {
             if (!indexDirty)
             {
                 return;
             }
+            foreach (KeyValuePair<ThingDef, List<Thing>> kv in stacksByDef)
+            {
+                List<Thing> oldBucket = kv.Value;
+                if (oldBucket != null)
+                {
+                    oldBucket.Clear();
+                    if (reusableBuckets.Count < 256) reusableBuckets.Push(oldBucket);
+                }
+            }
             stacksByDef.Clear();
             countsByDef.Clear();
+            cachedActiveUnitCount = 0;
+            cachedActiveCoreCount = 0;
+            cachedHasInfiniteCapacity = false;
+            cachedMaxCoreTier = 0;
 
             for (int u = 0; u < units.Count; u++)
             {
@@ -27,6 +46,14 @@ namespace StorageMechanism
                 {
                     continue;
                 }
+                cachedActiveUnitCount++;
+                if (unit.IsCore)
+                {
+                    cachedActiveCoreCount++;
+                    if (unit.Tier > cachedMaxCoreTier) cachedMaxCoreTier = unit.Tier;
+                }
+                if (unit.IsInfiniteCapacity) cachedHasInfiniteCapacity = true;
+
                 ThingOwner<Thing> container = unit.InnerContainer;
                 for (int i = 0; i < container.Count; i++)
                 {
@@ -37,7 +64,7 @@ namespace StorageMechanism
                     }
                     if (!stacksByDef.TryGetValue(item.def, out List<Thing> bucket))
                     {
-                        bucket = new List<Thing>(4);
+                        bucket = reusableBuckets.Count > 0 ? reusableBuckets.Pop() : new List<Thing>(4);
                         stacksByDef.Add(item.def, bucket);
                     }
                     bucket.Add(item);
@@ -48,11 +75,11 @@ namespace StorageMechanism
             indexDirty = false;
         }
 
-        public int ActiveUnitCount { get { int c = 0; for (int i = 0; i < units.Count; i++) if (units[i] != null && units[i].IsActive) c++; return c; } }
+        public int ActiveUnitCount { get { EnsureIndex(); return cachedActiveUnitCount; } }
 
         public int AcceptingUnitCount { get { int c = 0; for (int i = 0; i < units.Count; i++) { Building_SMStorageUnit u = units[i]; if (u != null && u.IsActive && u.InnerContainer != null && !u.IsForbidden(Faction.OfPlayer)) c++; } return c; } }
 
-        public int ActiveCoreCount { get { int c = 0; for (int i = 0; i < units.Count; i++) if (units[i] != null && units[i].IsActive && units[i].IsCore) c++; return c; } }
+        public int ActiveCoreCount { get { EnsureIndex(); return cachedActiveCoreCount; } }
 
         public bool HasActiveCore => ActiveCoreCount > 0;
 
@@ -60,7 +87,9 @@ namespace StorageMechanism
 
         public bool HasAnyActiveTerminal => ActiveTerminalCount > 0;
 
-        public bool HasInfiniteCapacity { get { for (int i = 0; i < units.Count; i++) if (units[i] != null && units[i].IsActive && units[i].IsInfiniteCapacity) return true; return false; } }
+        public bool HasInfiniteCapacity { get { EnsureIndex(); return cachedHasInfiniteCapacity; } }
+
+        internal int MaxActiveCoreTier { get { EnsureIndex(); return cachedMaxCoreTier; } }
 
         public void GetTotalSlotStats(out long usedSlots, out long totalSlots)
         {
@@ -273,7 +302,7 @@ namespace StorageMechanism
             {
                 return false;
             }
-            if (pawn != null && IsStackForbiddenForPawnLord(stack, pawn))
+            if (pawn != null && MapHasRestrictedLordsNow() && IsStackForbiddenForPawnLord(stack, pawn))
             {
                 return false;
             }
@@ -342,31 +371,18 @@ namespace StorageMechanism
             {
                 return false;
             }
-            List<Thing> list = GetStacksOfDef(def);
-            if (list == null || list.Count == 0)
-            {
-                return false;
-            }
             ISMTerminal nearest = FindNearestTerminal(pawn, null, maxDanger);
             if (nearest == null)
             {
                 return false;
             }
-            for (int i = 0; i < list.Count; i++)
+            SMDefUsableSummary summary = GetUsableDefSummary(def, pawn);
+            if (summary.LargestStack != null && summary.LargestAvail > 0)
             {
-                Thing s = list[i];
-                if (!IsStackUsable(s, pawn))
-                {
-                    continue;
-                }
-                int avail = AvailableToWithdraw(s, null);
-                if (avail > 0)
-                {
-                    terminal = nearest;
-                    foundStack = s;
-                    foundAvail = avail;
-                    return true;
-                }
+                terminal = nearest;
+                foundStack = summary.LargestStack;
+                foundAvail = summary.LargestAvail;
+                return true;
             }
             return false;
         }
@@ -417,7 +433,7 @@ namespace StorageMechanism
                     {
                         continue;
                     }
-                    int avail = AvailableToWithdraw(s, null);
+                    int avail = AvailableToWithdrawPrechecked(s);
                     if (avail <= 0)
                     {
                         continue;

@@ -6,5 +6,5 @@
 	"previewfile"		"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\StorageMechanism\About\Preview.png"
 	"visibility"		"0"
 	"title"		"儲能機關 The Storage Mechanism"
-	"changenote"		"v2.1.4 (統合 v2.1.2-2.1.4) 建造選材與 Replace Stuff 識別全倉建材、修復通訊台白銀預留與 GTG/CeleTech 交易、修復 Odyssey 真空核心與多趟原子加油、新增 Vehicle Framework 與 Equip Manager 軟橋接、加速購物車與修正晶片冷卻"
+	"changenote"		"v2.1.5 多層 O(1) 熱路徑快取＋編譯 IL 委託效能引擎；通用自動找物放大器與釀酒桶／霧化機／機械載體／運輸艙與傳送門／空手武器 5 項直連；迷你建築安裝、Universal Blueprints、VCE、Shared Tools 與 Livestock Automation 相容；機兵整備改裝架嚴格過濾與自動維修強化；核心全 7 階原版品質分級＋交易清單式多欄取物介面"
 }

@@ -10,24 +10,24 @@ namespace StorageMechanism
 {
     // Zero-hard-dependency soft-reflection bridge for Vehicle Framework manual & automatic
     // colonist refueling (Vehicles.WorkGiver_RefuelVehicle / Vehicles.CompFueledTravel).
-    // Reuses existing SMJobDefOf.SM_DeliverRefuel (zero new JobDefs or save fields).
+    // Uses compiled SMFastReflect delegates for native-speed zero-boxing property/method access.
     internal static class Compat_VehicleRefuel
     {
         private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         private static bool active;
         private static Type vehiclePawnType;
-        private static PropertyInfo compFueledTravelProp;
-        private static FieldInfo vehiclePatherField;
-        private static PropertyInfo patherMovingProp;
-        private static PropertyInfo fueledPropsProp;
-        private static FieldInfo fuelTypeField;
-        private static PropertyInfo electricPoweredProp;
-        private static PropertyInfo fullTankProp;
-        private static PropertyInfo fuelLeakingProp;
-        private static PropertyInfo shouldAutoRefuelProp;
-        private static PropertyInfo fuelCountToFullProp;
-        private static MethodInfo refuelListMethod;
+        private static Func<object, object> getCompFueledTravel;
+        private static Func<object, object> getVehiclePather;
+        private static Func<object, bool> getPatherMoving;
+        private static Func<object, object> getFueledProps;
+        private static Func<object, ThingDef> getFuelType;
+        private static Func<object, bool> getElectricPowered;
+        private static Func<object, bool> getFullTank;
+        private static Func<object, bool> getFuelLeaking;
+        private static Func<object, bool> getShouldAutoRefuel;
+        private static Func<object, int> getFuelCountToFull;
+        private static FastInvokeHandler invokeRefuelList;
 
         internal static void TryApply(Harmony harmony)
         {
@@ -39,23 +39,35 @@ namespace StorageMechanism
                 Type compType = AccessTools.TypeByName("Vehicles.CompFueledTravel");
                 if (vehiclePawnType == null || wgType == null || compType == null) return;
 
-                compFueledTravelProp = vehiclePawnType.GetProperty("CompFueledTravel", AnyInstance);
-                vehiclePatherField = vehiclePawnType.GetField("vehiclePather", AnyInstance);
-                patherMovingProp = vehiclePatherField?.FieldType.GetProperty("Moving", AnyInstance);
-                fueledPropsProp = compType.GetProperty("Props", AnyInstance);
-                fuelTypeField = fueledPropsProp?.PropertyType.GetField("fuelType", AnyInstance);
-                electricPoweredProp = fueledPropsProp?.PropertyType.GetProperty("ElectricPowered", AnyInstance);
-                fullTankProp = compType.GetProperty("FullTank", AnyInstance);
-                fuelLeakingProp = compType.GetProperty("FuelLeaking", AnyInstance);
-                shouldAutoRefuelProp = compType.GetProperty("ShouldAutoRefuelNow", AnyInstance);
-                fuelCountToFullProp = compType.GetProperty("FuelCountToFull", AnyInstance);
-                refuelListMethod = compType.GetMethod("Refuel", AnyInstance, null, new[] { typeof(List<Thing>) }, null);
+                PropertyInfo compProp = vehiclePawnType.GetProperty("CompFueledTravel", AnyInstance);
+                FieldInfo patherField = vehiclePawnType.GetField("vehiclePather", AnyInstance);
+                PropertyInfo movingProp = patherField?.FieldType.GetProperty("Moving", AnyInstance);
+                PropertyInfo propsProp = compType.GetProperty("Props", AnyInstance);
+                FieldInfo fuelField = propsProp?.PropertyType.GetField("fuelType", AnyInstance);
+                PropertyInfo elecProp = propsProp?.PropertyType.GetProperty("ElectricPowered", AnyInstance);
+                PropertyInfo fullProp = compType.GetProperty("FullTank", AnyInstance);
+                PropertyInfo leakProp = compType.GetProperty("FuelLeaking", AnyInstance);
+                PropertyInfo autoProp = compType.GetProperty("ShouldAutoRefuelNow", AnyInstance);
+                PropertyInfo countProp = compType.GetProperty("FuelCountToFull", AnyInstance);
+                MethodInfo refuelMethod = compType.GetMethod("Refuel", AnyInstance, null, new[] { typeof(List<Thing>) }, null);
 
                 MethodInfo canRefuel = AccessTools.Method(wgType, "CanRefuel", new[] { typeof(Pawn), vehiclePawnType, typeof(bool) });
                 MethodInfo jobOnThing = AccessTools.Method(wgType, "JobOnThing", new[] { typeof(Pawn), typeof(Thing), typeof(bool) });
 
-                if (compFueledTravelProp == null || fueledPropsProp == null || fuelTypeField == null ||
-                    fullTankProp == null || fuelCountToFullProp == null || refuelListMethod == null ||
+                getCompFueledTravel = SMFastReflect.CompilePropertyGetter<object>(compProp);
+                getVehiclePather = SMFastReflect.CompileFieldGetter<object>(patherField);
+                getPatherMoving = SMFastReflect.CompilePropertyGetter<bool>(movingProp);
+                getFueledProps = SMFastReflect.CompilePropertyGetter<object>(propsProp);
+                getFuelType = SMFastReflect.CompileFieldGetter<ThingDef>(fuelField);
+                getElectricPowered = SMFastReflect.CompilePropertyGetter<bool>(elecProp);
+                getFullTank = SMFastReflect.CompilePropertyGetter<bool>(fullProp);
+                getFuelLeaking = SMFastReflect.CompilePropertyGetter<bool>(leakProp);
+                getShouldAutoRefuel = SMFastReflect.CompilePropertyGetter<bool>(autoProp);
+                getFuelCountToFull = SMFastReflect.CompilePropertyGetter<int>(countProp);
+                invokeRefuelList = SMFastReflect.CompileMethod(refuelMethod);
+
+                if (getCompFueledTravel == null || getFueledProps == null || getFuelType == null ||
+                    getFullTank == null || getFuelCountToFull == null || invokeRefuelList == null ||
                     canRefuel == null || jobOnThing == null)
                 {
                     return;
@@ -64,7 +76,7 @@ namespace StorageMechanism
                 harmony.Patch(canRefuel, postfix: new HarmonyMethod(typeof(Compat_VehicleRefuel), nameof(CanRefuelVehicle_Postfix)));
                 harmony.Patch(jobOnThing, postfix: new HarmonyMethod(typeof(Compat_VehicleRefuel), nameof(JobOnVehicle_Postfix)));
                 active = true;
-                Log.Message("[StorageMechanism] Vehicle Framework manual/auto refuel bridge enabled.");
+                Log.Message("[StorageMechanism] Vehicle Framework manual/auto refuel bridge enabled (fast delegates).");
             }
             catch (Exception ex)
             {
@@ -75,10 +87,10 @@ namespace StorageMechanism
         private static bool IsMoving(Thing target)
         {
             if (target is Pawn p && p.pather != null && p.pather.Moving) return true;
-            if (vehiclePatherField != null && patherMovingProp != null)
+            if (getVehiclePather != null && getPatherMoving != null)
             {
-                object vp = vehiclePatherField.GetValue(target);
-                if (vp != null && patherMovingProp.GetValue(vp, null) is bool moving && moving) return true;
+                object vp = getVehiclePather(target);
+                if (vp != null && getPatherMoving(vp)) return true;
             }
             return false;
         }
@@ -87,9 +99,9 @@ namespace StorageMechanism
         {
             if (!active || target == null || target.Destroyed || !target.Spawned) return false;
             if (!vehiclePawnType.IsInstanceOfType(target) || IsMoving(target)) return false;
-            object comp = compFueledTravelProp.GetValue(target, null);
+            object comp = getCompFueledTravel(target);
             if (comp == null) return false;
-            if (fuelLeakingProp != null && fuelLeakingProp.GetValue(comp, null) is bool leaking && leaking) return false;
+            if (getFuelLeaking != null && getFuelLeaking(comp)) return false;
             return true;
         }
 
@@ -101,15 +113,15 @@ namespace StorageMechanism
             if (!IsValidRefuelTarget(target)) return false;
             try
             {
-                object comp = compFueledTravelProp.GetValue(target, null);
+                object comp = getCompFueledTravel(target);
                 if (comp == null) return false;
-                object props = fueledPropsProp.GetValue(comp, null);
+                object props = getFueledProps(comp);
                 if (props == null) return false;
-                if (electricPoweredProp != null && electricPoweredProp.GetValue(props, null) is bool elec && elec) return false;
-                fuelDef = fuelTypeField.GetValue(props) as ThingDef;
+                if (getElectricPowered != null && getElectricPowered(props)) return false;
+                fuelDef = getFuelType(props);
                 if (fuelDef == null) return false;
-                isFull = fullTankProp.GetValue(comp, null) is bool full && full;
-                needed = fuelCountToFullProp.GetValue(comp, null) is int n ? n : 0;
+                isFull = getFullTank(comp);
+                needed = getFuelCountToFull(comp);
                 return true;
             }
             catch (Exception ex)
@@ -124,9 +136,9 @@ namespace StorageMechanism
             if (!IsValidRefuelTarget(target) || fuelThings == null || fuelThings.Count == 0) return false;
             try
             {
-                object comp = compFueledTravelProp.GetValue(target, null);
+                object comp = getCompFueledTravel(target);
                 if (comp == null) return false;
-                refuelListMethod.Invoke(comp, new object[] { fuelThings });
+                invokeRefuelList(comp, fuelThings);
                 return true;
             }
             catch (Exception ex)
@@ -156,8 +168,8 @@ namespace StorageMechanism
             if (!TryReadVehicleFuelState(vehicle, out bool isFull, out int needed, out ThingDef fuelDef)) return false;
             if (isFull || needed <= 0 || fuelDef == null) return false;
 
-            object comp = compFueledTravelProp.GetValue(vehicle, null);
-            bool shouldAuto = shouldAutoRefuelProp == null || (shouldAutoRefuelProp.GetValue(comp, null) is bool sa && sa);
+            object comp = getCompFueledTravel(vehicle);
+            bool shouldAuto = getShouldAutoRefuel == null || getShouldAutoRefuel(comp);
             if (!forced && !shouldAuto) return false;
 
             Danger maxDanger = forced || FloatMenuMakerMap.makingFor == pawn ? Danger.Deadly : pawn.NormalMaxDanger();

@@ -149,7 +149,11 @@ namespace StorageMechanism
                 return;
             }
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
-            if (pool != null && SMFeatureGate.Odyssey)
+            if (pool == null)
+            {
+                return;
+            }
+            if (SMFeatureGate.Odyssey && pool.HasRegisteredTerminals)
             {
                 IReadOnlyList<ISMTerminal> terms = pool.Terminals;
                 for (int i = 0; i < terms.Count; i++)
@@ -161,6 +165,10 @@ namespace StorageMechanism
                         return;
                     }
                 }
+            }
+            if (!pool.HasRegisteredHoppers)
+            {
+                return;
             }
             List<Thing> things = c.GetThingList(map);
             for (int i = 0; i < things.Count; i++)

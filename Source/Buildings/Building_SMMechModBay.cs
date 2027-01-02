@@ -27,6 +27,7 @@ namespace StorageMechanism
         private bool autoRepairEnabled = true;
         private bool dockedForAutoRepair;
         private bool isRepairingNow;
+        private int autoRepairStallSteps;
         private float lastRepairHealthPct = 1f;
 
         public bool IsPowered => (powerComp == null || powerComp.PowerOn) && (flickComp == null || flickComp.SwitchIsOn);
@@ -97,23 +98,10 @@ namespace StorageMechanism
         {
             base.Tick();
             if (!Spawned || Map == null) return;
-            if (needsPostLoadReservationRestore)
-            {
-                needsPostLoadReservationRestore = false;
-                RestoreReservationsAfterLoad();
-            }
-            if (this.IsHashIntervalTick(15))
-            {
-                TickBayRepair();
-            }
-            if (this.IsHashIntervalTick(SMMechModBayRules.DockMaintenanceIntervalTicks))
-            {
-                MaintainDockAndReservations();
-            }
-            if (this.IsHashIntervalTick(120) && autoRepairEnabled && IsActive && !HasDockedMech)
-            {
-                SMMechBayAutoRepair.TryDispatchAutoRepair(this);
-            }
+            if (needsPostLoadReservationRestore) { needsPostLoadReservationRestore = false; RestoreReservationsAfterLoad(); }
+            if (this.IsHashIntervalTick(15)) TickBayRepair();
+            if (this.IsHashIntervalTick(SMMechModBayRules.DockMaintenanceIntervalTicks)) MaintainDockAndReservations();
+            if (this.IsHashIntervalTick(60) && autoRepairEnabled && IsActive && !HasDockedMech) SMMechBayAutoRepair.TryDispatchAutoRepair(this);
         }
 
         private void TickBayRepair()
@@ -126,11 +114,13 @@ namespace StorageMechanism
             }
             bool worked = SMMechBayAutoRepair.StepRepair(this, dockedMech, out lastRepairHealthPct);
             isRepairingNow = worked;
+            if (worked) autoRepairStallSteps = 0;
             if (powerComp != null) powerComp.PowerOutput = -(worked ? RepairPowerWatts : IdlePowerWatts);
 
-            if (dockedForAutoRepair && !worked && !SMMechBayAutoRepair.NeedsRepair(dockedMech, out _) && PendingOrderCount == 0)
+            if (dockedForAutoRepair && !worked && PendingOrderCount == 0)
             {
-                UndockMech("auto_repair_done", true);
+                if (!SMMechBayAutoRepair.NeedsRepair(dockedMech, out _)) UndockMech("auto_repair_done", true);
+                else if (++autoRepairStallSteps >= 3) { SMMechBayAutoRepair.MarkRepairStalled(dockedMech); UndockMech("auto_repair_stalled", true); }
             }
         }
 
@@ -170,6 +160,7 @@ namespace StorageMechanism
             }
             dockedMech = mech;
             dockedForAutoRepair = forAutoRepair;
+            autoRepairStallSteps = 0;
             MapComponent_StoragePool.Get(Map)?.RecordAudit(SMAuditKind.MechModBay, mech.def?.defName, 1, "dock:" + mech.LabelShort);
             return true;
         }
@@ -181,6 +172,7 @@ namespace StorageMechanism
             dockedMech = null;
             dockedForAutoRepair = false;
             isRepairingNow = false;
+            autoRepairStallSteps = 0;
             if (powerComp != null) powerComp.PowerOutput = -IdlePowerWatts;
             ClearAllOrdersAndReleaseReservations();
 
@@ -233,6 +225,10 @@ namespace StorageMechanism
             int avail = pool.AvailableToWithdraw(poolStack, null);
             bool alreadyQueued = IsItemAlreadyQueued(poolStack);
             if (!SMMechModBayRules.CanQueueOrder(IsActive, HasDockedMech, pool.AllowsAutoWithdraw, PendingOrderCount, avail, alreadyQueued, out failReasonKey))
+            {
+                return false;
+            }
+            if (!SMMechModSwapEngine.CanInstallForPreview(dockedMech, poolStack, classified, out failReasonKey))
             {
                 return false;
             }

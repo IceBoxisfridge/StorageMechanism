@@ -762,8 +762,8 @@
   <SM_WhatsNewTips>Tips &amp; hotkeys</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>Latest Release  v{0}  (Updated: {1})</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>Recent Dated Releases</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.1.4 -->
-  <SM_WhatsNewHighlights>Stored Build Materials &amp; Replace Stuff|Vanilla build menus, compatible modded buildings, and Replace Stuff now list eligible materials stored entirely inside active vaults.\nOrbital Trade Silver, GTG &amp; CeleTech|Fixed double-counted silver reservations and exception orphan recovery; added GTG Trader Core (HomeArea/FullMap) silver &amp; item visibility and CeleTech shuttle direct deposit.\nVacuum Core, Multi-Trip Atomic Refuel &amp; Vehicles|Fixed Odyssey vacuum cores blocking terminal withdrawals; added multi-stack/multi-trip atomic refueling, VGE box-refuel guard, and Vehicle Framework manual/auto refueling.\nEquip Manager, Cart &amp; Chip Polish|Added [DR] Dream's Equip Manager soft bridge with D0 rollback, faster batch cart withdrawals, post-ingestion chip cooldowns, and unrestricted manual synthesized meal pickup.</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.5 -->
+  <SM_WhatsNewHighlights>Multi-tier O1 hot-path cache and compiled IL reflection engine, plus Blueprint_Install, Universal Blueprints, VCE, Shared Tools and Livestock Automation bridges</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>Build Your First Core &amp; Hopper | Research Field Electromechanical Storage, build a Prototype Sorting Core and an Intake Hopper, and power both. The core acts as a withdrawal point immediately and upgrades in-place all the way to the infinite Eternal Void Core.\nSet Map-Wide Intake Filter | Open Storage Filter on the Main Core to control what every hopper on the map accepts and at what hauling priority; stored food freezes freshness indefinitely.\nOpen the Unified Control Hub | Press I or U (or click "Storage" on the main bar) to open or close the hub; hold Shift if a selected building shares the key. Use the left sidebar for Inventory, Nutrition, Factory, Wallet &amp; Black Market, Chips, and Cross-Map Logistics.\nExpand Terminals &amp; Automation | At Stage II, place Wall Terminals and 10W Floor Anchors beside workbenches, hospitals, and dining rooms. At Stage III, place Auto-Fabrication Terminals on bench chair spots (including Mines 2.0, Rimefeller, and DMS Sealed-Automatroid Constructors) with a Mainframe Server.\nLock Meals &amp; Enable Life-Support Chips | Build a Nutrient Matter Synthesizer, lock your preferred main meal servings in the Nutrition tab, and customize group permissions plus the 50% nutrition chip threshold in Chip Policy.</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>Trade-Style Stepper &amp; Batch Cart | Use each row's &lt;&lt; / - / [num] / + / &gt;&gt; controls (Shift ±10 / Ctrl ±100) to queue multiple items across categories, then click Withdraw Selected with optional Forbid-on-Withdraw.\nIcon Grid &amp; Persisted Filters | Switch to Grid View to browse 40+ items per screen (Left-click = 1 stack, Right-click = 1 item, Shift+click = add to cart). Source Mod and Quality filters remember your last choice.\nLock Valuable Stock | Click Lock in the Inventory inspector to protect rare weapons, armor, or reserved supplies from workbench bills and black-market auto-selling.\nTop-Left Notice &amp; Cryo Balance | Use the highlighted "Top-left Notice: ON/OFF" toggle at the top-right of the Nutrition tab; place a Storage Core and Mainframe Server in the same room so cryo cooling naturally balances server heat.\nCombat Defense &amp; Emergency Recovery | Switch Readiness to Combat Defense during raids to stop hopper sweeping. Destroyed cores or ship bulkheads seal contents into a Cryo-Vault or Blackbox Escape Pod with zero loss.</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v2.1.0 (2026-12-31) | Full vanilla 1.7 core-layer adaptation (personal drug &amp; inventory stock quotas, packed meals, Biotech xenogerm implantation, DMS Synthriada Gene Farm &amp; Backpack), 3–7d random Black Market cycles with top-left toast, and vanilla-like instant auto-apply Storage Filter.\nv2.0.5 (2026-12-30) | Added complete Russian localization (26 XML files covering all UI, buildings, chips, and DLC defs).\nv1.9.1 (2026-12-28) | Added a three-page guide, meal stock targets and automatic mech repairs. Updated server cooling and DMS support.\nv1.9.0 (2026-12-27) | Added Stage III Auto-Fabrication Terminal, Lv.1–Lv.4 Fabrication Mainframe Server, 1x1 Nutrient Matter Synthesizer, icebox Special Nutrient Paste with 12 buffs, unified map-wide hopper rules, and surgery menu sensing.</SM_WhatsNewHistory>
@@ -1087,18 +1087,38 @@
   <SM_CartSelectAllBtn>Select visible</SM_CartSelectAllBtn>
   <SM_CartSelectAllTip>Queue all available items in the current filtered view into the cart (hold Shift for 1 stack each).</SM_CartSelectAllTip>
   <SM_CartSummaryActive>Selected {0} kinds · {1} items queued</SM_CartSummaryActive>
-  <SM_CartSummaryEmpty>No items queued (use row steppers or Shift+click tiles in Grid View)</SM_CartSummaryEmpty>
+  <SM_CartSummaryTrade>Queued {0} kinds · {1} pcs · {2} kg · ${3}</SM_CartSummaryTrade>
+  <SM_CartSummaryEmpty>No items queued (stepper / mouse-wheel, double-click +1 stack, or click Get)</SM_CartSummaryEmpty>
   <SM_CartWithdrawDone>Batch withdrew {0} item kinds ({1} total).</SM_CartWithdrawDone>
   <SM_CartWithdrawPartial>Partial batch withdraw: completed {0} kinds ({1} total); {2} kinds kept in cart due to safe-drop or reserve limits.</SM_CartWithdrawPartial>
   <SM_ModFilterAll>All sources</SM_ModFilterAll>
   <SM_ModFilterPrefix>Mod: {0}</SM_ModFilterPrefix>
   <SM_ModFilterTip>Filter items by source mod (Core, Biotech, DMS, Alpha Genes, etc.). Remembers your last selection.</SM_ModFilterTip>
   <SM_QualFilterAll>All</SM_QualFilterAll>
-  <SM_QualFilterGood>Gd+</SM_QualFilterGood>
-  <SM_QualFilterExcellent>Ex+</SM_QualFilterExcellent>
-  <SM_QualFilterMasterwork>Mw+</SM_QualFilterMasterwork>
-  <SM_QualFilterLegendary>Leg</SM_QualFilterLegendary>
-  <SM_QualFilterTip>Quick quality threshold filter (remembered across re-opens; select All to include non-quality items).</SM_QualFilterTip>
+  <SM_QualFilterAwful>Awful</SM_QualFilterAwful>
+  <SM_QualFilterPoor>Poor</SM_QualFilterPoor>
+  <SM_QualFilterNormal>Norm</SM_QualFilterNormal>
+  <SM_QualFilterGood>Good</SM_QualFilterGood>
+  <SM_QualFilterExcellent>Excel</SM_QualFilterExcellent>
+  <SM_QualFilterMasterwork>Master</SM_QualFilterMasterwork>
+  <SM_QualFilterLegendary>Legend</SM_QualFilterLegendary>
+  <SM_QualModeMin>Min &gt;=</SM_QualModeMin>
+  <SM_QualModeExact>Exact =</SM_QualModeExact>
+  <SM_QualModeTip>Toggle quality mode: Min &gt;= shows selected tier and above; Exact = isolates only that single tier (Shift+click also selects Exact).</SM_QualModeTip>
+  <SM_QualFilterTip>Full 7-tier quality filter (Awful to Legendary; All includes non-quality items; Shift+click for exact tier).</SM_QualFilterTip>
+  <SM_CartOnlyFilterBtn>Queued ({0})</SM_CartOnlyFilterBtn>
+  <SM_CartOnlyFilterTip>Show only items currently queued for withdrawal across all categories.</SM_CartOnlyFilterTip>
+  <SM_ColItemName>Item</SM_ColItemName>
+  <SM_ColQuality>Qual</SM_ColQuality>
+  <SM_ColHp>HP</SM_ColHp>
+  <SM_ColValue>Value</SM_ColValue>
+  <SM_ColStock>Avail/Tot</SM_ColStock>
+  <SM_ColWithdraw>Withdraw / Quick</SM_ColWithdraw>
+  <SM_QuickTakeRowBtn>Get</SM_QuickTakeRowBtn>
+  <SM_QuickTakeRowTip>Instant withdraw: Left-click 1 stack | Right-click or Ctrl+click 1 item | Shift+click all.</SM_QuickTakeRowTip>
+  <SM_MechBayDialogPurposeHint>Purpose: damaged mechs &amp; exosuits auto-dock for 4x hydraulic repair; while docked, swap compatible void-pool weapons &amp; modules with old gear returned automatically.</SM_MechBayDialogPurposeHint>
+  <SM_MechBayOnlyCompatBtn>Compatible Only</SM_MechBayOnlyCompatBtn>
+  <SM_MechBayOnlyCompatTip>Only list weapons and modules that the currently docked mech or exosuit can actually equip/install.</SM_MechBayOnlyCompatTip>
   <SM_ViewModeList>List</SM_ViewModeList>
   <SM_ViewModeListTip>Switch to List View with inline &lt;&lt; / - / [num] / + / &gt;&gt; steppers.</SM_ViewModeListTip>
   <SM_ViewModeGrid>Grid</SM_ViewModeGrid>

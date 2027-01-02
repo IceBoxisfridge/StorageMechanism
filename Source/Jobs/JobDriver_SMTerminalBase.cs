@@ -227,7 +227,9 @@ namespace StorageMechanism
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                int needed = Patch_GenConstructCanGetResources.GetDeliverableNeed(c, stack.def, pawn);
+                int needed = job.targetB.Thing is Blueprint_Install install
+                    ? (install.MiniToInstallOrBuildingToReinstall == stack ? 1 : 0)
+                    : Patch_GenConstructCanGetResources.GetDeliverableNeed(c, stack.def, pawn, job.playerForced);
                 if (needed <= 0)
                 {
                     EndJobWith(JobCondition.Succeeded);
@@ -251,6 +253,24 @@ namespace StorageMechanism
             Toil makeFrame = ToilMaker.MakeToil("MakeSolidThingFromBlueprintIfNecessary");
             makeFrame.initAction = delegate
             {
+                if (job.targetB.Thing is Blueprint_Install install)
+                {
+                    Thing expected = install.MiniToInstallOrBuildingToReinstall;
+                    if (expected == null || pawn.carryTracker?.CarriedThing != expected)
+                    {
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    if (install.TryReplaceWithSolidThing(pawn, out _, out bool installEnded))
+                    {
+                        if (!installEnded) EndJobWith(JobCondition.Succeeded);
+                    }
+                    else if (!installEnded)
+                    {
+                        EndJobWith(JobCondition.Incompletable);
+                    }
+                    return;
+                }
                 if (job.targetB.Thing is Blueprint bp)
                 {
                     if (bp.TryReplaceWithSolidThing(pawn, out Thing created, out bool ended))

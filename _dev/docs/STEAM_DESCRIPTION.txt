@@ -1,14 +1,14 @@
-[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.4）[/h1]
+[h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.5）[/h1]
 [quote][b]繁體中文 ｜ 简体中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
 
 [h1]【繁體中文指南】[/h1]
 [b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存[/b]，內建[b]繁中／簡中／EN／Русский[/b]。
 
-[h2]v2.1.4 統合更新（含 v2.1.2–v2.1.4）[/h2]
+[h2]v2.1.5 效能引擎與延伸相容更新（含 v2.1.4）[/h2]
 [list]
-[*][b]建造選材識別全倉[/b]：原版選單、相容模組建築與 [b]Replace Stuff[/b] 皆可直接選用全數在倉內的建材。
-[*][b]通訊台白銀與商船[/b]：修復交易白銀重複扣預留與例外救援；新增 [b]GTG Trader Core[/b]（居住區／全圖掃描）與 CeleTech 穿梭機直存。
-[*][b]真空核心、多趟原子加油與相容[/b]：修復 Odyssey 真空核心擋取料；支援跨堆／多趟原子加油、[b]Vehicle Framework[/b] 手動加油與 [b][DR] Dream's Equip Manager[/b] 裝備管理；加速購物車並修晶片服藥冷卻。
+[*][b]多層 O(1) 熱路徑快取＋編譯 IL 委託[/b]：`GetFast` 快取地圖池、營運規則零閉包快照、單品項可用堆疊彙總快取與桶複用、同刻終端尋路與建造預檢快取，以及 `SMFastReflect` 編譯 IL 相容橋接，大幅降低大型多模組基地每刻開銷。
+[*][b]全自動找物與 5 項原版直連＋5 項模組相容[/b]：打通 `ItemAvailability`／`PossiblyAccessible`／`ClosestThing_Global_Reachable`，直連釀酒桶、廢料霧化機、機械族載體（Warqueen）、運輸艙／傳送門裝載與空手拾武器；新增迷你建築安裝（[b]MinifyEverything[/b]）、[b]Universal Blueprints[/b]、[b]VCE[/b]、[b]Shared Tools[/b] 與 [b]Livestock Automation[/b]。
+[*][b]機兵改裝架與交易式取物介面[/b]：改裝架嚴濾武器與改裝件並修受傷機兵自動快修；核心介面新增原版 7 階品質（以上／單階）與交易式多欄排序、滾輪調量、秒取鈕及待取清單（kg／$）。
 [/list]
 
 [h2]一、六階單核心原地無損升級（512 → ∞）[/h2]
@@ -32,18 +32,17 @@
 [hr][/hr]
 
 [h1]【简体中文】[/h1]
-v2.1.4 统合更新：修复全仓建造选材（含 Replace Stuff）、通讯台白银重复扣预留、Odyssey 真空核心挡取料与多趟原子加油；新增 GTG 回收商船、Vehicle Framework 手动加油与 [DR] Dream's Equip Manager 装备管理；加速购物车并修芯片服药冷却。
+v2.1.5 更新：多层 O(1) 热路径缓存与 IL 委托；打通 ItemAvailability／PossiblyAccessible／全局按需，直连酿酒桶、雾化机、机械载体、运输舱／传送门与空手武器；新增迷你建筑安装、Universal Blueprints、VCE、Shared Tools 与 Livestock Automation；机兵架严滤武器改装件并修自动快修；核心升级原版 7 阶品质与交易式多栏取物。
 
 [hr][/hr]
 
 [h1]【ENGLISH GUIDE】[/h1]
 [b]DMS-styled[/b] void storage, auto-fab, nutrient synth, logistics & mech bay for [b]RimWorld 1.7[/b]. [b]D0 atomic ledger[/b], [b]auto-sealing[/b] for inactive DLCs/mods ([b]EN / zh-TW / zh-CN / RU[/b]).
 
-[h2]What's New in v2.1.4 (v2.1.2–v2.1.4)[/h2]
+[h2]What's New in v2.1.5[/h2]
 [list]
-[*][b]Stored Build Materials & Replace Stuff[/b]: Vanilla build menus, compatible modded buildings & Replace Stuff now list vault-only materials.
-[*][b]Orbital Trade Silver, GTG & CeleTech[/b]: Fixed double-counted silver reservations & exception orphan rescue; added GTG Trader Core (HomeArea/FullMap) & CeleTech deposit.
-[*][b]Vacuum Core, Multi-Trip Refuel & Bridges[/b]: Fixed Odyssey vacuum core access, multi-stack/multi-trip atomic refuel, VGE guard, Vehicle Framework refuel, [DR] Dream's Equip Manager bridge, faster cart & post-ingestion chip cooldowns.
+[*][b]Multi-Tier O(1) Hot-Path Engine & Compiled IL Reflection[/b]: Map-pool fast lookup, zero-closure ops snapshot, per-tick usable def summary & bucket pooling, terminal/construct query caching, and compiled IL compat delegates cut hot-path work on large modded colonies.
+[*][b]Broader Auto-Discovery & 5 Mod Bridges[/b]: Hooks `ItemAvailability`, `PossiblyAccessible` & `ClosestThing_Global_Reachable`; adds direct vault supply for Fermenting Barrels, Atomizers, Mech Carriers, Transporters/Portals & opportunistic weapons, plus minified installs ([b]MinifyEverything[/b]), [b]Universal Blueprints[/b], [b]VCE[/b], [b]Shared Tools[/b] & [b]Livestock Automation[/b].
 [/list]
 
 [h2]1. 6-Tier Single-Core Upgrade (512 → ∞)[/h2]
@@ -65,8 +64,8 @@ v2.1.4 统合更新：修复全仓建造选材（含 Replace Stuff）、通讯�
 
 [hr][/hr]
 
-[h1]【РУССКИЙ ОБЗОР (v2.1.4)】[/h1]
-Полная русская локализация. В v2.1.4 (2.1.2–2.1.4): меню строительства и Replace Stuff видят материалы на складе; исправлены резерв серебра, ядро в вакууме Odyssey, многорейсовая атомарная заправка, корзина и чипы; добавлены мосты GTG Trader Core, Vehicle Framework, CeleTech и [DR] Dream's Equip Manager. Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[h1]【РУССКИЙ ОБЗОР (v2.1.5)】[/h1]
+Полная русская локализация. В v2.1.5: многоуровневый O(1)-кэш горячих путей и IL-делегаты для крупных сборок; добавлены установка мини-построек со склада (включая MinifyEverything), Universal Blueprints, VCE, Shared Tools и Livestock Automation (плюс все исправления v2.1.4). Требуется [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
 
 [hr][/hr]
 

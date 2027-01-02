@@ -95,11 +95,12 @@ namespace StorageMechanism
             };
             ledger = new SMLedgerEngine<Thing, Building_SMStorageUnit>(new SMThingLedgerItemOps(), new SMThingLedgerUnitOps());
             cryoVault = new SMCryoVault(this);
+            RegisterInStaticCache();
         }
 
         public static MapComponent_StoragePool Get(Map map)
         {
-            return map != null ? map.GetComponent<MapComponent_StoragePool>() : null;
+            return GetFast(map);
         }
 
         public ThingOwner GetDirectlyHeldThings()
@@ -180,6 +181,7 @@ namespace StorageMechanism
         public override void FinalizeInit()
         {
             base.FinalizeInit();
+            RegisterInStaticCache();
             EnsureDefaultIntakeFilter();
             SMGhostSelfHealer.RunStagedSelfHeal(this);
             foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)

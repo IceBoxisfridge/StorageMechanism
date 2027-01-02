@@ -130,17 +130,29 @@ namespace StorageMechanism
     {
         private Thing Facility => job.GetTarget(TargetIndex.B).Thing;
 
+        private static bool AllowsSharedLoading(Thing dest)
+            => dest is MapPortal || dest?.TryGetComp<CompTransporter>() != null;
+
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            if (Facility == null || !pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed)) return false;
+            Thing dest = Facility;
+            if (dest == null) return false;
+            if (!AllowsSharedLoading(dest) && !pawn.Reserve(job.targetB, job, 1, -1, null, errorOnFailed))
+                return false;
             return TryReserveVaultStack();
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            EnsureFinishAction();
             this.FailOnDestroyedOrNull(TargetIndex.A);
             this.FailOnDestroyedOrNull(TargetIndex.B);
             this.FailOnForbidden(TargetIndex.B);
+            this.FailOn(() =>
+            {
+                Thing dest = job.targetB.Thing;
+                return dest == null || EnterPortalUtility.WasLoadingCanceled(dest) || TransporterUtility.WasLoadingCanceled(dest);
+            });
 
             yield return GotoTerminalToil(TargetIndex.A);
 
@@ -158,6 +170,39 @@ namespace StorageMechanism
             yield return take;
 
             yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.Touch);
+
+            if (job.targetB.Thing is Building_FermentingBarrel)
+            {
+                yield return Toils_General.Wait(200)
+                    .FailOnDestroyedNullOrForbidden(TargetIndex.B)
+                    .FailOnBurningImmobile(TargetIndex.B)
+                    .FailOnCannotTouch(TargetIndex.B, PathEndMode.Touch)
+                    .FailOn(() => !(job.targetB.Thing is Building_FermentingBarrel b) || b.Fermented || b.SpaceLeftForWort <= 0)
+                    .WithProgressBarToilDelay(TargetIndex.B);
+
+                Toil addWort = ToilMaker.MakeToil("AddWortFromPool");
+                addWort.initAction = delegate
+                {
+                    Building_FermentingBarrel barrel = job.targetB.Thing as Building_FermentingBarrel;
+                    Thing carried = pawn.carryTracker?.CarriedThing;
+                    if (barrel == null || barrel.Destroyed || barrel.Fermented || barrel.SpaceLeftForWort <= 0 ||
+                        carried == null || carried.Destroyed || carried.def != ThingDefOf.Wort)
+                    {
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    barrel.AddWort(carried);
+                    if (!carried.Destroyed && carried.stackCount > 0 && pawn.carryTracker?.CarriedThing == carried)
+                    {
+                        MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn.Map);
+                        pawn.carryTracker.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _, pool != null ? pool.LeasePlacement : null);
+                    }
+                };
+                addWort.defaultCompleteMode = ToilCompleteMode.Instant;
+                yield return addWort;
+                yield break;
+            }
+
             yield return Toils_Haul.DepositHauledThingInContainer(TargetIndex.B, TargetIndex.None);
         }
     }

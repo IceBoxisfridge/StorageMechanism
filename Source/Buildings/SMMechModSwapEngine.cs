@@ -60,6 +60,16 @@ namespace StorageMechanism
             }
         }
 
+        internal static bool CanInstallForPreview(Pawn mech, Thing item, SMMechModSlotKind slotKind, out string failReasonKey)
+        {
+            if (mech == null || item == null || item.Destroyed)
+            {
+                failReasonKey = "SM_MechBayFailInvalidItem";
+                return false;
+            }
+            return PassesEquipmentPreChecks(mech, item, slotKind, out failReasonKey);
+        }
+
         private static bool PassesEquipmentPreChecks(Pawn mech, Thing item, SMMechModSlotKind slotKind, out string failReasonKey)
         {
             if (CompBiocodable.IsBiocoded(item) && !CompBiocodable.IsBiocodedFor(item, mech))

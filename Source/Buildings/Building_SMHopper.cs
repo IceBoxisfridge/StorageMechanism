@@ -26,14 +26,10 @@ namespace StorageMechanism
 
         public IReadOnlyList<SMHopperRejectEntry> LastRejections => lastRejections;
 
-        public static bool IsRangeAbsorbUnlocked
-        {
-            get
-            {
-                ResearchProjectDef proj = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("SM_Research_Tier2");
-                return proj != null && proj.IsFinished;
-            }
-        }
+        private static ResearchProjectDef cachedTier2Research;
+
+        public static bool IsRangeAbsorbUnlocked =>
+            (cachedTier2Research ?? (cachedTier2Research = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("SM_Research_Tier2")))?.IsFinished == true;
 
         public int EffectiveAbsorbRadius => SMHopperFilterEvaluator.EffectiveRadius(
             filterConfig != null ? filterConfig.absorbRadius : 0,

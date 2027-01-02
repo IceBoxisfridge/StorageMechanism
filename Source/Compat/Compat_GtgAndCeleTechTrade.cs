@@ -15,8 +15,8 @@ namespace StorageMechanism
     //    Routes TradeUtility.SpawnDropPod fallback calls to SMOrbitalBuyPatch.DeliverPurchased.
     internal static class Compat_GtgAndCeleTechTrade
     {
-        private static MethodInfo gtgIsRecycleModeMethod;
-        private static MethodInfo gtgGetActiveFilterMethod;
+        private static FastInvokeHandler gtgIsRecycleModeInvoke;
+        private static FastInvokeHandler gtgGetActiveFilterInvoke;
 
         internal static void TryApply(Harmony harmony)
         {
@@ -43,12 +43,14 @@ namespace StorageMechanism
                 Type sessionType = AccessTools.TypeByName("GTGTraderCore.GTGTC_Recycler_SessionState");
                 if (sessionType != null)
                 {
-                    gtgIsRecycleModeMethod = AccessTools.Method(sessionType, "IsRecycleModeFor", new[] { typeof(ITrader) });
+                    gtgIsRecycleModeInvoke = SMFastReflect.CompileMethod(
+                        AccessTools.Method(sessionType, "IsRecycleModeFor", new[] { typeof(ITrader) }));
                 }
                 Type filterType = AccessTools.TypeByName("GTGTraderCore.GTGTC_Recycler_FilterService");
                 if (filterType != null)
                 {
-                    gtgGetActiveFilterMethod = AccessTools.Method(filterType, "GetActiveFilter", new[] { typeof(TraderKindDef) });
+                    gtgGetActiveFilterInvoke = SMFastReflect.CompileMethod(
+                        AccessTools.Method(filterType, "GetActiveFilter", new[] { typeof(TraderKindDef) }));
                 }
 
                 harmony.Patch(method, postfix: new HarmonyMethod(typeof(Compat_GtgAndCeleTechTrade), nameof(GtgColonyThings_Postfix)));
@@ -90,13 +92,13 @@ namespace StorageMechanism
             ThingFilter activeFilter = null;
             try
             {
-                if (gtgIsRecycleModeMethod != null && gtgIsRecycleModeMethod.Invoke(null, new object[] { tradeShip }) is bool rm)
+                if (gtgIsRecycleModeInvoke != null && gtgIsRecycleModeInvoke(null, tradeShip) is bool rm)
                 {
                     recycleMode = rm;
                 }
-                if (recycleMode && gtgGetActiveFilterMethod != null && tradeShip.def != null)
+                if (recycleMode && gtgGetActiveFilterInvoke != null && tradeShip.def != null)
                 {
-                    activeFilter = gtgGetActiveFilterMethod.Invoke(null, new object[] { tradeShip.def }) as ThingFilter;
+                    activeFilter = gtgGetActiveFilterInvoke(null, tradeShip.def) as ThingFilter;
                 }
             }
             catch (Exception ex)

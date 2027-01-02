@@ -17,12 +17,15 @@ namespace StorageMechanism
             public int SingleThingId;
             public HashSet<int> AllowedThingIds;
             public int Count;
+            public float UnitValue;
+            public float UnitMass;
         }
 
         private const float StepperTotalWidth = 172f;
         private readonly Dictionary<string, CartEntry> cartByRowKey = new Dictionary<string, CartEntry>(StringComparer.Ordinal);
         private readonly List<string> cartOrder = new List<string>(16);
         private readonly Dictionary<string, string> qtyBuffers = new Dictionary<string, string>(StringComparer.Ordinal);
+        private bool cartOnlyView;
 
         internal int CartKindCount => cartByRowKey.Count;
         internal int VisibleRowCount => rows.Count;
@@ -65,9 +68,10 @@ namespace StorageMechanism
             int clamped = SMInventoryCartLogic.ClampCartQuantity(0, count, row.AvailableTotal);
             if (clamped <= 0)
             {
-                cartByRowKey.Remove(row.RowKey);
+                bool removed = cartByRowKey.Remove(row.RowKey);
                 cartOrder.Remove(row.RowKey);
                 qtyBuffers[row.RowKey] = "0";
+                if (removed && cartOnlyView) ResetRowOrder();
                 return;
             }
             if (!cartByRowKey.TryGetValue(row.RowKey, out CartEntry entry))
@@ -97,7 +101,32 @@ namespace StorageMechanism
                 if (s != null && !s.Destroyed) entry.AllowedThingIds.Add(s.thingIDNumber);
             }
             entry.Count = clamped;
+            entry.UnitValue = row.MaxMarketValue > 0f ? row.MaxMarketValue : SafeMarketValue(row.Representative);
+            entry.UnitMass = SafeUnitMass(row.Representative);
             qtyBuffers[row.RowKey] = clamped.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static float SafeUnitMass(Thing t)
+        {
+            if (t == null || t.Destroyed || StatDefOf.Mass == null) return 0f;
+            try { return Mathf.Max(0f, t.GetStatValue(StatDefOf.Mass)); }
+            catch { return 0f; }
+        }
+
+        private void ComputeCartTradeTotals(out long totalItems, out float totalMassKg, out double totalValue)
+        {
+            totalItems = 0L;
+            totalMassKg = 0f;
+            totalValue = 0d;
+            for (int i = 0; i < cartOrder.Count; i++)
+            {
+                if (cartByRowKey.TryGetValue(cartOrder[i], out CartEntry e) && e.Count > 0)
+                {
+                    totalItems += e.Count;
+                    totalMassKg += e.UnitMass * e.Count;
+                    totalValue += (double)e.UnitValue * e.Count;
+                }
+            }
         }
 
         private void AddCartDelta(DisplayRow row, int delta)
@@ -109,9 +138,11 @@ namespace StorageMechanism
 
         internal void ClearCart()
         {
+            bool had = cartByRowKey.Count > 0;
             cartByRowKey.Clear();
             cartOrder.Clear();
             qtyBuffers.Clear();
+            if (had && cartOnlyView) ResetRowOrder();
         }
 
         internal void SelectAllVisibleToCart(bool oneStackEach)
@@ -152,6 +183,17 @@ namespace StorageMechanism
 
             bool shift = Event.current != null && Event.current.shift;
             int mult = GenUI.CurrentAdjustmentMultiplier();
+
+            // Trade-list UX: mouse wheel over the stepper adjusts quantity directly without clicking.
+            if (canAct && Event.current != null && Event.current.type == EventType.ScrollWheel && Mouse.IsOver(rect))
+            {
+                int dir = Event.current.delta.y < 0f ? 1 : -1;
+                int wheelStep = SMInventoryCartLogic.ComputeStepDelta(1, mult);
+                SetCartCount(row, SMInventoryCartLogic.ClampCartQuantity(cur, dir * wheelStep, maxAvail));
+                selectedRowKey = row.RowKey;
+                selectedRow = row;
+                Event.current.Use();
+            }
 
             if (Widgets.ButtonText(bigDownRect, "<<", active: cur > 0))
             {
@@ -201,18 +243,20 @@ namespace StorageMechanism
                 string trimmed = edited.Trim();
                 if (trimmed.Length == 0)
                 {
-                    cartByRowKey.Remove(row.RowKey);
+                    bool removed = cartByRowKey.Remove(row.RowKey);
                     cartOrder.Remove(row.RowKey);
                     qtyBuffers[row.RowKey] = string.Empty;
+                    if (removed && cartOnlyView) ResetRowOrder();
                 }
                 else if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out int parsed))
                 {
                     int clamped = SMInventoryCartLogic.ClampCartQuantity(0, parsed, maxAvail);
                     if (clamped <= 0)
                     {
-                        cartByRowKey.Remove(row.RowKey);
+                        bool removed = cartByRowKey.Remove(row.RowKey);
                         cartOrder.Remove(row.RowKey);
                         qtyBuffers[row.RowKey] = "0";
+                        if (removed && cartOnlyView) ResetRowOrder();
                     }
                     else
                     {
@@ -249,7 +293,7 @@ namespace StorageMechanism
         private void DrawCartFooter(Rect rect, MapComponent_StoragePool pool, ref bool refreshNeeded)
         {
             int kinds = CartKindCount;
-            long totalItems = CartTotalItems;
+            ComputeCartTradeTotals(out long totalItems, out float totalMassKg, out double totalValue);
             bool hasItems = kinds > 0 && totalItems > 0;
 
             Widgets.DrawBoxSolid(rect, hasItems
@@ -314,8 +358,9 @@ namespace StorageMechanism
             TextAnchor prevAnchor = Text.Anchor;
             Text.Anchor = TextAnchor.MiddleLeft;
             GUI.color = hasItems ? SMInventoryVisuals.AccentCyan : SMInventoryVisuals.MutedText;
+            string valStr = totalValue >= 1e9 ? SMFormat.Compact((long)Math.Min(long.MaxValue, totalValue)) : SMFormat.Compact((long)Math.Round(totalValue));
             string sumText = hasItems
-                ? "SM_CartSummaryActive".Translate(kinds, SMFormat.Exact(totalItems)).ToString()
+                ? "SM_CartSummaryTrade".Translate(kinds, SMFormat.Exact(totalItems), totalMassKg.ToString("0.#"), valStr).ToString()
                 : "SM_CartSummaryEmpty".Translate().ToString();
             SMDialogControls.Label(sumRect, sumText);
             Text.Anchor = prevAnchor;
@@ -332,10 +377,12 @@ namespace StorageMechanism
                 out int kindsPartial, out string lastFailKey);
             if (totalDumped <= 0)
             {
+                if (cartOnlyView) ResetRowOrder();
                 string key = !string.IsNullOrEmpty(lastFailKey) ? lastFailKey : "SM_DumpErrReserved";
                 Messages.Message(key.Translate(), MessageTypeDefOf.RejectInput, false);
                 return 0;
             }
+            if (cartOnlyView) ResetRowOrder();
             if (kindsPartial > 0)
             {
                 Messages.Message("SM_CartWithdrawPartial".Translate(kindsDone, SMFormat.Exact(totalDumped), kindsPartial),

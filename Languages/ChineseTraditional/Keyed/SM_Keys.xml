@@ -762,8 +762,8 @@
   <SM_WhatsNewTips>操作速查</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>最新版本  v{0}  （更新日期：{1}）</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>近期版本更新紀錄（附日期）</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.1.4 -->
-  <SM_WhatsNewHighlights>建造選材識別全倉庫存｜原版建造選單、沿用選單的模組建築與 Replace Stuff 皆可直接選用全數在倉內的建材，不需再先搬到地上。\n通訊台白銀與 GTG／CeleTech 修復｜修復軌道與地面交易重複扣除本單預留白銀及例外孤兒救援；支援 GTG 回收商船全圖／居住區掃描識別倉內白銀與貨物，及 CeleTech 穿梭機直存。\n真空核心與多趟原子加油｜修復 Odyssey 太空／真空核心誤擋取料，支援跨堆與多趟原子加油、VGE 燃料箱守衛與 Vehicle Framework 載具手動／自動加油。\nEquip Manager 與批次購物車優化｜新增 [DR] Dream's Equip Manager 裝備管理軟橋接（D0 原子提領回滾）；同步加速大批購物車取物並修正晶片實際服藥冷卻與手動取餐限制。</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.5 -->
+  <SM_WhatsNewHighlights>多層常數時間熱路徑快取與編譯 IL 委託效能引擎，並新增迷你建築安裝、Universal Blueprints、VCE、Shared Tools 與 Livestock Automation 相容橋接</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>開局建核與吞料斗｜完成階段 I 研究「野戰機電集裝」後，建造「初代分揀中樞」與「制式吞吐漏斗」並通電。核心本體即具取物功能，原地不斷電可一路升階至無限容量「永恆虛空核心」。\n設定全圖入庫篩選｜打開主核心的「儲存條件」即可統一控制全圖所有吞吐漏斗的收料清單與搬運優先度；入庫的食材與有機物資永久凍結新鮮度。\n開啟統一控制台｜按 I 或 U（或點底部「儲能機關」按鈕）開啟控制台，再按一次關閉；若與選中建築撞鍵，按住 Shift 強制開啟。左側導覽涵蓋庫存、營養、生產、錢袋黑市、晶片與跨圖遠征。\n佈置終端與智造產線｜階段 II 起可在車間、病房與餐廳佈置嵌牆終端或 10W 地坪錨點；階段 III 在工作台座椅格擺上「自動製作終端」（支援原版工作台、Mines 2.0、邊緣石油與 DMS 自封裝組裝台）並搭配「智造演算主伺服器」全自動加工。\n開啟營養鎖定與晶片維生｜建造「營養物質生產機」後，於「營養合成」頁為主餐設定鎖定份數並開啟左上角提示；植入「自律／營養／工匠直連」晶片後，可在「晶片方針」自訂分群權限與 50% 餵食門檻。</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>交易式行內取物與購物車｜清單每列右側直接用 &lt;&lt; / - / 數字框 / + / &gt;&gt; 增減數量（Shift ±10 / Ctrl ±100），切分類可累計多項，再點底部「一鍵取出」並可勾選「取出時禁止」避免被立刻搬回。\n圖示網格與快篩膠囊｜點右上切換「圖示網格」一屏瀏覽 40+ 種物品：左鍵快取 1 組、右鍵取 1 件、Shift 點擊加入購物車；來源 Mod 與品質門檻快篩會自動記憶上次狀態。\n鎖定物品防誤用與防誤賣｜在庫存檢視器點「鎖定」即可保護稀有武器、裝備或預留物資，避免被工作台消耗或列入黑市自動待售。\n營養提示與極寒機房｜「營養合成」頁右上角有顯眼的「左上角產出提示：開／關」切換鈕；將儲能核心與智造主伺服器同房擺放即可由極寒製冷自然打平發熱。\n防禦與緊急救援｜遇襲時於控制台一鍵切換「戰備防禦」可凍結漏斗外出掃地；若核心或船艙壁被毀，物資會封存進安全冷凍層或迫降黑匣子救生艙，零丟失。</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v2.1.0（2026-12-31）｜原版 1.7 核心層無痛適配完全體（隨身藥物與庫存配額、乾糧、異種基因植入、DMS 合成三聯體基因塔與背包）、黑市改 3–7 天隨機開啟並於左上角提示、儲存規則改為即時自動套用。\nv2.0.5（2026-12-30）｜新增完整俄語本地化翻譯（26 份 XML，涵蓋所有介面、建築與 DLC 定義）。\nv1.9.1（2026-12-28）｜新增三頁教學、主餐常備與機兵自動維修，調整智造散熱及 DMS 相容性。\nv1.9.0（2026-12-27）｜新增階段 III 自動製作終端、Lv.1–Lv.4 智造演算主伺服器、1×1 營養物質生產機、icebox 特製營養膏與 12 種盲盒 Buff、吞吐漏斗全圖統一規則與手術頁面醫療感應。</SM_WhatsNewHistory>
@@ -1087,18 +1087,38 @@
   <SM_CartSelectAllBtn>全選目前清單</SM_CartSelectAllBtn>
   <SM_CartSelectAllTip>將目前篩選清單中的所有可用物品加入購物車（按住 Shift 則每種各加 1 組）。</SM_CartSelectAllTip>
   <SM_CartSummaryActive>已選 {0} 種 · 共 {1} 件待取出</SM_CartSummaryActive>
-  <SM_CartSummaryEmpty>尚未選擇待取物資（用右側步進器或網格 Shift+點擊加入清單）</SM_CartSummaryEmpty>
+  <SM_CartSummaryTrade>待取 {0} 種 · {1} 件 · {2} kg · ${3}</SM_CartSummaryTrade>
+  <SM_CartSummaryEmpty>尚未選擇待取物資（步進器／滾輪調量、雙擊加 1 組或點右側「取」秒取）</SM_CartSummaryEmpty>
   <SM_CartWithdrawDone>已批次取出 {0} 種物資（共 {1} 件）。</SM_CartWithdrawDone>
   <SM_CartWithdrawPartial>批次取出部分完成：已取完 {0} 種（共 {1} 件），另有 {2} 種因落點或預留不足保留於購物車。</SM_CartWithdrawPartial>
   <SM_ModFilterAll>全部來源</SM_ModFilterAll>
   <SM_ModFilterPrefix>來源：{0}</SM_ModFilterPrefix>
   <SM_ModFilterTip>依物品所屬模組篩選（例如只看原版、Biotech、DMS 或 Alpha Genes），自動記憶上次選擇。</SM_ModFilterTip>
   <SM_QualFilterAll>全部</SM_QualFilterAll>
-  <SM_QualFilterGood>良+</SM_QualFilterGood>
-  <SM_QualFilterExcellent>優+</SM_QualFilterExcellent>
-  <SM_QualFilterMasterwork>極+</SM_QualFilterMasterwork>
+  <SM_QualFilterAwful>最差</SM_QualFilterAwful>
+  <SM_QualFilterPoor>較差</SM_QualFilterPoor>
+  <SM_QualFilterNormal>一般</SM_QualFilterNormal>
+  <SM_QualFilterGood>良好</SM_QualFilterGood>
+  <SM_QualFilterExcellent>優秀</SM_QualFilterExcellent>
+  <SM_QualFilterMasterwork>極佳</SM_QualFilterMasterwork>
   <SM_QualFilterLegendary>傳奇</SM_QualFilterLegendary>
-  <SM_QualFilterTip>品質門檻快篩（自動記憶上次狀態；選「全部」可顯示無品質物資）。</SM_QualFilterTip>
+  <SM_QualModeMin>以上</SM_QualModeMin>
+  <SM_QualModeExact>單階</SM_QualModeExact>
+  <SM_QualModeTip>切換品質篩選模式：「以上」顯示所選品質含以上，「單階」僅顯示該單一品質（Shift 點擊品質鍵亦可直接切單階）。</SM_QualModeTip>
+  <SM_QualFilterTip>品質分級快篩（最差至傳奇，自動記憶；選「全部」含無品質物資，Shift 點擊可只看單階）。</SM_QualFilterTip>
+  <SM_CartOnlyFilterBtn>待取清單 ({0})</SM_CartOnlyFilterBtn>
+  <SM_CartOnlyFilterTip>只顯示已加入待取清單的物資，方便跨分類統一核對與微調數量。</SM_CartOnlyFilterTip>
+  <SM_ColItemName>品項名稱</SM_ColItemName>
+  <SM_ColQuality>品質</SM_ColQuality>
+  <SM_ColHp>耐久</SM_ColHp>
+  <SM_ColValue>單價</SM_ColValue>
+  <SM_ColStock>可用/總數</SM_ColStock>
+  <SM_ColWithdraw>取物數量 / 快捷</SM_ColWithdraw>
+  <SM_QuickTakeRowBtn>取</SM_QuickTakeRowBtn>
+  <SM_QuickTakeRowTip>立即取出：左鍵取 1 組｜右鍵或 Ctrl+左鍵取 1 件｜Shift+左鍵取全部。</SM_QuickTakeRowTip>
+  <SM_MechBayDialogPurposeHint>用途：受傷機械族／外骨骼會自動進架 4 倍速液壓快修；停靠時可從虛空核心直選相容武器與改裝件一鍵換裝，舊件自動回倉。</SM_MechBayDialogPurposeHint>
+  <SM_MechBayOnlyCompatBtn>僅顯示相容</SM_MechBayOnlyCompatBtn>
+  <SM_MechBayOnlyCompatTip>僅顯示目前停靠機兵可實際裝備或安裝的武器與改裝件，隱藏不相容品項。</SM_MechBayOnlyCompatTip>
   <SM_ViewModeList>清單</SM_ViewModeList>
   <SM_ViewModeListTip>切換為清單模式（每列附 &lt;&lt; / - / 數字框 / + / &gt;&gt; 步進器）。</SM_ViewModeListTip>
   <SM_ViewModeGrid>網格</SM_ViewModeGrid>

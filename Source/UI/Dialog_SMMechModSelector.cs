@@ -23,13 +23,16 @@ namespace StorageMechanism
         private readonly List<PoolCandidate> candidates = new List<PoolCandidate>(64);
 
         private string searchQuery = string.Empty;
-        private int filterMode = -1; // -1 = All, 0 = Weapon, 1 = Apparel, 2 = Module
+        private int filterMode = -1; // -1 = All, 0 = Weapon, 1 = Apparel/Armor, 2 = Module
+        private bool onlyCompatible = true;
         private Vector2 leftScroll = Vector2.zero;
         private Vector2 rightScroll = Vector2.zero;
         private long cachedPoolRevision = -1L;
         private long cachedReservationRevision = -1L;
         private string cachedSearch = null;
         private int cachedFilter = -2;
+        private bool cachedOnlyCompatible = true;
+        private Pawn cachedDockedMech;
 
         public override Vector2 InitialSize => new Vector2(920f, 620f);
 
@@ -58,22 +61,32 @@ namespace StorageMechanism
 
             float y = inRect.y;
 
-            // Title & docked mech status banner
+            // Title & concise purpose subtitle
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(inRect.x, y, inRect.width, 32f), "SM_MechBayDialogTitle".Translate(bay.LabelCap));
+            Widgets.Label(new Rect(inRect.x, y, inRect.width, 30f), "SM_MechBayDialogTitle".Translate(bay.LabelCap));
+            Text.Font = GameFont.Tiny;
+            GUI.color = SMInventoryVisuals.MutedText;
+            Widgets.Label(new Rect(inRect.x, y + 28f, inRect.width, 18f), "SM_MechBayDialogPurposeHint".Translate());
+            GUI.color = Color.white;
             Text.Font = GameFont.Small;
-            y += 34f;
+            y += 48f;
 
             Rect bannerRect = new Rect(inRect.x, y, inRect.width, 28f);
             if (bay.HasDockedMech)
             {
                 Widgets.DrawBoxSolid(bannerRect, new Color(0.10f, 0.24f, 0.28f, 0.55f));
                 Widgets.Label(
-                    new Rect(bannerRect.x + 8f, bannerRect.y + 4f, bannerRect.width - 16f, 22f),
+                    new Rect(bannerRect.x + 8f, bannerRect.y + 4f, bannerRect.width - 160f, 22f),
                     "SM_MechBayDialogDockedHeader".Translate(
                         bay.DockedMech.LabelShortCap,
                         bay.PendingOrderCount,
                         SMMechModBayRules.MaxQueuedOrders));
+                Rect compatRect = new Rect(bannerRect.xMax - 148f, bannerRect.y + 2f, 142f, 24f);
+                if (SMDialogControls.Choice(compatRect, "SM_MechBayOnlyCompatBtn".Translate(), onlyCompatible, "SM_MechBayOnlyCompatTip".Translate()))
+                {
+                    onlyCompatible = !onlyCompatible;
+                    leftScroll = Vector2.zero;
+                }
             }
             else
             {
@@ -134,9 +147,12 @@ namespace StorageMechanism
         private void RefreshCandidatesIfNeeded(MapComponent_StoragePool pool)
         {
             string q = searchQuery ?? string.Empty;
+            Pawn curDocked = bay.HasDockedMech ? bay.DockedMech : null;
             if (cachedPoolRevision == pool.Revision &&
                 cachedReservationRevision == pool.ReservationRevision &&
                 cachedFilter == filterMode &&
+                cachedOnlyCompatible == onlyCompatible &&
+                ReferenceEquals(cachedDockedMech, curDocked) &&
                 string.Equals(cachedSearch, q, StringComparison.Ordinal))
             {
                 return;
@@ -144,6 +160,8 @@ namespace StorageMechanism
             cachedPoolRevision = pool.Revision;
             cachedReservationRevision = pool.ReservationRevision;
             cachedFilter = filterMode;
+            cachedOnlyCompatible = onlyCompatible;
+            cachedDockedMech = curDocked;
             cachedSearch = q;
             candidates.Clear();
 
@@ -169,6 +187,11 @@ namespace StorageMechanism
                         continue;
                     }
                     if (!SMMechModBayRules.ClassifyPoolItem(item, out SMMechModSlotKind slotKind))
+                    {
+                        continue;
+                    }
+                    if (curDocked != null && onlyCompatible &&
+                        !SMMechModSwapEngine.CanInstallForPreview(curDocked, item, slotKind, out _))
                     {
                         continue;
                     }

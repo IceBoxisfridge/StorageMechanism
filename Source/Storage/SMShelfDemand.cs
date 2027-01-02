@@ -467,7 +467,11 @@ namespace StorageMechanism
             if (__result != null || thingReq.singleDef == null || customGlobalSearchSet != null ||
                 map == null || map.Disposed || traverseParams.pawn?.Map != map ||
                 traverseParams.pawn.Faction != Faction.OfPlayer) return;
-            MapComponent_StoragePool.Get(map)?.NoteClosest(thingReq.singleDef, traverseParams.pawn, root, maxDistance);
+            MapComponent_StoragePool pool = MapComponent_StoragePool.Get(map);
+            if (pool != null && pool.HasDemandDeliveryEnabled)
+            {
+                pool.NoteClosest(thingReq.singleDef, traverseParams.pawn, root, maxDistance);
+            }
         }
     }
 

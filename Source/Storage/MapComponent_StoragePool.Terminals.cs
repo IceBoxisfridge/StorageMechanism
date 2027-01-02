@@ -55,6 +55,15 @@ namespace StorageMechanism
                 return null;
             }
             IntVec3 origin = fromCell ?? pawn.Position;
+            bool unbounded = float.IsPositiveInfinity(radius);
+            if (unbounded && TryGetCachedNearestTerminal(pawn, origin, maxDanger, out ISMTerminal cached))
+            {
+                if (cached == null || IsTerminalAccessAllowed(pawn, cached))
+                {
+                    return cached;
+                }
+            }
+
             ISMTerminal best = null;
             int bestDist = int.MaxValue;
 
@@ -67,7 +76,7 @@ namespace StorageMechanism
                 }
                 IntVec3 access = t.AccessCell;
                 int dist = (access.IsValid ? access : t.AsBuilding.Position).DistanceToSquared(origin);
-                if (dist >= bestDist || !(dist <= radius * radius))
+                if (dist >= bestDist || (!unbounded && !(dist <= radius * radius)))
                 {
                     continue;
                 }
@@ -77,6 +86,10 @@ namespace StorageMechanism
                 }
                 bestDist = dist;
                 best = t;
+            }
+            if (unbounded)
+            {
+                StoreCachedNearestTerminal(pawn, origin, maxDanger, best);
             }
             return best;
         }

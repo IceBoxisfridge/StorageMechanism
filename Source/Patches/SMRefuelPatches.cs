@@ -193,16 +193,17 @@ namespace StorageMechanism
     [HarmonyPatch(typeof(RefuelWorkGiverUtility), "RefuelJob")]
     internal static class Patch_RefuelJobFromVault
     {
-        private static readonly MethodInfo findAllFuelMethod = AccessTools.Method(typeof(RefuelWorkGiverUtility), "FindAllFuel");
+        private static readonly FastInvokeHandler findAllFuelFast =
+            SMFastReflect.CompileMethod(AccessTools.Method(typeof(RefuelWorkGiverUtility), "FindAllFuel"));
 
         private static bool Prefix(Pawn pawn, Thing t, bool forced, ref Job __result)
         {
             if (SMJobDefOf.SM_DeliverRefuel == null || pawn == null || t == null) return true;
             CompRefuelable comp = t.TryGetComp<CompRefuelable>();
-            if (comp == null || !comp.Props.atomicFueling || findAllFuelMethod == null) return true;
+            if (comp == null || !comp.Props.atomicFueling || findAllFuelFast == null) return true;
             try
             {
-                if (findAllFuelMethod.Invoke(null, new object[] { pawn, t }) is List<Thing> groundFuel && groundFuel.Count > 0) return true;
+                if (findAllFuelFast(null, pawn, t) is List<Thing> groundFuel && groundFuel.Count > 0) return true;
                 if (VaultRefuelHelper.TryPlanRefuel(pawn, t, forced, out ISMTerminal term, out Thing stack, out int count))
                 {
                     Job job = JobMaker.MakeJob(SMJobDefOf.SM_DeliverRefuel, term.AsBuilding, t, stack);

@@ -200,51 +200,64 @@ namespace StorageMechanism
             {
                 return false;
             }
-            // Route verified Exosuit modules first so weapon/apparel-hybrid modules never bypass the module installer.
+            // 1. Verified Exosuit / Mech modification modules always route to the module installer.
             if (SMMechModSoftBridge.IsExosuitModuleDef(def))
             {
                 slotKind = SMMechModSlotKind.UtilityOrImplant;
                 return true;
             }
-            if (def.IsWeapon)
+            // 2. Equippable weapons only (excludes un-equippable shells/turret guns/junk).
+            if (def.IsWeapon && !def.IsApparel && def.HasComp(typeof(CompEquippable)))
             {
                 slotKind = SMMechModSlotKind.PrimaryWeapon;
                 return true;
             }
-            if (def.IsApparel)
+            // 3. Mech/Exosuit-specific armor, cores, and tactical utility gear only (excludes ordinary human clothing,
+            //    organic/bionic body parts, subcores, and misc tech hediffs that cannot be mounted on a mech bay).
+            if (def.IsApparel && IsMechOrExosuitApparelDef(def))
             {
                 slotKind = SMMechModSlotKind.ApparelOrModule;
-                return true;
-            }
-            if (def.isTechHediff || HasModuleCategory(def))
-            {
-                slotKind = SMMechModSlotKind.UtilityOrImplant;
                 return true;
             }
             return false;
         }
 
-        private static bool HasModuleCategory(ThingDef def)
+        public static bool IsMechOrExosuitApparelDef(ThingDef def)
         {
-            List<ThingCategoryDef> cats = def.thingCategories;
-            if (cats == null || cats.Count == 0)
+            if (def == null || !def.IsApparel) return false;
+            if (SMMechModSoftBridge.IsExosuitModuleDef(def)) return true;
+            string name = def.defName;
+            if (!string.IsNullOrEmpty(name) &&
+                (name.StartsWith("DMS_", StringComparison.OrdinalIgnoreCase) ||
+                 name.StartsWith("Exosuit_", StringComparison.OrdinalIgnoreCase) ||
+                 name.StartsWith("WalkerGear_", StringComparison.OrdinalIgnoreCase) ||
+                 name.StartsWith("Fortified_", StringComparison.OrdinalIgnoreCase) ||
+                 name.IndexOf("Exosuit", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 name.IndexOf("MechArmor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 name.IndexOf("MechPack", StringComparison.OrdinalIgnoreCase) >= 0))
             {
-                return false;
+                return true;
             }
-            for (int i = 0; i < cats.Count; i++)
+            // Allow tactical utility packs/shields (Belt layer such as ShieldBelt, JumpPack, TurretPack)
+            // while excluding everyday shirts/pants/parkas/hats/tribalwear.
+            if (ApparelLayerDefOf.Belt != null && def.apparel?.layers != null &&
+                def.apparel.layers.Count == 1 && def.apparel.layers[0] == ApparelLayerDefOf.Belt)
             {
-                ThingCategoryDef cat = cats[i];
-                if (cat == null || string.IsNullOrEmpty(cat.defName))
+                return true;
+            }
+            List<ThingCategoryDef> cats = def.thingCategories;
+            if (cats != null)
+            {
+                for (int i = 0; i < cats.Count; i++)
                 {
-                    continue;
-                }
-                string name = cat.defName;
-                if (name.IndexOf("BodyParts", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    name.IndexOf("Mech", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    name.IndexOf("Exosuit", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    name.IndexOf("Module", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return true;
+                    string cn = cats[i]?.defName;
+                    if (string.IsNullOrEmpty(cn)) continue;
+                    if (cn.IndexOf("Exosuit", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        cn.IndexOf("Mech", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        cn.IndexOf("ApparelUtility", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return true;
+                    }
                 }
             }
             return false;

@@ -2,6 +2,30 @@
 
 依版本由新至舊排列。此處包含本機更新包，公開發布狀態另查工坊。1.2 到 1.4 的設計併入 1.5.0，未各自發版。
 
+## v2.1.5 多層常數時間熱路徑效能引擎、編譯 IL 反射委託與 5 項延伸模組相容橋接（2027-01-02）
+
+- **多層 O(1) 熱路徑快取引擎（MapComponent_StoragePool.HotCache／Queries／Terminals／SMOperations）**：
+  - **Tier 0 `GetFast`**：改以單槽熱參考與 `map.uniqueID` 字典取代每刻反覆線性掃描全部 `MapComponent`（於 `Game.ClearCaches` 自動清空），實測 46 元件地圖查詢加速 **214×–281×**。
+  - **Tier 1 營運鎖定／保底零閉包快照**：以按刻／修訂號同步之 `HashSet` 與快取取代每次 `List.Find`／`Contains` 閉包配置（暫停介面改動觸發 `MarkDirty` 即刻失效、無時鐘測試自動直讀），實測加速 **13×–16×**；同步將 `SMOperations.Get`/`Member` 改為零閉包迴圈並移除 `Tech` LINQ。
+  - **Tier 2 單品項可用堆疊彙總快取與桶複用**：`GetUsableDefSummary` 依 `(Revision, ReservationRevision, tick)` 快取 `TotalAvail`／最大可用堆疊，500 堆疊重複查詢實測加速 **208×–275×**；搭配 `AvailableToWithdrawPrechecked` 消除重複檢查、`EnsureIndex` 複用 `List<Thing>` 桶與快取活躍核心統計、`Building_SMStorageUnit` 快取 `SMUnitExtension` 消除線性擴充掃描、`Patch_HopperStoreCellGuard` 無漏斗／艦載口 O(1) 提早退出與 `SMShelfClosestMiss` 關閉按需時 O(1) 短路。
+  - **Tier 3 單刻終端路徑與建造預檢快取**：於同刻同修訂快取 `FindNearestTerminal` 與 `GenConstruct.CanGetResources_NewTemp` 結果，避免大型基地數百藍圖重複觸發尋路與全圖掃描。
+- **編譯 IL 反射加速層（SMFastReflect）**：改以 `HarmonyLib.MethodInvoker` 與 `AccessTools.FieldRefAccess` 啟動期一次編譯相容橋接的屬性／欄位／方法委託，套用於 `Compat_GtgAndCeleTechTrade`、`Compat_VehicleRefuel`、`Compat_ExtraMods` 與 `SMRefuelPatches.FindAllFuel`（消除熱路徑 `MethodInfo.Invoke`／`FieldInfo.GetValue` 陣列配置）。
+- **新增 5 項零硬依賴相容橋接（Compat_ExtraMods 與 Blueprint_Install）**：
+  - **原版迷你建築安裝＋MinifyEverything**：建造預檢、派工與 `JobDriver_SMDeliverConstruction` 支援從倉內領取打包建築並經 `Blueprint_Install.TryReplaceWithSolidThing` 完成安裝，阻擋／失敗時保留防回吸租約並安全落地回滾（已通過跨家審碼 P1 修正）。
+  - **Universal Blueprints**：預覽與濾鏡視窗（`PrefabPlaceFilterWindow.CountAvailableMaterial`、`DesignatorPlacePrefab.RefreshPreviewMaterialInventory`）計入倉內可用材料。
+  - **Vanilla Cooking Expanded**：精準識別含 `CompMealUpgrade.OriginalDef` 的倉內升級餐點，計入原菜色「做到 X 份」工作台統計（依循 `CountValidThing` 與新鮮度條件）。
+  - **[A6K] Shared Tools 與 Livestock Automation**：啟用終端按需取料時，分別為缺配額工具架與缺飼料食槽發出精準按需補貨提示。
+- **通用自動找物放大器與 5 項原版工作直連（SMUniversalDiscoveryPatches／SMExtraWorkGiverPatches，參考 Magic Storage 與超維儲存 SDS 架構）**：
+  - **底層通用發現放大**：補丁 `ItemAvailability.ThingsAvailableAnywhere`（以 Tier 2 O(1) 彙總讓所有先查地圖存量的原版與第三方模組工作自動過關）、`PlayerItemAccessibilityUtility.PossiblyAccessible`（任務／事件／配方可見性）與 `GenClosest.ClosestThing_Global_Reachable`（經 O(1) `ListerThings.listsByDef` 反向驗證映射，讓呼叫全域搜尋的第三方模組也能觸發按需補貨）。
+  - **5 項原版設施／運輸／武器工作直連（復用既有 D0 原子 JobDef，零新增存檔欄位）**：釀酒桶裝麥汁（`WorkGiver_FillFermentingBarrel`）、廢料霧化機裝廢料包（`WorkGiver_HaulToAtomizer`）、機械族載體補鋼鐵等原料（`WorkGiver_HaulResourcesToCarrier`，如 Warqueen）、運輸艙／任務穿梭機與深淵傳送門自動補貨（`LoadTransportersJobUtility`／`EnterPortalUtility`，支援多人並行裝載並扣除在途搬運量），以及空手自由殖民者安全拾取倉內武器（`JobGiver_PickUpOpportunisticWeapon`，排除護盾腰帶遠程衝突與單次消耗火箭筒）。
+- **機兵整備改裝架重構與自動進架維修強化（SMMechModBayCore／SMMechBayAutoRepair／Dialog_SMMechModSelector）**：
+  - 嚴格過濾改裝清單為「可裝備武器＋外骨骼／機兵改裝模組與專用裝甲」，徹底排除普通殖民者衣物、人類仿生器官／義肢與不可裝備的機械子核心等雜物；停靠機兵時預設僅顯示相容品項並於加入佇列前即刻預檢。
+  - 修復受傷機械族未能自動進架維修的盲點：直接掃描並修復無 `CompMechRepairable` 的 DMS／Fortified／自訂機兵外傷與缺失部位、允許覆蓋遠端走來的原版機械師預留、改用 `StartJob` 避開 Shift 排隊干擾、防範換裝自訂武器觸發刷武器循環，並補上連續無進展自動離架＋冷卻防卡位（Codex 審碼 P0 修正）。
+- **核心庫存介面升級：全 7 階品質分級（最差→傳奇）＋交易清單式多欄取物表（Dialog_SMInventory.TradeTable／Cart／Grid）**：
+  - 品質列擴充為完整 8 鍵（`全部｜最差｜較差｜一般｜良好｜優秀｜極佳｜傳奇`）並新增「以上／單階」切換鈕（`Shift` 點擊亦可直切單階，方便一鍵篩出最差／較差裝備處理）。
+  - 參考 TradeHelper 與交易清單優化介面：新增可點擊切換升降冪的交易欄位表頭（品項名稱／品質／耐久／單價／庫存）、每列對齊顯示品質／耐久／單價＋步進器滾輪調量＋一鍵「取」秒取鈕、新增「待取清單 (N)」跨分類總覽視圖，以及底部即時待取總重量（kg）與總估值（$）統計。
+- 存檔欄位與既有定義不變。新增並註冊第 21 組回歸與基準測試 `TestSM215Perf`（含 4 款本機實裝 Workshop DLL 簽章探測與各層實測加速倍率），全部 21 組測試與 `check.ps1 -Strict`（0 FAIL, 0 WARN）全數通過。
+
 ## v2.1.4 統合 v2.1.2 至 v2.1.4 發布：建造選材與 Replace Stuff、通訊台白銀與 GTG／CeleTech、真空核心與多趟原子加油／Vehicle Framework、裝備管理軟橋接、購物車加速與晶片修正（2027-01-02）
 
 - **建造選材識別全倉庫存（原版＋Mod 建築＋Replace Stuff）**：修復所有材料都在倉庫時，原版建造選單與 Replace Stuff 替換材質選單找不到倉內材質的問題（SMBuildMaterialMenu，不污染全域 ListerThings、不預留、去重且維持原版排序）；修正 ResourceCounter 缺鍵漏計與強制建造需求在途扣除。

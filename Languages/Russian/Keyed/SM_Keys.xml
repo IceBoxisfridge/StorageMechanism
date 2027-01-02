@@ -762,8 +762,8 @@
   <SM_WhatsNewTips>Советы и клавиши</SM_WhatsNewTips>
   <SM_WhatsNewCurrentRelease>Текущая версия  v{0}  (Обновлено: {1})</SM_WhatsNewCurrentRelease>
   <SM_WhatsNewHistoryHeading>Последние обновления с датами</SM_WhatsNewHistoryHeading>
-  <!-- SM-release 2.1.4 -->
-  <SM_WhatsNewHighlights>Материалы строительства и Replace Stuff|Меню строительства, совместимые моды и Replace Stuff теперь показывают материалы, полностью находящиеся в хранилище.\nСеребро торговли, GTG и CeleTech|Исправлено двойное вычитание резерва серебра и спасение предметов при исключениях; добавлена поддержка GTG Trader Core (HomeArea/FullMap) и прямого приёма CeleTech.\nЯдро в вакууме, атомарная заправка и транспорт|Исправлен доступ к ядру в вакууме Odyssey; добавлены многостопочная/многорейсовая атомарная заправка, защита VGE и ручная/автозаправка Vehicle Framework.\nEquip Manager, корзина и чипы|Добавлен мягкий мост [DR] Dream's Equip Manager с откатом D0, ускорена корзина, а кулдаун чипов теперь запускается после приёма.</SM_WhatsNewHighlights>
+  <!-- SM-release 2.1.5 -->
+  <SM_WhatsNewHighlights>Многоуровневый O(1)-кэш горячих путей и компилируемые IL-делегаты, а также мосты Blueprint_Install, Universal Blueprints, VCE, Shared Tools и Livestock Automation</SM_WhatsNewHighlights>
   <SM_WhatsNewSteps>Постройте первое ядро и бункер | Изучите «Полевое электромеханическое хранение», постройте прототип сортировочного ядра и приёмный бункер, затем подключите питание. Ядро сразу служит точкой выдачи и улучшается на месте вплоть до бесконечного ядра вечной пустоты.\nНастройте фильтр приёма карты | Откройте «Фильтр склада» на главном ядре, чтобы задать допустимые предметы и приоритет переноски сразу для всех бункеров карты; еда в хранилище не портится.\nОткройте единую панель управления | Нажмите I или U (либо кнопку «Склад» на нижней панели) для открытия/закрытия окна; зажмите Shift, если выбранная постройка использует ту же клавишу. Боковое меню ведёт к инвентарю, питанию, производству, казне, чипам и межкартовой логистике.\nРасширьте терминалы и автоматизацию | На II этапе разместите настенные терминалы и 10-ваттные половые якоря у верстаков, госпиталей и столовых. На III этапе ставьте терминалы автопроизводства на стулья верстаков (включая Mines 2.0, Rimefeller и автономные конструкторы DMS) вместе с главным сервером.\nЗафиксируйте блюда и включите чипы | Постройте синтезатор питательных веществ, задайте целевой запас основного блюда во вкладке «Питание» и настройте права групп плюс порог 50% для чипов питания в «Политике чипов».</SM_WhatsNewSteps>
   <SM_WhatsNewTipsBody>Счётчик выдачи и корзина | Используйте &lt;&lt; / - / [число] / + / &gt;&gt; в каждой строке (Shift ±10 / Ctrl ±100), собирайте предметы из разных категорий и жмите «Выдать выбранное» с опцией «Запретить при выдаче».\nСетка и быстрые фильтры | Переключитесь на «Сетку» для обзора 40+ предметов на экране (ЛКМ = 1 стопка, ПКМ = 1 шт., Shift+клик = в корзину). Фильтры по моду и качеству запоминают выбор.\nЗащитите ценные запасы | Нажмите «Блок.» в инспекторе инвентаря, чтобы защитить редкое оружие, броню и резервы от верстаков и автопродажи на чёрном рынке.\nУведомления и криобаланс | Переключатель «Уведомления слева: ВКЛ/ВЫКЛ» находится в правом верхнем углу вкладки «Питание»; ставьте ядро хранения и главный сервер в одной комнате, чтобы криоохлаждение уравновешивало нагрев сервера.\nБоевая оборона и аварийное спасение | Во время рейдов переключите готовность на «Боевую оборону», чтобы остановить сбор бункеров. Уничтоженные ядра и переборки запечатывают всё в криохранилище или чёрный ящик без потерь.</SM_WhatsNewTipsBody>
   <SM_WhatsNewHistory>v2.1.0 (2026-12-31) | Полная адаптация ядра RimWorld 1.7 (личные квоты препаратов/инвентаря, сухпайки, имплантация ксеногерма Biotech, генная ферма и ранец DMS Synthriada), случайный цикл чёрного рынка 3–7 дн. с уведомлением и мгновенный фильтр склада.\nv2.0.5 (2026-12-30) | Добавлена полная русская локализация (26 XML-файлов для всех окон, построек, чипов и DLC).\nv1.9.1 (2026-12-28) | Добавлено трёхстраничное руководство, фиксация запаса блюд и авторемонт мехов. Обновлено охлаждение серверов и поддержка DMS.\nv1.9.0 (2026-12-27) | Добавлены терминал автопроизводства III этапа, главный сервер ур. 1–4, синтезатор питания 1×1, паста icebox с 12 баффами, единые правила бункеров и видимость для хирургии.</SM_WhatsNewHistory>
@@ -1087,18 +1087,38 @@
   <SM_CartSelectAllBtn>Выбрать видимые</SM_CartSelectAllBtn>
   <SM_CartSelectAllTip>Добавить в корзину все доступные предметы из текущего списка (с Shift — по 1 стопке каждого).</SM_CartSelectAllTip>
   <SM_CartSummaryActive>Выбрано {0} видов · всего {1} шт.</SM_CartSummaryActive>
-  <SM_CartSummaryEmpty>Ничего не выбрано (используйте счётчики справа или Shift+клик в сетке)</SM_CartSummaryEmpty>
+  <SM_CartSummaryTrade>К выдаче {0} вид. · {1} шт. · {2} кг · ${3}</SM_CartSummaryTrade>
+  <SM_CartSummaryEmpty>Ничего не выбрано (счётчики/колёсико, двойной клик +1 стопка или кнопка справа)</SM_CartSummaryEmpty>
   <SM_CartWithdrawDone>Пакетно выдано {0} видов предметов (всего {1} шт.).</SM_CartWithdrawDone>
   <SM_CartWithdrawPartial>Частичная выдача: завершено {0} видов (всего {1} шт.); {2} видов остались в корзине из-за места или резерва.</SM_CartWithdrawPartial>
   <SM_ModFilterAll>Все моды</SM_ModFilterAll>
   <SM_ModFilterPrefix>Мод: {0}</SM_ModFilterPrefix>
   <SM_ModFilterTip>Фильтр по моду-источнику (Core, Biotech, DMS, Alpha Genes и др.). Выбор сохраняется.</SM_ModFilterTip>
   <SM_QualFilterAll>Все</SM_QualFilterAll>
-  <SM_QualFilterGood>Хор+</SM_QualFilterGood>
-  <SM_QualFilterExcellent>Отл+</SM_QualFilterExcellent>
-  <SM_QualFilterMasterwork>Шед+</SM_QualFilterMasterwork>
+  <SM_QualFilterAwful>Ужас</SM_QualFilterAwful>
+  <SM_QualFilterPoor>Плох</SM_QualFilterPoor>
+  <SM_QualFilterNormal>Норм</SM_QualFilterNormal>
+  <SM_QualFilterGood>Хор</SM_QualFilterGood>
+  <SM_QualFilterExcellent>Отл</SM_QualFilterExcellent>
+  <SM_QualFilterMasterwork>Шед</SM_QualFilterMasterwork>
   <SM_QualFilterLegendary>Лег</SM_QualFilterLegendary>
-  <SM_QualFilterTip>Быстрый фильтр по минимальному качеству (сохраняется; «Все» включает предметы без качества).</SM_QualFilterTip>
+  <SM_QualModeMin>От &gt;=</SM_QualModeMin>
+  <SM_QualModeExact>Точно =</SM_QualModeExact>
+  <SM_QualModeTip>Режим фильтра качества: «От &gt;=» показывает выбранное и выше; «Точно =» — только этот уровень (Shift+клик сразу включает «Точно»).</SM_QualModeTip>
+  <SM_QualFilterTip>Полный фильтр качества (от Ужасного до Легендарного; «Все» включает предметы без качества).</SM_QualFilterTip>
+  <SM_CartOnlyFilterBtn>К выдаче ({0})</SM_CartOnlyFilterBtn>
+  <SM_CartOnlyFilterTip>Показать только предметы, выбранные для пакетной выдачи.</SM_CartOnlyFilterTip>
+  <SM_ColItemName>Предмет</SM_ColItemName>
+  <SM_ColQuality>Кач.</SM_ColQuality>
+  <SM_ColHp>Проч.</SM_ColHp>
+  <SM_ColValue>Цена</SM_ColValue>
+  <SM_ColStock>Дост./Всего</SM_ColStock>
+  <SM_ColWithdraw>Выдача / Быстро</SM_ColWithdraw>
+  <SM_QuickTakeRowBtn>Вз.</SM_QuickTakeRowBtn>
+  <SM_QuickTakeRowTip>Мгновенно взять: ЛКМ — 1 стопка | ПКМ или Ctrl+ЛКМ — 1 шт. | Shift+ЛКМ — всё.</SM_QuickTakeRowTip>
+  <SM_MechBayDialogPurposeHint>Назначение: повреждённые мехи и экзокостюмы сами заезжают на 4x гидроремонт; в доке можно менять совместимое оружие и модули прямо со склада.</SM_MechBayDialogPurposeHint>
+  <SM_MechBayOnlyCompatBtn>Только совм.</SM_MechBayOnlyCompatBtn>
+  <SM_MechBayOnlyCompatTip>Показывать только оружие и модули, совместимые с текущим мехом или экзокостюмом.</SM_MechBayOnlyCompatTip>
   <SM_ViewModeList>Список</SM_ViewModeList>
   <SM_ViewModeListTip>Режим списка со встроенными счётчиками &lt;&lt; / - / [число] / + / &gt;&gt;.</SM_ViewModeListTip>
   <SM_ViewModeGrid>Сетка</SM_ViewModeGrid>

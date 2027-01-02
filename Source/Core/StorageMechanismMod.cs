@@ -72,6 +72,7 @@ namespace StorageMechanism
         public bool vaultSidebarCollapsed = false;
         public bool vaultViewGrid = false;
         public int vaultQualityMin = -1;
+        public bool vaultQualityExact = false;
         public string vaultModFilter = string.Empty;
         public bool vaultForbidOnWithdraw = false;
         public float vaultWindowWidth = 0f;
@@ -148,6 +149,7 @@ namespace StorageMechanism
             Scribe_Values.Look(ref vaultSidebarCollapsed, "smVaultSidebarCollapsed", false);
             Scribe_Values.Look(ref vaultViewGrid, "smVaultViewGrid", false);
             Scribe_Values.Look(ref vaultQualityMin, "smVaultQualityMin", -1);
+            Scribe_Values.Look(ref vaultQualityExact, "smVaultQualityExact", false);
             Scribe_Values.Look(ref vaultModFilter, "smVaultModFilter", string.Empty);
             Scribe_Values.Look(ref vaultForbidOnWithdraw, "smVaultForbidOnWithdraw", false);
             Scribe_Values.Look(ref vaultWindowWidth, "smVaultWindowWidth", 0f);
@@ -169,7 +171,7 @@ namespace StorageMechanism
     public sealed class StorageMechanismMod : Mod
     {
         public const string HarmonyId = "local.storagemechanism";
-        public const string Version = "2.1.4";
+        public const string Version = "2.1.5";
         public const string ReleaseDate = "2027-01-02";
 
         public static StorageMechanismMod Instance { get; private set; }
@@ -288,6 +290,7 @@ namespace StorageMechanism
                 Compat_GtgAndCeleTechTrade.TryApply(harmony);
                 Compat_VehicleRefuel.TryApply(harmony);
                 Compat_EquipManager.TryApply(harmony);
+                Compat_ExtraMods.TryApply(harmony);
                 LongEventHandler.ExecuteWhenFinished(SMHotkeyMigration.TryRun);
 
                 int count = 0;

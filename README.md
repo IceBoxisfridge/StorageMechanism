@@ -10,6 +10,14 @@
 
 ---
 
+## v2.1.5（2027-01-02）多層 O(1) 熱路徑效能引擎、通用自動找物與 5 項原版工作直連、5 項模組軟橋接、機兵整備改裝架重構與交易式 7 階品質取物介面
+
+- **多層 O(1) 熱路徑快取＋編譯 IL 反射加速引擎**：新增 Tier 0 `GetFast`（實測 200×+ 加速）、Tier 1 營運規則零閉包快照（15×+）、Tier 2 單品項可用堆疊彙總快取與桶複用（250×+）、Tier 3 同刻終端尋路／建造預檢快取、`Building_SMStorageUnit` 擴充快取、`IsGoodStoreCell` O(1) 短路，以及 `SMFastReflect` 編譯 IL 委託（全面替換相容橋接熱路徑反射）。
+- **通用自動找物放大器＋5 項原版工作直連（參考 Magic Storage 與超維儲存架構，嚴守 D0 原子帳本）**：補丁 `ItemAvailability.ThingsAvailableAnywhere`、`PlayerItemAccessibilityUtility.PossiblyAccessible` 與 `GenClosest.ClosestThing_Global_Reachable`（經 O(1) `ListerThings` 反向驗證映射）；直連**釀酒桶裝麥汁**、**Biotech 廢料霧化機**、**機械族載體（Warqueen 等）**、**運輸艙／任務穿梭機與深淵傳送門自動裝貨**，以及**空手自由殖民者安全拾取倉內武器**。
+- **新增 5 項零硬依賴模組相容**：原版＋**MinifyEverything** 倉內迷你建築安裝（經 `Blueprint_Install.TryReplaceWithSolidThing`）、**Universal Blueprints** 藍圖預覽材料數、**Vanilla Cooking Expanded** `CompMealUpgrade` 升級餐點計數、**[A6K] Shared Tools** 工具架與 **Livestock Automation** 飼料槽按需補貨。
+- **機兵整備改裝架重構與受傷機械族自動進架維修**：嚴格限定僅顯示可裝備武器與外骨骼／機兵改裝件（徹底排除衣服、仿生器官、子核心等雜物，停靠時預設僅顯示相容項目）；修復無 `CompMechRepairable` 之 DMS／自訂機兵外傷自動進架維修、不再被遠端機械師預留卡死，並加入無進展防卡位自動離架。
+- **核心庫存升級：原版全 7 階品質分級＋交易清單式多欄取物表**：直接採用原版 `QualityUtility.AllQualityCategories` 品質名稱並支援「以上／單階」切換；新增可點擊升降冪的交易式多欄表頭（品名／品質／耐久／單價／庫存）、滑鼠滾輪調量、右側「取」秒取鈕、TradeHelper 式「待取清單 (N)」總覽與底部重量（kg）／估值（$）統計。
+
 ## v2.1.4（2027-01-02）建造選材／Replace Stuff、通訊台白銀與 GTG／CeleTech、真空核心與多趟原子加油／Vehicle Framework、Equip Manager 軟橋接與批次購物車／晶片修正（特別感謝：晕3D的屑喵喵）
 
 - **建造選材識別全倉庫存（原版＋Mod 建築＋Replace Stuff）**：即使材料全數存於倉庫，原版建造選單與 `Replace Stuff` 替換材質選單皆能直接選用（不污染全域 `ListerThings`）；同步修正 `ResourceCounter` 缺鍵漏計與強制建造在途需求判定。

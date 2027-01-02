@@ -97,6 +97,65 @@ namespace StorageMechanism
             return false;
         }
 
+        private static Hediff FindMechanicalInjuryOrMissingPart(Pawn pawn)
+        {
+            List<Hediff> hediffs = pawn?.health?.hediffSet?.hediffs;
+            if (hediffs == null || hediffs.Count == 0) return null;
+            Hediff bestInjury = null;
+            float lowestSeverity = float.PositiveInfinity;
+            Hediff missing = null;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                Hediff h = hediffs[i];
+                if (h == null) continue;
+                if (h is Hediff_Injury && h.Severity > 0f && h.Severity < lowestSeverity)
+                {
+                    lowestSeverity = h.Severity;
+                    bestInjury = h;
+                }
+                else if (missing == null && h is Hediff_MissingPart)
+                {
+                    missing = h;
+                }
+            }
+            return bestInjury ?? missing;
+        }
+
+        private static readonly Dictionary<int, int> repairStallCooldownUntil = new Dictionary<int, int>(8);
+
+        internal static void MarkRepairStalled(Pawn pawn, int cooldownTicks = 1200)
+        {
+            if (pawn == null) return;
+            int now = Current.Game?.tickManager != null ? Current.Game.tickManager.TicksGame : 0;
+            repairStallCooldownUntil[pawn.thingIDNumber] = now + cooldownTicks;
+        }
+
+        private static bool IsOnStallCooldown(Pawn pawn)
+        {
+            if (pawn == null || repairStallCooldownUntil.Count == 0) return false;
+            if (!repairStallCooldownUntil.TryGetValue(pawn.thingIDNumber, out int until)) return false;
+            int now = Current.Game?.tickManager != null ? Current.Game.tickManager.TicksGame : 0;
+            if (now >= until) { repairStallCooldownUntil.Remove(pawn.thingIDNumber); return false; }
+            return true;
+        }
+
+        private static bool NeedsVanillaOrSyntheticBodyRepair(Pawn pawn)
+        {
+            if (pawn == null || pawn.Dead || pawn.Destroyed) return false;
+            if (IsMechanicalOrSyntheticPawn(pawn))
+            {
+                if (FindMechanicalInjuryOrMissingPart(pawn) != null) return true;
+                // Only treat missing weapon as repairable when vanilla CompMechRepairable is present
+                // AND the mech actually carries NO weapon at all, so custom swapped weapons never loop.
+                if (pawn.TryGetComp<CompMechRepairable>() != null && pawn.equipment?.Primary == null &&
+                    MechRepairUtility.CanRepair(pawn))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool NeedsRepair(Pawn pawn, out float healthPct)
         {
             healthPct = 1f;
@@ -106,7 +165,7 @@ namespace StorageMechanism
             bool needs = false;
             float worstPct = 1f;
 
-            if (MechRepairUtility.CanRepair(pawn))
+            if (NeedsVanillaOrSyntheticBodyRepair(pawn))
             {
                 needs = true;
                 worstPct = Mathf.Min(worstPct, pawn.health?.summaryHealth?.SummaryHealthPercent ?? 0.5f);
@@ -130,12 +189,24 @@ namespace StorageMechanism
             EnsureReflection();
 
             bool repairedAny = false;
-            if (MechRepairUtility.CanRepair(pawn))
+            if (NeedsVanillaOrSyntheticBodyRepair(pawn))
             {
-                for (int i = 0; i < MechRepairPulsesPerStep && MechRepairUtility.CanRepair(pawn); i++)
+                bool hasVanillaComp = pawn.TryGetComp<CompMechRepairable>() != null;
+                for (int i = 0; i < MechRepairPulsesPerStep && NeedsVanillaOrSyntheticBodyRepair(pawn); i++)
                 {
-                    MechRepairUtility.RepairTick(pawn);
-                    repairedAny = true;
+                    if (hasVanillaComp && MechRepairUtility.CanRepair(pawn))
+                    {
+                        MechRepairUtility.RepairTick(pawn);
+                        repairedAny = true;
+                    }
+                    else
+                    {
+                        Hediff h = FindMechanicalInjuryOrMissingPart(pawn);
+                        if (h == null) break;
+                        if (h is Hediff_MissingPart mp) pawn.health.RemoveHediff(mp);
+                        else h.Heal(1f);
+                        repairedAny = true;
+                    }
                 }
             }
 
@@ -187,13 +258,35 @@ namespace StorageMechanism
             if (best == null) return false;
             Job job = JobMaker.MakeJob(enterDef, bay);
             job.count = 1; // 1 = auto-repair docking mode (auto-undocks when full HP & no pending mod orders)
-            return best.jobs != null && best.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            if (best.jobs == null) return false;
+            // Use StartJob instead of TryTakeOrderedJob so Shift-queue key state never interferes and
+            // auto-repair does not stamp playerForced=true onto autonomous mechanoid jobs.
+            best.jobs.StartJob(job, JobCondition.InterruptForced, null, resumeCurJobAfterwards: false,
+                cancelBusyStances: true, thinkTree: null, tag: JobTag.Misc);
+            return best.CurJobDef == enterDef;
+        }
+
+        private static bool IsReservedByNonRepairOrAdjacentRepairer(Map map, Pawn target)
+        {
+            ReservationManager rm = map?.reservationManager;
+            if (rm == null || !rm.IsReservedByAnyoneOf(target, Faction.OfPlayer)) return false;
+            Pawn reserver = rm.FirstRespectedReserver(target, target);
+            if (reserver == null || reserver == target) return false;
+            // Allow an injured mech to self-dock if a mechanitor is merely walking from afar to hand-repair it;
+            // skip only if the mechanitor is already adjacent and repairing, or if reserved for a non-repair job.
+            if (reserver.CurJobDef == JobDefOf.RepairMech && reserver.Position.DistanceToSquared(target.Position) > 9)
+            {
+                return false;
+            }
+            return true;
         }
 
         private static bool IsAutoRepairCandidate(Building_SMMechModBay bay, Pawn p, JobDef enterDef, out float hpPct)
         {
             hpPct = 1f;
             if (p == null || !p.Spawned || p.Dead || p.Downed || p.Drafted || p.InMentalState) return false;
+            if (IsOnStallCooldown(p)) return false;
+            if (p.needs?.energy != null && p.needs.energy.IsLowEnergySelfShutdown) return false;
             if (!bay.CanAcceptMech(p, out _, allowDrafted: false)) return false;
             if (!NeedsRepair(p, out hpPct)) return false;
 
@@ -202,9 +295,11 @@ namespace StorageMechanism
             {
                 if (cur.playerForced) return false;
                 JobDef cd = cur.def;
-                if (cd == enterDef || cd == JobDefOf.MechCharge || cd == JobDefOf.AttackMelee ||
+                if (cd == enterDef || cd == JobDefOf.AttackMelee ||
                     cd == JobDefOf.AttackStatic || cd == JobDefOf.Flee || cd == JobDefOf.FleeAndCower ||
                     cd == JobDefOf.Wait_Combat || cd == JobDefOf.Ingest || cd == JobDefOf.LayDown)
+                    return false;
+                if (cd == JobDefOf.MechCharge && (p.needs?.energy == null || p.needs.energy.CurLevelPercentage < 0.35f))
                     return false;
             }
 
@@ -219,7 +314,7 @@ namespace StorageMechanism
 
             if (bay.Map.reservationManager != null)
             {
-                if (bay.Map.reservationManager.IsReservedByAnyoneOf(p, Faction.OfPlayer)) return false;
+                if (IsReservedByNonRepairOrAdjacentRepairer(bay.Map, p)) return false;
                 if (!p.CanReserve(bay.DockCell, 1, -1, null, false)) return false;
             }
             return p.CanReach(bay.DockCell, PathEndMode.OnCell, Danger.Some);

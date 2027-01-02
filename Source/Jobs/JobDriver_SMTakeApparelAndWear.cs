@@ -12,6 +12,7 @@ namespace StorageMechanism
         private MapComponent_StoragePool cleanupPool;
         private bool carryCleanupRegistered;
 
+        private ThingWithComps TargetItem => job.GetTarget(TargetIndex.B).Thing as ThingWithComps;
         private Apparel TargetApparel => job.GetTarget(TargetIndex.B).Thing as Apparel;
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
@@ -19,20 +20,24 @@ namespace StorageMechanism
             EnsureFinishAction();
             MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
             ISMTerminal term = Terminal;
-            Apparel apparel = TargetApparel;
-            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || apparel == null || apparel.Destroyed)
+            ThingWithComps item = TargetItem;
+            if (pool == null || !pool.AllowsAutoWithdraw || term == null || !term.IsActive || item == null || item.Destroyed)
             {
                 return false;
             }
-            if (pawn.carryTracker == null || pawn.carryTracker.AvailableStackSpace(apparel.def) < 1)
+            if (!(item is Apparel) && !(item.def?.IsWeapon == true))
             {
                 return false;
             }
-            if (!pool.IsStackUsable(apparel, pawn))
+            if (pawn.carryTracker == null || pawn.carryTracker.AvailableStackSpace(item.def) < 1)
             {
                 return false;
             }
-            int granted = pool.ReserveOutgoing(this, apparel, 1);
+            if (!pool.IsStackUsable(item, pawn))
+            {
+                return false;
+            }
+            int granted = pool.ReserveOutgoing(this, item, 1);
             if (granted < 1)
             {
                 return false;
@@ -53,59 +58,63 @@ namespace StorageMechanism
             carryCleanupRegistered = true;
             AddFinishAction(delegate
             {
-                Apparel apparel = job?.GetTarget(TargetIndex.B).Thing as Apparel;
-                if (apparel == null || apparel.Destroyed)
+                ThingWithComps item = job?.GetTarget(TargetIndex.B).Thing as ThingWithComps;
+                if (item == null || item.Destroyed)
                 {
                     return;
                 }
-                if (pawn != null && pawn.apparel != null && pawn.apparel.WornApparel.Contains(apparel))
+                if (item is Apparel ap && pawn?.apparel != null && pawn.apparel.WornApparel.Contains(ap))
                 {
                     return;
                 }
-                if (withdrawn && pawn != null)
+                if (!(item is Apparel) && pawn?.equipment != null && pawn.equipment.AllEquipmentListForReading.Contains(item))
                 {
-                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, apparel);
+                    return;
+                }
+                if (withdrawn && pawn != null && item is Apparel failedAp)
+                {
+                    Patch_OptimizeApparelFromPool.NotifyWearFailed(pawn, failedAp);
                 }
                 MapComponent_StoragePool pool = cleanupPool ?? reservedPool ?? MapComponent_StoragePool.Get(pawn?.Map);
-                if (!apparel.Spawned && apparel.holdingOwner == null)
+                if (!item.Spawned && item.holdingOwner == null)
                 {
                     IntVec3 fallback = (pawn != null && pawn.Position.IsValid) ? pawn.Position : IntVec3.Invalid;
                     if (pool != null)
                     {
-                        pool.RescueOrphan(apparel, fallback);
+                        pool.RescueOrphan(item, fallback);
                     }
                     else
                     {
-                        Log.Error("[StorageMechanism] Apparel wear cleanup could not resolve pool for detached item: " + apparel.LabelShort);
+                        Log.Error("[StorageMechanism] Equipment cleanup could not resolve pool for detached item: " + item.LabelShort);
                         Map m = pawn?.MapHeld;
                         if (m != null && fallback.IsValid && fallback.InBounds(m))
                         {
-                            GenPlace.TryPlaceThing(apparel, fallback, m, ThingPlaceMode.Near);
+                            GenPlace.TryPlaceThing(item, fallback, m, ThingPlaceMode.Near);
                         }
                     }
                     return;
                 }
                 ThingOwner carry = pawn?.carryTracker?.innerContainer;
-                if (carry == null || !carry.Contains(apparel))
+                if (carry == null || !carry.Contains(item))
                 {
                     return;
                 }
-                // Prefer returning unworn apparel straight back into the storage pool so hoppers don't ping-pong it.
-                if (pool != null && pool.TryStoreFromOwner(carry, apparel, apparel.stackCount) > 0
-                    && (apparel.Destroyed || !carry.Contains(apparel)))
+                // Prefer returning unequipped items straight back into the storage pool so hoppers don't ping-pong them.
+                if (pool != null && pool.TryStoreFromOwner(carry, item, item.stackCount) > 0
+                    && (item.Destroyed || !carry.Contains(item)))
                 {
                     return;
                 }
                 Map map = pawn.Map;
                 if (map != null && pawn.Spawned && pawn.Position.IsValid && pawn.Position.InBounds(map)
-                    && carry.TryDrop(apparel, pawn.Position, map, ThingPlaceMode.Near, out _, (dropped, amount) => pool?.GrantReabsorbLease(dropped)))
+                    && carry.TryDrop(item, pawn.Position, map, ThingPlaceMode.Near, out _, (dropped, amount) => pool?.GrantReabsorbLease(dropped)))
                 {
                     return;
                 }
-                if (pool != null && carry.Contains(apparel))
+                if (pool != null && carry.Contains(item))
                 {
-                    carry.Remove(apparel);
-                    pool.RescueOrphan(apparel, IntVec3.Invalid);
+                    carry.Remove(item);
+                    pool.RescueOrphan(item, IntVec3.Invalid);
                 }
             });
         }
@@ -125,25 +134,20 @@ namespace StorageMechanism
             {
                 MapComponent_StoragePool pool = MapComponent_StoragePool.Get(pawn?.Map);
                 ISMTerminal term = Terminal;
-                Apparel apparel = TargetApparel;
-                if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(apparel, pawn) || term == null || !term.IsActive || apparel == null || apparel.Destroyed || pawn.carryTracker == null)
+                ThingWithComps item = TargetItem;
+                if (pool == null || !pool.AllowsAutoWithdraw || !pool.IsStackUsable(item, pawn) || term == null || !term.IsActive || item == null || item.Destroyed || pawn.carryTracker == null)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
-                if (pawn.carryTracker.AvailableStackSpace(apparel.def) < 1)
+                if (pawn.carryTracker.AvailableStackSpace(item.def) < 1)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
                 if (!hasReservation || reservedCount <= 0)
                 {
-                    if (!pool.IsStackUsable(apparel, pawn))
-                    {
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
-                    }
-                    int granted = pool.ReserveOutgoing(this, apparel, 1);
+                    int granted = pool.ReserveOutgoing(this, item, 1);
                     if (granted < 1)
                     {
                         EndJobWith(JobCondition.Incompletable);
@@ -152,20 +156,63 @@ namespace StorageMechanism
                     hasReservation = true;
                     reservedCount = granted;
                 }
-                int moved = pool.TryWithdrawToContainer(this, apparel, 1, pawn.carryTracker.innerContainer, out Thing received);
+                int moved = pool.TryWithdrawToContainer(this, item, 1, pawn.carryTracker.innerContainer, out Thing received);
                 cleanupPool = pool;
                 hasReservation = false;
                 reservedCount = 0;
-                if (moved < 1 || !(received is Apparel wornApparel) || wornApparel.Destroyed)
+                if (moved < 1 || !(received is ThingWithComps receivedItem) || receivedItem.Destroyed)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
                 withdrawn = true;
-                job.SetTarget(TargetIndex.B, wornApparel);
+                job.SetTarget(TargetIndex.B, receivedItem);
             };
             withdraw.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return withdraw;
+
+            if (!(TargetItem is Apparel))
+            {
+                Toil equip = ToilMaker.MakeToil("EquipWeaponFromTerminal");
+                equip.initAction = delegate
+                {
+                    ThingWithComps weapon = TargetItem;
+                    if (weapon == null || weapon.Destroyed || pawn.equipment == null || pawn.equipment.Primary != null ||
+                        pawn.carryTracker?.CarriedThing != weapon || !EquipmentUtility.CanEquip(weapon, pawn))
+                    {
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
+                    }
+                    ThingOwner prevOwner = weapon.holdingOwner;
+                    if (prevOwner != null && !ReferenceEquals(prevOwner, pawn.equipment.GetDirectlyHeldThings()))
+                    {
+                        prevOwner.Remove(weapon);
+                    }
+                    try
+                    {
+                        pawn.equipment.AddEquipment(weapon);
+                    }
+                    catch (Exception ex)
+                    {
+                        Bootstrap.ReportError("EquipWeaponFromTerminal", ex);
+                    }
+                    if (!weapon.Destroyed && !pawn.equipment.AllEquipmentListForReading.Contains(weapon))
+                    {
+                        if (!weapon.Spawned && weapon.holdingOwner == null)
+                        {
+                            ThingOwner carry = pawn.carryTracker?.innerContainer;
+                            if (carry == null || !carry.TryAdd(weapon, false))
+                            {
+                                (cleanupPool ?? reservedPool ?? MapComponent_StoragePool.Get(pawn.Map))?.RescueOrphan(weapon, pawn.Position);
+                            }
+                        }
+                        EndJobWith(JobCondition.Incompletable);
+                    }
+                };
+                equip.defaultCompleteMode = ToilCompleteMode.Instant;
+                yield return equip;
+                yield break;
+            }
 
             Apparel delayApparel = TargetApparel;
             int wearTicks = 60;

@@ -3,19 +3,19 @@
   <name>儲能機關 The Storage Mechanism</name>
   <author>IceBoxisfridge</author>
   <packageId>local.storagemechanism</packageId>
-  <modVersion>2.1.4</modVersion>
+  <modVersion>2.1.5</modVersion>
   <url>https://github.com/IceBoxisfridge/StorageMechanism</url>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、智造產線、營養合成、維生晶片與機兵整備機關（v2.1.4）[2027-01-02]。
+  <description>《儲能機關》—— 失能機關（DMS）風格的虛空儲存、智造產線、營養合成、維生晶片與機兵整備機關（v2.1.5）[2027-01-02]。
 內建繁體中文／简体中文／English／Русский 四語完整本地化（特別感謝 Яндекс.Мразь 與 晕3D的屑喵喵 熱心回報與建議）。
 
 • v2.1.4 統合修復與擴充相容：全倉庫材料直接顯示於原版建造選單與 Replace Stuff；修復通訊台白銀重複扣預留、交易例外孤兒救援與真空核心終端取料；支援跨堆／多趟原子加油、Vehicle Framework 載具手動加油、GTG 回收商船（全圖／居住區掃描）、CeleTech 穿梭機直存與 [DR] Dream's Equip Manager 裝備管理軟橋接；同步加速批次購物車並修正晶片服藥冷卻。
 • v2.1.0 全核心層無痛適配：全面打通原版 1.7 迫擊炮／炮塔供彈、全域醫療、造型站與油漆、互動物件備料、任務可見性、超凡膠囊與異種基因植入、囚犯／血袋、隨身藥物與庫存配額、出門乾糧，並提供「終端按需取料」與 20 款熱門模組零硬依賴相容（含 DMS Synthriada、VEF、Fortified、PUAH、VQE、DMSAM、DBH、Alpha Genes、Replace Stuff、GTG、Vehicle Framework、Equip Manager 等）。
 • D0 兩階段原子帳本：零丟物、零複製、局部安全冷凍層與四級幽靈物品自癒；六階單核心原地無損升級（512 → ∞ 無限槽位），基地乾淨零雜櫃；內含自動製作終端 × 智造主伺服器、1×1 營養生產機、虛空供應架、3–7 天隨機黑市、三款自律晶片、萬用機兵架、跨圖並網與 8 套換膚。
 
-The Storage Mechanism (v2.1.4) [2027-01-02] — Dead Man's Switch styled void storage, automated fabrication, nutrient synthesis, void supply shelves, terminal on-demand supply, full RimWorld 1.7 core-layer adaptation (20 third-party soft bridges incl. DMS Synthriada, Replace Stuff, GTG Trader Core, Vehicle Framework &amp; Dream's Equip Manager), stored-material build menu, fixed orbital trade silver reservations &amp; multi-trip atomic refueling, built on a D0 two-phase atomic ledger (512 to ∞ slots). Localized in EN / zh-TW / zh-CN / RU (special thanks to Яндекс.Мразь &amp; 晕3D的屑喵喵).</description>
+The Storage Mechanism (v2.1.5) [2027-01-02] — Dead Man's Switch styled void storage, automated fabrication, nutrient synthesis, void supply shelves, terminal on-demand supply, full RimWorld 1.7 core-layer adaptation (20 third-party soft bridges incl. DMS Synthriada, Replace Stuff, GTG Trader Core, Vehicle Framework &amp; Dream's Equip Manager), stored-material build menu, fixed orbital trade silver reservations &amp; multi-trip atomic refueling, built on a D0 two-phase atomic ledger (512 to ∞ slots). Localized in EN / zh-TW / zh-CN / RU (special thanks to Яндекс.Мразь &amp; 晕3D的屑喵喵).</description>
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld</li>

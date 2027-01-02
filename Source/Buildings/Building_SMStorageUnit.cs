@@ -28,6 +28,11 @@ namespace StorageMechanism
         private int overloadThrottleUntilTick;
         private int lastEmpResistMoteTick = -600;
         private bool? lastActive;
+        private SMUnitExtension cachedUnitExt;
+        private bool unitExtLoaded;
+
+        private SMUnitExtension UnitExt => unitExtLoaded ? cachedUnitExt : LoadUnitExt();
+        private SMUnitExtension LoadUnitExt() { unitExtLoaded = true; return cachedUnitExt = def?.GetModExtension<SMUnitExtension>(); }
 
         public override Color DrawColor => SMVisualThemeService.ResolveBuildingTint(this, base.DrawColor);
         public ThingOwner<Thing> InnerContainer => innerContainer;
@@ -36,19 +41,19 @@ namespace StorageMechanism
         // pool does not evacuate the unit's contents during the atomic replacement.
         internal bool SuppressEvacuateOnDespawn { get; set; }
 
-        public int BaseSlotCapacity => def?.GetModExtension<SMUnitExtension>()?.slotCapacity ?? 64;
+        public int BaseSlotCapacity => UnitExt?.slotCapacity ?? 64;
 
-        public int Tier => def?.GetModExtension<SMUnitExtension>()?.tier ?? 1;
+        public int Tier => UnitExt?.tier ?? 1;
 
-        public bool IsInfiniteCapacity => def?.GetModExtension<SMUnitExtension>()?.isInfiniteCapacity ?? false;
+        public bool IsInfiniteCapacity => UnitExt?.isInfiniteCapacity ?? false;
 
         public int SlotCapacity => IsInfiniteCapacity
             ? int.MaxValue
             : SMCapacityMath.ComputeUnitSlots(BaseSlotCapacity, StorageMechanismMod.Settings != null ? StorageMechanismMod.Settings.slotMultiplier : SMCapacityMath.DefaultMultiplier);
 
-        public bool IsCore => def?.GetModExtension<SMUnitExtension>()?.isCore ?? false;
+        public bool IsCore => UnitExt?.isCore ?? false;
 
-        public bool IsShipboard => def?.GetModExtension<SMUnitExtension>()?.isShipboard ?? false;
+        public bool IsShipboard => UnitExt?.isShipboard ?? false;
 
         public int UsedSlots => innerContainer != null ? innerContainer.Count : 0;
 
