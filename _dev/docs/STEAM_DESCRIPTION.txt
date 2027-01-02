@@ -1,5 +1,5 @@
 [h1]儲能機關 The Storage Mechanism（RimWorld 1.7 · v2.1.5）[/h1]
-[quote][b]繁體中文 ｜ 简体中文 ｜ Scroll down for English ｜ Русский обзор внизу[/b][/quote]
+[quote][b]繁體中文 ｜ 简体中文 ｜ English ｜ Русский ｜ [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub 倉庫 / Source[/url][/b][/quote]
 
 [h1]【繁體中文指南】[/h1]
 [b]RimWorld 1.7 失能機關（DMS）風格[/b]虛空儲存、自動智造、營養合成、戰備物流與機兵整備。[b]D0 原子帳本[/b]（零丟物／零複製），未裝 DLC／模組[b]自動封存[/b]，內建[b]繁中／簡中／EN／Русский[/b]。
@@ -59,7 +59,7 @@ v2.1.5 更新：多层 O(1) 热路径缓存与 IL 委托；打通 ItemAvailabili
 [h2]2. Systems & Compatibility[/h2]
 [list]
 [*][b]Auto-Fab, Nutrition & UI (I / U)[/b]: Auto-craft + Lv.1–4 servers, Icebox Paste (+6 mood, 12 buffs), 3 Chips, Supply Shelves, Anomaly rituals, Odyssey Gravship, Mech Bay*, Cross-Map Grid, Pod/Caravan Loader & 8 skins.
-[*][b]Compatibility[/b]: Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat: all DLCs, DMS (incl. Synthriada), Fortified, VEF/VVE/VQE, PUAH, DBH/Paint Shop, Naname Floors, Alpha Genes, Replace Stuff, GTG, Vehicle Framework, Equip Manager, Mines 2.0, Rimefeller, CE, CeleTech. [url=https://github.com/IceBoxisfridge/StorageMechanism]GitHub[/url]
+[*][b]Compatibility[/b]: Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]. Soft-compat: all DLCs, DMS (incl. Synthriada), Fortified, VEF/VVE/VQE, PUAH, DBH/Paint Shop, Naname Floors, Alpha Genes, Replace Stuff, GTG, Vehicle Framework, Equip Manager, Mines 2.0, Rimefeller, CE, CeleTech.
 [/list]
 
 [hr][/hr]
